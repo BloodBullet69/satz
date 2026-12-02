@@ -2,7 +2,7 @@
 
 **An offline keyboard for Android that writes German and English at the same time.**
 
-[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/BloodBullet69/satz-keyboard?label=release)](https://github.com/BloodBullet69/satz/releases/latest) ![Android 9+](https://img.shields.io/badge/Android-9%2B-3ddc84) ![No network permission](https://img.shields.io/badge/network%20permission-none-black)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/BloodBullet69/satz?label=release)](https://github.com/BloodBullet69/satz/releases/latest) ![Android 9+](https://img.shields.io/badge/Android-9%2B-3ddc84) ![No network permission](https://img.shields.io/badge/network%20permission-none-black)
 
 Satz predicts, corrects and learns on the device. It has no network permission, sends nothing anywhere and keeps what it learns encrypted on the phone. Type English on a German QWERTZ layout without switching languages, or dictate into the current text field with offline speech recognition.
 
