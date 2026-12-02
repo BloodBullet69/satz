@@ -27,4 +27,4 @@ The build writes the APK beside the checkout and creates a local development sig
 
 For code changes, include a short description of the behavior and any tests run. Use the [emulator suite](../app/everyday/REPRODUCE.md) with public or synthetic inputs. Keep reports free of editor contents, personal vocabulary, clipboard contents and keystroke traces. Changes to model assets should include hashes, source and license notices, and a paired evaluation.
 
-A fresh authenticated clone of the first sync checkpoint `3742345` built successfully from the installed Android SDK and hash-checked ORT AAR in a new cache with a disposable signing key. APK signature verification passed and its manifest declared no uses-permissions. This check shared the installed SDK, so it is evidence of clone completeness and build setup.
+A fresh clone of an early snapshot built successfully from the installed Android SDK and hash-checked ORT AAR in a new cache with a disposable signing key. APK signature verification passed and its manifest declared no uses-permissions. This check shared the installed SDK, so it is evidence of clone completeness and build setup.

@@ -44,7 +44,7 @@ Warum das zu deinem Befund passt (T): Mit dem echten Berührpunkt ist ein Fehler
 ### B · Touch-Decoder mit Wahrscheinlichkeit pro Tipp (größter Hebel)
 
 - **Was:** Für das aktuelle Wort bleibt pro Tipp die Liste „Taste → −log P(Punkt | Taste)“ der nächsten 3 bis 5 Tasten im Speicher (nicht auf der Platte, verfällt beim Festschreiben, wie heute `TouchTap`). `FuzzyRepair` wird zur Strahlsuche über einen Lexikon-Trie: jede Taste kostet ihren Touch-Wert statt fester 50/113, Auslassen/Einfügen/Vertauschen bleiben eigene Kosten. Die Suche läuft inkrementell bei jedem Tipp. Dadurch funktionieren auch Wörter unter 5 Buchstaben und die frühe Erkennung in der Vorschlagsleiste.
-- **Aufwand:** groß. Neuer Kern in `FuzzyRepair`/`SpaceCorrection` (wird derzeit anderweitig bearbeitet), Weitergabe der Koordinaten aus `Board`. Das Aussehen der Tastatur ändert sich nicht, `Board` gibt nur Daten weiter. Etwa 2 bis 3 Arbeitsschritte inkl. Review. Speicher: Trie aus `lex.pack` etwa 10 bis 30 MB im RAM (T, zu messen).
+- **Aufwand:** groß. Neuer Kern in `FuzzyRepair`/`SpaceCorrection`, Weitergabe der Koordinaten aus `Board`. Das Aussehen der Tastatur ändert sich nicht, `Board` gibt nur Daten weiter. Etwa 2 bis 3 Arbeitsschritte inkl. Review. Speicher: Trie aus `lex.pack` etwa 10 bis 30 MB im RAM (T, zu messen).
 - **Erwarteter Gewinn (T):** deutlich mehr Treffer bei Mehrfachfehlern und bessere frühe Erkennung, weil grenznahe Tipps billig und weit entfernte teuer werden. Wie viel, zeigt erst A.
 - **Risiken:** Latenz bei jedem Tipp (Ziel p95 unter 10 ms auf Mittelklasse), Rangänderungen in der Vorschlagsleiste, mehr Kandidaten heißt mehr Gelegenheit für falsche Ersetzungen. Deshalb nur zusammen mit C automatisch ersetzen. Eine neue Art automatischer Ersetzung braucht deine Freigabe.
 
@@ -92,10 +92,10 @@ Schritt 2 zuerst nur für die Vorschlagsleiste ist der sichere Einstieg: Er mach
 
 ## 5. Abhängigkeiten und Risiken
 
-- `FuzzyRepair` und `SpaceCorrection` werden gerade anderweitig bearbeitet. Schritt 2 und 3 brauchen eine eigene Übergabe.
-- `Board` muss Koordinaten weiterreichen. Das ändert nichts Sichtbares, berührt aber eingefrorenen Code; das sollte vor dem Start mit dir abgesprochen sein.
+- Schritt 2 und 3 ändern den Kern von `FuzzyRepair` und `SpaceCorrection` und brauchen jeweils eine eigene Übergabe.
+- `Board` muss Koordinaten weiterreichen. Das ändert nichts Sichtbares, berührt aber eingefrorenen Code; das braucht vor dem Start eine eigene Entscheidung.
 - Datenschutz: Koordinaten nur im Speicher und nur für das gerade getippte Wort; nichts davon in Logs oder Diagnose. Geschützte Felder bleiben ohne Lernen.
-- Größtes fachliches Risiko: synthetische Tipps sind kein echtes Tippen. Deshalb Gboard-Vergleich auf denselben Koordinaten und, wenn du willst, die Übungs-Aufnahme.
+- Größtes fachliches Risiko: synthetische Tipps sind kein echtes Tippen. Deshalb Gboard-Vergleich auf denselben Koordinaten und optional die Übungs-Aufnahme.
 
 ## Quellen
 
