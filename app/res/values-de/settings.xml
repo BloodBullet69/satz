@@ -374,6 +374,13 @@
     <string name="practice_done_count">Du hast heute %1$d Sätze geschrieben.</string>
     <string name="practice_finish">Fertig</string>
     <string name="practice_more">Weiter üben</string>
+    <string name="practice_step_aim">Satz %1$d von %2$d · Fokus: %3$s</string>
+    <string name="practice_focus">Heute im Fokus</string>
+    <string name="practice_focus_none">Vorerst gemischte Sätze. Sobald Satz deine häufigen Vertipper oder unsicheren Tasten kennt, zielt die Übung darauf.</string>
+    <string name="practice_focus_swap">%1$s statt %2$s</string>
+    <string name="practice_focus_missing">%1$s vergessen</string>
+    <string name="practice_focus_extra">%1$s zu viel</string>
+    <string name="practice_focus_key">Taste %1$s</string>
     <string name="profile_title">Meine Angaben</string>
     <string name="profile_detail">Mit Satz als Autofill-Dienst füllt ein Tipp sie in alle Felder eines Formulars: Name, Adresse, E-Mail und Telefon. Nur was du hier eingibst; nichts stammt aus dem Tippen oder aus Formularen. Nur verschlüsselt auf diesem Gerät.</string>
     <string name="profile_off">Ruht, solange „Persönliche Angaben lernen“ aus ist.</string>

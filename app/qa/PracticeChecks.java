@@ -32,19 +32,27 @@ public class PracticeChecks extends Instrumentation {
             runOnMainSync(()->vault[0]=Vault.get(getTargetContext()));
             for(int i=0;i<80;i++){boolean[] ready={false};runOnMainSync(()->ready[0]=vault[0].ready);if(ready[0])break;SystemClock.sleep(50);}
             pref.edit().putBoolean("learn",true).putBoolean("private",false).putBoolean("touchPersonal",true).putLong("practiceDay",-1).commit();
+            // Practice picks the day's focus from slips and touch data when it opens (#121), so both are set aside first:
+            // without them the day's sentences are PracticeSet.today(day).
+            Throwable[] setup={null};
+            runOnMainSync(()->{try{
+                Vault v=vault[0];require(v.ready,"vault");backup[0]=v.list("practice").toString();
+                java.lang.reflect.Field state=Vault.class.getDeclaredField("data");state.setAccessible(true);
+                JSONObject data=(JSONObject)state.get(v);
+                for(int i=0;i<touchGroups.length;i++)touchBackup[i]=data.optJSONObject(touchGroups[i]);
+                touched[0]=true;v.clear("practice");v.clear("touch");
+            }catch(Throwable failure){setup[0]=failure;}});
+            if(setup[0]!=null)throw setup[0];
             PracticeActivity activity=(PracticeActivity)startActivitySync(new Intent(getTargetContext(),PracticeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
             Throwable[] error={null};
             runOnMainSync(()->{try{
-                Vault v=vault[0];require(v.ready,"vault");backup[0]=v.list("practice").toString();v.clear("practice");
+                Vault v=vault[0];
+                require(v.practiceFocus(Vault.day()).isEmpty(),"focus without data");
                 List<String> pack=PracticeSet.today(Vault.day());require(pack.size()==10&&new HashSet<>(pack).size()==10,"ten unique prompts");
                 require(pack.equals(PracticeSet.today(Vault.day()))&&!pack.equals(PracticeSet.today(Vault.day()+1)),"repeatable daily rotation");
                 String target=pack.get(0);java.util.regex.Matcher m=java.util.regex.Pattern.compile("[\\p{L}]{4,}").matcher(target);
                 require(m.find(),"word in prompt");String good=m.group(),bad=good.substring(0,2)+good.charAt(1)+good.substring(2);
                 View root=activity.getWindow().getDecorView();EditText input=(EditText)find(root,true);require(input!=null,"prompt entry");
-                java.lang.reflect.Field state=Vault.class.getDeclaredField("data");state.setAccessible(true);
-                JSONObject data=(JSONObject)state.get(v);
-                for(int i=0;i<touchGroups.length;i++)touchBackup[i]=data.optJSONObject(touchGroups[i]);
-                touched[0]=true;v.clear("touch");
                 String first=target.substring(0,1).toLowerCase(Locale.ROOT);
                 input.requestFocus();PracticeActivity.recordTap(new TouchTap("DE/46/1/10",first,"",Insights.KeyStats.bin(.3,0),-1),.3,1);
                 PracticeActivity.recordTap(new TouchTap("DE/46/1/10",first,"",Insights.KeyStats.bin(.4,0),-1),.4,1);
@@ -71,6 +79,17 @@ public class PracticeChecks extends Instrumentation {
                 String other=bad.substring(0,bad.length()-1);v.practiceError(bad,other,Vault.day()+3);
                 require(v.practiced(bad)==null,"conflicting evidence");
                 v.clear("practice");require(v.practiced(bad)==null&&v.practicePatterns().isEmpty(),"forget learned corrections");
+                // A slip fixed on two earlier days becomes the day's focus; today's fixes do not count yet (#121).
+                v.practiceError("schreibne","schreiben",Vault.day()-2);v.practiceError("gehne","gehen",Vault.day());
+                require(v.practiceFocus(Vault.day()).isEmpty(),"focus from one day or today's slip");
+                v.practiceError("schreibne","schreiben",Vault.day()-1);
+                PracticeSet.Focus focus=v.practiceFocus(Vault.day());
+                require(focus.targets.size()==1&&"ne>en".equals(focus.targets.get(0).pattern),"slip focus");
+                List<String> aimed=PracticeSet.today(Vault.day(),focus);int hits=0;
+                for(String sentence:aimed)if(sentence.toLowerCase(Locale.ROOT).contains("en"))hits++;
+                require(aimed.size()==10&&new HashSet<>(aimed).size()==10&&hits>=PracticeSet.FOCUSED,"sentences aimed at the slip");
+                require(aimed.equals(PracticeSet.today(Vault.day(),focus))&&PracticeSet.aims(Vault.day(),focus).size()>=PracticeSet.FOCUSED,"focused day repeatable");
+                v.clear("practice");require(v.practiceFocus(Vault.day()).isEmpty(),"focus forgotten with the corrections");
                 for(int i=1;i<10;i++){
                     ((EditText)find(root,true)).setText(pack.get(i));find(root,false).performClick();
                 }
@@ -90,7 +109,7 @@ public class PracticeChecks extends Instrumentation {
             if(error[0]!=null)throw error[0];
             out.putString("result",new JSONObject().put("daily_prompt_and_progress",true).put("confirmed_only",true).put("distinct_days",true)
                 .put("optional_bonus_progress",true).put("same_day_distinct_prompts",true).put("transfer_across_words",true).put("ambiguity_and_forgetting",true)
-                .put("touch_confirmation_gating_and_reset",true).toString());
+                .put("touch_confirmation_gating_and_reset",true).put("focus_from_own_slips",true).toString());
         }catch(Throwable failure){out.putString("error",android.util.Log.getStackTraceString(failure));}
         finally{
             runOnMainSync(()->{if(backup[0]!=null){vault[0].clear("practice");try{

@@ -374,6 +374,13 @@
     <string name="practice_done_count">You wrote %1$d sentences today.</string>
     <string name="practice_finish">Done</string>
     <string name="practice_more">Keep practicing</string>
+    <string name="practice_step_aim">Sentence %1$d of %2$d · focus: %3$s</string>
+    <string name="practice_focus">Today’s focus</string>
+    <string name="practice_focus_none">Mixed sentences for now. Once Satz knows your frequent slips or least accurate keys, practice aims at them.</string>
+    <string name="practice_focus_swap">%1$s instead of %2$s</string>
+    <string name="practice_focus_missing">missing %1$s</string>
+    <string name="practice_focus_extra">extra %1$s</string>
+    <string name="practice_focus_key">key %1$s</string>
     <string name="profile_title">My details</string>
     <string name="profile_detail">With Satz as autofill service, one tap fills these into every field of a form: name, address, e-mail and phone. Only what you type here; nothing comes from your typing or from forms. Stored encrypted on this device only.</string>
     <string name="profile_off">Not used while learning personal details is off.</string>

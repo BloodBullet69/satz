@@ -1,0 +1,108 @@
+{
+ "what": "Daily practice: random sentences (before) vs focus on own weak spots (after), synthetic writers, 14 days x 10 sentences",
+ "evidence": "R (desktop simulation, synthetic writers; not measured on a phone)",
+ "commit": "4825f96",
+ "seeds": [
+  1000,
+  1199
+ ],
+ "writers_with_weak_spots": 160,
+ "control_writers_without": 40,
+ "model": "slips 1-2 per writer at 8-20 % per chance, weak keys 1-2 with 0.22-0.34 key widths offset and wider scatter; 400 everyday taps and a 25 % chance per slip and day of an everyday fix in both arms",
+ "writer": {
+  "random": {
+   "n": 160,
+   "weak_spot_meetings_mean": 638.7,
+   "slip_meetings_mean": 333.5,
+   "weak_key_taps_mean": 305.2,
+   "slips_fixed_in_practice_mean": 42.3,
+   "letters_covered_min": 30,
+   "letters_covered_mean": 30,
+   "distinct_sentences_mean": 121,
+   "focus_days_mean": 0,
+   "targets": 0,
+   "false_targets": 0,
+   "choice_ms_per_day_p95": 0.006,
+   "key_bias_active": {
+    "reached": 160,
+    "of": 160,
+    "median_day": 1.0,
+    "mean_day_reached": 1.31
+   },
+   "slip_pattern_active": {
+    "reached": 153,
+    "of": 160,
+    "median_day": 2.0,
+    "mean_day_reached": 3.67
+   }
+  },
+  "focus": {
+   "n": 160,
+   "weak_spot_meetings_mean": 706.0,
+   "slip_meetings_mean": 370.0,
+   "weak_key_taps_mean": 336.0,
+   "slips_fixed_in_practice_mean": 47.6,
+   "letters_covered_min": 28,
+   "letters_covered_mean": 29.77,
+   "distinct_sentences_mean": 110.4,
+   "focus_days_mean": 12.55,
+   "targets": 5067,
+   "false_targets": 12,
+   "choice_ms_per_day_p95": 0.464,
+   "key_bias_active": {
+    "reached": 160,
+    "of": 160,
+    "median_day": 1.0,
+    "mean_day_reached": 1.38
+   },
+   "slip_pattern_active": {
+    "reached": 156,
+    "of": 160,
+    "median_day": 2.0,
+    "mean_day_reached": 3.38
+   },
+   "paired": {
+    "meetings_ratio_median": 1.123,
+    "slip_meetings_ratio_median": 1.128,
+    "slip_meetings_ratio_max": 5.857,
+    "key_taps_ratio_median": 1.11,
+    "more_meetings": 154,
+    "fewer_meetings": 6,
+    "key_bias_earlier": 9,
+    "key_bias_later": 18,
+    "pattern_earlier": 37,
+    "pattern_later": 21
+   }
+  }
+ },
+ "control": {
+  "random": {
+   "n": 40,
+   "weak_spot_meetings_mean": 0,
+   "slip_meetings_mean": 0,
+   "weak_key_taps_mean": 0,
+   "slips_fixed_in_practice_mean": 0,
+   "letters_covered_min": 30,
+   "letters_covered_mean": 30,
+   "distinct_sentences_mean": 121,
+   "focus_days_mean": 0,
+   "targets": 0,
+   "false_targets": 0,
+   "choice_ms_per_day_p95": 0.007
+  },
+  "focus": {
+   "n": 40,
+   "weak_spot_meetings_mean": 0,
+   "slip_meetings_mean": 0,
+   "weak_key_taps_mean": 0,
+   "slips_fixed_in_practice_mean": 0,
+   "letters_covered_min": 29,
+   "letters_covered_mean": 29.98,
+   "distinct_sentences_mean": 120.3,
+   "focus_days_mean": 0.65,
+   "targets": 26,
+   "false_targets": 26,
+   "choice_ms_per_day_p95": 0.073
+  }
+ }
+}

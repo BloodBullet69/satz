@@ -16,10 +16,17 @@ import static ink.satz.Style.*;
 public final class PracticeActivity extends Activity {
     private static final Pattern WORD=Pattern.compile("[\\p{L}]+");
     /** Sentences of the daily goal: one segment of the rail each. */
-    private static final int DAILY=10;
+    private static final int DAILY=PracticeSet.DAILY;
     private static final class Draft {
         long day;int index;String text="";final Map<String,String> errors=new LinkedHashMap<>();
+        /** The day's weak spots, fixed when the day starts; null until the Vault has loaded. */
+        PracticeSet.Focus focus;
     }
+    /**
+     * The day's focus for as long as the process lives, so closing and reopening practice keeps the day's sentences.
+     * Touch histograms grow with every tap; after the process ends the focus is read anew and its keys may differ.
+     */
+    private static PracticeSet.Focus dayFocus;private static long dayFocusDay=-1;
     private Draft draft;private int practiceLimit;private String prompt;private SharedPreferences prefs;
     private Kit ui;private LinearLayout body;private Kit.Sheet sheet;private Charts.StepRail rail;private EditText input;private TextView message,counter,check;private Vault vault;
     /** Whether the typed line matches the sentence, so the check button is the next step. */
@@ -30,6 +37,13 @@ public final class PracticeActivity extends Activity {
     private long touchGeneration;
     private final SharedPreferences.OnSharedPreferenceChangeListener touchSettings=(p,key)->{
         if("learn".equals(key)||"private".equals(key)||"touchPersonal".equals(key))touches.clear();
+    };
+    /** Picks the day's focus once the Vault has loaded, and shows it at once unless the writer is in the middle of a sentence. */
+    private final Runnable vaultLoaded=()->{
+        if(draft==null||draft.focus!=null||!vault.ready)return;
+        draft.focus=focusFor(draft.day);
+        // A sentence begun without the focus stays; later sentences come from the focused list (they may repeat one sentence).
+        if(input!=null&&input.length()==0){draw();focus();}
     };
     private static final class TouchSample {
         final String profile,letter;final double shift;final int bin;
@@ -57,7 +71,7 @@ public final class PracticeActivity extends Activity {
     }
     @Override public void onCreate(Bundle state){
         super.onCreate(state);prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);
-        prefs.registerOnSharedPreferenceChangeListener(touchSettings);
+        prefs.registerOnSharedPreferenceChangeListener(touchSettings);vault.listeners.add(vaultLoaded);
         draft=(Draft)getLastNonConfigurationInstance();if(draft==null)draft=new Draft();
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         startDay();
@@ -67,10 +81,22 @@ public final class PracticeActivity extends Activity {
     }
     @Override public void onResume(){super.onResume();activePractice=new java.lang.ref.WeakReference<>(this);if(draft!=null&&draft.day!=Vault.day())startDay();}
     @Override public void onPause(){if(activePractice.get()==this)activePractice.clear();touches.clear();super.onPause();}
-    @Override public void onDestroy(){prefs.unregisterOnSharedPreferenceChangeListener(touchSettings);super.onDestroy();}
+    @Override public void onDestroy(){prefs.unregisterOnSharedPreferenceChangeListener(touchSettings);vault.listeners.remove(vaultLoaded);super.onDestroy();}
+    /** Weak spots only while personal learning is on: practice then aims at what Satz learned, otherwise it stays mixed. */
+    private PracticeSet.Focus focusFor(long day){
+        if(!capture())return PracticeSet.Focus.NONE;
+        if(dayFocusDay!=day){dayFocus=vault.practiceFocus(day);dayFocusDay=day;}
+        return dayFocus;
+    }
+    private PracticeSet.Focus focus(boolean known){return draft.focus!=null?draft.focus:known?null:PracticeSet.Focus.NONE;}
     private void startDay(){
         long day=Vault.day();int index=prefs.getLong("practiceDay",-1)==day?prefs.getInt("practiceIndex",0):0;
-        if(draft.day!=day||draft.index!=index){draft=new Draft();draft.day=day;draft.index=index;}
+        if(draft.day!=day||draft.index!=index){
+            PracticeSet.Focus kept=draft.day==day?draft.focus:null;
+            draft=new Draft();draft.day=day;draft.index=index;draft.focus=kept;
+        }
+        // The focus stays as it was when the day's practice began, so the day's sentences do not change under the writer.
+        if(draft.focus==null&&vault.ready)draft.focus=focusFor(day);
         practiceLimit=prefs.getLong("practiceDay",-1)==day?Math.max(10,prefs.getInt("practiceLimit",10)):10;draw();
     }
     private void draw(){
@@ -92,6 +118,7 @@ public final class PracticeActivity extends Activity {
             return;
         }
         counter=ui.add(body,ui.text("",Type.LABEL,ui.t.textSecondary),INLINE_GAP);
+        focusLine();
         sheet=ui.sheet(body,getString(R.string.practice_hint));input=sheet.line;
         input.setSaveEnabled(false);input.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
         input.setSingleLine(true);input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
@@ -119,9 +146,34 @@ public final class PracticeActivity extends Activity {
     }
     /** Puts the current sentence on the sheet: counter, rail, the sentence itself and the proof of what is typed already. */
     private void show(boolean advanced){
-        prompt=PracticeSet.prompt(draft.day,draft.index);
-        counter.setText(draft.index<DAILY?getString(R.string.practice_step,draft.index+1,DAILY):getString(R.string.practice_extra,draft.index-DAILY+1));
+        PracticeSet.Focus focus=focus(false);
+        prompt=PracticeSet.prompt(draft.day,draft.index,focus);
+        PracticeSet.Target aim=draft.index<DAILY?PracticeSet.aims(draft.day,focus).get(prompt):null;
+        counter.setText(draft.index>=DAILY?getString(R.string.practice_extra,draft.index-DAILY+1):
+            aim==null?getString(R.string.practice_step,draft.index+1,DAILY):getString(R.string.practice_step_aim,draft.index+1,DAILY,name(aim)));
         rail.set(draft.index,advanced);sheet.model(prompt);proof(input.getText());
+    }
+    /**
+     * What today's practice aims at, from the writer's own data, or an honest note that the sentences are mixed.
+     * Nothing while the Vault loads, and nothing extra with learning off (the footer says so).
+     */
+    private void focusLine(){
+        PracticeSet.Focus focus=focus(true);
+        if(focus==null||focus.isEmpty()&&!capture())return;
+        if(focus.isEmpty()){ui.add(body,ui.text(getString(R.string.practice_focus_none),Type.LABEL,ui.t.textSecondary),STACK_TIGHT);return;}
+        ViewGroup line=ui.add(body,ui.legend(INLINE_GAP),INLINE_GAP);
+        line.addView(ui.text(getString(R.string.practice_focus),Type.LABEL,ui.t.textSecondary));
+        List<String> names=new ArrayList<>();
+        for(PracticeSet.Target target:focus.targets){String name=name(target);names.add(name);line.addView(ui.pill(name));}
+        line.setFocusable(true);line.setContentDescription(getString(R.string.practice_focus)+": "+String.join(", ",names));
+        for(int i=0;i<line.getChildCount();i++)line.getChildAt(i).setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+    /** A weak spot in words: "e for r" (e typed for r), "missing h", "extra m", "key ü". */
+    private String name(PracticeSet.Target target){
+        if(target.kind==PracticeSet.Target.Kind.KEY)return getString(R.string.practice_focus_key,target.pattern);
+        int arrow=target.pattern.indexOf('>');String typed=target.pattern.substring(0,arrow),meant=target.pattern.substring(arrow+1);
+        return typed.isEmpty()?getString(R.string.practice_focus_missing,meant):meant.isEmpty()?getString(R.string.practice_focus_extra,typed):
+            getString(R.string.practice_focus_swap,typed,meant);
     }
     /** Lights what is typed correctly so far, marks the first word that differs and says how to go on. */
     private void proof(Editable s){

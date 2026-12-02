@@ -2,8 +2,21 @@ package ink.satz;
 
 import java.util.*;
 
-/** Original short messages. Rotate ten sentence frames each day, then draw one variant per frame. */
+/**
+ * Original short messages. Each day ten sentence frames, one variant per frame. With a focus, most of the ten are drawn
+ * among the sentences that contain the writer's own weak spots (focus()); the rest stay random, so every key keeps coming up.
+ */
 final class PracticeSet {
+    /** Sentences of the daily goal, and how many of them aim at the focus when there is one. */
+    static final int DAILY=10,FOCUSED=7;
+    /** A slip counts as a weak spot from this many days with it, before today. */
+    static final int MISTAKE_DAYS=2;
+    /** Keys need this many recorded taps to be compared (as Style.MIN_SAMPLES_PER_KEY), and this many such keys must exist. */
+    static final int KEY_TAPS=30,KEYS_COMPARED=8;
+    /** A key is a weak spot when its taps scatter this much more than on the median key. */
+    static final double KEY_SPREAD=1.25;
+    /** At most this many weak spots a day: two slips, two keys, three in all. */
+    static final int MAX_MISTAKES=2,MAX_KEYS=2,MAX_TARGETS=3;
     private static final String[][] FRAMES={
         {"Ich bringe %s zum Treffen mit.","meinen Kalender","den Entwurf","die Kopfhörer","meine Notizen","das Ladekabel","die Unterlagen","das Werkzeug","eine Wasserflasche","die Schlüssel","ein Notizbuch"},
         {"Wir treffen uns %s.","am Bahnhof","an der Brücke","im Garten","vor dem Eingang","hinter der Bibliothek","in der Werkstatt","auf dem Marktplatz","neben dem Aufzug","am Fahrradständer","im Lesesaal"},
@@ -28,16 +41,122 @@ final class PracticeSet {
         {"Please send %s when you have a minute.","the meeting link","your feedback","the summary","the final report","a reminder","your availability","the checklist","the reference","the confirmation","the new file"},
         {"I need %s before the meeting starts.","another minute","a quiet room","your signature","the agenda","the latest figures","the password reset link","some coffee","the invitation","a charging cable","the slides"},
         {"The team found %s during the review.","a small mistake","a missing section","another solution","an easier route","a better example","the right setting","a broken link","the original draft","an empty field","a useful shortcut"},
-        {"Wir klären %s beim nächsten Check-in.","das Feedback","deinen Vorschlag","die Deadline","den Bug","den offenen Punkt","die Freigabe","den Termin","die Details","den nächsten Schritt","die Änderung"}
+        {"Wir klären %s beim nächsten Check-in.","das Feedback","deinen Vorschlag","die Deadline","den Bug","den offenen Punkt","die Freigabe","den Termin","die Details","den nächsten Schritt","die Änderung"},
+        // Frames for letters the ones above rarely use (j, q, x, ö, ß) or use little (y, z, ä, ü), so a focus on them finds sentences.
+        {"Hast du %s schon gesehen?","meine Jacke","den großen Saal","das neue Quiz","die Taxiquittung","den Bäcker","die Zeitschrift","das Projekt","die Größentabelle","den Fußweg","das Jahresprogramm"},
+        {"Ich hole %s heute Nachmittag ab.","die Jogginghose","die Brötchen","das Zeugnis","die Gläser","den Koffer","das Geschenk","die Quittung","die Süßigkeiten","den Schlüsselbund","das Jubiläumsfoto"},
+        {"Wir sehen uns %s wieder.","draußen am Zaun","im Juli","beim Fußball","an der Straße","zum Frühstück","in zwei Wochen","nächstes Jahr","im Januar","bei der Ausstellung","am großen Platz"},
+        {"Für den Ausflug brauchen wir %s.","mehr Zeit","eine warme Jacke","größere Taschen","frisches Obst","süße Brötchen","zwei Stühle","etwas Käse","ein Taxi","die Jugendherberge","wasserfeste Schuhe"},
+        {"Did you enjoy %s yesterday?","the jazz concert","the quiz night","the boxing match","your journey","the pizza","the zoo","the yoga class","the quiet evening","the jungle tour","the exhibition"},
+        {"Just let me know %s.","which day works","if you need a box","how the quiz went","when you are ready","your exact address","the next topic","if the size fits","when the taxi arrives","what you think","before Friday"}
     };
-    static List<String> today(long day){
-        Random random=new Random(day*1000003L+413);
-        List<String> pool=new ArrayList<>();
-        for(String[] frame:FRAMES)pool.add(frame[0].replace("%s",frame[1+random.nextInt(frame.length-1)]));
-        Collections.shuffle(pool,random);return new ArrayList<>(pool.subList(0,10));
+    /** One weak spot: a slip with its signature (Kind.MISTAKE) or a key (Kind.KEY), and the text a sentence needs to practise it. */
+    static final class Target {
+        enum Kind { MISTAKE, KEY }
+        final Kind kind;final String pattern,text;
+        Target(Kind kind,String pattern,String text){this.kind=kind;this.pattern=pattern;this.text=text;}
     }
-    static String prompt(long day,int index){
-        List<String> daily=today(day);
+    /** What one day's practice aims at, strongest first. Empty: random sentences as before. */
+    static final class Focus {
+        static final Focus NONE=new Focus(Collections.emptyList());
+        final List<Target> targets;
+        Focus(List<Target> targets){this.targets=Collections.unmodifiableList(new ArrayList<>(targets));}
+        boolean isEmpty(){return targets.isEmpty();}
+    }
+    /**
+     * The text a sentence needs to practise a slip signature: the letter or the pair that was meant (r for e>r, ei for
+     * ie>ei, x for a missing x) or the letter typed once too often. Empty for anything else.
+     */
+    static String practiseText(String signature){
+        int arrow=signature.indexOf('>');if(arrow<0)return "";
+        String typed=signature.substring(0,arrow),meant=signature.substring(arrow+1),text=meant.isEmpty()?typed:meant;
+        for(int i=0;i<text.length();i++)if(!Character.isLetter(text.charAt(i)))return "";
+        return text;
+    }
+    /**
+     * Weak spots from data Satz already keeps. mistakeDays: slip signature → days it was fixed before today (Vault
+     * "practice"). keys: letter → {taps, mean x, mean y, variance x, variance y} of one keyboard profile, in key widths and
+     * heights (Insights.KeyStats). A slip counts from MISTAKE_DAYS days on, more days first. A key counts when its taps
+     * lie further from its centre (offset and scatter together) than KEY_SPREAD times the median key's, worst first.
+     * Weak spots no sentence frame can practise are left out.
+     */
+    static Focus focus(Map<String,Integer> mistakeDays,Map<String,double[]> keys){
+        List<Target> targets=new ArrayList<>();Set<String> texts=new HashSet<>();
+        List<Map.Entry<String,Integer>> slips=new ArrayList<>(mistakeDays.entrySet());
+        slips.sort((a,b)->a.getValue().equals(b.getValue())?a.getKey().compareTo(b.getKey()):b.getValue()-a.getValue());
+        int mistakes=0;
+        for(Map.Entry<String,Integer> slip:slips){
+            String text=practiseText(slip.getKey());
+            if(mistakes>=MAX_MISTAKES||slip.getValue()<MISTAKE_DAYS||text.isEmpty()||frames(text)<2||!texts.add(text))continue;
+            targets.add(new Target(Target.Kind.MISTAKE,slip.getKey(),text));mistakes++;
+        }
+        Map<String,Double> spread=new TreeMap<>();
+        for(Map.Entry<String,double[]> key:keys.entrySet()){
+            double[] k=key.getValue();
+            if(key.getKey().length()!=1||!Character.isLetter(key.getKey().charAt(0))||k.length<5||k[0]<KEY_TAPS)continue;
+            spread.put(key.getKey(),Math.sqrt(k[1]*k[1]+k[3]+k[2]*k[2]+k[4]));
+        }
+        if(spread.size()>=KEYS_COMPARED){
+            List<Double> sorted=new ArrayList<>(spread.values());Collections.sort(sorted);
+            int mid=sorted.size()/2;double median=sorted.size()%2==1?sorted.get(mid):(sorted.get(mid-1)+sorted.get(mid))/2;
+            List<Map.Entry<String,Double>> worst=new ArrayList<>(spread.entrySet());
+            worst.sort((a,b)->Double.compare(b.getValue(),a.getValue()));
+            int weakKeys=0;
+            for(Map.Entry<String,Double> key:worst){
+                if(weakKeys>=MAX_KEYS||targets.size()>=MAX_TARGETS||key.getValue()<KEY_SPREAD*median)break;
+                String letter=key.getKey().toLowerCase(Locale.ROOT);
+                if(frames(letter)<2||!texts.add(letter))continue;
+                targets.add(new Target(Target.Kind.KEY,letter,letter));weakKeys++;
+            }
+        }
+        while(targets.size()>MAX_TARGETS)targets.remove(targets.size()-1);
+        return targets.isEmpty()?Focus.NONE:new Focus(targets);
+    }
+    private static String sentence(int frame,int variant){return FRAMES[frame][0].replace("%s",FRAMES[frame][variant]);}
+    private static int occurrences(String sentence,String text){
+        String lower=sentence.toLowerCase(Locale.ROOT);int n=0;
+        for(int at=lower.indexOf(text);at>=0;at=lower.indexOf(text,at+1))n++;
+        return n;
+    }
+    /** Sentence frames with at least one variant that contains text. */
+    private static int frames(String text){
+        int n=0;
+        for(int f=0;f<FRAMES.length;f++)for(int v=1;v<FRAMES[f].length;v++)if(occurrences(sentence(f,v),text)>0){n++;break;}
+        return n;
+    }
+    /** Which weak spot each sentence of today(day,focus) practises, by sentence; sentences drawn at random are missing. */
+    static Map<String,Target> aims(long day,Focus focus){return draw(day,focus).aims;}
+    private static final class Day {final List<String> sentences=new ArrayList<>();final Map<String,Target> aims=new HashMap<>();}
+    static List<String> today(long day){return today(day,Focus.NONE);}
+    /**
+     * The day's ten sentences, each from another frame. With a focus, FOCUSED of them go to its weak spots in turn, each
+     * drawn among the unused frames' sentences that contain the weak spot (weighted by how often), the rest at random.
+     */
+    static List<String> today(long day,Focus focus){return new ArrayList<>(draw(day,focus).sentences);}
+    private static Day draw(long day,Focus focus){
+        Random random=new Random(day*1000003L+413);
+        Day today=new Day();boolean[] used=new boolean[FRAMES.length];
+        for(int slot=0;slot<FOCUSED&&!focus.isEmpty();slot++){
+            Target target=focus.targets.get(slot%focus.targets.size());
+            List<int[]> hits=new ArrayList<>();
+            for(int f=0;f<FRAMES.length;f++)if(!used[f])for(int v=1;v<FRAMES[f].length;v++){
+                int n=occurrences(sentence(f,v),target.text);
+                for(int i=0;i<n;i++)hits.add(new int[]{f,v});
+            }
+            if(hits.isEmpty())continue;
+            int[] hit=hits.get(random.nextInt(hits.size()));used[hit[0]]=true;
+            String chosen=sentence(hit[0],hit[1]);today.sentences.add(chosen);today.aims.put(chosen,target);
+        }
+        List<String> rest=new ArrayList<>();
+        for(int f=0;f<FRAMES.length;f++){String chosen=sentence(f,1+random.nextInt(FRAMES[f].length-1));if(!used[f])rest.add(chosen);}
+        Collections.shuffle(rest,random);
+        today.sentences.addAll(rest.subList(0,DAILY-today.sentences.size()));
+        Collections.shuffle(today.sentences,random);return today;
+    }
+    static String prompt(long day,int index){return prompt(day,index,Focus.NONE);}
+    /** Sentence index of the day: the ten of today(day,focus), then extra sentences at random. */
+    static String prompt(long day,int index,Focus focus){
+        List<String> daily=today(day,focus);
         if(index<daily.size())return daily.get(index);
         List<String> extra=new ArrayList<>();
         for(String[] frame:FRAMES)for(int i=1;i<frame.length;i++){
