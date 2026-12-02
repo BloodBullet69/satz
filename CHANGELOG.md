@@ -2,6 +2,10 @@
 
 What changed in each version of Satz, newest first. Detailed notes with evidence levels and known limitations are in [docs/releases](docs/releases). Signed APKs are on the [releases page](https://github.com/BloodBullet69/satz/releases). Numbers like PR #63 or Issue #58 in these notes refer to the development history, which is not public.
 
+## Version 0.7.14
+
+Keys now vibrate the moment your finger lands instead of when it lifts; lifting no longer gives a second pulse. Satz now drives the vibration motor itself (new permission VIBRATE, granted at install), so keys also vibrate when Android's touch vibration is turned off; the three vibration styles are the system's tick, click and heavy click. With suggestions showing, the dictation key and the tools button keep about the size they have when the tools show, and long words in the strip are drawn smaller instead of being cut off with "…" (only very long words at a large font size may still be cut). Correction, prediction, learning and what is stored are unchanged. Compiled and rendered on the desktop; vibration is not checked yet on the emulator or a phone. [Release note](docs/releases/0.7.14.md)
+
 ## Version 0.7.13
 
 The app is now simply called "Satz": the start page title and the name under the app icon. Android's keyboard list, setup and About keep the official name "Satz Keyboard". Satz is now licensed under GPL-3.0. Correction, prediction, learning, dictation and stored data are unchanged. Compiled and rendered on the desktop; nothing yet on the emulator or a phone. [Release note](docs/releases/0.7.13.md)

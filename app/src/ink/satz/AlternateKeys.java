@@ -65,7 +65,7 @@ final class AlternateKeys {
         key.setOnTouchListener((v,e)->{
             switch(e.getActionMasked()){
                 case MotionEvent.ACTION_DOWN:
-                    cancel();anchor=v;choices=options.split("(?!^)");down=true;startX=e.getRawX();startY=e.getRawY();localX=e.getX();localY=e.getY();v.setPressed(true);
+                    cancel();anchor=v;choices=options.split("(?!^)");down=true;startX=e.getRawX();startY=e.getRawY();localX=e.getX();localY=e.getY();v.setPressed(true);board.pressed(v,e);
                     if(!options.isEmpty())v.postDelayed(show,board.s.prefs.getInt("holdMs",ViewConfiguration.getLongPressTimeout()));return true;
                 case MotionEvent.ACTION_MOVE:
                     if(!down)return true;
