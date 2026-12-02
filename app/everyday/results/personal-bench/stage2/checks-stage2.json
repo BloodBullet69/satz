@@ -1,0 +1,26 @@
+{
+ "checks": {
+  "test_words_outside_lexicon": true,
+  "own_word_in_strip": true,
+  "counted_word_rises": true,
+  "known_typo_not_shown": true,
+  "general_strip_without_memory": true,
+  "view_change_recomputes": true,
+  "recent_word_in_strip": true,
+  "recent_word_three_letters": true,
+  "view_change_same_as_full": true,
+  "own_and_editor_word_once": true,
+  "knows_no_starts_without_memory": true,
+  "pair_before_first_letter": true,
+  "pair_general_strip_unchanged": true,
+  "pair_only_after_its_cue": true,
+  "own_word_after_its_cue": true,
+  "sentence_start_known": true,
+  "start_only_learned": true,
+  "start_switch_off_no_filter": true,
+  "pair_forgotten_with_word": true,
+  "no_starts_after_clear": true
+ },
+ "passed": true,
+ "commit": "39376a49dbc0ae8367b5ddeb2e297353703a1176"
+}

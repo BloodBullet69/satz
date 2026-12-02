@@ -811,6 +811,7 @@ public final class Settings extends Activity {
         LinearLayout typing=ui.settingsGroup(body);
         toggle(typing,getString(R.string.pred_autocorrect),getString(R.string.pred_autocorrect_detail),"autocorrect",true);
         toggle(typing,getString(R.string.pred_editor),getString(R.string.pred_editor_detail),"editorContext",true);
+        toggle(typing,getString(R.string.pred_sentence_starts),getString(R.string.pred_sentence_starts_detail),"sentenceStarts",true);
         if(Build.VERSION.SDK_INT>=30)toggle(typing,getString(R.string.pred_autofill),getString(R.string.pred_autofill_detail),"inlineAutofill",true);
         ui.bareRow(typing,R.drawable.ic_lucide_square_activity,getString(R.string.diag_header),null,()->go("Diagnostics"));
         ui.sectionLabel(body,getString(R.string.pred_words_shortcuts));
@@ -1275,6 +1276,14 @@ public final class Settings extends Activity {
             ui.sectionLabel(body,getString(labels[part]));LinearLayout group=ui.settingsGroup(body);
             for(int i:parts[part]){String file=NOTICE_FILES[i];ui.row(group,0,true,titles[i],details[i],ui.chevron(),()->go(NOTICE+file));}
         }
+        // A voluntary donation, deliberately last and as plain as a licence row: it only hands the address to the browser,
+        // the app itself stays without Internet permission.
+        ui.row(ui.settingsGroup(body),0,true,getString(R.string.about_support),getString(R.string.about_support_detail),ui.icon(R.drawable.ic_lucide_arrow_up_right,ICON_SMALL,t.textTertiary),this::openSupport);
+    }
+    static final String SUPPORT_URL="https://ko-fi.com/satzkeyboard";
+    private void openSupport(){
+        try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(SUPPORT_URL)).addCategory(Intent.CATEGORY_BROWSABLE));}
+        catch(ActivityNotFoundException e){Toast.makeText(this,getString(R.string.about_support_no_browser,SUPPORT_URL),Toast.LENGTH_LONG).show();}
     }
     /**
      * One licence or credit text as a page to read (6.27). The files are plain text, some broken at 80 columns, one with

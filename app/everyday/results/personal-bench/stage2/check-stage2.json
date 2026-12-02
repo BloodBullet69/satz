@@ -1,0 +1,1597 @@
+{
+ "commit": "d7b7f4e0750b5b479984e7c75a931e68fcecf351",
+ "context_sha256": "b99a7a425560b6a004999a10a28de82cefca027b540377c494e419ea7b7ee68b",
+ "corpus_sha256": "a18794962a57f46107fc391b906c03ea8d4a445927d7940a976e63efcc8bc1b4",
+ "java": "OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)",
+ "latency": {
+  "context_general": {
+   "n": 27029,
+   "p50_ms": 1.864,
+   "p95_ms": 2.493,
+   "p99_ms": 4.431
+  },
+  "context_personal": {
+   "n": 27029,
+   "p50_ms": 2.674,
+   "p95_ms": 5.313,
+   "p99_ms": 10.64
+  },
+  "suggest_general": {
+   "n": 147185,
+   "p50_ms": 1.847,
+   "p95_ms": 4.072,
+   "p99_ms": 9.646
+  },
+  "suggest_personal": {
+   "n": 147185,
+   "p50_ms": 1.785,
+   "p95_ms": 3.856,
+   "p99_ms": 9.07
+  }
+ },
+ "lex_sha256": "96ef083402c4bd3d634ce1f7324913680997d755601f2cd8433957be87cfea26",
+ "mode": "java",
+ "part": "check",
+ "per_writer": [
+  {
+   "general": [
+    1702,
+    4545,
+    142,
+    753
+   ],
+   "personal": [
+    1840,
+    4545,
+    156,
+    753
+   ],
+   "ref": [
+    1797,
+    4545,
+    143,
+    753
+   ],
+   "rule": [
+    1693,
+    4545,
+    133,
+    753
+   ]
+  },
+  {
+   "general": [
+    1301,
+    4128,
+    101,
+    684
+   ],
+   "personal": [
+    1420,
+    4128,
+    97,
+    684
+   ],
+   "ref": [
+    1387,
+    4128,
+    88,
+    684
+   ],
+   "rule": [
+    1318,
+    4128,
+    101,
+    684
+   ]
+  },
+  {
+   "general": [
+    1779,
+    5291,
+    131,
+    849
+   ],
+   "personal": [
+    1953,
+    5291,
+    143,
+    849
+   ],
+   "ref": [
+    1884,
+    5291,
+    134,
+    849
+   ],
+   "rule": [
+    1793,
+    5291,
+    135,
+    849
+   ]
+  },
+  {
+   "general": [
+    1734,
+    5171,
+    163,
+    971
+   ],
+   "personal": [
+    1922,
+    5171,
+    161,
+    971
+   ],
+   "ref": [
+    1827,
+    5171,
+    125,
+    971
+   ],
+   "rule": [
+    1782,
+    5171,
+    160,
+    971
+   ]
+  },
+  {
+   "general": [
+    1359,
+    3776,
+    140,
+    694
+   ],
+   "personal": [
+    1476,
+    3776,
+    132,
+    694
+   ],
+   "ref": [
+    1446,
+    3776,
+    138,
+    694
+   ],
+   "rule": [
+    1362,
+    3776,
+    139,
+    694
+   ]
+  },
+  {
+   "general": [
+    1853,
+    5103,
+    146,
+    861
+   ],
+   "personal": [
+    1973,
+    5103,
+    150,
+    861
+   ],
+   "ref": [
+    1957,
+    5103,
+    144,
+    861
+   ],
+   "rule": [
+    1858,
+    5103,
+    142,
+    861
+   ]
+  },
+  {
+   "general": [
+    1829,
+    5081,
+    150,
+    863
+   ],
+   "personal": [
+    2021,
+    5081,
+    169,
+    863
+   ],
+   "ref": [
+    1989,
+    5081,
+    168,
+    863
+   ],
+   "rule": [
+    1857,
+    5081,
+    159,
+    863
+   ]
+  },
+  {
+   "general": [
+    1420,
+    4558,
+    103,
+    697
+   ],
+   "personal": [
+    1568,
+    4558,
+    110,
+    697
+   ],
+   "ref": [
+    1525,
+    4558,
+    98,
+    697
+   ],
+   "rule": [
+    1454,
+    4558,
+    103,
+    697
+   ]
+  },
+  {
+   "general": [
+    1786,
+    4984,
+    139,
+    857
+   ],
+   "personal": [
+    1909,
+    4984,
+    132,
+    857
+   ],
+   "ref": [
+    1879,
+    4984,
+    139,
+    857
+   ],
+   "rule": [
+    1781,
+    4984,
+    128,
+    857
+   ]
+  },
+  {
+   "general": [
+    1961,
+    5656,
+    157,
+    874
+   ],
+   "personal": [
+    2252,
+    5656,
+    167,
+    874
+   ],
+   "ref": [
+    2194,
+    5656,
+    157,
+    874
+   ],
+   "rule": [
+    1987,
+    5656,
+    154,
+    874
+   ]
+  },
+  {
+   "general": [
+    1174,
+    3638,
+    100,
+    638
+   ],
+   "personal": [
+    1358,
+    3638,
+    125,
+    638
+   ],
+   "ref": [
+    1302,
+    3638,
+    98,
+    638
+   ],
+   "rule": [
+    1243,
+    3638,
+    109,
+    638
+   ]
+  },
+  {
+   "general": [
+    930,
+    2610,
+    78,
+    430
+   ],
+   "personal": [
+    1047,
+    2610,
+    100,
+    430
+   ],
+   "ref": [
+    1012,
+    2610,
+    91,
+    430
+   ],
+   "rule": [
+    962,
+    2610,
+    86,
+    430
+   ]
+  },
+  {
+   "general": [
+    1158,
+    4224,
+    79,
+    706
+   ],
+   "personal": [
+    1280,
+    4224,
+    82,
+    706
+   ],
+   "ref": [
+    1224,
+    4224,
+    71,
+    706
+   ],
+   "rule": [
+    1168,
+    4224,
+    77,
+    706
+   ]
+  },
+  {
+   "general": [
+    1742,
+    4799,
+    148,
+    804
+   ],
+   "personal": [
+    1911,
+    4799,
+    150,
+    804
+   ],
+   "ref": [
+    1879,
+    4799,
+    152,
+    804
+   ],
+   "rule": [
+    1747,
+    4799,
+    141,
+    804
+   ]
+  },
+  {
+   "general": [
+    1413,
+    4056,
+    113,
+    668
+   ],
+   "personal": [
+    1472,
+    4056,
+    109,
+    668
+   ],
+   "ref": [
+    1439,
+    4056,
+    104,
+    668
+   ],
+   "rule": [
+    1398,
+    4056,
+    108,
+    668
+   ]
+  },
+  {
+   "general": [
+    1505,
+    4698,
+    134,
+    752
+   ],
+   "personal": [
+    1599,
+    4698,
+    136,
+    752
+   ],
+   "ref": [
+    1581,
+    4698,
+    136,
+    752
+   ],
+   "rule": [
+    1496,
+    4698,
+    124,
+    752
+   ]
+  },
+  {
+   "general": [
+    2228,
+    6992,
+    176,
+    1188
+   ],
+   "personal": [
+    2573,
+    6992,
+    222,
+    1188
+   ],
+   "ref": [
+    2469,
+    6992,
+    191,
+    1188
+   ],
+   "rule": [
+    2291,
+    6992,
+    188,
+    1188
+   ]
+  },
+  {
+   "general": [
+    1420,
+    3947,
+    120,
+    666
+   ],
+   "personal": [
+    1584,
+    3947,
+    127,
+    666
+   ],
+   "ref": [
+    1564,
+    3947,
+    128,
+    666
+   ],
+   "rule": [
+    1451,
+    3947,
+    120,
+    666
+   ]
+  },
+  {
+   "general": [
+    1452,
+    4860,
+    128,
+    845
+   ],
+   "personal": [
+    1623,
+    4860,
+    143,
+    845
+   ],
+   "ref": [
+    1578,
+    4860,
+    132,
+    845
+   ],
+   "rule": [
+    1461,
+    4860,
+    123,
+    845
+   ]
+  },
+  {
+   "general": [
+    1916,
+    5029,
+    157,
+    865
+   ],
+   "personal": [
+    2110,
+    5029,
+    161,
+    865
+   ],
+   "ref": [
+    2054,
+    5029,
+    162,
+    865
+   ],
+   "rule": [
+    1894,
+    5029,
+    152,
+    865
+   ]
+  },
+  {
+   "general": [
+    956,
+    2963,
+    71,
+    466
+   ],
+   "personal": [
+    1070,
+    2963,
+    77,
+    466
+   ],
+   "ref": [
+    1039,
+    2963,
+    72,
+    466
+   ],
+   "rule": [
+    946,
+    2963,
+    68,
+    466
+   ]
+  },
+  {
+   "general": [
+    1465,
+    3858,
+    150,
+    675
+   ],
+   "personal": [
+    1653,
+    3858,
+    165,
+    675
+   ],
+   "ref": [
+    1588,
+    3858,
+    163,
+    675
+   ],
+   "rule": [
+    1510,
+    3858,
+    155,
+    675
+   ]
+  },
+  {
+   "general": [
+    1389,
+    3893,
+    109,
+    666
+   ],
+   "personal": [
+    1550,
+    3893,
+    122,
+    666
+   ],
+   "ref": [
+    1516,
+    3893,
+    116,
+    666
+   ],
+   "rule": [
+    1417,
+    3893,
+    112,
+    666
+   ]
+  },
+  {
+   "general": [
+    1496,
+    4644,
+    120,
+    760
+   ],
+   "personal": [
+    1643,
+    4644,
+    131,
+    760
+   ],
+   "ref": [
+    1608,
+    4644,
+    129,
+    760
+   ],
+   "rule": [
+    1492,
+    4644,
+    120,
+    760
+   ]
+  },
+  {
+   "general": [
+    1961,
+    4988,
+    152,
+    838
+   ],
+   "personal": [
+    2252,
+    4988,
+    183,
+    838
+   ],
+   "ref": [
+    2178,
+    4988,
+    168,
+    838
+   ],
+   "rule": [
+    2032,
+    4988,
+    163,
+    838
+   ]
+  },
+  {
+   "general": [
+    1645,
+    4578,
+    140,
+    819
+   ],
+   "personal": [
+    1824,
+    4578,
+    151,
+    819
+   ],
+   "ref": [
+    1784,
+    4578,
+    148,
+    819
+   ],
+   "rule": [
+    1658,
+    4578,
+    142,
+    819
+   ]
+  },
+  {
+   "general": [
+    1079,
+    3425,
+    83,
+    572
+   ],
+   "personal": [
+    1225,
+    3425,
+    86,
+    572
+   ],
+   "ref": [
+    1158,
+    3425,
+    77,
+    572
+   ],
+   "rule": [
+    1122,
+    3425,
+    85,
+    572
+   ]
+  },
+  {
+   "general": [
+    1347,
+    3864,
+    92,
+    661
+   ],
+   "personal": [
+    1387,
+    3864,
+    111,
+    661
+   ],
+   "ref": [
+    1366,
+    3864,
+    94,
+    661
+   ],
+   "rule": [
+    1362,
+    3864,
+    96,
+    661
+   ]
+  },
+  {
+   "general": [
+    1649,
+    4641,
+    140,
+    752
+   ],
+   "personal": [
+    1885,
+    4641,
+    153,
+    752
+   ],
+   "ref": [
+    1785,
+    4641,
+    135,
+    752
+   ],
+   "rule": [
+    1695,
+    4641,
+    139,
+    752
+   ]
+  },
+  {
+   "general": [
+    1505,
+    4565,
+    133,
+    781
+   ],
+   "personal": [
+    1643,
+    4565,
+    133,
+    781
+   ],
+   "ref": [
+    1629,
+    4565,
+    130,
+    781
+   ],
+   "rule": [
+    1515,
+    4565,
+    121,
+    781
+   ]
+  },
+  {
+   "general": [
+    1550,
+    4685,
+    121,
+    737
+   ],
+   "personal": [
+    1696,
+    4685,
+    130,
+    737
+   ],
+   "ref": [
+    1652,
+    4685,
+    124,
+    737
+   ],
+   "rule": [
+    1558,
+    4685,
+    120,
+    737
+   ]
+  },
+  {
+   "general": [
+    1057,
+    3156,
+    72,
+    519
+   ],
+   "personal": [
+    1150,
+    3156,
+    75,
+    519
+   ],
+   "ref": [
+    1132,
+    3156,
+    77,
+    519
+   ],
+   "rule": [
+    1058,
+    3156,
+    66,
+    519
+   ]
+  },
+  {
+   "general": [
+    1687,
+    4779,
+    150,
+    823
+   ],
+   "personal": [
+    1871,
+    4779,
+    169,
+    823
+   ],
+   "ref": [
+    1810,
+    4779,
+    152,
+    823
+   ],
+   "rule": [
+    1716,
+    4779,
+    142,
+    823
+   ]
+  }
+ ],
+ "ref": "main",
+ "ref_general_differs": {
+  "different": 0,
+  "strips": 174214
+ },
+ "results": {
+  "general": {
+   "1000": {
+    "after1": 868,
+    "after1_lost": 0,
+    "after1_top3": 316,
+    "after1_won": 0,
+    "after2": 794,
+    "after2_lost": 0,
+    "after2_top3": 454,
+    "after2_won": 0,
+    "after3": 575,
+    "after3_lost": 0,
+    "after3_top3": 358,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 4772,
+    "next": 793,
+    "next_top3": 122,
+    "saved": 1650,
+    "shown_first": 793,
+    "start": 82,
+    "start_top3": 0,
+    "typo_words": 0,
+    "unknown_letters": 411,
+    "unknown_saved": 13,
+    "unknown_words": 34,
+    "vsref_after2_lost": 24,
+    "vsref_after2_won": 17,
+    "vsref_first_lost": 17,
+    "vsref_first_won": 24,
+    "vsref_next_lost": 17,
+    "vsref_next_won": 24,
+    "words": 875
+   },
+   "10000": {
+    "after1": 9014,
+    "after1_lost": 0,
+    "after1_top3": 3415,
+    "after1_won": 0,
+    "after2": 8259,
+    "after2_lost": 0,
+    "after2_top3": 4709,
+    "after2_won": 0,
+    "after3": 5878,
+    "after3_lost": 0,
+    "after3_top3": 3633,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 49333,
+    "next": 8284,
+    "next_top3": 1408,
+    "saved": 16926,
+    "shown_first": 8284,
+    "start": 770,
+    "start_top3": 0,
+    "typo_words": 1,
+    "unknown_letters": 3940,
+    "unknown_saved": 53,
+    "unknown_words": 333,
+    "vsref_after2_lost": 492,
+    "vsref_after2_won": 163,
+    "vsref_first_lost": 252,
+    "vsref_first_won": 232,
+    "vsref_next_lost": 252,
+    "vsref_next_won": 232,
+    "words": 9054
+   },
+   "20000": {
+    "after1": 14434,
+    "after1_lost": 0,
+    "after1_top3": 5527,
+    "after1_won": 0,
+    "after2": 13257,
+    "after2_lost": 0,
+    "after2_top3": 7607,
+    "after2_won": 0,
+    "after3": 9396,
+    "after3_lost": 0,
+    "after3_top3": 5708,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 79094,
+    "next": 13306,
+    "next_top3": 2225,
+    "saved": 26939,
+    "shown_first": 13306,
+    "start": 1218,
+    "start_top3": 0,
+    "typo_words": 7,
+    "unknown_letters": 6050,
+    "unknown_saved": 18,
+    "unknown_words": 512,
+    "vsref_after2_lost": 878,
+    "vsref_after2_won": 255,
+    "vsref_first_lost": 390,
+    "vsref_first_won": 382,
+    "vsref_next_lost": 390,
+    "vsref_next_won": 382,
+    "words": 14524
+   },
+   "3000": {
+    "after1": 2569,
+    "after1_lost": 0,
+    "after1_top3": 988,
+    "after1_won": 0,
+    "after2": 2361,
+    "after2_lost": 0,
+    "after2_top3": 1371,
+    "after2_won": 0,
+    "after3": 1666,
+    "after3_lost": 0,
+    "after3_top3": 1049,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 13986,
+    "next": 2351,
+    "next_top3": 383,
+    "saved": 4933,
+    "shown_first": 2351,
+    "start": 225,
+    "start_top3": 0,
+    "typo_words": 3,
+    "unknown_letters": 971,
+    "unknown_saved": 10,
+    "unknown_words": 80,
+    "vsref_after2_lost": 130,
+    "vsref_after2_won": 56,
+    "vsref_first_lost": 82,
+    "vsref_first_won": 57,
+    "vsref_next_lost": 82,
+    "vsref_next_won": 57,
+    "words": 2576
+   },
+   "all": {
+    "after1": 26885,
+    "after1_lost": 0,
+    "after1_top3": 10246,
+    "after1_won": 0,
+    "after2": 24671,
+    "after2_lost": 0,
+    "after2_top3": 14141,
+    "after2_won": 0,
+    "after3": 17515,
+    "after3_lost": 0,
+    "after3_top3": 10748,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 147185,
+    "next": 24734,
+    "next_top3": 4138,
+    "saved": 50448,
+    "shown_first": 24734,
+    "start": 2295,
+    "start_top3": 0,
+    "typo_words": 11,
+    "unknown_letters": 11372,
+    "unknown_saved": 94,
+    "unknown_words": 959,
+    "vsref_after2_lost": 1524,
+    "vsref_after2_won": 491,
+    "vsref_first_lost": 741,
+    "vsref_first_won": 695,
+    "vsref_next_lost": 741,
+    "vsref_next_won": 695,
+    "words": 27029
+   }
+  },
+  "personal": {
+   "1000": {
+    "after1": 868,
+    "after1_lost": 24,
+    "after1_top3": 335,
+    "after1_won": 43,
+    "after2": 794,
+    "after2_lost": 17,
+    "after2_top3": 464,
+    "after2_won": 27,
+    "after3": 575,
+    "after3_lost": 10,
+    "after3_top3": 362,
+    "after3_won": 14,
+    "first_lost": 10,
+    "first_won": 12,
+    "letters": 4772,
+    "next": 793,
+    "next_top3": 122,
+    "saved": 1712,
+    "shown_first": 864,
+    "start": 82,
+    "start_top3": 2,
+    "typo_words": 0,
+    "unknown_letters": 411,
+    "unknown_saved": 31,
+    "unknown_words": 34,
+    "vsref_after2_lost": 1,
+    "vsref_after2_won": 4,
+    "vsref_first_lost": 15,
+    "vsref_first_won": 24,
+    "vsref_next_lost": 15,
+    "vsref_next_won": 22,
+    "words": 875
+   },
+   "10000": {
+    "after1": 9014,
+    "after1_lost": 223,
+    "after1_top3": 4063,
+    "after1_won": 871,
+    "after2": 8259,
+    "after2_lost": 186,
+    "after2_top3": 5104,
+    "after2_won": 581,
+    "after3": 5878,
+    "after3_lost": 170,
+    "after3_top3": 3816,
+    "after3_won": 353,
+    "first_lost": 169,
+    "first_won": 390,
+    "letters": 49333,
+    "next": 8284,
+    "next_top3": 1506,
+    "saved": 18601,
+    "shown_first": 9054,
+    "start": 770,
+    "start_top3": 123,
+    "typo_words": 1,
+    "unknown_letters": 3940,
+    "unknown_saved": 235,
+    "unknown_words": 333,
+    "vsref_after2_lost": 58,
+    "vsref_after2_won": 124,
+    "vsref_first_lost": 138,
+    "vsref_first_won": 339,
+    "vsref_next_lost": 138,
+    "vsref_next_won": 216,
+    "words": 9054
+   },
+   "20000": {
+    "after1": 14434,
+    "after1_lost": 399,
+    "after1_top3": 6584,
+    "after1_won": 1456,
+    "after2": 13257,
+    "after2_lost": 296,
+    "after2_top3": 8408,
+    "after2_won": 1097,
+    "after3": 9396,
+    "after3_lost": 247,
+    "after3_top3": 6234,
+    "after3_won": 773,
+    "first_lost": 301,
+    "first_won": 701,
+    "letters": 79094,
+    "next": 13306,
+    "next_top3": 2415,
+    "saved": 30169,
+    "shown_first": 14524,
+    "start": 1218,
+    "start_top3": 210,
+    "typo_words": 7,
+    "unknown_letters": 6050,
+    "unknown_saved": 268,
+    "unknown_words": 512,
+    "vsref_after2_lost": 96,
+    "vsref_after2_won": 274,
+    "vsref_first_lost": 220,
+    "vsref_first_won": 612,
+    "vsref_next_lost": 220,
+    "vsref_next_won": 402,
+    "words": 14524
+   },
+   "3000": {
+    "after1": 2569,
+    "after1_lost": 95,
+    "after1_top3": 1113,
+    "after1_won": 220,
+    "after2": 2361,
+    "after2_lost": 59,
+    "after2_top3": 1463,
+    "after2_won": 151,
+    "after3": 1666,
+    "after3_lost": 43,
+    "after3_top3": 1084,
+    "after3_won": 78,
+    "first_lost": 31,
+    "first_won": 94,
+    "letters": 13986,
+    "next": 2351,
+    "next_top3": 415,
+    "saved": 5258,
+    "shown_first": 2576,
+    "start": 225,
+    "start_top3": 31,
+    "typo_words": 3,
+    "unknown_letters": 971,
+    "unknown_saved": 26,
+    "unknown_words": 80,
+    "vsref_after2_lost": 10,
+    "vsref_after2_won": 28,
+    "vsref_first_lost": 46,
+    "vsref_first_won": 84,
+    "vsref_next_lost": 46,
+    "vsref_next_won": 53,
+    "words": 2576
+   },
+   "all": {
+    "after1": 26885,
+    "after1_lost": 741,
+    "after1_top3": 12095,
+    "after1_won": 2590,
+    "after2": 24671,
+    "after2_lost": 558,
+    "after2_top3": 15439,
+    "after2_won": 1856,
+    "after3": 17515,
+    "after3_lost": 470,
+    "after3_top3": 11496,
+    "after3_won": 1218,
+    "first_lost": 511,
+    "first_won": 1197,
+    "letters": 147185,
+    "next": 24734,
+    "next_top3": 4458,
+    "saved": 55740,
+    "shown_first": 27018,
+    "start": 2295,
+    "start_top3": 366,
+    "typo_words": 11,
+    "unknown_letters": 11372,
+    "unknown_saved": 560,
+    "unknown_words": 959,
+    "vsref_after2_lost": 165,
+    "vsref_after2_won": 430,
+    "vsref_first_lost": 419,
+    "vsref_first_won": 1059,
+    "vsref_next_lost": 419,
+    "vsref_next_won": 693,
+    "words": 27029
+   }
+  },
+  "ref": {
+   "1000": {
+    "after1": 868,
+    "after1_lost": 25,
+    "after1_top3": 327,
+    "after1_won": 36,
+    "after2": 794,
+    "after2_lost": 17,
+    "after2_top3": 461,
+    "after2_won": 24,
+    "after3": 575,
+    "after3_lost": 9,
+    "after3_top3": 363,
+    "after3_won": 14,
+    "first_lost": 24,
+    "first_won": 17,
+    "letters": 4772,
+    "next": 793,
+    "next_top3": 115,
+    "saved": 1693,
+    "shown_first": 793,
+    "start": 82,
+    "start_top3": 0,
+    "typo_words": 0,
+    "unknown_letters": 411,
+    "unknown_saved": 31,
+    "unknown_words": 34,
+    "vsref_after2_lost": 0,
+    "vsref_after2_won": 0,
+    "vsref_first_lost": 0,
+    "vsref_first_won": 0,
+    "vsref_next_lost": 0,
+    "vsref_next_won": 0,
+    "words": 875
+   },
+   "10000": {
+    "after1": 9014,
+    "after1_lost": 217,
+    "after1_top3": 3892,
+    "after1_won": 694,
+    "after2": 8259,
+    "after2_lost": 163,
+    "after2_top3": 5038,
+    "after2_won": 492,
+    "after3": 5878,
+    "after3_lost": 157,
+    "after3_top3": 3802,
+    "after3_won": 326,
+    "first_lost": 232,
+    "first_won": 252,
+    "letters": 49333,
+    "next": 8284,
+    "next_top3": 1428,
+    "saved": 18178,
+    "shown_first": 8284,
+    "start": 770,
+    "start_top3": 0,
+    "typo_words": 1,
+    "unknown_letters": 3940,
+    "unknown_saved": 227,
+    "unknown_words": 333,
+    "vsref_after2_lost": 0,
+    "vsref_after2_won": 0,
+    "vsref_first_lost": 0,
+    "vsref_first_won": 0,
+    "vsref_next_lost": 0,
+    "vsref_next_won": 0,
+    "words": 9054
+   },
+   "20000": {
+    "after1": 14434,
+    "after1_lost": 339,
+    "after1_top3": 6229,
+    "after1_won": 1041,
+    "after2": 13257,
+    "after2_lost": 255,
+    "after2_top3": 8230,
+    "after2_won": 878,
+    "after3": 9396,
+    "after3_lost": 221,
+    "after3_top3": 6166,
+    "after3_won": 679,
+    "first_lost": 382,
+    "first_won": 390,
+    "letters": 79094,
+    "next": 13306,
+    "next_top3": 2233,
+    "saved": 29191,
+    "shown_first": 13306,
+    "start": 1218,
+    "start_top3": 0,
+    "typo_words": 7,
+    "unknown_letters": 6050,
+    "unknown_saved": 246,
+    "unknown_words": 512,
+    "vsref_after2_lost": 0,
+    "vsref_after2_won": 0,
+    "vsref_first_lost": 0,
+    "vsref_first_won": 0,
+    "vsref_next_lost": 0,
+    "vsref_next_won": 0,
+    "words": 14524
+   },
+   "3000": {
+    "after1": 2569,
+    "after1_lost": 90,
+    "after1_top3": 1078,
+    "after1_won": 180,
+    "after2": 2361,
+    "after2_lost": 56,
+    "after2_top3": 1445,
+    "after2_won": 130,
+    "after3": 1666,
+    "after3_lost": 43,
+    "after3_top3": 1079,
+    "after3_won": 73,
+    "first_lost": 57,
+    "first_won": 82,
+    "letters": 13986,
+    "next": 2351,
+    "next_top3": 408,
+    "saved": 5170,
+    "shown_first": 2351,
+    "start": 225,
+    "start_top3": 0,
+    "typo_words": 3,
+    "unknown_letters": 971,
+    "unknown_saved": 25,
+    "unknown_words": 80,
+    "vsref_after2_lost": 0,
+    "vsref_after2_won": 0,
+    "vsref_first_lost": 0,
+    "vsref_first_won": 0,
+    "vsref_next_lost": 0,
+    "vsref_next_won": 0,
+    "words": 2576
+   },
+   "all": {
+    "after1": 26885,
+    "after1_lost": 671,
+    "after1_top3": 11526,
+    "after1_won": 1951,
+    "after2": 24671,
+    "after2_lost": 491,
+    "after2_top3": 15174,
+    "after2_won": 1524,
+    "after3": 17515,
+    "after3_lost": 430,
+    "after3_top3": 11410,
+    "after3_won": 1092,
+    "first_lost": 695,
+    "first_won": 741,
+    "letters": 147185,
+    "next": 24734,
+    "next_top3": 4184,
+    "saved": 54232,
+    "shown_first": 24734,
+    "start": 2295,
+    "start_top3": 0,
+    "typo_words": 11,
+    "unknown_letters": 11372,
+    "unknown_saved": 529,
+    "unknown_words": 959,
+    "vsref_after2_lost": 0,
+    "vsref_after2_won": 0,
+    "vsref_first_lost": 0,
+    "vsref_first_won": 0,
+    "vsref_next_lost": 0,
+    "vsref_next_won": 0,
+    "words": 27029
+   }
+  },
+  "rule": {
+   "1000": {
+    "after1": 868,
+    "after1_lost": 12,
+    "after1_top3": 306,
+    "after1_won": 2,
+    "after2": 794,
+    "after2_lost": 1,
+    "after2_top3": 455,
+    "after2_won": 2,
+    "after3": 575,
+    "after3_lost": 0,
+    "after3_top3": 358,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 4772,
+    "next": 793,
+    "next_top3": 122,
+    "saved": 1643,
+    "shown_first": 793,
+    "start": 82,
+    "start_top3": 0,
+    "typo_words": 0,
+    "unknown_letters": 411,
+    "unknown_saved": 13,
+    "unknown_words": 34,
+    "vsref_after2_lost": 22,
+    "vsref_after2_won": 16,
+    "vsref_first_lost": 17,
+    "vsref_first_won": 24,
+    "vsref_next_lost": 17,
+    "vsref_next_won": 24,
+    "words": 875
+   },
+   "10000": {
+    "after1": 9014,
+    "after1_lost": 351,
+    "after1_top3": 3364,
+    "after1_won": 300,
+    "after2": 8259,
+    "after2_lost": 133,
+    "after2_top3": 4755,
+    "after2_won": 179,
+    "after3": 5878,
+    "after3_lost": 129,
+    "after3_top3": 3627,
+    "after3_won": 123,
+    "first_lost": 131,
+    "first_won": 109,
+    "letters": 49333,
+    "next": 8284,
+    "next_top3": 1386,
+    "saved": 17018,
+    "shown_first": 8284,
+    "start": 770,
+    "start_top3": 0,
+    "typo_words": 1,
+    "unknown_letters": 3940,
+    "unknown_saved": 57,
+    "unknown_words": 333,
+    "vsref_after2_lost": 462,
+    "vsref_after2_won": 179,
+    "vsref_first_lost": 311,
+    "vsref_first_won": 269,
+    "vsref_next_lost": 311,
+    "vsref_next_won": 269,
+    "words": 9054
+   },
+   "20000": {
+    "after1": 14434,
+    "after1_lost": 533,
+    "after1_top3": 5514,
+    "after1_won": 520,
+    "after2": 13257,
+    "after2_lost": 220,
+    "after2_top3": 7799,
+    "after2_won": 412,
+    "after3": 9396,
+    "after3_lost": 311,
+    "after3_top3": 5785,
+    "after3_won": 388,
+    "first_lost": 232,
+    "first_won": 224,
+    "letters": 79094,
+    "next": 13306,
+    "next_top3": 2217,
+    "saved": 27480,
+    "shown_first": 13306,
+    "start": 1218,
+    "start_top3": 0,
+    "typo_words": 8,
+    "unknown_letters": 6050,
+    "unknown_saved": 39,
+    "unknown_words": 512,
+    "vsref_after2_lost": 730,
+    "vsref_after2_won": 299,
+    "vsref_first_lost": 468,
+    "vsref_first_won": 452,
+    "vsref_next_lost": 468,
+    "vsref_next_won": 452,
+    "words": 14524
+   },
+   "3000": {
+    "after1": 2569,
+    "after1_lost": 103,
+    "after1_top3": 951,
+    "after1_won": 66,
+    "after2": 2361,
+    "after2_lost": 22,
+    "after2_top3": 1391,
+    "after2_won": 42,
+    "after3": 1666,
+    "after3_lost": 17,
+    "after3_top3": 1042,
+    "after3_won": 10,
+    "first_lost": 4,
+    "first_won": 7,
+    "letters": 13986,
+    "next": 2351,
+    "next_top3": 386,
+    "saved": 4936,
+    "shown_first": 2351,
+    "start": 225,
+    "start_top3": 0,
+    "typo_words": 3,
+    "unknown_letters": 971,
+    "unknown_saved": 10,
+    "unknown_words": 80,
+    "vsref_after2_lost": 113,
+    "vsref_after2_won": 59,
+    "vsref_first_lost": 84,
+    "vsref_first_won": 62,
+    "vsref_next_lost": 84,
+    "vsref_next_won": 62,
+    "words": 2576
+   },
+   "all": {
+    "after1": 26885,
+    "after1_lost": 999,
+    "after1_top3": 10135,
+    "after1_won": 888,
+    "after2": 24671,
+    "after2_lost": 376,
+    "after2_top3": 14400,
+    "after2_won": 635,
+    "after3": 17515,
+    "after3_lost": 457,
+    "after3_top3": 10812,
+    "after3_won": 521,
+    "first_lost": 367,
+    "first_won": 340,
+    "letters": 147185,
+    "next": 24734,
+    "next_top3": 4111,
+    "saved": 51077,
+    "shown_first": 24734,
+    "start": 2295,
+    "start_top3": 0,
+    "typo_words": 12,
+    "unknown_letters": 11372,
+    "unknown_saved": 119,
+    "unknown_words": 959,
+    "vsref_after2_lost": 1327,
+    "vsref_after2_won": 553,
+    "vsref_first_lost": 880,
+    "vsref_first_won": 807,
+    "vsref_next_lost": 880,
+    "vsref_next_won": 807,
+    "words": 27029
+   }
+  }
+ },
+ "sample": 25,
+ "seconds": 536,
+ "split": "dev9p",
+ "stream_words": 20000,
+ "taps": "key centres, German layout",
+ "working_tree_changed": false,
+ "writers": 33
+}

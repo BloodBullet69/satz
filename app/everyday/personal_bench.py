@@ -42,7 +42,10 @@ same writers, typed without mistakes at the centres of the keys of the German la
 touch decoder as in the app), with whole-word repairs filling empty slots as in SatzIME.predict. Strips:
   general   Predictor without the memory (the strip of the app without anything learned)
   rule      today's rule (port above, verified against the Java code) in front of the Java general strip
-  stage1    Predictor with the memory, plus the learned phrases the app keeps (Vault.personal/prefixedPhrase)
+  personal  Predictor with the memory, plus the learned phrases the app keeps (Vault.personal/prefixedPhrase); called
+            stage1 in the result files of stage 1
+  ref       with --ref <commit>: the strip with the memory of that commit (stage 2: stage 1 on main), paired word by
+            word; the counters vsref_* count words won and lost against it
 --ref <commit> compiles the Predictor of another commit as well and counts strips where its general strip differs.
 Needs javac/java and onnxruntime classes (phase2/ort/classes.jar) in the cache.
 """
@@ -815,7 +818,7 @@ def replay(job):
 
 # ---------------------------------------------------------------- Java mode
 
-JAVA_CLASSES = ("Predictor", "EditorMemory", "SpaceCorrection", "SpaceGate", "FuzzyRepair", "TouchDecoder", "TouchModel",
+JAVA_CLASSES = ("Predictor", "EditorMemory", "SpaceCorrection", "SpaceGate", "SpaceGateContext", "FuzzyRepair", "TouchDecoder", "TouchModel",
                 "LetterGeometry", "WordMemory", "PracticeSet")
 JAVA_STUBS = {
     "Vault.java": """package ink.satz;
@@ -903,14 +906,14 @@ def parse_strips(text):
 
 
 def replay_java(job):
-    """One writer through the Java harness: general, rule, stage1 (and the general strip of --ref)."""
+    """One writer through the Java harness: general, rule, personal (and with --ref the strips of that commit)."""
     user, limit, sample = job
     posts = stream(user, limit)
     if posts is None:
         return None
     harness = JAVA["harness"]
     work = harness["work"]
-    names = ["general", "rule", "stage1"]
+    names = ["general", "rule", "personal"] + (["ref"] if "ref" in harness else [])
     rule = Rule(3000)
     out = {name: collections.defaultdict(collections.Counter) for name in names}
     timing = collections.defaultdict(list)
@@ -933,12 +936,14 @@ def replay_java(job):
                 side, ns = item.split(":")
                 timing["suggest_general" if side == "0" else "suggest_personal"].append(int(ns))
             general, personal = parse_strips(answer[1]), parse_strips(answer[2])
+            ref_personal = None
             if "ref" in harness:
-                ref = parse_strips(harness["ref"].ask(*line).split("\t")[1])
+                ref_answer = harness["ref"].ask(*line).split("\t")
+                ref, ref_personal = parse_strips(ref_answer[1]), parse_strips(ref_answer[2])
                 ref_diff["strips"] += len(ref)
                 ref_diff["different"] += sum(a != b for a, b in zip(ref, general))
             first = not history
-            strips = {"general": [], "rule": [], "stage1": []}
+            strips = {"general": [], "rule": [], "personal": [], "ref": []}
             for k in range(len(target) + 1):
                 prefix = target[:k]
                 base = general[k] or []
@@ -952,21 +957,27 @@ def replay_java(job):
                         shown.insert(min(2, len(shown)), late)
                     strips["rule"].append(shown[:3])
                 # Stage 1 (SatzIME.predict): learned words no longer go first; the learned phrase keeps its slot.
+                # Since stage 2 the strip with the memory may be filled at a sentence start (the harness says when).
                 phrase = next((w for w in own if " " in w), None) or late
-                if first and k == 0:
-                    strips["stage1"].append(None)
-                else:
-                    shown = list(personal[k] or [])
-                    if phrase and phrase not in shown:
-                        shown.insert(min(2, len(shown)), phrase)
-                    strips["stage1"].append(shown[:3])
+                for name, side in (("personal", personal), ("ref", ref_personal)):
+                    if side is None:
+                        continue
+                    if first and k == 0 and side[0] is None:
+                        strips[name].append(None)
+                    else:
+                        shown = list(side[k] or [])
+                        if phrase and phrase not in shown:
+                            shown.insert(min(2, len(shown)), phrase)
+                        strips[name].append(shown[:3])
             bucket = next(b for b in BUCKETS if learned < b or b == BUCKETS[-1])
             count(out, names, bucket, target, strips, history)
         for start, word, history, cue in tokens:
             rule.observe(cue, word, day)
             c = cue.split(" ")[-1] if cue else ("^" if not history else "")
-            work.send("L", escape(c), escape(word))
-        work.ask("D")
+            for h in harness.values():
+                h.send("L", escape(c), escape(word))
+        for h in harness.values():
+            h.ask("D")
         learned += len(tokens)
     return {name: {str(b): dict(c) for b, c in buckets.items()} for name, buckets in out.items()}, \
         {"timing": {k: v for k, v in timing.items()}, "ref": dict(ref_diff)}
@@ -1023,7 +1034,25 @@ def count(out, names, bucket, target, strips, history):
         ref0 = strips["general"][0] is not None and target in strips["general"][0]
         c["first_won"] += hit0 and not ref0
         c["first_lost"] += ref0 and not hit0
+        # The same within a sentence only (at a sentence start the general strip is empty, so nothing is lost there).
+        c["next_won"] += bool(history) and hit0 and not ref0
+        c["next_lost"] += bool(history) and ref0 and not hit0
+        c["start_shown"] += not history and bool(s[0])
         c["shown_first"] += s[0] is not None
+        # Paired against the strip with the memory of --ref (stage 2: against stage 1 on main), before the first letter
+        # (history or sentence start) and after two letters.
+        if strips.get("ref"):
+            base = strips["ref"]
+            b0 = base[0] is not None and target in base[0]
+            c["vsref_first_won"] += hit0 and not b0
+            c["vsref_first_lost"] += b0 and not hit0
+            c["vsref_next_won"] += bool(history) and hit0 and not b0
+            c["vsref_next_lost"] += bool(history) and b0 and not hit0
+            if len(target) > 2:
+                hit = s[2] is not None and target in s[2]
+                b2 = base[2] is not None and target in base[2]
+                c["vsref_after2_won"] += hit and not b2
+                c["vsref_after2_lost"] += b2 and not hit
 
 
 STATE = {}

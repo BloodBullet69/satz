@@ -35,7 +35,13 @@ final class Predictor implements AutoCloseable {
     private float[] general;
     private String[] generalKeys={},generalDisplay={};private double[] generalWeights={};private int[] generalPrefix={};
     private double priorTotal=-1;
-    private float[] factor;private double factorTotal;
+    /** The word before the one being typed (normalized, its lexicon id or negative), or WordMemory.START at a sentence start. */
+    private String cue=WordMemory.START;private int cueId=-1;
+    /** The factor of step 1 per weight a, cached (one for the strip after letters, one before the first letter). */
+    private final float[][] factor=new float[2][];private final double[] factorTotal=new double[2];
+    private float[] nextScores;private boolean swapped;
+    /** The switch "Suggestions at sentence start": off, the sentence start is no cue (the strip there is as in stage 1). */
+    private boolean sentenceStarts=true;
     static String norm(String text){return java.text.Normalizer.normalize(text,java.text.Normalizer.Form.NFC).toLowerCase(Locale.ROOT);}
     Predictor(Context context) throws IOException {
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(context.getAssets().open("lex.pack"),131072))){
@@ -109,6 +115,9 @@ final class Predictor implements AutoCloseable {
         this.keepGeneral=keepGeneral;
     }
     boolean neural(){return session!=null;}
+    void sentenceStarts(boolean on){if(on!=sentenceStarts){sentenceStarts=on;cache=null;}}
+    /** Stage 2: the memory has seen sentences begin, so the strip may suggest a first word before a letter is typed. */
+    boolean knowsSentenceStarts(){WordMemory.View v=view;return v!=null&&v.startRow>=0;}
     void context(String history){
         context(history,"");
     }
@@ -123,10 +132,10 @@ final class Predictor implements AutoCloseable {
             }
         }
         cache=history;cachedEditor=editor;cachedView=view;cachedBlocked=blocked;total=-1;plainKept=false;
-        String[] parts=norm(history).split(" ");long[] seq=sequence(history,words,neuralId);int older=-1,a=-1,b=-1;
+        String[] parts=norm(history).split(" ");long[] seq=sequence(history,words,neuralId);int older=-1,a=-1,b=-1;cue=WordMemory.START;cueId=-1;
         for(int i=Math.max(0,parts.length-WINDOW);i<parts.length;i++){
             if(parts[i].isEmpty())continue;
-            older=a;a=b;b=Arrays.binarySearch(words,parts[i]);
+            older=a;a=b;b=Arrays.binarySearch(words,parts[i]);cue=parts[i];cueId=b;
         }
         int bi=b<0?-1:Arrays.binarySearch(keys,(long)b);
         int tri=a<0||b<0?-1:Arrays.binarySearch(keys,((long)(a+1)<<32)|b);
@@ -163,39 +172,54 @@ final class Predictor implements AutoCloseable {
     static final double PERSONAL_A=.3,OWN_WARM=1500;
     /** Share of the short horizon (step 4) once warm, and its warm-up in recent words; chosen on tune like the above. */
     static final double RECENT_SHARE=.05,RECENT_WARM=50;
-    /** Approach A, steps 1 and 2. A lexicon word typed c times where the lexicon prior expects e = C*U gets the factor
+    /** Step 3, word pairs (stage 2): trust mu in the general model after a cue and the discount D of every pair, chosen
+     *  on tune (section 7.2, grids ngram and recall). */
+    static final double PAIR_MU=30,PAIR_D=.9;
+    /** Approach A, steps 1 to 4 (step 3, the word pairs, since stage 2). A lexicon word typed c times where the lexicon prior expects e = C*U gets the factor
      *  (c+a)/(e+a): words the writer uses rise, common words the writer never uses fall, rare unused ones stay. Own words
      *  outside the lexicon take the share c/(C+OWN_WARM) of all scores. Instead of rescaling every score to the old sum,
      *  the extras of the text field and the own words are divided by the same factor; the ranking is the same.
      *  Step 4, the short horizon: words that came lately, also once and outside the lexicon, share RECENT_SHARE of all
      *  scores in proportion to their fading counts. */
-    private void applyPersonal(){
+    private void applyPersonal(){applyPersonal(PERSONAL_A);}
+    private void applyPersonal(double weight){
         WordMemory.View v=view;
         if(v==null||v.total<=0)return;
         if(priorTotal<0){double sum=0;for(float p:prior)sum+=p;priorTotal=Math.max(sum,1e-12);}
         // The factor of the words never written depends only on the number of words written. It is computed again once
         // that number has grown by a hundredth, not for every view: a pass of divisions over the lexicon costs more than
         // the rest of the step, and a hundredth more words moves no factor by more than a hundredth.
-        if(factor==null||v.total>factorTotal*1.01||v.total<factorTotal){
-            if(factor==null)factor=new float[scores.length];
+        int which=weight==PERSONAL_A?0:1;float[] f=factor[which];
+        if(f==null||v.total>factorTotal[which]*1.01||v.total<factorTotal[which]){
+            if(f==null)f=factor[which]=new float[scores.length];
             double expect=v.total/priorTotal;
-            for(int i=0;i<factor.length;i++)factor[i]=(float)(PERSONAL_A/(expect*prior[i]+PERSONAL_A));
-            factorTotal=v.total;
+            for(int i=0;i<f.length;i++)f[i]=(float)(weight/(expect*prior[i]+weight));
+            factorTotal[which]=v.total;
         }
         double before=0,after=0;
-        for(int i=0;i<scores.length;i++){before+=scores[i];scores[i]*=factor[i];after+=scores[i];}
+        for(int i=0;i<scores.length;i++){before+=scores[i];scores[i]*=f[i];after+=scores[i];}
         for(int j=0;j<v.lex.length;j++){
             int i=v.lex[j];float s=scores[i];
-            scores[i]=(float)(s*(v.count[j]+PERSONAL_A)/PERSONAL_A);after+=scores[i]-s;
+            scores[i]=(float)(s*(v.count[j]+weight)/weight);after+=scores[i]-s;
         }
         double share=0,recent=v.recentTotal>0?RECENT_SHARE*v.recentTotal/(v.recentTotal+RECENT_WARM):0;
+        // Step 3: after the cue, word w followed c(v,w) times out of c(v); it gets max(c(v,w)-D,0)/(c(v)+mu) and the rest
+        // keeps the share back = (mu+D*kinds)/(c(v)+mu), as interpolated Kneser-Ney smoothing does.
+        int row=!sentenceStarts&&WordMemory.START.equals(cue)?-1:v.row(cueId,cue);double back=1,rowMass=0;
+        if(row>=0){double c=v.rowTotal[row];back=(PAIR_MU+PAIR_D*v.rowKinds[row])/(c+PAIR_MU);rowMass=c+PAIR_MU;}
         double[] own=new double[v.own.length];
         for(int j=0;j<v.own.length;j++)if(!blocked.contains(v.own[j])){
             own[j]=v.ownCount[j]/(v.total+OWN_WARM);share+=own[j];
-            own[j]=own[j]*(1-recent)+(recent>0?recent*v.ownRecent[j]/v.recentTotal:0);
+            own[j]=own[j]*back*(1-recent)+(recent>0?recent*v.ownRecent[j]/v.recentTotal:0);
         }
-        double keep=before/Math.max(after,1e-12)*Math.max(1-share,1e-6)*(1-recent);
+        double keep=before/Math.max(after,1e-12)*Math.max(1-share,1e-6)*back*(1-recent);
         if(recent>0)for(int j=0;j<v.lex.length;j++)if(v.lexRecent[j]>0)scores[v.lex[j]]+=(float)(before*recent*v.lexRecent[j]/v.recentTotal/keep);
+        if(row>=0)for(int k=v.rowStart[row];k<v.rowStart[row+1];k++){
+            double p=Math.max(v.rowCount[k]-PAIR_D,0)/rowMass*(1-recent);if(p<=0)continue;
+            int t=v.rowTarget[k];
+            if(t>=0)scores[t]+=(float)(before*p/keep);
+            else if(!blocked.contains(v.own[-t-1]))own[-t-1]+=p;
+        }
         // Merge the own words into the sorted extras of the text field; a word in both takes the larger weight and no minimum prefix.
         int e=extraKeys.length,o=v.own.length,n=0;
         String[] keys=new String[e+o],display=new String[e+o];double[] weights=new double[e+o];int[] prefix=new int[e+o];
@@ -213,9 +237,36 @@ final class Predictor implements AutoCloseable {
     <T> T withGeneral(java.util.function.Supplier<T> request){
         if(!keepGeneral||general==null||view==null)return request.get();
         float[] s=scores;String[] k=extraKeys,d=extraDisplay;double[] w=extraWeights;int[] m=minimumPrefix;double t=total;
-        scores=general;extraKeys=generalKeys;extraDisplay=generalDisplay;extraWeights=generalWeights;minimumPrefix=generalPrefix;total=-1;
+        scores=general;extraKeys=generalKeys;extraDisplay=generalDisplay;extraWeights=generalWeights;minimumPrefix=generalPrefix;total=-1;swapped=true;
         try{return request.get();}
-        finally{scores=s;extraKeys=k;extraDisplay=d;extraWeights=w;minimumPrefix=m;total=t;}
+        finally{scores=s;extraKeys=k;extraDisplay=d;extraWeights=w;minimumPrefix=m;total=t;swapped=false;}
+    }
+    /** Weight a of step 1 for the strip before the first letter (stage 2): there the context decides, and the
+     *  writer's frequent words should not push out the words that fit it. Chosen on tune (section 10.3). */
+    static final double NEXT_A=10;
+    /** Runs a strip request before the first letter on the memory with the weight NEXT_A, from the kept general scores. */
+    private <T> T beforeFirstLetter(java.util.function.Supplier<T> request){
+        float[] s=scores;String[] k=extraKeys,d=extraDisplay;double[] w=extraWeights;int[] m=minimumPrefix;double t=total;
+        if(nextScores==null)nextScores=new float[s.length];
+        System.arraycopy(general,0,nextScores,0,s.length);scores=nextScores;
+        extraKeys=generalKeys;extraDisplay=generalDisplay;extraWeights=generalWeights;minimumPrefix=generalPrefix;total=-1;swapped=true;
+        try{applyPersonal(NEXT_A);if(sentenceStarts&&WordMemory.START.equals(cue))onlyLearnedStarts();return request.get();}
+        finally{scores=s;extraKeys=k;extraDisplay=d;extraWeights=w;minimumPrefix=m;total=t;swapped=false;}
+    }
+    /** How often (weighted as in WordMemory) a word must have begun a sentence to be offered there; chosen on tune from 1 and 2 (same saved letters there; the stricter one, nearer to "only learned", section 10.3). */
+    static final float START_MIN=2;
+    /** At a sentence start the strip offers only learned sentence starts (decision of 02.12.2026): every word
+     *  that did not begin a sentence at least START_MIN times loses its score, also the words of the text field. */
+    private void onlyLearnedStarts(){
+        WordMemory.View v=view;int row=v==null?-1:v.startRow;
+        int from=row<0?0:v.rowStart[row],to=row<0?0:v.rowStart[row+1];
+        int[] ids=new int[to-from];float[] keep=new float[to-from];int n=0;Set<String> own=new HashSet<>();
+        for(int k=from;k<to;k++){if(v.rowCount[k]<START_MIN)continue;int t=v.rowTarget[k];if(t>=0){ids[n]=t;keep[n++]=scores[t];}else own.add(v.own[-t-1]);}
+        Arrays.fill(scores,0);for(int i=0;i<n;i++)scores[ids[i]]=keep[i];
+        int m=0;for(String k:extraKeys)if(own.contains(k))m++;
+        String[] k2=new String[m],d2=new String[m];double[] w2=new double[m];int[] p2=new int[m];m=0;
+        for(int i=0;i<extraKeys.length;i++)if(own.contains(extraKeys[i])){k2[m]=extraKeys[i];d2[m]=extraDisplay[i];w2[m]=extraWeights[i];p2[m]=0;m++;}
+        extraKeys=k2;extraDisplay=d2;extraWeights=w2;minimumPrefix=p2;
     }
     private static final class Best{
         int[] ids={-1,-1,-1};double[] weights=new double[3];
@@ -260,6 +311,7 @@ final class Predictor implements AutoCloseable {
         return suggest(prefix,german,umlautKeys,true);
     }
     List<String> suggest(String prefix,boolean german,boolean umlautKeys,boolean repairEmptySlots){
+        if(prefix.isEmpty()&&!swapped&&plainKept&&view!=null&&NEXT_A!=PERSONAL_A)return beforeFirstLetter(()->suggest(prefix,german,umlautKeys,repairEmptySlots));
         String p=norm(prefix);Best best=new Best();collect(p,1,best);
         if(p.length()>=3 && p.length()<=28){
             String[] rows=german?new String[]{umlautKeys?"qwertzuiopü":"qwertzuiop",umlautKeys?"asdfghjklöä":"asdfghjkl","yxcvbnm"}:new String[]{"qwertyuiop","asdfghjkl","zxcvbnm"};

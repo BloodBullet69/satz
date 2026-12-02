@@ -201,9 +201,27 @@ class WordMemory {
         /** Letters to type before an own word shows: OWN_PREFIX for the writer's own words, RECENT_PREFIX for a word
          *  that only came lately (perhaps a typo left once), as for words of the text field seen once. */
         final int[] ownPrefix;
-        View(int[] lex,float[] count,float[] lexRecent,String[] own,String[] ownDisplay,float[] ownCount,float[] ownRecent,int[] ownPrefix,double total,double recentTotal){
+        /** Stage 2, word pairs (approach A step 3): per cue one row of the words that followed it in the same sentence.
+         *  A row's targets are lexicon ids, or -(j+1) for own[j]; words neither in the lexicon nor in own are left out of
+         *  the targets but stay in the row's total and number of kinds. cueLex (sorted lexicon ids) and ownRow (per own
+         *  word) give the row of a cue, startRow that of the sentence start; -1 for none. */
+        final int[] cueLex,cueLexRow,ownRow,rowStart,rowTarget,rowKinds;final float[] rowCount,rowTotal;final int startRow;
+        View(int[] lex,float[] count,float[] lexRecent,String[] own,String[] ownDisplay,float[] ownCount,float[] ownRecent,int[] ownPrefix,double total,double recentTotal,
+             int[] cueLex,int[] cueLexRow,int[] ownRow,int startRow,int[] rowStart,int[] rowTarget,float[] rowCount,float[] rowTotal,int[] rowKinds){
             this.lex=lex;this.count=count;this.lexRecent=lexRecent;this.own=own;this.ownDisplay=ownDisplay;this.ownCount=ownCount;this.ownRecent=ownRecent;this.ownPrefix=ownPrefix;
             this.total=total;this.recentTotal=recentTotal;
+            this.cueLex=cueLex;this.cueLexRow=cueLexRow;this.ownRow=ownRow;this.startRow=startRow;this.rowStart=rowStart;this.rowTarget=rowTarget;this.rowCount=rowCount;this.rowTotal=rowTotal;this.rowKinds=rowKinds;
+        }
+        /** A view without word pairs (stage 1); for the desktop checks. */
+        View(int[] lex,float[] count,float[] lexRecent,String[] own,String[] ownDisplay,float[] ownCount,float[] ownRecent,int[] ownPrefix,double total,double recentTotal){
+            this(lex,count,lexRecent,own,ownDisplay,ownCount,ownRecent,ownPrefix,total,recentTotal,new int[0],new int[0],new int[own.length],-1,new int[1],new int[0],new float[0],new float[0],new int[0]);
+            Arrays.fill(ownRow,-1);
+        }
+        /** The row of the cue: a lexicon id (negative if not in the lexicon) with its normalized word, or START. */
+        int row(int lexId,String cue){
+            if(START.equals(cue))return startRow;
+            if(lexId>=0){int k=Arrays.binarySearch(cueLex,lexId);return k<0?-1:cueLexRow[k];}
+            int j=cue==null?-1:Arrays.binarySearch(own,cue);return j<0?-1:ownRow[j];
         }
     }
     /** The current view, or null before the memory and the lexicon are loaded, or when nothing is counted. */
@@ -254,8 +272,43 @@ class WordMemory {
             }
             shown[j]=d;
         }
-        return new View(Arrays.copyOf(lex,n),Arrays.copyOf(count,n),Arrays.copyOf(lexRecent,n),keys,shown,weights,ownRecent,prefix,total,recentTotal/inflate);
+        // Stage 2: the pairs grouped by their cue in two passes (count, then place), without sorting the table.
+        int[] ownAt=new int[size];Arrays.fill(ownAt,-1);for(int j=0;j<own.size();j++)ownAt[own.get(j)]=j;
+        int[] rowOf=new int[size+1];Arrays.fill(rowOf,-1);int[] fill=new int[size+1];int rows=0;
+        for(int s=0;s<pairs.keys.length;s++){long k=pairs.keys[s];if(k==-1)continue;int c=first(k)+1;if(rowOf[c]<0)rowOf[c]=rows++;fill[c]++;}
+        int[] rowStart=new int[rows+1],rowKinds=new int[rows];float[] rowTotal=new float[rows];
+        for(int c=0;c<=size;c++)if(rowOf[c]>=0)rowKinds[rowOf[c]]=fill[c];
+        for(int r=0;r<rows;r++)rowStart[r+1]=rowStart[r]+rowKinds[r];
+        int[] at=Arrays.copyOf(rowStart,rows),target=new int[rowStart[rows]];float[] weight=new float[rowStart[rows]];int placed=0;
+        for(int s=0;s<pairs.keys.length;s++){
+            long k=pairs.keys[s];if(k==-1)continue;
+            int r=rowOf[first(k)+1],w=second(k);float c=PAIR_MANUAL*pairs.manual[s]+PAIR_ASSISTED*pairs.assisted[s];
+            rowTotal[r]+=c;
+            if(resolved[w]==0&&names[w]!=null){int found=lexicon.applyAsInt(names[w]);resolved[w]=found>=0?found+1:nearLexicon(names[w])?NEAR:FAR;}
+            int code=resolved[w]>0?resolved[w]-1:ownAt[w]>=0?-(ownAt[w]+1):Integer.MIN_VALUE;
+            if(code==Integer.MIN_VALUE||c<=0)continue;
+            // Kept in the order of the table within a row: Predictor only adds per target, the order does not matter.
+            int i=at[r]++;target[i]=code;weight[i]=c;placed++;
+        }
+        // Compact: rows keep their kinds and totals, only the placed targets stay.
+        int[] start=new int[rows+1];int[] t2=new int[placed];float[] w2=new float[placed];
+        for(int r=0,o=0;r<rows;r++){start[r]=o;int m=at[r]-rowStart[r];System.arraycopy(target,rowStart[r],t2,o,m);System.arraycopy(weight,rowStart[r],w2,o,m);o+=m;start[r+1]=o;}
+        int cues=0;
+        for(int c=1;c<=size;c++)if(rowOf[c]>=0){
+            int w=c-1;if(resolved[w]==0&&names[w]!=null){int found=lexicon.applyAsInt(names[w]);resolved[w]=found>=0?found+1:nearLexicon(names[w])?NEAR:FAR;}
+            if(resolved[w]>0)cues++;
+        }
+        int[] cueLex=new int[cues];long[] sorted=new long[cues];int q=0;
+        for(int c=1;c<=size;c++)if(rowOf[c]>=0&&resolved[c-1]>0)sorted[q++]=((long)(resolved[c-1]-1)<<32)|rowOf[c];
+        Arrays.sort(sorted);int[] cueLexRow=new int[cues];
+        for(int k=0;k<cues;k++){cueLex[k]=(int)(sorted[k]>>>32);cueLexRow[k]=(int)sorted[k];}
+        int[] ownRow=new int[own.size()];for(int j=0;j<own.size();j++)ownRow[j]=rowOf[own.get(j)+1];
+        return new View(Arrays.copyOf(lex,n),Arrays.copyOf(count,n),Arrays.copyOf(lexRecent,n),keys,shown,weights,ownRecent,prefix,total,recentTotal/inflate,
+            cueLex,cueLexRow,ownRow,rowOf[0],start,t2,w2,rowTotal,rowKinds);
     }
+    /** How much one observation of a pair counts (stage 2): typed or chosen after letters, predicted without letters or
+     *  set by the space correction. The latter as a word predicted without letters (WEIGHT, section 5.2, T). */
+    static final float PAIR_MANUAL=1,PAIR_ASSISTED=.5f;
     /** A word outside the lexicon one edit away from a lexicon word (a letter left out, added, changed, or two swapped)
      *  is often a typo the writer repeats ("politker", typed again and again). It shows as an own word only once the
      *  writer took the space correction back and kept it (RESTORED), as the writer's word is learned in Gboard, and

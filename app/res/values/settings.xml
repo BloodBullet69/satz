@@ -48,6 +48,8 @@
     <string name="pred_autocorrect_detail">Press Space to correct a likely one-letter slip. Press Backspace immediately to restore your spelling.</string>
     <string name="pred_editor">Use words in the current editor</string>
     <string name="pred_editor_detail">When learning is on, words already in the field can appear earlier in suggestions.</string>
+    <string name="pred_sentence_starts">Suggestions at sentence start</string>
+    <string name="pred_sentence_starts_detail">When learning is on, the strip offers words you often begin sentences with before you type. Off: it stays empty there.</string>
     <string name="pred_words_shortcuts">Words and shortcuts</string>
     <string name="pred_dictionary">Personal dictionary</string>
     <string name="pred_shortcuts">Text shortcuts</string>
@@ -419,6 +421,9 @@
     <string name="about_group_type">Fonts and icons</string>
     <string-array name="about_notice_details"><item>Where vocabulary, training text and emoji come from</item><item>Parakeet by NVIDIA for dictation, CC BY 4.0</item><item>Who contributed the sentences for the prediction model</item><item>License text that several notices refer to</item><item>Word frequencies for German and English</item><item>Who contributed the German sentences, CC BY 2.0 FR</item><item>Who contributed the English sentences, CC BY 2.0 FR</item><item>Runs the models on the device, MIT license</item><item>Third-party software inside ONNX Runtime</item><item>Emoji sequences and their names</item><item>Every symbol in the app</item><item>Typeface for words, numbers and shortcuts</item><item>Typeface for all other text</item></string-array>
     <string name="about_notice_missing">This text is not included in this version.</string>
+    <string name="about_support">Support Satz</string>
+    <string name="about_support_detail">Voluntary donation on Ko-fi · opens the browser</string>
+    <string name="about_support_no_browser">No browser found. The address is %1$s</string>
     <string name="pred_expansion_error">Enter the text the shortcut expands to</string>
     <string name="toolbar_preview">This is the strip in an ordinary text field. Open it to the left of the suggestions. Settings, private input and the dictation key always stand at the end.</string>
     <string name="toolbar_preview_description">Preview of the strip: %1$s, settings, private input, dictation key.</string>
