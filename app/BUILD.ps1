@@ -1,9 +1,9 @@
-param([switch]$Install,[string]$Serial="emulator-5576",[string[]]$Abis=@("arm64-v8a","x86_64"))  # release APK: -Abis arm64-v8a
+param([switch]$Install,[string]$Serial="emulator-5576")
 $ErrorActionPreference="Stop"
 $repo=Split-Path $PSScriptRoot
 $cache=if($env:KEYBOARD_CACHE){$env:KEYBOARD_CACHE}else{Join-Path (Split-Path (Split-Path $repo)) work}
 $lab="$cache/phase2";$build="$cache/phase3/build";$bt="$lab/sdk/build-tools/35.0.0";$platform="$lab/sdk/platforms/android-35/android.jar"
-$apk=Join-Path (Split-Path $repo) 'Satz-Keyboard-0.7.15.apk'
+$apk=Join-Path (Split-Path $repo) 'Satz-Keyboard-0.7.14.apk'
 & "$PSScriptRoot/tools/VOICE-ASSETS.ps1" -Cache $cache
 $voice="$cache/047"
 New-Item -ItemType Directory -Force "$build/classes","$build/dex","$build/key" | Out-Null
@@ -27,10 +27,9 @@ if($LASTEXITCODE){throw "JAR packaging failed"}
 if($LASTEXITCODE){throw "DEX compilation failed"}
 & "$bt/aapt.exe" package -f -M "$PSScriptRoot/AndroidManifest.xml" -S "$PSScriptRoot/res" -A "$PSScriptRoot/assets" -I $platform -F "$build/unsigned.apk"
 if($LASTEXITCODE){throw "Resource packaging failed"}
-if(Test-Path "$build/lib"){Remove-Item -LiteralPath "$build/lib" -Recurse -Force}
-foreach($abi in $Abis){  # all libraries compressed; the manifest extracts them on install
+foreach($abi in @("arm64-v8a","x86_64")){
     New-Item -ItemType Directory -Force "$build/lib/$abi" | Out-Null
-    Copy-Item "$lab/ort/jni/$abi/*.so","$voice/sherpa/jni/$abi/libsherpa-onnx-jni.so" "$build/lib/$abi" -Force
+    Copy-Item "$lab/ort/jni/$abi/*.so" "$build/lib/$abi" -Force
 }
 Copy-Item "$build/dex/classes.dex" "$build/classes.dex" -Force
 Push-Location $build
@@ -39,7 +38,14 @@ try{
     & "$bt/aapt.exe" add unsigned.apk classes.dex @libs | Out-Null
     if($LASTEXITCODE){throw "Native library packaging failed"}
 }finally{Pop-Location}
-& jar uf0 "$build/unsigned.apk" -C "$voice/model" assets
+Push-Location "$voice/sherpa/jni"
+try{
+    foreach($abi in @("arm64-v8a","x86_64")){
+        New-Item "$voice/model/lib/$abi" -ItemType Directory -Force | Out-Null
+        Copy-Item "$abi/libsherpa-onnx-jni.so" "$voice/model/lib/$abi/" -Force
+    }
+}finally{Pop-Location}
+& jar uf0 "$build/unsigned.apk" -C "$voice/model" assets -C "$voice/model" lib
 if($LASTEXITCODE){throw "Speech model packaging failed"}
 & "$bt/zipalign.exe" -f -P 16 4 "$build/unsigned.apk" "$build/aligned.apk"
 if($LASTEXITCODE){throw "zipalign failed"}
