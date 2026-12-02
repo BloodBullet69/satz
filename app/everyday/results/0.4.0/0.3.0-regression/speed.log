@@ -1,0 +1,2 @@
+INSTRUMENTATION_RESULT: result={"burst_correct":true,"characters":35,"burst_ms":2454.7107,"rendered_frames":501,"janky_frames":5,"frame_p95_ms":26,"touch_to_accessible_strip_samples":24,"p50_ms":87.4195,"p95_ms":155.4128,"max_ms":184.206}
+INSTRUMENTATION_CODE: -1
