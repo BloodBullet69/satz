@@ -1,6 +1,6 @@
 # Install Satz Keyboard
 
-The signed [Satz-Keyboard-0.7.13.apk](https://github.com/BloodBullet69/satz/releases/download/satz-0.7.13/Satz-Keyboard-0.7.13.apk) supports Android 9 and newer on arm64-v8a and x86_64. Both prediction languages, the emoji catalog and the offline speech model are inside the APK. Microphone access is optional and can be requested during setup or on first use of dictation. Install over your existing Satz installation to keep its encrypted personal data.
+The signed [Satz-Keyboard-0.7.14.apk](https://github.com/BloodBullet69/satz/releases/download/satz-0.7.14/Satz-Keyboard-0.7.14.apk) supports Android 9 and newer on arm64-v8a and x86_64. Both prediction languages, the emoji catalog and the offline speech model are inside the APK. Microphone access is optional and can be requested during setup or on first use of dictation. Install over your existing Satz installation to keep its encrypted personal data.
 
 1. Copy the APK to your phone over USB and open it in your file manager. If Android asks, allow that file manager to install this APK. Alternatively, with USB debugging authorized for your computer, run the command below.
 2. Open **Satz Keyboard** from the app launcher. The first-run setup opens in German or English. Tap **Enable Satz Keyboard**, turn on **Satz Keyboard** in Android's list and return to the app.
@@ -12,7 +12,7 @@ The gray corner character is inserted when you hold and release a key. Hold A fo
 
 ~~~powershell
 adb devices
-adb -s PHONE_SERIAL install -r Satz-Keyboard-0.7.13.apk
+adb -s PHONE_SERIAL install -r Satz-Keyboard-0.7.14.apk
 ~~~
 
 To switch back, open Satz and tap **Switch keyboard**, or use Android's input-method picker. Updating with the same signing key retains your settings and vocabulary. Uninstalling or clearing app storage erases the encrypted personal store.

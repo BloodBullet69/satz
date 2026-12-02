@@ -39,7 +39,7 @@ Satz predicts, corrects and learns on the device. It has no network permission, 
 
 ## Privacy
 
-- **No network.** The app declares no internet permission. The only permission it asks for is the microphone, and only when you use dictation.
+- **No network.** The app declares no internet permission. The only permission it asks you for is the microphone, and only when you use dictation; vibration for key feedback is granted at install.
 - **Encrypted on the device.** Learned words, corrections, touch statistics and remembered entries are stored with AES-GCM under a key in the Android Keystore, outside Android's backup.
 - **No raw text.** Satz keeps counts and summaries, not what you typed. Typed text, key sequences, clipboard contents and dictation transcripts are never logged.
 - **Protected fields stay protected.** Password fields, incognito fields and private mode are never learned from and show no personal suggestions.

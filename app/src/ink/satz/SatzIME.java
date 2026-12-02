@@ -1009,8 +1009,26 @@ public final class SatzIME extends InputMethodService {
         addressSuggestions=optionalFieldSuggestions&&!privateMode;prefs.edit().putBoolean("private",privateMode).apply();InputConnection ic=getCurrentInputConnection();if(ic!=null)ic.finishComposingText();
         invalidatePending();board.reset();syncEditor();listen();
     }
+    private Vibrator vibrator;private Boolean motor;
+    /**
+     * Key feedback through the vibration motor (VIBRATE permission), like the system keyboards: Android's
+     * touch feedback setting, which a normal app cannot override since Android 13, no longer silences the keys. Without a
+     * motor (or the permission) it falls back to the view's haptic feedback.
+     */
     void feedback(View v){if(prefs.getBoolean("haptic",true)){
         int style=prefs.getInt("hapticStyle",1);
+        // Looked up once: a permission check and the motor query are calls into the system, too slow for every key.
+        if(motor==null){vibrator=getSystemService(Vibrator.class);motor=vibrator!=null&&vibrator.hasVibrator()&&checkSelfPermission(android.Manifest.permission.VIBRATE)==android.content.pm.PackageManager.PERMISSION_GRANTED;}
+        if(motor){
+            try{
+                VibrationEffect effect=Build.VERSION.SDK_INT>=29?VibrationEffect.createPredefined(style==0?VibrationEffect.EFFECT_TICK:style==2?VibrationEffect.EFFECT_HEAVY_CLICK:VibrationEffect.EFFECT_CLICK)
+                    :VibrationEffect.createOneShot(style==0?8:style==2?25:15,VibrationEffect.DEFAULT_AMPLITUDE);
+                // Usage stated, not derived from the effect: a click left unclassified may be filed as touch feedback again. Its strength
+                // then follows the media vibration setting (T).
+                if(Build.VERSION.SDK_INT>=33)vibrator.vibrate(effect,VibrationAttributes.createForUsage(VibrationAttributes.USAGE_UNKNOWN));else vibrator.vibrate(effect);
+                return;
+            }catch(RuntimeException refused){motor=false;}
+        }
         v.performHapticFeedback(style==0?HapticFeedbackConstants.CLOCK_TICK:style==2?HapticFeedbackConstants.VIRTUAL_KEY:HapticFeedbackConstants.KEYBOARD_TAP);
     }}
     void settings(){startActivity(new Intent(this,Settings.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));}

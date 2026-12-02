@@ -86,7 +86,7 @@ final class Board {
             public boolean onLongClick(View v){held=true;s.feedback(v);return true;}
             public boolean onTouch(View v,MotionEvent event){
                 switch(event.getActionMasked()){
-                    case MotionEvent.ACTION_DOWN:origin=event.getRawX();position=0;held=false;lastTick=0;break;
+                    case MotionEvent.ACTION_DOWN:pressed(v,event);origin=event.getRawX();position=0;held=false;lastTick=0;break;
                     case MotionEvent.ACTION_MOVE:
                         if(held){
                             int stride=dp(s,14);
@@ -136,8 +136,13 @@ final class Board {
             lp.setMargins(dp(s,2),dp(s,2),dp(s,2),dp(s,2));
         }
         r.addView(v,lp);
-        v.setOnClickListener(clicked->{s.feedback(clicked);run.run();});
+        // Keys and the strip answer the finger as it lands, like the system keyboards; a release, or a key the finger
+        // slid off, gives no second pulse. Rows in a scrolling list keep it on the click, so a scroll does not buzz.
+        if(r.getParent()==root){v.setOnTouchListener(this::pressed);v.setOnClickListener(clicked->run.run());}
+        else v.setOnClickListener(clicked->{s.feedback(clicked);run.run();});
     }
+    /** Haptic pulse on touch down; a key with its own touch handling calls this from its ACTION_DOWN. */
+    boolean pressed(View v,MotionEvent e){if(e.getActionMasked()==MotionEvent.ACTION_DOWN)s.feedback(v);return false;}
     private View key(LinearLayout r,String text,String desc,float w,int color,Runnable run){
         TextView v=label(s,text,desc.equals("Space")?12:text.length()>2?14:22,color==accent?DARK:INK);v.setSingleLine(true);KeyNames.name(v,desc);fit(r,v,w,color,7,run);return v;
     }
@@ -200,7 +205,7 @@ final class Board {
         View del=icon(r,"Delete",LetterGeometry.CONTROL_WEIGHT,CTRL,INK,s::delete);
         Runnable repeat=new Runnable(){public void run(){if(del.isPressed()&&s.active){s.delete();timer.postDelayed(this,68);}}};
         del.setOnLongClickListener(v->{repeat.run();return true;});
-        del.setOnTouchListener((v,e)->{if(e.getActionMasked()==MotionEvent.ACTION_UP||e.getActionMasked()==MotionEvent.ACTION_CANCEL)timer.removeCallbacks(repeat);return false;});
+        del.setOnTouchListener((v,e)->{pressed(v,e);if(e.getActionMasked()==MotionEvent.ACTION_UP||e.getActionMasked()==MotionEvent.ACTION_CANCEL)timer.removeCallbacks(repeat);return false;});
     }
     private void numberPad(){
         for(String row:new String[]{"123","456","789"})letters(row,height(),false);
@@ -311,7 +316,7 @@ final class Board {
             // A tap starts dictation; the key gives a little under the finger, as before. Holding or sliding does nothing more.
             View key=microphone;
             key.setOnTouchListener((v,e)->{
-                int action=e.getActionMasked();
+                int action=e.getActionMasked();pressed(v,e);
                 if(action==MotionEvent.ACTION_DOWN&&android.animation.ValueAnimator.areAnimatorsEnabled())key.animate().scaleX(.91f).scaleY(.91f).setDuration(85).start();
                 else if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL)key.animate().scaleX(1).scaleY(1).setDuration(120).start();
                 return false;
@@ -348,11 +353,16 @@ final class Board {
             tool(strip,"Settings",s::settings);if(s.privacyOffered())tool(strip,"Private",s::privacy);return;
         }
         String p=candidatePrefix,h=candidateHistory;SatzIME.RevisitedWord target=candidateTarget;
+        // The three words share what the tools take when they show, so the Tools sign and the voice key keep the size they have
+        // there instead of growing with the words; a long word gets smaller rather than cut off with "…".
+        int toolCount=0;for(String name:s.prefs.getString("tools","Clipboard,Emoji,Snippets,Layout,Cursor").split(","))if(!name.isEmpty())toolCount++;
+        float share=Math.max(2,(toolCount+1+(s.privacyOffered()?1:0))/3f);
         for(int i=0;i<3;i++){
             String word=i<candidates.size()?candidates.get(i):"";
             TextView v=label(s,word,word.length()>12?13:16,i==0?accent:INK);v.setSingleLine(true);v.setEllipsize(android.text.TextUtils.TruncateAt.END);
             if(word.isEmpty())KeyNames.name(v,"Empty suggestion");else KeyNames.name(v,"Suggest "+word,s.getString(R.string.kb_a11y_suggest,word));
-            fit(strip,v,1,BLACK,6,()->{if(!word.isEmpty()&&p.equals(s.composing)&&h.equals(s.history)&&target==s.revisited)s.choose(word);});
+            fit(strip,v,share,BLACK,6,()->{if(!word.isEmpty()&&p.equals(s.composing)&&h.equals(s.history)&&target==s.revisited)s.choose(word);});
+            if(!word.isEmpty())fitText(v,word.length()>12?13:16,4);
         }
     }
     private String str(int id){return s.getString(id);}
@@ -366,7 +376,9 @@ final class Board {
             float room=(r-l)-2*dp(v.getContext(),sideDp);if(room<=0)return;
             android.graphics.Paint paint=new android.graphics.Paint(v.getPaint());paint.setTextSize(most);
             float width=paint.measureText(v.getText().toString()),target=width<=room?most:Math.max(least,most*room/width*.96f);
-            if(Math.abs(v.getTextSize()-target)>.5f)v.post(()->v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,target));
+            // Set at once, not posted: the strip is rebuilt on every key, and a posted size drew one frame with "…" first.
+            // The layout pass picks up the new size; the target depends only on width and text, so it settles after one step.
+            if(Math.abs(v.getTextSize()-target)>.5f)v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,target);
         });
     }
     /** English names of the emoji groups: the ids of their tabs (KeyNames). Title and spoken name follow the system language. */
