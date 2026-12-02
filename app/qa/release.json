@@ -1,0 +1,11 @@
+{
+  "package": "ink.satz.keyboard",
+  "version": "0.1.0",
+  "bytes": 25232949,
+  "sha256": "0a262d267394c181f6ab2c5f5f92d1156f406e74fbc45bf98c8c66fdd25b6164",
+  "installed_matches": true,
+  "android_build": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+  "abi": "x86_64",
+  "airplane_mode": "1",
+  "requested_permissions": []
+}

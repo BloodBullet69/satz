@@ -1,0 +1,29 @@
+{
+  "level": "E",
+  "date": "2026-11-30",
+  "commit": "920ac41",
+  "build": "app/BUILD.ps1, local, versionName 0.7.0 / versionCode 32, APK SHA-256 412ad99fae9dcf1d53f0d2089a31d5a3b87e4cfef1ae4a8ba264deb8f1825d4a, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f, permissions: RECORD_AUDIO only",
+  "device": "emulator, API 35 userdebug, QWERTZ, DE+EN",
+  "install_path": "release 0.6.9 -> build of this commit (install -r); app data kept: preferences layout=QWERTZ, clips=true, setupSeen=true, no vault file yet",
+  "runs": {
+    "run1": {
+      "command": "app/qa/VERIFY.ps1 -Checks typing,speed,accepted-context,personal-memory,lex,hybrid,learn,rotation,outside,audit,settings",
+      "start": "app data as installed",
+      "result": "11 of 11 checks passed, exit code 0; preferences afterwards equal to before"
+    },
+    "run2": {
+      "command": "same as run1",
+      "start": "data left by run1, nothing reset",
+      "result": "11 of 11 checks passed, exit code 0; preferences afterwards equal to before"
+    },
+    "run3": {
+      "command": "app/qa/VERIFY.ps1 -Checks speed,typing",
+      "start": "data left by run2, private=true written to the preferences while the app was stopped",
+      "result": "2 of 2 checks passed, exit code 0; private=true again afterwards"
+    }
+  },
+  "crashes": "logcat crash buffer empty for the time of the three runs, no FATAL EXCEPTION",
+  "note_outside": "restored_query differs between run1 (\"Wlan\") and run2 (\"an\"). The field is recorded, not asserted; it describes what Android Settings search keeps after rotation. app/qa/result-outside.json and the Gboard control result-outside-gboard.json also show \"an\".",
+  "note_shadow_words": "personal-memory audit reports shadow_words 13 in run1 and 26 in run2: the day counters of the first run stay in the memory file. The check passed both times.",
+  "not_checked": "aborted runs (cleanup paths clean-accepted and the clips part of the fixture), learn=false or other non-default settings, checks outside the list above, a phone"
+}

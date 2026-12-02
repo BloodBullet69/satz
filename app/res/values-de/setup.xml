@@ -1,0 +1,16 @@
+<resources>
+    <string name="setup_title">Satz einrichten</string>
+    <string name="setup_progress">Schritt %1$d von 3</string>
+    <string name="setup_enable">Satz Keyboard aktivieren</string>
+    <string name="setup_enable_help">Öffne die Android-Tastaturliste, aktiviere Satz Keyboard und kehre hierher zurück.</string>
+    <string name="setup_choose">Satz Keyboard auswählen</string>
+    <string name="setup_choose_help">Wähle Satz Keyboard in der Android-Tastaturauswahl. Danach kannst du in deinen Apps damit schreiben.</string>
+    <string name="setup_mic">Spracheingabe</string>
+    <string name="setup_mic_help">Deine Tastatur ist bereit. Wenn du diktieren möchtest, erlaube den Mikrofonzugriff. Die Spracherkennung läuft auf deinem Gerät.</string>
+    <string name="setup_mic_granted">Deine Tastatur ist bereit. Der Mikrofonzugriff für das Offline-Diktat ist aktiviert.</string>
+    <string name="setup_allow">Mikrofonzugriff erlauben</string>
+    <string name="setup_app_settings">App-Berechtigungen öffnen</string>
+    <string name="setup_finish">Einrichtung abschließen</string>
+    <string name="setup_typing">Nur mit Tippen fortfahren</string>
+    <string name="setup_later">Später einrichten</string>
+</resources>

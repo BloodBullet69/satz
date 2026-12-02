@@ -1,0 +1,15 @@
+{
+  "level": "E",
+  "date": "2026-12-01",
+  "commit": "387d6e8",
+  "purpose": "Issue #95: the German emoji search step in TypingTest was flaky when the keyboard starts fresh and builds its emoji index for the first time",
+  "build": "app/BUILD.ps1, local, versionName 0.7.7, APK SHA-256 992c4af3e3c852f95e4713249bd0f3202f5e2daeead6ea100a579075c535fee1, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "device": "emulator, API 35 userdebug, QWERTZ, DE+EN; original QA preferences restored before each run",
+  "runs": {
+    "run1": {"command": "app/qa/VERIFY.ps1 -Checks typing", "start": "preferences restored, keyboard process not running (checked with pidof as root), so the run starts the keyboard fresh", "result": "passed, exit code 0, 25 of 25 marks including 'German emoji search and insert'"},
+    "run2": {"command": "same as run1, directly after run1", "start": "same as run1", "result": "passed, exit code 0, 25 of 25 marks including 'German emoji search and insert'"}
+  },
+  "crashes": "logcat crash buffer: no FATAL EXCEPTION",
+  "after": "0.7.0 (920ac41) reinstalled, original preferences restored and synced, Gboard default, emulator shut down",
+  "not_checked": ["the owner's phone (level G)", "more than two runs; two passes do not prove the flake is gone, only that it did not show"]
+}

@@ -1,0 +1,16 @@
+{
+  "prepare": {
+    "mode": "personal-fixture-setup",
+    "ok": true
+  },
+  "editor": {
+    "two_days_literal": true,
+    "third_day_selected": true,
+    "learned_on_space": true,
+    "undo": true
+  },
+  "restore": {
+    "mode": "personal-fixture-restore",
+    "ok": true
+  }
+}

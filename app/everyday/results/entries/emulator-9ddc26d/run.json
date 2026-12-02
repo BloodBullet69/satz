@@ -1,0 +1,16 @@
+{
+  "level": "E",
+  "date": "2026-11-30",
+  "commit": "9ddc26d",
+  "build": "app/BUILD.ps1, local, versionName 0.7.0 / versionCode 32, APK SHA-256 76d148fe93413ca4a8c8ce0b61f8e0b86b7cd645fd51927f07d02a332cca3fdf, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f, permissions: RECORD_AUDIO only",
+  "device": "emulator, API 35 userdebug, QWERTZ, DE+EN; original QA data (no entries), install -r over 0.7.0",
+  "method": "Chrome login form from a data: URL. Day 2 with the emulator clock, set back afterwards. 'adb shell input text' stands in for a hardware keyboard: it sends key events to the focused app while Satz stays the input method with its view hidden.",
+  "cases": [
+    {"case": "keyboard hidden in the email field, typing goes on without it", "action": "day 1 and day 2: Satz types 'hard', Back hides the keyboard (no Satz nodes on screen), input text 'ware@example.org', tap the password field", "observed": "field 'hardware@example.org' (screenshot). Day 2 email field: empty -> hardware@example.org · is · and; 'h', 'ha', 'har', 'hard' -> hardware@example.org first; no entry 'hard'", "result": "passed"},
+    {"case": "password field with the keyboard hidden learns nothing", "action": "day 1 and day 2: password field, Back, input text 'geheimhw', Login", "observed": "email field 'g', 'ge' -> goes · gets · got / gets · get · geht", "result": "passed"},
+    {"case": "private mode regression", "action": "Private on in the test app's field, Chrome email field, Private off there, 'geheimfeld@example.org', password field", "observed": "email field 'Private input' while on; right after turning it off: hardware@example.org · is · and; password field 'Private field'", "result": "passed (state only; the field-not-learned check over two days was done on c2d67c0)"}
+  ],
+  "crashes": "logcat crash buffer empty",
+  "after": "0.7.0 (920ac41) installed again, shared_prefs and no_backup restored and synced, auto_time 1 and host time, Gboard default, emulator shut down with reboot -p",
+  "not_checked": ["a real hardware keyboard", "the owner's phone (level G)"]
+}

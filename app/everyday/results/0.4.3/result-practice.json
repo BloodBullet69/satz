@@ -1,0 +1,7 @@
+{
+  "daily_prompt_and_progress": true,
+  "confirmed_only": true,
+  "distinct_days": true,
+  "transfer_across_words": true,
+  "ambiguity_and_forgetting": true
+}

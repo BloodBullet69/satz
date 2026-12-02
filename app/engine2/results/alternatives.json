@@ -1,0 +1,30 @@
+{
+  "0.1.0": {
+    "de": {
+      "contexts": 5,
+      "reference_hit": 1,
+      "any_attested_hit": 2,
+      "reference_miss_with_another_attested_word": 1
+    },
+    "en": {
+      "contexts": 200,
+      "reference_hit": 36,
+      "any_attested_hit": 69,
+      "reference_miss_with_another_attested_word": 33
+    }
+  },
+  "0.2.0": {
+    "de": {
+      "contexts": 5,
+      "reference_hit": 1,
+      "any_attested_hit": 1,
+      "reference_miss_with_another_attested_word": 0
+    },
+    "en": {
+      "contexts": 200,
+      "reference_hit": 57,
+      "any_attested_hit": 101,
+      "reference_miss_with_another_attested_word": 44
+    }
+  }
+}

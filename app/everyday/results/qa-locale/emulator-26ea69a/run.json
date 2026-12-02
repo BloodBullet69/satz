@@ -1,0 +1,27 @@
+{
+  "level": "E",
+  "date": "2026-12-02",
+  "commit": "26ea69a",
+  "change": "Test code only: decision-diagnostics (TypingTest.inspectDecision), settings (SettingsChecks), practice (PracticeChecks) and touch-histogram (TouchHistogramChecks) read settings and practice texts from Satz's resources instead of English literals (follow-up to #106, PR #109)",
+  "build": "app/BUILD.ps1, local, versionName 0.7.11 / versionCode 43, APK SHA-256 0c17f0e35f309463cf1fe1c751e468bcd9ba0e33b161fd30798b86936b85dad3 (bit-identical to the 9f27ab2 build, the app is unchanged), cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "device": "QA emulator, API 35 userdebug, 1080x2400 at 420 dpi, QWERTZ, DE+EN; installed as an update over 0.7.0 with the original QA preferences; English: one VERIFY run with all five checks; German: one VERIFY run per check, before each the original preferences were restored and the learning files removed",
+  "english": {
+    "system_language": "English (United States)",
+    "decision-diagnostics": "passed, 3 of 3 marks (en/result-decision-diagnostics.json)",
+    "settings": "passed, 17 of 17 marks (en/result-settings.json)",
+    "practice": "passed, 8 of 8 marks (en/result-practice.json)",
+    "touch-histogram": "passed, 42 marks in 7 stages, all stages passed (en/result-touch-histogram.json)",
+    "typing": "passed, 25 of 25 marks (en/result-typing.json)"
+  },
+  "german": {
+    "system_language": "Deutsch (Deutschland) set in Android settings, English second",
+    "decision-diagnostics": "passed, 3 of 3 marks (de/result-decision-diagnostics.json)",
+    "settings": "passed, 17 of 17 marks (de/result-settings.json)",
+    "practice": "passed, 8 of 8 marks (de/result-practice.json)",
+    "touch-histogram": "passed, 42 marks in 7 stages, all stages passed (de/result-touch-histogram.json)",
+    "typing": "passed, 25 of 25 marks (de/result-typing.json)"
+  },
+  "crashes": "logcat crash buffer: no FATAL EXCEPTION",
+  "after": "system language English (United States) only, microphone permission not granted, 0.7.0 (920ac41) reinstalled, original preferences restored and synced, Gboard default, emulator shut down",
+  "not_checked": ["the owner's phone (level G)", "other checks of VERIFY's default list"]
+}

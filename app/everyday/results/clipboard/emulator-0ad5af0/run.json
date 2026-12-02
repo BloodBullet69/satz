@@ -1,0 +1,19 @@
+{
+  "level": "E",
+  "date": "2026-12-02",
+  "commit": "0ad5af0",
+  "baseline": "0718c9d (origin/main); its app is unchanged since 26ea69a, so the bit-identical 26ea69a build (APK SHA-256 0c17f0e35f309463cf1fe1c751e468bcd9ba0e33b161fd30798b86936b85dad3) served as the before build",
+  "change": "Clipboard history: capture also while the keyboard is hidden, read the current clip when the keyboard opens, HTML clips, two-line entries with age, empty-state hint (PR #110)",
+  "build": "app/BUILD.ps1, local, versionName 0.7.11, APK SHA-256 ccade1a45421434e5b97daa02d2b3b8d7ed85821b7f479fed9feb28d796a29a1, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "device": "QA emulator, API 35 userdebug, 1080x2400 at 420 dpi, QWERTZ, system language Deutsch (Deutschland) with English second; installed as an update over the baseline with the same clipboard history kept",
+  "typing": "passed, 26 of 26 marks including 'clipboard capture with keyboard hidden' (result-typing.json); run after restoring the original QA preferences and removing the learning files",
+  "manual_chrome": {
+    "setup": "synthetic local test page in Chrome (data URL): four textareas and a selectable paragraph; Satz is the current keyboard, clipboard history on",
+    "history_rendering": "entries copied with the keyboard shown (Ctrl+A, Ctrl+C in a textarea) appear on both builds; on the branch entries are two lines with age ('Gerade eben', 'Vor 2 Min.'), the pin stays after the update, the empty state shows the new hint",
+    "copy_with_keyboard_hidden": "FAILED on the branch, reproduced twice: keyboard hidden (mInputShown=false), a word of the paragraph selected by long-press and copied with Chrome's 'Kopieren'; pasting into the field gives the copied word, but after tapping the field and opening the clipboard tool the entry is missing. Same result on the baseline (expected there).",
+    "observation": "while the keyboard is hidden in Chrome the current EditorInfo reported by dumpsys input_method has inputType 0x0 (TYPE_NULL); captureClip drops a clip when secret() is true, and restricted is true for raw (TYPE_NULL) editors, so the clip is marked seen and also not taken when the keyboard opens. Cause not proven (level T).",
+    "first_open_after_update": "a word copied with the keyboard hidden on the baseline was taken in when the keyboard first opened after the update (new process); its age then showed 'Gerade eben', i.e. the time of capture, not of copying"
+  },
+  "crashes": "logcat crash buffer: no FATAL EXCEPTION",
+  "not_checked": ["the owner's phone (level G)", "other apps than Chrome for the hidden-keyboard copy", "other VERIFY checks"]
+}

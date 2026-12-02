@@ -1,0 +1,123 @@
+{
+  "total": {
+    "taps": 18624,
+    "static_correct": 17153,
+    "satz_correct": 17540,
+    "rescued": 419,
+    "spoiled": 32
+  },
+  "writers": {
+    "user01": {
+      "taps": 1093,
+      "static_correct": 1036,
+      "satz_correct": 1047,
+      "rescued": 19,
+      "spoiled": 8
+    },
+    "user02": {
+      "taps": 1188,
+      "static_correct": 1133,
+      "satz_correct": 1143,
+      "rescued": 11,
+      "spoiled": 1
+    },
+    "user03": {
+      "taps": 1124,
+      "static_correct": 1082,
+      "satz_correct": 1088,
+      "rescued": 7,
+      "spoiled": 1
+    },
+    "user04": {
+      "taps": 1075,
+      "static_correct": 993,
+      "satz_correct": 1027,
+      "rescued": 34,
+      "spoiled": 0
+    },
+    "user05": {
+      "taps": 1109,
+      "static_correct": 1058,
+      "satz_correct": 1072,
+      "rescued": 14,
+      "spoiled": 0
+    },
+    "user06": {
+      "taps": 1277,
+      "static_correct": 1018,
+      "satz_correct": 1061,
+      "rescued": 46,
+      "spoiled": 3
+    },
+    "user07": {
+      "taps": 1206,
+      "static_correct": 1091,
+      "satz_correct": 1120,
+      "rescued": 30,
+      "spoiled": 1
+    },
+    "user08": {
+      "taps": 1156,
+      "static_correct": 1086,
+      "satz_correct": 1091,
+      "rescued": 11,
+      "spoiled": 6
+    },
+    "user09": {
+      "taps": 1104,
+      "static_correct": 1075,
+      "satz_correct": 1086,
+      "rescued": 12,
+      "spoiled": 1
+    },
+    "user10": {
+      "taps": 1323,
+      "static_correct": 1021,
+      "satz_correct": 1138,
+      "rescued": 118,
+      "spoiled": 1
+    },
+    "user11": {
+      "taps": 1233,
+      "static_correct": 1143,
+      "satz_correct": 1152,
+      "rescued": 12,
+      "spoiled": 3
+    },
+    "user12": {
+      "taps": 1078,
+      "static_correct": 1020,
+      "satz_correct": 1031,
+      "rescued": 11,
+      "spoiled": 0
+    },
+    "user13": {
+      "taps": 1147,
+      "static_correct": 1065,
+      "satz_correct": 1103,
+      "rescued": 42,
+      "spoiled": 4
+    },
+    "user14": {
+      "taps": 1172,
+      "static_correct": 1120,
+      "satz_correct": 1130,
+      "rescued": 11,
+      "spoiled": 1
+    },
+    "user15": {
+      "taps": 1164,
+      "static_correct": 1076,
+      "satz_correct": 1104,
+      "rescued": 29,
+      "spoiled": 1
+    },
+    "user16": {
+      "taps": 1175,
+      "static_correct": 1136,
+      "satz_correct": 1147,
+      "rescued": 12,
+      "spoiled": 1
+    }
+  }
+}

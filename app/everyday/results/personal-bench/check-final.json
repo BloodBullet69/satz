@@ -1,0 +1,3298 @@
+{
+ "commit": "8292a037edda008bf74a57a11b588855dffe21cb",
+ "context_sha256": "b99a7a425560b6a004999a10a28de82cefca027b540377c494e419ea7b7ee68b",
+ "corpus_sha256": "a18794962a57f46107fc391b906c03ea8d4a445927d7940a976e63efcc8bc1b4",
+ "grid": "final",
+ "lex_sha256": "96ef083402c4bd3d634ce1f7324913680997d755601f2cd8433957be87cfea26",
+ "parameters": {
+  "A0 cache": {
+   "a": 1.0,
+   "beta": 0.75,
+   "d1": 0.0,
+   "d2": 0.0,
+   "k": 256,
+   "kind": "cache",
+   "lam": 0.3,
+   "mu1": 3.0,
+   "mu2": 1.5,
+   "mub": 3.0,
+   "odisc": 0.0,
+   "oov": 2,
+   "recent": 500,
+   "rho": 0.0,
+   "rmin": 200,
+   "rwarm": 50.0,
+   "theta": 16.0,
+   "warm": 1500.0
+  },
+  "A1 frequencies": {
+   "a": 0.3,
+   "beta": 1.0,
+   "d1": 0.0,
+   "d2": 0.0,
+   "k": 256,
+   "kind": "count",
+   "lam": 0.2,
+   "mu1": 1000000000000.0,
+   "mu2": 1000000000000.0,
+   "mub": 3.0,
+   "odisc": 0.0,
+   "oov": 2,
+   "recent": 500,
+   "rho": 0.0,
+   "rmin": 200,
+   "rwarm": 50.0,
+   "theta": 16.0,
+   "warm": 1500.0
+  },
+  "A2 + B": {
+   "a": 0.3,
+   "beta": 1.0,
+   "d1": 0.9,
+   "d2": 0.0,
+   "k": 1024,
+   "kind": "count+recall",
+   "lam": 0.2,
+   "mu1": 30.0,
+   "mu2": 1000000000000.0,
+   "mub": 100.0,
+   "odisc": 0.0,
+   "oov": 2,
+   "recent": 500,
+   "rho": 0.0,
+   "rmin": 200,
+   "rwarm": 50.0,
+   "theta": 15.0,
+   "warm": 1500.0
+  },
+  "A2 + word pairs": {
+   "a": 0.3,
+   "beta": 1.0,
+   "d1": 0.9,
+   "d2": 0.0,
+   "k": 256,
+   "kind": "count",
+   "lam": 0.2,
+   "mu1": 30.0,
+   "mu2": 1000000000000.0,
+   "mub": 3.0,
+   "odisc": 0.0,
+   "oov": 2,
+   "recent": 500,
+   "rho": 0.0,
+   "rmin": 200,
+   "rwarm": 50.0,
+   "theta": 16.0,
+   "warm": 1500.0
+  },
+  "A3 + B": {
+   "a": 0.3,
+   "beta": 1.0,
+   "d1": 0.9,
+   "d2": 0.0,
+   "k": 1024,
+   "kind": "count+recall",
+   "lam": 0.2,
+   "mu1": 30.0,
+   "mu2": 1000000000000.0,
+   "mub": 100.0,
+   "odisc": 0.0,
+   "oov": 2,
+   "recent": 5000,
+   "rho": 0.05,
+   "rmin": 200,
+   "rwarm": 50.0,
+   "theta": 15.0,
+   "warm": 1500.0
+  },
+  "A3 + recent words": {
+   "a": 0.3,
+   "beta": 1.0,
+   "d1": 0.9,
+   "d2": 0.0,
+   "k": 256,
+   "kind": "count",
+   "lam": 0.2,
+   "mu1": 30.0,
+   "mu2": 1000000000000.0,
+   "mub": 3.0,
+   "odisc": 0.0,
+   "oov": 2,
+   "recent": 5000,
+   "rho": 0.05,
+   "rmin": 200,
+   "rwarm": 50.0,
+   "theta": 16.0,
+   "warm": 1500.0
+  },
+  "B recall": {
+   "a": 1.0,
+   "beta": 0.75,
+   "d1": 0.0,
+   "d2": 0.0,
+   "k": 4096,
+   "kind": "recall",
+   "lam": 0.2,
+   "mu1": 3.0,
+   "mu2": 1.5,
+   "mub": 25.0,
+   "odisc": 0.0,
+   "oov": 2,
+   "recent": 500,
+   "rho": 0.0,
+   "rmin": 200,
+   "rwarm": 50.0,
+   "theta": 15.0,
+   "warm": 1500.0
+  }
+ },
+ "part": "check",
+ "per_writer": [
+  {
+   "A0 cache": [
+    1776,
+    4545,
+    145,
+    753
+   ],
+   "A1 frequencies": [
+    1798,
+    4545,
+    143,
+    753
+   ],
+   "A2 + B": [
+    1837,
+    4545,
+    148,
+    753
+   ],
+   "A2 + word pairs": [
+    1834,
+    4545,
+    148,
+    753
+   ],
+   "A3 + B": [
+    1833,
+    4545,
+    148,
+    753
+   ],
+   "A3 + recent words": [
+    1831,
+    4545,
+    147,
+    753
+   ],
+   "B recall": [
+    1809,
+    4545,
+    148,
+    753
+   ],
+   "general": [
+    1727,
+    4545,
+    142,
+    753
+   ],
+   "general+": [
+    1727,
+    4545,
+    142,
+    753
+   ],
+   "rule": [
+    1721,
+    4545,
+    133,
+    753
+   ],
+   "rule-nocap": [
+    1728,
+    4545,
+    128,
+    753
+   ]
+  },
+  {
+   "A0 cache": [
+    1399,
+    4128,
+    102,
+    684
+   ],
+   "A1 frequencies": [
+    1385,
+    4128,
+    89,
+    684
+   ],
+   "A2 + B": [
+    1437,
+    4128,
+    94,
+    684
+   ],
+   "A2 + word pairs": [
+    1412,
+    4128,
+    91,
+    684
+   ],
+   "A3 + B": [
+    1443,
+    4128,
+    95,
+    684
+   ],
+   "A3 + recent words": [
+    1430,
+    4128,
+    91,
+    684
+   ],
+   "B recall": [
+    1440,
+    4128,
+    111,
+    684
+   ],
+   "general": [
+    1326,
+    4128,
+    101,
+    684
+   ],
+   "general+": [
+    1326,
+    4128,
+    101,
+    684
+   ],
+   "rule": [
+    1347,
+    4128,
+    101,
+    684
+   ],
+   "rule-nocap": [
+    1356,
+    4128,
+    98,
+    684
+   ]
+  },
+  {
+   "A0 cache": [
+    1884,
+    5291,
+    135,
+    849
+   ],
+   "A1 frequencies": [
+    1894,
+    5291,
+    134,
+    849
+   ],
+   "A2 + B": [
+    1964,
+    5291,
+    153,
+    849
+   ],
+   "A2 + word pairs": [
+    1959,
+    5291,
+    146,
+    849
+   ],
+   "A3 + B": [
+    1967,
+    5291,
+    154,
+    849
+   ],
+   "A3 + recent words": [
+    1955,
+    5291,
+    146,
+    849
+   ],
+   "B recall": [
+    1964,
+    5291,
+    151,
+    849
+   ],
+   "general": [
+    1792,
+    5291,
+    131,
+    849
+   ],
+   "general+": [
+    1792,
+    5291,
+    131,
+    849
+   ],
+   "rule": [
+    1814,
+    5291,
+    135,
+    849
+   ],
+   "rule-nocap": [
+    1823,
+    5291,
+    137,
+    849
+   ]
+  },
+  {
+   "A0 cache": [
+    1895,
+    5171,
+    163,
+    971
+   ],
+   "A1 frequencies": [
+    1817,
+    5171,
+    125,
+    971
+   ],
+   "A2 + B": [
+    1894,
+    5171,
+    127,
+    971
+   ],
+   "A2 + word pairs": [
+    1882,
+    5171,
+    128,
+    971
+   ],
+   "A3 + B": [
+    1919,
+    5171,
+    127,
+    971
+   ],
+   "A3 + recent words": [
+    1914,
+    5171,
+    127,
+    971
+   ],
+   "B recall": [
+    1955,
+    5171,
+    168,
+    971
+   ],
+   "general": [
+    1767,
+    5171,
+    163,
+    971
+   ],
+   "general+": [
+    1767,
+    5171,
+    163,
+    971
+   ],
+   "rule": [
+    1813,
+    5171,
+    160,
+    971
+   ],
+   "rule-nocap": [
+    1850,
+    5171,
+    153,
+    971
+   ]
+  },
+  {
+   "A0 cache": [
+    1413,
+    3776,
+    141,
+    694
+   ],
+   "A1 frequencies": [
+    1431,
+    3776,
+    138,
+    694
+   ],
+   "A2 + B": [
+    1507,
+    3776,
+    138,
+    694
+   ],
+   "A2 + word pairs": [
+    1474,
+    3776,
+    135,
+    694
+   ],
+   "A3 + B": [
+    1513,
+    3776,
+    137,
+    694
+   ],
+   "A3 + recent words": [
+    1488,
+    3776,
+    135,
+    694
+   ],
+   "B recall": [
+    1506,
+    3776,
+    137,
+    694
+   ],
+   "general": [
+    1365,
+    3776,
+    140,
+    694
+   ],
+   "general+": [
+    1365,
+    3776,
+    140,
+    694
+   ],
+   "rule": [
+    1383,
+    3776,
+    139,
+    694
+   ],
+   "rule-nocap": [
+    1379,
+    3776,
+    131,
+    694
+   ]
+  },
+  {
+   "A0 cache": [
+    1934,
+    5103,
+    148,
+    861
+   ],
+   "A1 frequencies": [
+    1937,
+    5103,
+    145,
+    861
+   ],
+   "A2 + B": [
+    1986,
+    5103,
+    152,
+    861
+   ],
+   "A2 + word pairs": [
+    1959,
+    5103,
+    149,
+    861
+   ],
+   "A3 + B": [
+    1991,
+    5103,
+    150,
+    861
+   ],
+   "A3 + recent words": [
+    1977,
+    5103,
+    149,
+    861
+   ],
+   "B recall": [
+    1942,
+    5103,
+    146,
+    861
+   ],
+   "general": [
+    1875,
+    5103,
+    146,
+    861
+   ],
+   "general+": [
+    1875,
+    5103,
+    146,
+    861
+   ],
+   "rule": [
+    1873,
+    5103,
+    142,
+    861
+   ],
+   "rule-nocap": [
+    1881,
+    5103,
+    140,
+    861
+   ]
+  },
+  {
+   "A0 cache": [
+    1956,
+    5081,
+    151,
+    863
+   ],
+   "A1 frequencies": [
+    1983,
+    5081,
+    166,
+    863
+   ],
+   "A2 + B": [
+    2055,
+    5081,
+    180,
+    863
+   ],
+   "A2 + word pairs": [
+    2031,
+    5081,
+    176,
+    863
+   ],
+   "A3 + B": [
+    2054,
+    5081,
+    179,
+    863
+   ],
+   "A3 + recent words": [
+    2047,
+    5081,
+    176,
+    863
+   ],
+   "B recall": [
+    2026,
+    5081,
+    172,
+    863
+   ],
+   "general": [
+    1854,
+    5081,
+    150,
+    863
+   ],
+   "general+": [
+    1854,
+    5081,
+    150,
+    863
+   ],
+   "rule": [
+    1881,
+    5081,
+    159,
+    863
+   ],
+   "rule-nocap": [
+    1906,
+    5081,
+    160,
+    863
+   ]
+  },
+  {
+   "A0 cache": [
+    1518,
+    4558,
+    100,
+    697
+   ],
+   "A1 frequencies": [
+    1521,
+    4558,
+    98,
+    697
+   ],
+   "A2 + B": [
+    1587,
+    4558,
+    103,
+    697
+   ],
+   "A2 + word pairs": [
+    1581,
+    4558,
+    100,
+    697
+   ],
+   "A3 + B": [
+    1593,
+    4558,
+    105,
+    697
+   ],
+   "A3 + recent words": [
+    1582,
+    4558,
+    100,
+    697
+   ],
+   "B recall": [
+    1582,
+    4558,
+    112,
+    697
+   ],
+   "general": [
+    1436,
+    4558,
+    103,
+    697
+   ],
+   "general+": [
+    1436,
+    4558,
+    103,
+    697
+   ],
+   "rule": [
+    1464,
+    4558,
+    103,
+    697
+   ],
+   "rule-nocap": [
+    1491,
+    4558,
+    105,
+    697
+   ]
+  },
+  {
+   "A0 cache": [
+    1873,
+    4984,
+    140,
+    857
+   ],
+   "A1 frequencies": [
+    1895,
+    4984,
+    139,
+    857
+   ],
+   "A2 + B": [
+    1945,
+    4984,
+    132,
+    857
+   ],
+   "A2 + word pairs": [
+    1931,
+    4984,
+    131,
+    857
+   ],
+   "A3 + B": [
+    1942,
+    4984,
+    132,
+    857
+   ],
+   "A3 + recent words": [
+    1924,
+    4984,
+    131,
+    857
+   ],
+   "B recall": [
+    1912,
+    4984,
+    144,
+    857
+   ],
+   "general": [
+    1802,
+    4984,
+    139,
+    857
+   ],
+   "general+": [
+    1802,
+    4984,
+    139,
+    857
+   ],
+   "rule": [
+    1808,
+    4984,
+    128,
+    857
+   ],
+   "rule-nocap": [
+    1822,
+    4984,
+    127,
+    857
+   ]
+  },
+  {
+   "A0 cache": [
+    2151,
+    5656,
+    157,
+    874
+   ],
+   "A1 frequencies": [
+    2160,
+    5656,
+    158,
+    874
+   ],
+   "A2 + B": [
+    2248,
+    5656,
+    159,
+    874
+   ],
+   "A2 + word pairs": [
+    2224,
+    5656,
+    161,
+    874
+   ],
+   "A3 + B": [
+    2241,
+    5656,
+    158,
+    874
+   ],
+   "A3 + recent words": [
+    2236,
+    5656,
+    160,
+    874
+   ],
+   "B recall": [
+    2204,
+    5656,
+    166,
+    874
+   ],
+   "general": [
+    1959,
+    5656,
+    157,
+    874
+   ],
+   "general+": [
+    1959,
+    5656,
+    157,
+    874
+   ],
+   "rule": [
+    2001,
+    5656,
+    154,
+    874
+   ],
+   "rule-nocap": [
+    2041,
+    5656,
+    156,
+    874
+   ]
+  },
+  {
+   "A0 cache": [
+    1297,
+    3638,
+    104,
+    638
+   ],
+   "A1 frequencies": [
+    1290,
+    3638,
+    97,
+    638
+   ],
+   "A2 + B": [
+    1355,
+    3638,
+    109,
+    638
+   ],
+   "A2 + word pairs": [
+    1350,
+    3638,
+    110,
+    638
+   ],
+   "A3 + B": [
+    1355,
+    3638,
+    108,
+    638
+   ],
+   "A3 + recent words": [
+    1351,
+    3638,
+    110,
+    638
+   ],
+   "B recall": [
+    1351,
+    3638,
+    123,
+    638
+   ],
+   "general": [
+    1188,
+    3638,
+    100,
+    638
+   ],
+   "general+": [
+    1188,
+    3638,
+    100,
+    638
+   ],
+   "rule": [
+    1263,
+    3638,
+    109,
+    638
+   ],
+   "rule-nocap": [
+    1259,
+    3638,
+    108,
+    638
+   ]
+  },
+  {
+   "A0 cache": [
+    964,
+    2610,
+    80,
+    430
+   ],
+   "A1 frequencies": [
+    1013,
+    2610,
+    91,
+    430
+   ],
+   "A2 + B": [
+    1034,
+    2610,
+    96,
+    430
+   ],
+   "A2 + word pairs": [
+    1034,
+    2610,
+    95,
+    430
+   ],
+   "A3 + B": [
+    1041,
+    2610,
+    95,
+    430
+   ],
+   "A3 + recent words": [
+    1038,
+    2610,
+    95,
+    430
+   ],
+   "B recall": [
+    1004,
+    2610,
+    91,
+    430
+   ],
+   "general": [
+    930,
+    2610,
+    78,
+    430
+   ],
+   "general+": [
+    930,
+    2610,
+    78,
+    430
+   ],
+   "rule": [
+    960,
+    2610,
+    86,
+    430
+   ],
+   "rule-nocap": [
+    971,
+    2610,
+    81,
+    430
+   ]
+  },
+  {
+   "A0 cache": [
+    1243,
+    4224,
+    80,
+    706
+   ],
+   "A1 frequencies": [
+    1230,
+    4224,
+    71,
+    706
+   ],
+   "A2 + B": [
+    1299,
+    4224,
+    77,
+    706
+   ],
+   "A2 + word pairs": [
+    1294,
+    4224,
+    77,
+    706
+   ],
+   "A3 + B": [
+    1303,
+    4224,
+    78,
+    706
+   ],
+   "A3 + recent words": [
+    1300,
+    4224,
+    77,
+    706
+   ],
+   "B recall": [
+    1277,
+    4224,
+    85,
+    706
+   ],
+   "general": [
+    1177,
+    4224,
+    79,
+    706
+   ],
+   "general+": [
+    1177,
+    4224,
+    79,
+    706
+   ],
+   "rule": [
+    1193,
+    4224,
+    77,
+    706
+   ],
+   "rule-nocap": [
+    1213,
+    4224,
+    81,
+    706
+   ]
+  },
+  {
+   "A0 cache": [
+    1812,
+    4799,
+    145,
+    804
+   ],
+   "A1 frequencies": [
+    1861,
+    4799,
+    152,
+    804
+   ],
+   "A2 + B": [
+    1897,
+    4799,
+    150,
+    804
+   ],
+   "A2 + word pairs": [
+    1888,
+    4799,
+    150,
+    804
+   ],
+   "A3 + B": [
+    1907,
+    4799,
+    151,
+    804
+   ],
+   "A3 + recent words": [
+    1909,
+    4799,
+    151,
+    804
+   ],
+   "B recall": [
+    1872,
+    4799,
+    151,
+    804
+   ],
+   "general": [
+    1753,
+    4799,
+    148,
+    804
+   ],
+   "general+": [
+    1753,
+    4799,
+    148,
+    804
+   ],
+   "rule": [
+    1767,
+    4799,
+    141,
+    804
+   ],
+   "rule-nocap": [
+    1791,
+    4799,
+    137,
+    804
+   ]
+  },
+  {
+   "A0 cache": [
+    1441,
+    4056,
+    116,
+    668
+   ],
+   "A1 frequencies": [
+    1455,
+    4056,
+    105,
+    668
+   ],
+   "A2 + B": [
+    1471,
+    4056,
+    107,
+    668
+   ],
+   "A2 + word pairs": [
+    1486,
+    4056,
+    106,
+    668
+   ],
+   "A3 + B": [
+    1470,
+    4056,
+    109,
+    668
+   ],
+   "A3 + recent words": [
+    1484,
+    4056,
+    107,
+    668
+   ],
+   "B recall": [
+    1477,
+    4056,
+    119,
+    668
+   ],
+   "general": [
+    1426,
+    4056,
+    113,
+    668
+   ],
+   "general+": [
+    1426,
+    4056,
+    113,
+    668
+   ],
+   "rule": [
+    1421,
+    4056,
+    108,
+    668
+   ],
+   "rule-nocap": [
+    1431,
+    4056,
+    106,
+    668
+   ]
+  },
+  {
+   "A0 cache": [
+    1550,
+    4698,
+    138,
+    752
+   ],
+   "A1 frequencies": [
+    1573,
+    4698,
+    137,
+    752
+   ],
+   "A2 + B": [
+    1579,
+    4698,
+    132,
+    752
+   ],
+   "A2 + word pairs": [
+    1592,
+    4698,
+    135,
+    752
+   ],
+   "A3 + B": [
+    1587,
+    4698,
+    132,
+    752
+   ],
+   "A3 + recent words": [
+    1599,
+    4698,
+    135,
+    752
+   ],
+   "B recall": [
+    1604,
+    4698,
+    139,
+    752
+   ],
+   "general": [
+    1525,
+    4698,
+    134,
+    752
+   ],
+   "general+": [
+    1525,
+    4698,
+    134,
+    752
+   ],
+   "rule": [
+    1525,
+    4698,
+    124,
+    752
+   ],
+   "rule-nocap": [
+    1532,
+    4698,
+    126,
+    752
+   ]
+  },
+  {
+   "A0 cache": [
+    2435,
+    6992,
+    183,
+    1188
+   ],
+   "A1 frequencies": [
+    2423,
+    6992,
+    190,
+    1188
+   ],
+   "A2 + B": [
+    2644,
+    6992,
+    223,
+    1188
+   ],
+   "A2 + word pairs": [
+    2578,
+    6992,
+    214,
+    1188
+   ],
+   "A3 + B": [
+    2625,
+    6992,
+    222,
+    1188
+   ],
+   "A3 + recent words": [
+    2611,
+    6992,
+    215,
+    1188
+   ],
+   "B recall": [
+    2622,
+    6992,
+    224,
+    1188
+   ],
+   "general": [
+    2257,
+    6992,
+    176,
+    1188
+   ],
+   "general+": [
+    2257,
+    6992,
+    176,
+    1188
+   ],
+   "rule": [
+    2330,
+    6992,
+    188,
+    1188
+   ],
+   "rule-nocap": [
+    2379,
+    6992,
+    190,
+    1188
+   ]
+  },
+  {
+   "A0 cache": [
+    1530,
+    3947,
+    118,
+    666
+   ],
+   "A1 frequencies": [
+    1572,
+    3947,
+    129,
+    666
+   ],
+   "A2 + B": [
+    1605,
+    3947,
+    133,
+    666
+   ],
+   "A2 + word pairs": [
+    1604,
+    3947,
+    131,
+    666
+   ],
+   "A3 + B": [
+    1605,
+    3947,
+    133,
+    666
+   ],
+   "A3 + recent words": [
+    1605,
+    3947,
+    131,
+    666
+   ],
+   "B recall": [
+    1540,
+    3947,
+    128,
+    666
+   ],
+   "general": [
+    1433,
+    3947,
+    120,
+    666
+   ],
+   "general+": [
+    1433,
+    3947,
+    120,
+    666
+   ],
+   "rule": [
+    1478,
+    3947,
+    120,
+    666
+   ],
+   "rule-nocap": [
+    1503,
+    3947,
+    123,
+    666
+   ]
+  },
+  {
+   "A0 cache": [
+    1592,
+    4860,
+    124,
+    845
+   ],
+   "A1 frequencies": [
+    1559,
+    4860,
+    133,
+    845
+   ],
+   "A2 + B": [
+    1630,
+    4860,
+    143,
+    845
+   ],
+   "A2 + word pairs": [
+    1625,
+    4860,
+    144,
+    845
+   ],
+   "A3 + B": [
+    1660,
+    4860,
+    143,
+    845
+   ],
+   "A3 + recent words": [
+    1647,
+    4860,
+    143,
+    845
+   ],
+   "B recall": [
+    1643,
+    4860,
+    131,
+    845
+   ],
+   "general": [
+    1457,
+    4860,
+    128,
+    845
+   ],
+   "general+": [
+    1457,
+    4860,
+    128,
+    845
+   ],
+   "rule": [
+    1478,
+    4860,
+    123,
+    845
+   ],
+   "rule-nocap": [
+    1500,
+    4860,
+    129,
+    845
+   ]
+  },
+  {
+   "A0 cache": [
+    2052,
+    5029,
+    155,
+    865
+   ],
+   "A1 frequencies": [
+    2040,
+    5029,
+    161,
+    865
+   ],
+   "A2 + B": [
+    2130,
+    5029,
+    163,
+    865
+   ],
+   "A2 + word pairs": [
+    2105,
+    5029,
+    163,
+    865
+   ],
+   "A3 + B": [
+    2143,
+    5029,
+    162,
+    865
+   ],
+   "A3 + recent words": [
+    2137,
+    5029,
+    163,
+    865
+   ],
+   "B recall": [
+    2110,
+    5029,
+    163,
+    865
+   ],
+   "general": [
+    1943,
+    5029,
+    157,
+    865
+   ],
+   "general+": [
+    1943,
+    5029,
+    157,
+    865
+   ],
+   "rule": [
+    1925,
+    5029,
+    152,
+    865
+   ],
+   "rule-nocap": [
+    1929,
+    5029,
+    149,
+    865
+   ]
+  },
+  {
+   "A0 cache": [
+    1023,
+    2963,
+    72,
+    466
+   ],
+   "A1 frequencies": [
+    1023,
+    2963,
+    72,
+    466
+   ],
+   "A2 + B": [
+    1057,
+    2963,
+    74,
+    466
+   ],
+   "A2 + word pairs": [
+    1049,
+    2963,
+    73,
+    466
+   ],
+   "A3 + B": [
+    1073,
+    2963,
+    74,
+    466
+   ],
+   "A3 + recent words": [
+    1064,
+    2963,
+    73,
+    466
+   ],
+   "B recall": [
+    1064,
+    2963,
+    73,
+    466
+   ],
+   "general": [
+    957,
+    2963,
+    71,
+    466
+   ],
+   "general+": [
+    957,
+    2963,
+    71,
+    466
+   ],
+   "rule": [
+    946,
+    2963,
+    68,
+    466
+   ],
+   "rule-nocap": [
+    945,
+    2963,
+    71,
+    466
+   ]
+  },
+  {
+   "A0 cache": [
+    1561,
+    3858,
+    152,
+    675
+   ],
+   "A1 frequencies": [
+    1573,
+    3858,
+    164,
+    675
+   ],
+   "A2 + B": [
+    1665,
+    3858,
+    175,
+    675
+   ],
+   "A2 + word pairs": [
+    1643,
+    3858,
+    176,
+    675
+   ],
+   "A3 + B": [
+    1662,
+    3858,
+    175,
+    675
+   ],
+   "A3 + recent words": [
+    1660,
+    3858,
+    176,
+    675
+   ],
+   "B recall": [
+    1644,
+    3858,
+    166,
+    675
+   ],
+   "general": [
+    1481,
+    3858,
+    150,
+    675
+   ],
+   "general+": [
+    1481,
+    3858,
+    150,
+    675
+   ],
+   "rule": [
+    1526,
+    3858,
+    155,
+    675
+   ],
+   "rule-nocap": [
+    1533,
+    3858,
+    154,
+    675
+   ]
+  },
+  {
+   "A0 cache": [
+    1456,
+    3893,
+    109,
+    666
+   ],
+   "A1 frequencies": [
+    1494,
+    3893,
+    117,
+    666
+   ],
+   "A2 + B": [
+    1542,
+    3893,
+    123,
+    666
+   ],
+   "A2 + word pairs": [
+    1518,
+    3893,
+    118,
+    666
+   ],
+   "A3 + B": [
+    1545,
+    3893,
+    124,
+    666
+   ],
+   "A3 + recent words": [
+    1527,
+    3893,
+    119,
+    666
+   ],
+   "B recall": [
+    1534,
+    3893,
+    120,
+    666
+   ],
+   "general": [
+    1389,
+    3893,
+    109,
+    666
+   ],
+   "general+": [
+    1389,
+    3893,
+    109,
+    666
+   ],
+   "rule": [
+    1417,
+    3893,
+    112,
+    666
+   ],
+   "rule-nocap": [
+    1427,
+    3893,
+    108,
+    666
+   ]
+  },
+  {
+   "A0 cache": [
+    1609,
+    4644,
+    127,
+    760
+   ],
+   "A1 frequencies": [
+    1589,
+    4644,
+    128,
+    760
+   ],
+   "A2 + B": [
+    1657,
+    4644,
+    132,
+    760
+   ],
+   "A2 + word pairs": [
+    1631,
+    4644,
+    130,
+    760
+   ],
+   "A3 + B": [
+    1663,
+    4644,
+    132,
+    760
+   ],
+   "A3 + recent words": [
+    1656,
+    4644,
+    131,
+    760
+   ],
+   "B recall": [
+    1642,
+    4644,
+    138,
+    760
+   ],
+   "general": [
+    1523,
+    4644,
+    120,
+    760
+   ],
+   "general+": [
+    1523,
+    4644,
+    120,
+    760
+   ],
+   "rule": [
+    1519,
+    4644,
+    120,
+    760
+   ],
+   "rule-nocap": [
+    1545,
+    4644,
+    119,
+    760
+   ]
+  }
+ ],
+ "results": {
+  "A0 cache": {
+   "1000": {
+    "after1": 429,
+    "after1_lost": 3,
+    "after1_top3": 172,
+    "after1_won": 6,
+    "after2": 386,
+    "after2_lost": 0,
+    "after2_top3": 230,
+    "after2_won": 4,
+    "after3": 286,
+    "after3_lost": 1,
+    "after3_top3": 180,
+    "after3_won": 3,
+    "first_lost": 0,
+    "first_won": 2,
+    "letters": 2417,
+    "next": 393,
+    "next_top3": 56,
+    "saved": 872,
+    "shown_first": 425,
+    "start": 38,
+    "start_top3": 0,
+    "unknown_letters": 272,
+    "unknown_saved": 26,
+    "unknown_words": 22,
+    "words": 431
+   },
+   "10000": {
+    "after1": 7138,
+    "after1_lost": 84,
+    "after1_top3": 3164,
+    "after1_won": 194,
+    "after2": 6526,
+    "after2_lost": 91,
+    "after2_top3": 4036,
+    "after2_won": 239,
+    "after3": 4645,
+    "after3_lost": 83,
+    "after3_top3": 2994,
+    "after3_won": 255,
+    "first_lost": 33,
+    "first_won": 34,
+    "letters": 38994,
+    "next": 6577,
+    "next_top3": 1134,
+    "saved": 14169,
+    "shown_first": 7168,
+    "start": 591,
+    "start_top3": 0,
+    "unknown_letters": 3236,
+    "unknown_saved": 230,
+    "unknown_words": 272,
+    "words": 7168
+   },
+   "20000": {
+    "after1": 10323,
+    "after1_lost": 139,
+    "after1_top3": 4547,
+    "after1_won": 274,
+    "after2": 9472,
+    "after2_lost": 107,
+    "after2_top3": 5897,
+    "after2_won": 416,
+    "after3": 6715,
+    "after3_lost": 116,
+    "after3_top3": 4344,
+    "after3_won": 482,
+    "first_lost": 56,
+    "first_won": 79,
+    "letters": 56527,
+    "next": 9504,
+    "next_top3": 1594,
+    "saved": 20446,
+    "shown_first": 10385,
+    "start": 881,
+    "start_top3": 0,
+    "unknown_letters": 4580,
+    "unknown_saved": 236,
+    "unknown_words": 391,
+    "words": 10385
+   },
+   "3000": {
+    "after1": 1927,
+    "after1_lost": 21,
+    "after1_top3": 855,
+    "after1_won": 41,
+    "after2": 1782,
+    "after2_lost": 18,
+    "after2_top3": 1120,
+    "after2_won": 60,
+    "after3": 1261,
+    "after3_lost": 19,
+    "after3_top3": 800,
+    "after3_won": 48,
+    "first_lost": 3,
+    "first_won": 7,
+    "letters": 10566,
+    "next": 1758,
+    "next_top3": 301,
+    "saved": 3877,
+    "shown_first": 1930,
+    "start": 172,
+    "start_top3": 0,
+    "unknown_letters": 753,
+    "unknown_saved": 26,
+    "unknown_words": 64,
+    "words": 1930
+   },
+   "all": {
+    "after1": 19817,
+    "after1_lost": 247,
+    "after1_top3": 8738,
+    "after1_won": 515,
+    "after2": 18166,
+    "after2_lost": 216,
+    "after2_top3": 11283,
+    "after2_won": 719,
+    "after3": 12907,
+    "after3_lost": 219,
+    "after3_top3": 8318,
+    "after3_won": 788,
+    "first_lost": 92,
+    "first_won": 122,
+    "letters": 108504,
+    "next": 18232,
+    "next_top3": 3085,
+    "saved": 39364,
+    "shown_first": 19908,
+    "start": 1682,
+    "start_top3": 0,
+    "unknown_letters": 8841,
+    "unknown_saved": 518,
+    "unknown_words": 749,
+    "words": 19914
+   }
+  },
+  "A1 frequencies": {
+   "1000": {
+    "after1": 429,
+    "after1_lost": 9,
+    "after1_top3": 183,
+    "after1_won": 23,
+    "after2": 386,
+    "after2_lost": 3,
+    "after2_top3": 233,
+    "after2_won": 10,
+    "after3": 286,
+    "after3_lost": 2,
+    "after3_top3": 178,
+    "after3_won": 2,
+    "first_lost": 12,
+    "first_won": 9,
+    "letters": 2417,
+    "next": 393,
+    "next_top3": 51,
+    "saved": 862,
+    "shown_first": 425,
+    "start": 38,
+    "start_top3": 0,
+    "unknown_letters": 272,
+    "unknown_saved": 13,
+    "unknown_words": 22,
+    "words": 431
+   },
+   "10000": {
+    "after1": 7138,
+    "after1_lost": 211,
+    "after1_top3": 3258,
+    "after1_won": 415,
+    "after2": 6526,
+    "after2_lost": 122,
+    "after2_top3": 4083,
+    "after2_won": 317,
+    "after3": 4645,
+    "after3_lost": 103,
+    "after3_top3": 2922,
+    "after3_won": 203,
+    "first_lost": 190,
+    "first_won": 233,
+    "letters": 38994,
+    "next": 6577,
+    "next_top3": 1147,
+    "saved": 14224,
+    "shown_first": 7168,
+    "start": 591,
+    "start_top3": 29,
+    "unknown_letters": 3236,
+    "unknown_saved": 134,
+    "unknown_words": 272,
+    "words": 7168
+   },
+   "20000": {
+    "after1": 10323,
+    "after1_lost": 276,
+    "after1_top3": 4716,
+    "after1_won": 580,
+    "after2": 9472,
+    "after2_lost": 170,
+    "after2_top3": 5961,
+    "after2_won": 543,
+    "after3": 6715,
+    "after3_lost": 141,
+    "after3_top3": 4234,
+    "after3_won": 397,
+    "first_lost": 266,
+    "first_won": 312,
+    "letters": 56527,
+    "next": 9504,
+    "next_top3": 1575,
+    "saved": 20539,
+    "shown_first": 10385,
+    "start": 881,
+    "start_top3": 42,
+    "unknown_letters": 4580,
+    "unknown_saved": 166,
+    "unknown_words": 391,
+    "words": 10385
+   },
+   "3000": {
+    "after1": 1927,
+    "after1_lost": 71,
+    "after1_top3": 878,
+    "after1_won": 114,
+    "after2": 1782,
+    "after2_lost": 36,
+    "after2_top3": 1110,
+    "after2_won": 68,
+    "after3": 1261,
+    "after3_lost": 26,
+    "after3_top3": 790,
+    "after3_won": 45,
+    "first_lost": 49,
+    "first_won": 68,
+    "letters": 10566,
+    "next": 1758,
+    "next_top3": 309,
+    "saved": 3891,
+    "shown_first": 1930,
+    "start": 172,
+    "start_top3": 7,
+    "unknown_letters": 753,
+    "unknown_saved": 18,
+    "unknown_words": 64,
+    "words": 1930
+   },
+   "all": {
+    "after1": 19817,
+    "after1_lost": 567,
+    "after1_top3": 9035,
+    "after1_won": 1132,
+    "after2": 18166,
+    "after2_lost": 331,
+    "after2_top3": 11387,
+    "after2_won": 938,
+    "after3": 12907,
+    "after3_lost": 272,
+    "after3_top3": 8124,
+    "after3_won": 647,
+    "first_lost": 517,
+    "first_won": 622,
+    "letters": 108504,
+    "next": 18232,
+    "next_top3": 3082,
+    "saved": 39516,
+    "shown_first": 19908,
+    "start": 1682,
+    "start_top3": 78,
+    "unknown_letters": 8841,
+    "unknown_saved": 331,
+    "unknown_words": 749,
+    "words": 19914
+   }
+  },
+  "A2 + B": {
+   "1000": {
+    "after1": 429,
+    "after1_lost": 9,
+    "after1_top3": 183,
+    "after1_won": 23,
+    "after2": 386,
+    "after2_lost": 6,
+    "after2_top3": 231,
+    "after2_won": 11,
+    "after3": 286,
+    "after3_lost": 3,
+    "after3_top3": 180,
+    "after3_won": 5,
+    "first_lost": 13,
+    "first_won": 11,
+    "letters": 2417,
+    "next": 393,
+    "next_top3": 51,
+    "saved": 884,
+    "shown_first": 425,
+    "start": 38,
+    "start_top3": 1,
+    "unknown_letters": 272,
+    "unknown_saved": 26,
+    "unknown_words": 22,
+    "words": 431
+   },
+   "10000": {
+    "after1": 7138,
+    "after1_lost": 233,
+    "after1_top3": 3425,
+    "after1_won": 604,
+    "after2": 6526,
+    "after2_lost": 155,
+    "after2_top3": 4170,
+    "after2_won": 437,
+    "after3": 4645,
+    "after3_lost": 135,
+    "after3_top3": 2972,
+    "after3_won": 285,
+    "first_lost": 206,
+    "first_won": 358,
+    "letters": 38994,
+    "next": 6577,
+    "next_top3": 1193,
+    "saved": 14719,
+    "shown_first": 7168,
+    "start": 591,
+    "start_top3": 92,
+    "unknown_letters": 3236,
+    "unknown_saved": 223,
+    "unknown_words": 272,
+    "words": 7168
+   },
+   "20000": {
+    "after1": 10323,
+    "after1_lost": 349,
+    "after1_top3": 5024,
+    "after1_won": 961,
+    "after2": 9472,
+    "after2_lost": 227,
+    "after2_top3": 6158,
+    "after2_won": 797,
+    "after3": 6715,
+    "after3_lost": 212,
+    "after3_top3": 4321,
+    "after3_won": 555,
+    "first_lost": 295,
+    "first_won": 557,
+    "letters": 56527,
+    "next": 9504,
+    "next_top3": 1669,
+    "saved": 21437,
+    "shown_first": 10385,
+    "start": 881,
+    "start_top3": 164,
+    "unknown_letters": 4580,
+    "unknown_saved": 281,
+    "unknown_words": 391,
+    "words": 10385
+   },
+   "3000": {
+    "after1": 1927,
+    "after1_lost": 79,
+    "after1_top3": 897,
+    "after1_won": 141,
+    "after2": 1782,
+    "after2_lost": 40,
+    "after2_top3": 1131,
+    "after2_won": 93,
+    "after3": 1261,
+    "after3_lost": 34,
+    "after3_top3": 799,
+    "after3_won": 62,
+    "first_lost": 52,
+    "first_won": 94,
+    "letters": 10566,
+    "next": 1758,
+    "next_top3": 310,
+    "saved": 3985,
+    "shown_first": 1930,
+    "start": 172,
+    "start_top3": 29,
+    "unknown_letters": 753,
+    "unknown_saved": 30,
+    "unknown_words": 64,
+    "words": 1930
+   },
+   "all": {
+    "after1": 19817,
+    "after1_lost": 670,
+    "after1_top3": 9529,
+    "after1_won": 1729,
+    "after2": 18166,
+    "after2_lost": 428,
+    "after2_top3": 11690,
+    "after2_won": 1338,
+    "after3": 12907,
+    "after3_lost": 384,
+    "after3_top3": 8272,
+    "after3_won": 907,
+    "first_lost": 566,
+    "first_won": 1020,
+    "letters": 108504,
+    "next": 18232,
+    "next_top3": 3223,
+    "saved": 41025,
+    "shown_first": 19908,
+    "start": 1682,
+    "start_top3": 286,
+    "unknown_letters": 8841,
+    "unknown_saved": 560,
+    "unknown_words": 749,
+    "words": 19914
+   }
+  },
+  "A2 + word pairs": {
+   "1000": {
+    "after1": 429,
+    "after1_lost": 9,
+    "after1_top3": 184,
+    "after1_won": 24,
+    "after2": 386,
+    "after2_lost": 5,
+    "after2_top3": 232,
+    "after2_won": 11,
+    "after3": 286,
+    "after3_lost": 3,
+    "after3_top3": 177,
+    "after3_won": 2,
+    "first_lost": 12,
+    "first_won": 11,
+    "letters": 2417,
+    "next": 393,
+    "next_top3": 52,
+    "saved": 865,
+    "shown_first": 425,
+    "start": 38,
+    "start_top3": 1,
+    "unknown_letters": 272,
+    "unknown_saved": 13,
+    "unknown_words": 22,
+    "words": 431
+   },
+   "10000": {
+    "after1": 7138,
+    "after1_lost": 214,
+    "after1_top3": 3390,
+    "after1_won": 550,
+    "after2": 6526,
+    "after2_lost": 136,
+    "after2_top3": 4141,
+    "after2_won": 389,
+    "after3": 4645,
+    "after3_lost": 112,
+    "after3_top3": 2956,
+    "after3_won": 246,
+    "first_lost": 208,
+    "first_won": 351,
+    "letters": 38994,
+    "next": 6577,
+    "next_top3": 1182,
+    "saved": 14574,
+    "shown_first": 7168,
+    "start": 591,
+    "start_top3": 94,
+    "unknown_letters": 3236,
+    "unknown_saved": 173,
+    "unknown_words": 272,
+    "words": 7168
+   },
+   "20000": {
+    "after1": 10323,
+    "after1_lost": 315,
+    "after1_top3": 4982,
+    "after1_won": 885,
+    "after2": 9472,
+    "after2_lost": 206,
+    "after2_top3": 6118,
+    "after2_won": 736,
+    "after3": 6715,
+    "after3_lost": 163,
+    "after3_top3": 4310,
+    "after3_won": 495,
+    "first_lost": 296,
+    "first_won": 528,
+    "letters": 56527,
+    "next": 9504,
+    "next_top3": 1644,
+    "saved": 21280,
+    "shown_first": 10385,
+    "start": 881,
+    "start_top3": 159,
+    "unknown_letters": 4580,
+    "unknown_saved": 246,
+    "unknown_words": 391,
+    "words": 10385
+   },
+   "3000": {
+    "after1": 1927,
+    "after1_lost": 75,
+    "after1_top3": 899,
+    "after1_won": 139,
+    "after2": 1782,
+    "after2_lost": 39,
+    "after2_top3": 1120,
+    "after2_won": 81,
+    "after3": 1261,
+    "after3_lost": 29,
+    "after3_top3": 796,
+    "after3_won": 54,
+    "first_lost": 52,
+    "first_won": 94,
+    "letters": 10566,
+    "next": 1758,
+    "next_top3": 309,
+    "saved": 3965,
+    "shown_first": 1930,
+    "start": 172,
+    "start_top3": 30,
+    "unknown_letters": 753,
+    "unknown_saved": 25,
+    "unknown_words": 64,
+    "words": 1930
+   },
+   "all": {
+    "after1": 19817,
+    "after1_lost": 613,
+    "after1_top3": 9455,
+    "after1_won": 1598,
+    "after2": 18166,
+    "after2_lost": 386,
+    "after2_top3": 11611,
+    "after2_won": 1217,
+    "after3": 12907,
+    "after3_lost": 307,
+    "after3_top3": 8239,
+    "after3_won": 797,
+    "first_lost": 568,
+    "first_won": 984,
+    "letters": 108504,
+    "next": 18232,
+    "next_top3": 3187,
+    "saved": 40684,
+    "shown_first": 19908,
+    "start": 1682,
+    "start_top3": 284,
+    "unknown_letters": 8841,
+    "unknown_saved": 457,
+    "unknown_words": 749,
+    "words": 19914
+   }
+  },
+  "A3 + B": {
+   "1000": {
+    "after1": 429,
+    "after1_lost": 9,
+    "after1_top3": 183,
+    "after1_won": 23,
+    "after2": 386,
+    "after2_lost": 7,
+    "after2_top3": 231,
+    "after2_won": 12,
+    "after3": 286,
+    "after3_lost": 4,
+    "after3_top3": 179,
+    "after3_won": 5,
+    "first_lost": 13,
+    "first_won": 11,
+    "letters": 2417,
+    "next": 393,
+    "next_top3": 51,
+    "saved": 881,
+    "shown_first": 425,
+    "start": 38,
+    "start_top3": 1,
+    "unknown_letters": 272,
+    "unknown_saved": 26,
+    "unknown_words": 22,
+    "words": 431
+   },
+   "10000": {
+    "after1": 7138,
+    "after1_lost": 231,
+    "after1_top3": 3432,
+    "after1_won": 609,
+    "after2": 6526,
+    "after2_lost": 176,
+    "after2_top3": 4160,
+    "after2_won": 448,
+    "after3": 4645,
+    "after3_lost": 152,
+    "after3_top3": 2993,
+    "after3_won": 323,
+    "first_lost": 204,
+    "first_won": 358,
+    "letters": 38994,
+    "next": 6577,
+    "next_top3": 1195,
+    "saved": 14758,
+    "shown_first": 7168,
+    "start": 591,
+    "start_top3": 92,
+    "unknown_letters": 3236,
+    "unknown_saved": 264,
+    "unknown_words": 272,
+    "words": 7168
+   },
+   "20000": {
+    "after1": 10323,
+    "after1_lost": 351,
+    "after1_top3": 5027,
+    "after1_won": 966,
+    "after2": 9472,
+    "after2_lost": 227,
+    "after2_top3": 6180,
+    "after2_won": 819,
+    "after3": 6715,
+    "after3_lost": 226,
+    "after3_top3": 4372,
+    "after3_won": 620,
+    "first_lost": 297,
+    "first_won": 557,
+    "letters": 56527,
+    "next": 9504,
+    "next_top3": 1667,
+    "saved": 21511,
+    "shown_first": 10385,
+    "start": 881,
+    "start_top3": 164,
+    "unknown_letters": 4580,
+    "unknown_saved": 325,
+    "unknown_words": 391,
+    "words": 10385
+   },
+   "3000": {
+    "after1": 1927,
+    "after1_lost": 80,
+    "after1_top3": 897,
+    "after1_won": 142,
+    "after2": 1782,
+    "after2_lost": 43,
+    "after2_top3": 1139,
+    "after2_won": 104,
+    "after3": 1261,
+    "after3_lost": 39,
+    "after3_top3": 800,
+    "after3_won": 68,
+    "first_lost": 51,
+    "first_won": 93,
+    "letters": 10566,
+    "next": 1758,
+    "next_top3": 310,
+    "saved": 3985,
+    "shown_first": 1930,
+    "start": 172,
+    "start_top3": 29,
+    "unknown_letters": 753,
+    "unknown_saved": 31,
+    "unknown_words": 64,
+    "words": 1930
+   },
+   "all": {
+    "after1": 19817,
+    "after1_lost": 671,
+    "after1_top3": 9539,
+    "after1_won": 1740,
+    "after2": 18166,
+    "after2_lost": 453,
+    "after2_top3": 11710,
+    "after2_won": 1383,
+    "after3": 12907,
+    "after3_lost": 421,
+    "after3_top3": 8344,
+    "after3_won": 1016,
+    "first_lost": 565,
+    "first_won": 1019,
+    "letters": 108504,
+    "next": 18232,
+    "next_top3": 3223,
+    "saved": 41135,
+    "shown_first": 19908,
+    "start": 1682,
+    "start_top3": 286,
+    "unknown_letters": 8841,
+    "unknown_saved": 646,
+    "unknown_words": 749,
+    "words": 19914
+   }
+  },
+  "A3 + recent words": {
+   "1000": {
+    "after1": 429,
+    "after1_lost": 9,
+    "after1_top3": 184,
+    "after1_won": 24,
+    "after2": 386,
+    "after2_lost": 6,
+    "after2_top3": 232,
+    "after2_won": 12,
+    "after3": 286,
+    "after3_lost": 4,
+    "after3_top3": 178,
+    "after3_won": 4,
+    "first_lost": 12,
+    "first_won": 11,
+    "letters": 2417,
+    "next": 393,
+    "next_top3": 52,
+    "saved": 881,
+    "shown_first": 425,
+    "start": 38,
+    "start_top3": 1,
+    "unknown_letters": 272,
+    "unknown_saved": 25,
+    "unknown_words": 22,
+    "words": 431
+   },
+   "10000": {
+    "after1": 7138,
+    "after1_lost": 216,
+    "after1_top3": 3397,
+    "after1_won": 559,
+    "after2": 6526,
+    "after2_lost": 157,
+    "after2_top3": 4146,
+    "after2_won": 415,
+    "after3": 4645,
+    "after3_lost": 135,
+    "after3_top3": 2990,
+    "after3_won": 303,
+    "first_lost": 209,
+    "first_won": 351,
+    "letters": 38994,
+    "next": 6577,
+    "next_top3": 1181,
+    "saved": 14668,
+    "shown_first": 7168,
+    "start": 591,
+    "start_top3": 94,
+    "unknown_letters": 3236,
+    "unknown_saved": 257,
+    "unknown_words": 272,
+    "words": 7168
+   },
+   "20000": {
+    "after1": 10323,
+    "after1_lost": 310,
+    "after1_top3": 5001,
+    "after1_won": 899,
+    "after2": 9472,
+    "after2_lost": 207,
+    "after2_top3": 6145,
+    "after2_won": 764,
+    "after3": 6715,
+    "after3_lost": 177,
+    "after3_top3": 4388,
+    "after3_won": 587,
+    "first_lost": 295,
+    "first_won": 531,
+    "letters": 56527,
+    "next": 9504,
+    "next_top3": 1647,
+    "saved": 21448,
+    "shown_first": 10385,
+    "start": 881,
+    "start_top3": 160,
+    "unknown_letters": 4580,
+    "unknown_saved": 312,
+    "unknown_words": 391,
+    "words": 10385
+   },
+   "3000": {
+    "after1": 1927,
+    "after1_lost": 76,
+    "after1_top3": 899,
+    "after1_won": 140,
+    "after2": 1782,
+    "after2_lost": 41,
+    "after2_top3": 1131,
+    "after2_won": 94,
+    "after3": 1261,
+    "after3_lost": 37,
+    "after3_top3": 798,
+    "after3_won": 64,
+    "first_lost": 51,
+    "first_won": 92,
+    "letters": 10566,
+    "next": 1758,
+    "next_top3": 308,
+    "saved": 3975,
+    "shown_first": 1930,
+    "start": 172,
+    "start_top3": 30,
+    "unknown_letters": 753,
+    "unknown_saved": 30,
+    "unknown_words": 64,
+    "words": 1930
+   },
+   "all": {
+    "after1": 19817,
+    "after1_lost": 611,
+    "after1_top3": 9481,
+    "after1_won": 1622,
+    "after2": 18166,
+    "after2_lost": 411,
+    "after2_top3": 11654,
+    "after2_won": 1285,
+    "after3": 12907,
+    "after3_lost": 353,
+    "after3_top3": 8354,
+    "after3_won": 958,
+    "first_lost": 567,
+    "first_won": 985,
+    "letters": 108504,
+    "next": 18232,
+    "next_top3": 3188,
+    "saved": 40972,
+    "shown_first": 19908,
+    "start": 1682,
+    "start_top3": 285,
+    "unknown_letters": 8841,
+    "unknown_saved": 624,
+    "unknown_words": 749,
+    "words": 19914
+   }
+  },
+  "B recall": {
+   "1000": {
+    "after1": 429,
+    "after1_lost": 3,
+    "after1_top3": 171,
+    "after1_won": 5,
+    "after2": 386,
+    "after2_lost": 3,
+    "after2_top3": 225,
+    "after2_won": 2,
+    "after3": 286,
+    "after3_lost": 1,
+    "after3_top3": 179,
+    "after3_won": 2,
+    "first_lost": 1,
+    "first_won": 4,
+    "letters": 2417,
+    "next": 393,
+    "next_top3": 56,
+    "saved": 871,
+    "shown_first": 425,
+    "start": 38,
+    "start_top3": 1,
+    "unknown_letters": 272,
+    "unknown_saved": 27,
+    "unknown_words": 22,
+    "words": 431
+   },
+   "10000": {
+    "after1": 7138,
+    "after1_lost": 127,
+    "after1_top3": 3362,
+    "after1_won": 435,
+    "after2": 6526,
+    "after2_lost": 94,
+    "after2_top3": 4130,
+    "after2_won": 336,
+    "after3": 4645,
+    "after3_lost": 92,
+    "after3_top3": 2976,
+    "after3_won": 246,
+    "first_lost": 75,
+    "first_won": 233,
+    "letters": 38994,
+    "next": 6577,
+    "next_top3": 1197,
+    "saved": 14604,
+    "shown_first": 7168,
+    "start": 591,
+    "start_top3": 94,
+    "unknown_letters": 3236,
+    "unknown_saved": 251,
+    "unknown_words": 272,
+    "words": 7168
+   },
+   "20000": {
+    "after1": 10323,
+    "after1_lost": 246,
+    "after1_top3": 4986,
+    "after1_won": 820,
+    "after2": 9472,
+    "after2_lost": 196,
+    "after2_top3": 6098,
+    "after2_won": 706,
+    "after3": 6715,
+    "after3_lost": 196,
+    "after3_top3": 4326,
+    "after3_won": 544,
+    "first_lost": 123,
+    "first_won": 460,
+    "letters": 56527,
+    "next": 9504,
+    "next_top3": 1741,
+    "saved": 21295,
+    "shown_first": 10385,
+    "start": 881,
+    "start_top3": 167,
+    "unknown_letters": 4580,
+    "unknown_saved": 253,
+    "unknown_words": 391,
+    "words": 10385
+   },
+   "3000": {
+    "after1": 1927,
+    "after1_lost": 26,
+    "after1_top3": 884,
+    "after1_won": 75,
+    "after2": 1782,
+    "after2_lost": 15,
+    "after2_top3": 1118,
+    "after2_won": 55,
+    "after3": 1261,
+    "after3_lost": 13,
+    "after3_top3": 800,
+    "after3_won": 42,
+    "first_lost": 5,
+    "first_won": 48,
+    "letters": 10566,
+    "next": 1758,
+    "next_top3": 312,
+    "saved": 3954,
+    "shown_first": 1930,
+    "start": 172,
+    "start_top3": 28,
+    "unknown_letters": 753,
+    "unknown_saved": 29,
+    "unknown_words": 64,
+    "words": 1930
+   },
+   "all": {
+    "after1": 19817,
+    "after1_lost": 402,
+    "after1_top3": 9403,
+    "after1_won": 1335,
+    "after2": 18166,
+    "after2_lost": 308,
+    "after2_top3": 11571,
+    "after2_won": 1099,
+    "after3": 12907,
+    "after3_lost": 302,
+    "after3_top3": 8281,
+    "after3_won": 834,
+    "first_lost": 204,
+    "first_won": 745,
+    "letters": 108504,
+    "next": 18232,
+    "next_top3": 3306,
+    "saved": 40724,
+    "shown_first": 19908,
+    "start": 1682,
+    "start_top3": 290,
+    "unknown_letters": 8841,
+    "unknown_saved": 560,
+    "unknown_words": 749,
+    "words": 19914
+   }
+  },
+  "general": {
+   "1000": {
+    "after1": 429,
+    "after1_lost": 0,
+    "after1_top3": 169,
+    "after1_won": 0,
+    "after2": 386,
+    "after2_lost": 0,
+    "after2_top3": 226,
+    "after2_won": 0,
+    "after3": 286,
+    "after3_lost": 0,
+    "after3_top3": 178,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 2417,
+    "next": 393,
+    "next_top3": 54,
+    "saved": 842,
+    "shown_first": 393,
+    "start": 38,
+    "start_top3": 0,
+    "unknown_letters": 272,
+    "unknown_saved": 13,
+    "unknown_words": 22,
+    "words": 431
+   },
+   "10000": {
+    "after1": 7138,
+    "after1_lost": 0,
+    "after1_top3": 3054,
+    "after1_won": 0,
+    "after2": 6526,
+    "after2_lost": 0,
+    "after2_top3": 3888,
+    "after2_won": 0,
+    "after3": 4645,
+    "after3_lost": 0,
+    "after3_top3": 2822,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 38994,
+    "next": 6577,
+    "next_top3": 1133,
+    "saved": 13498,
+    "shown_first": 6577,
+    "start": 591,
+    "start_top3": 0,
+    "unknown_letters": 3236,
+    "unknown_saved": 45,
+    "unknown_words": 272,
+    "words": 7168
+   },
+   "20000": {
+    "after1": 10323,
+    "after1_lost": 0,
+    "after1_top3": 4412,
+    "after1_won": 0,
+    "after2": 9472,
+    "after2_lost": 0,
+    "after2_top3": 5588,
+    "after2_won": 0,
+    "after3": 6715,
+    "after3_lost": 0,
+    "after3_top3": 3978,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 56527,
+    "next": 9504,
+    "next_top3": 1571,
+    "saved": 19238,
+    "shown_first": 9504,
+    "start": 881,
+    "start_top3": 0,
+    "unknown_letters": 4580,
+    "unknown_saved": 18,
+    "unknown_words": 391,
+    "words": 10385
+   },
+   "3000": {
+    "after1": 1927,
+    "after1_lost": 0,
+    "after1_top3": 835,
+    "after1_won": 0,
+    "after2": 1782,
+    "after2_lost": 0,
+    "after2_top3": 1078,
+    "after2_won": 0,
+    "after3": 1261,
+    "after3_lost": 0,
+    "after3_top3": 771,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 10566,
+    "next": 1758,
+    "next_top3": 297,
+    "saved": 3764,
+    "shown_first": 1758,
+    "start": 172,
+    "start_top3": 0,
+    "unknown_letters": 753,
+    "unknown_saved": 10,
+    "unknown_words": 64,
+    "words": 1930
+   },
+   "all": {
+    "after1": 19817,
+    "after1_lost": 0,
+    "after1_top3": 8470,
+    "after1_won": 0,
+    "after2": 18166,
+    "after2_lost": 0,
+    "after2_top3": 10780,
+    "after2_won": 0,
+    "after3": 12907,
+    "after3_lost": 0,
+    "after3_top3": 7749,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 108504,
+    "next": 18232,
+    "next_top3": 3055,
+    "saved": 37342,
+    "shown_first": 18232,
+    "start": 1682,
+    "start_top3": 0,
+    "unknown_letters": 8841,
+    "unknown_saved": 86,
+    "unknown_words": 749,
+    "words": 19914
+   }
+  },
+  "general+": {
+   "1000": {
+    "after1": 429,
+    "after1_lost": 0,
+    "after1_top3": 169,
+    "after1_won": 0,
+    "after2": 386,
+    "after2_lost": 0,
+    "after2_top3": 226,
+    "after2_won": 0,
+    "after3": 286,
+    "after3_lost": 0,
+    "after3_top3": 178,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 2417,
+    "next": 393,
+    "next_top3": 54,
+    "saved": 842,
+    "shown_first": 431,
+    "start": 38,
+    "start_top3": 0,
+    "unknown_letters": 272,
+    "unknown_saved": 13,
+    "unknown_words": 22,
+    "words": 431
+   },
+   "10000": {
+    "after1": 7138,
+    "after1_lost": 0,
+    "after1_top3": 3054,
+    "after1_won": 0,
+    "after2": 6526,
+    "after2_lost": 0,
+    "after2_top3": 3888,
+    "after2_won": 0,
+    "after3": 4645,
+    "after3_lost": 0,
+    "after3_top3": 2822,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 38994,
+    "next": 6577,
+    "next_top3": 1133,
+    "saved": 13498,
+    "shown_first": 7168,
+    "start": 591,
+    "start_top3": 0,
+    "unknown_letters": 3236,
+    "unknown_saved": 45,
+    "unknown_words": 272,
+    "words": 7168
+   },
+   "20000": {
+    "after1": 10323,
+    "after1_lost": 0,
+    "after1_top3": 4412,
+    "after1_won": 0,
+    "after2": 9472,
+    "after2_lost": 0,
+    "after2_top3": 5588,
+    "after2_won": 0,
+    "after3": 6715,
+    "after3_lost": 0,
+    "after3_top3": 3978,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 56527,
+    "next": 9504,
+    "next_top3": 1571,
+    "saved": 19238,
+    "shown_first": 10385,
+    "start": 881,
+    "start_top3": 0,
+    "unknown_letters": 4580,
+    "unknown_saved": 18,
+    "unknown_words": 391,
+    "words": 10385
+   },
+   "3000": {
+    "after1": 1927,
+    "after1_lost": 0,
+    "after1_top3": 835,
+    "after1_won": 0,
+    "after2": 1782,
+    "after2_lost": 0,
+    "after2_top3": 1078,
+    "after2_won": 0,
+    "after3": 1261,
+    "after3_lost": 0,
+    "after3_top3": 771,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 10566,
+    "next": 1758,
+    "next_top3": 297,
+    "saved": 3764,
+    "shown_first": 1930,
+    "start": 172,
+    "start_top3": 0,
+    "unknown_letters": 753,
+    "unknown_saved": 10,
+    "unknown_words": 64,
+    "words": 1930
+   },
+   "all": {
+    "after1": 19817,
+    "after1_lost": 0,
+    "after1_top3": 8470,
+    "after1_won": 0,
+    "after2": 18166,
+    "after2_lost": 0,
+    "after2_top3": 10780,
+    "after2_won": 0,
+    "after3": 12907,
+    "after3_lost": 0,
+    "after3_top3": 7749,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 108504,
+    "next": 18232,
+    "next_top3": 3055,
+    "saved": 37342,
+    "shown_first": 19914,
+    "start": 1682,
+    "start_top3": 0,
+    "unknown_letters": 8841,
+    "unknown_saved": 86,
+    "unknown_words": 749,
+    "words": 19914
+   }
+  },
+  "rule": {
+   "1000": {
+    "after1": 429,
+    "after1_lost": 4,
+    "after1_top3": 167,
+    "after1_won": 2,
+    "after2": 386,
+    "after2_lost": 1,
+    "after2_top3": 226,
+    "after2_won": 1,
+    "after3": 286,
+    "after3_lost": 0,
+    "after3_top3": 178,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 2417,
+    "next": 393,
+    "next_top3": 54,
+    "saved": 841,
+    "shown_first": 393,
+    "start": 38,
+    "start_top3": 0,
+    "unknown_letters": 272,
+    "unknown_saved": 13,
+    "unknown_words": 22,
+    "words": 431
+   },
+   "10000": {
+    "after1": 7138,
+    "after1_lost": 165,
+    "after1_top3": 3058,
+    "after1_won": 169,
+    "after2": 6526,
+    "after2_lost": 86,
+    "after2_top3": 3905,
+    "after2_won": 103,
+    "after3": 4645,
+    "after3_lost": 104,
+    "after3_top3": 2813,
+    "after3_won": 95,
+    "first_lost": 114,
+    "first_won": 94,
+    "letters": 38994,
+    "next": 6577,
+    "next_top3": 1113,
+    "saved": 13584,
+    "shown_first": 6577,
+    "start": 591,
+    "start_top3": 0,
+    "unknown_letters": 3236,
+    "unknown_saved": 49,
+    "unknown_words": 272,
+    "words": 7168
+   },
+   "20000": {
+    "after1": 10323,
+    "after1_lost": 246,
+    "after1_top3": 4422,
+    "after1_won": 256,
+    "after2": 9472,
+    "after2_lost": 107,
+    "after2_top3": 5714,
+    "after2_won": 233,
+    "after3": 6715,
+    "after3_lost": 232,
+    "after3_top3": 4054,
+    "after3_won": 308,
+    "first_lost": 159,
+    "first_won": 160,
+    "letters": 56527,
+    "next": 9504,
+    "next_top3": 1572,
+    "saved": 19659,
+    "shown_first": 9504,
+    "start": 881,
+    "start_top3": 0,
+    "unknown_letters": 4580,
+    "unknown_saved": 25,
+    "unknown_words": 391,
+    "words": 10385
+   },
+   "3000": {
+    "after1": 1927,
+    "after1_lost": 56,
+    "after1_top3": 814,
+    "after1_won": 35,
+    "after2": 1782,
+    "after2_lost": 13,
+    "after2_top3": 1088,
+    "after2_won": 23,
+    "after3": 1261,
+    "after3_lost": 11,
+    "after3_top3": 766,
+    "after3_won": 6,
+    "first_lost": 2,
+    "first_won": 3,
+    "letters": 10566,
+    "next": 1758,
+    "next_top3": 298,
+    "saved": 3769,
+    "shown_first": 1758,
+    "start": 172,
+    "start_top3": 0,
+    "unknown_letters": 753,
+    "unknown_saved": 10,
+    "unknown_words": 64,
+    "words": 1930
+   },
+   "all": {
+    "after1": 19817,
+    "after1_lost": 471,
+    "after1_top3": 8461,
+    "after1_won": 462,
+    "after2": 18166,
+    "after2_lost": 207,
+    "after2_top3": 10933,
+    "after2_won": 360,
+    "after3": 12907,
+    "after3_lost": 347,
+    "after3_top3": 7811,
+    "after3_won": 409,
+    "first_lost": 275,
+    "first_won": 257,
+    "letters": 108504,
+    "next": 18232,
+    "next_top3": 3037,
+    "saved": 37853,
+    "shown_first": 18232,
+    "start": 1682,
+    "start_top3": 0,
+    "unknown_letters": 8841,
+    "unknown_saved": 97,
+    "unknown_words": 749,
+    "words": 19914
+   }
+  },
+  "rule-nocap": {
+   "1000": {
+    "after1": 429,
+    "after1_lost": 4,
+    "after1_top3": 167,
+    "after1_won": 2,
+    "after2": 386,
+    "after2_lost": 1,
+    "after2_top3": 226,
+    "after2_won": 1,
+    "after3": 286,
+    "after3_lost": 0,
+    "after3_top3": 178,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 2417,
+    "next": 393,
+    "next_top3": 54,
+    "saved": 841,
+    "shown_first": 393,
+    "start": 38,
+    "start_top3": 0,
+    "unknown_letters": 272,
+    "unknown_saved": 13,
+    "unknown_words": 22,
+    "words": 431
+   },
+   "10000": {
+    "after1": 7138,
+    "after1_lost": 164,
+    "after1_top3": 3061,
+    "after1_won": 171,
+    "after2": 6526,
+    "after2_lost": 90,
+    "after2_top3": 3910,
+    "after2_won": 112,
+    "after3": 4645,
+    "after3_lost": 126,
+    "after3_top3": 2815,
+    "after3_won": 119,
+    "first_lost": 143,
+    "first_won": 110,
+    "letters": 38994,
+    "next": 6577,
+    "next_top3": 1100,
+    "saved": 13622,
+    "shown_first": 6577,
+    "start": 591,
+    "start_top3": 0,
+    "unknown_letters": 3236,
+    "unknown_saved": 54,
+    "unknown_words": 272,
+    "words": 7168
+   },
+   "20000": {
+    "after1": 10323,
+    "after1_lost": 238,
+    "after1_top3": 4459,
+    "after1_won": 285,
+    "after2": 9472,
+    "after2_lost": 108,
+    "after2_top3": 5753,
+    "after2_won": 273,
+    "after3": 6715,
+    "after3_lost": 335,
+    "after3_top3": 4118,
+    "after3_won": 475,
+    "first_lost": 246,
+    "first_won": 239,
+    "letters": 56527,
+    "next": 9504,
+    "next_top3": 1564,
+    "saved": 20003,
+    "shown_first": 9504,
+    "start": 881,
+    "start_top3": 0,
+    "unknown_letters": 4580,
+    "unknown_saved": 74,
+    "unknown_words": 391,
+    "words": 10385
+   },
+   "3000": {
+    "after1": 1927,
+    "after1_lost": 56,
+    "after1_top3": 814,
+    "after1_won": 35,
+    "after2": 1782,
+    "after2_lost": 13,
+    "after2_top3": 1087,
+    "after2_won": 22,
+    "after3": 1261,
+    "after3_lost": 11,
+    "after3_top3": 766,
+    "after3_won": 6,
+    "first_lost": 2,
+    "first_won": 4,
+    "letters": 10566,
+    "next": 1758,
+    "next_top3": 299,
+    "saved": 3769,
+    "shown_first": 1758,
+    "start": 172,
+    "start_top3": 0,
+    "unknown_letters": 753,
+    "unknown_saved": 10,
+    "unknown_words": 64,
+    "words": 1930
+   },
+   "all": {
+    "after1": 19817,
+    "after1_lost": 462,
+    "after1_top3": 8501,
+    "after1_won": 493,
+    "after2": 18166,
+    "after2_lost": 212,
+    "after2_top3": 10976,
+    "after2_won": 408,
+    "after3": 12907,
+    "after3_lost": 472,
+    "after3_top3": 7877,
+    "after3_won": 600,
+    "first_lost": 391,
+    "first_won": 353,
+    "letters": 108504,
+    "next": 18232,
+    "next_top3": 3017,
+    "saved": 38235,
+    "shown_first": 18232,
+    "start": 1682,
+    "start_top3": 0,
+    "unknown_letters": 8841,
+    "unknown_saved": 151,
+    "unknown_words": 749,
+    "words": 19914
+   }
+  }
+ },
+ "sample": 25,
+ "seconds": 87,
+ "split": "dev9p",
+ "stream_words": 20000,
+ "writers": 24
+}

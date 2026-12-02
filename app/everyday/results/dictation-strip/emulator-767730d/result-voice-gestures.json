@@ -1,0 +1,6 @@
+﻿{
+    "tap_cancel_preserves_text":  true,
+    "hold_swipe_lock_release":  true,
+    "editor_restart_cancels":  true,
+    "password_excluded":  true
+}

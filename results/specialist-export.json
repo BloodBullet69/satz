@@ -1,0 +1,6 @@
+{
+  "contexts": 40,
+  "int8_top1_preserved": 38,
+  "fp32_bytes": 162795046,
+  "int8_bytes": 40885545
+}

@@ -1,0 +1,411 @@
+{
+  "totals": {
+    "v1": {
+      "attempted": 24,
+      "valid_text": 24,
+      "matched": 24,
+      "offered": 5,
+      "inserted": 5
+    },
+    "v2": {
+      "attempted": 24,
+      "valid_text": 24,
+      "matched": 24,
+      "offered": 10,
+      "inserted": 10
+    },
+    "gboard": {
+      "attempted": 24,
+      "valid_text": 24,
+      "matched": 24,
+      "offered": 5,
+      "inserted": 5
+    }
+  },
+  "cases": [
+    {
+      "group": "chat-de",
+      "matched": true,
+      "v1": [
+        true,
+        true
+      ],
+      "v2": [
+        true,
+        true
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "chat-de",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        false,
+        false
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "chat-de",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        false,
+        false
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "chat-de",
+      "matched": true,
+      "v1": [
+        true,
+        true
+      ],
+      "v2": [
+        true,
+        true
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "chat-en",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        true,
+        true
+      ],
+      "gboard": [
+        true,
+        true
+      ]
+    },
+    {
+      "group": "chat-en",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        false,
+        false
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "chat-en",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        true,
+        true
+      ],
+      "gboard": [
+        true,
+        true
+      ]
+    },
+    {
+      "group": "chat-en",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        false,
+        false
+      ],
+      "gboard": [
+        true,
+        true
+      ]
+    },
+    {
+      "group": "de",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        true,
+        true
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "de",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        false,
+        false
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "de",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        false,
+        false
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "de",
+      "matched": true,
+      "v1": [
+        true,
+        true
+      ],
+      "v2": [
+        false,
+        false
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "de-en",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        false,
+        false
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "de-en",
+      "matched": true,
+      "v1": [
+        true,
+        true
+      ],
+      "v2": [
+        true,
+        true
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "de-en",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        false,
+        false
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "de-en",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        false,
+        false
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "en",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        false,
+        false
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "en",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        true,
+        true
+      ],
+      "gboard": [
+        true,
+        true
+      ]
+    },
+    {
+      "group": "en",
+      "matched": true,
+      "v1": [
+        true,
+        true
+      ],
+      "v2": [
+        true,
+        true
+      ],
+      "gboard": [
+        true,
+        true
+      ]
+    },
+    {
+      "group": "en",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        true,
+        true
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "en-de",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        false,
+        false
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "en-de",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        false,
+        false
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "en-de",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        false,
+        false
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    },
+    {
+      "group": "en-de",
+      "matched": true,
+      "v1": [
+        false,
+        false
+      ],
+      "v2": [
+        true,
+        true
+      ],
+      "gboard": [
+        false,
+        false
+      ]
+    }
+  ]
+}

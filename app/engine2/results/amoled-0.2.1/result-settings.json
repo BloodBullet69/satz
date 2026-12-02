@@ -1,0 +1,14 @@
+{
+  "passed": [
+    "height dialog",
+    "layout dialog",
+    "accent selection",
+    "haptic selection",
+    "number row toggle",
+    "learning switch",
+    "toolbar reorder",
+    "toolbar visibility",
+    "dictionary dialog editing",
+    "dictionary removal"
+  ]
+}

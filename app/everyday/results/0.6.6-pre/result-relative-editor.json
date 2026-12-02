@@ -1,0 +1,57 @@
+﻿{
+    "relative_queries_only":  true,
+    "following_word_rank":  [
+                                {
+                                    "sentence_break":  [
+                                                           "with",
+                                                           "Wi",
+                                                           "will"
+                                                       ],
+                                    "following":  [
+                                                      "with",
+                                                      "Wi",
+                                                      "will"
+                                                  ],
+                                    "target":  "will"
+                                },
+                                {
+                                    "sentence_break":  [
+                                                           "computers",
+                                                           "computer",
+                                                           "computing"
+                                                       ],
+                                    "following":  [
+                                                      "computer",
+                                                      "computers",
+                                                      "computing"
+                                                  ],
+                                    "target":  "computer"
+                                },
+                                {
+                                    "sentence_break":  [
+                                                           "forwarding",
+                                                           "forward",
+                                                           "forwards"
+                                                       ],
+                                    "following":  [
+                                                      "forward",
+                                                      "forwarding",
+                                                      "forwards"
+                                                  ],
+                                    "target":  "forward"
+                                },
+                                {
+                                    "sentence_break":  [
+                                                           "daran",
+                                                           "darauf"
+                                                       ],
+                                    "following":  [
+                                                      "darauf",
+                                                      "daran"
+                                                  ],
+                                    "target":  "darauf"
+                                }
+                            ],
+    "replacement_and_cursor":  true,
+    "space_after_edit_and_undo":  true
+}

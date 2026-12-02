@@ -1,0 +1,18 @@
+{
+ "part": "english-ewt-train",
+ "rule": {
+  "min": 4,
+  "mail_min": 6,
+  "mail_rule": "separator",
+  "set": "wordlike",
+  "guard": true
+ },
+ "writers": 20,
+ "words": 3521640,
+ "wrong_per_1000": 0.315,
+ "wrong_name_per_1000": 0.283,
+ "wrong_mail_per_1000": 0.032,
+ "writer_median_per_1000": 0.329,
+ "writer_max_per_1000": 0.579,
+ "commit": "1547b6e34822e8cf12b91cbb7e388b4825515781"
+}

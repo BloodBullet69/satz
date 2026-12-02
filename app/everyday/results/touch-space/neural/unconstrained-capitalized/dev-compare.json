@@ -1,0 +1,57 @@
+{
+  "split": "dev",
+  "panel_sha256": "3100aaf06e830adf28c61574d575e79e3ab559ba93f9a2fa47afbf7a826181f2",
+  "source_commit": "a725dde5da477497033fca2577b96354f278f0e1",
+  "released": {
+    "threshold": 0.93,
+    "strict": 0.97,
+    "capitalized": 0.98,
+    "agree": 0.8
+  },
+  "rows_with_history": 111500,
+  "mistyped_with_history": 57765,
+  "gate_rows": {
+    "A": 108693,
+    "B": 108693
+  },
+  "candidate_right": {
+    "A": 45333,
+    "B": 45943,
+    "A_on_mistyped": 45333,
+    "B_on_mistyped": 45943
+  },
+  "released_in_sample": {
+    "false_on_clean": 21,
+    "repaired": 31687,
+    "wrong_word_for_mistyped": 388
+  },
+  "today_cv_at_released_thresholds": {
+    "false_on_clean": 22,
+    "repaired": 31694,
+    "wrong_word_for_mistyped": 400
+  },
+  "today_cv_best_within_budget": {
+    "false_on_clean": 22,
+    "repaired": 31833,
+    "wrong_word_for_mistyped": 393,
+    "threshold": 0.935,
+    "strict": 0.965,
+    "capitalized": 0.965
+  },
+  "A_inputs": {
+    "false_on_clean": 22,
+    "repaired": 32249,
+    "wrong_word_for_mistyped": 384,
+    "threshold": 0.935,
+    "strict": 0.97,
+    "capitalized": 0.97
+  },
+  "B_ranking": {
+    "false_on_clean": 21,
+    "repaired": 33086,
+    "wrong_word_for_mistyped": 361,
+    "threshold": 0.935,
+    "strict": 0.97,
+    "capitalized": 0.97
+  }
+}

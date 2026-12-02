@@ -1,0 +1,6 @@
+{
+  "mode": "touch-on",
+  "border_and_center": true,
+  "unknown_prefix": true,
+  "password_literal": true
+}

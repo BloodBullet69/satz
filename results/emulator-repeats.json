@@ -1,0 +1,92 @@
+[
+  {
+    "pass": 1,
+    "mode": "core",
+    "measurement": {
+      "matches": 80,
+      "cases": 80,
+      "timed": 240,
+      "init_ms": 95.622,
+      "p50_ms": 0.625,
+      "p95_ms": 0.97,
+      "p99_ms": 2.469,
+      "cached_prefix_p95_ms": 0.029,
+      "pss_kib": 107006
+    }
+  },
+  {
+    "pass": 1,
+    "mode": "blend",
+    "measurement": {
+      "matches": 80,
+      "cases": 80,
+      "timed": 240,
+      "init_ms": 197.263,
+      "p50_ms": 3.782,
+      "p95_ms": 7.087,
+      "p99_ms": 9.724,
+      "cached_prefix_p95_ms": 0.03,
+      "pss_kib": 168600
+    }
+  },
+  {
+    "pass": 2,
+    "mode": "core",
+    "measurement": {
+      "matches": 80,
+      "cases": 80,
+      "timed": 240,
+      "init_ms": 90.83,
+      "p50_ms": 0.624,
+      "p95_ms": 0.854,
+      "p99_ms": 2.455,
+      "cached_prefix_p95_ms": 0.026,
+      "pss_kib": 107537
+    }
+  },
+  {
+    "pass": 2,
+    "mode": "blend",
+    "measurement": {
+      "matches": 80,
+      "cases": 80,
+      "timed": 240,
+      "init_ms": 194.897,
+      "p50_ms": 3.653,
+      "p95_ms": 6.824,
+      "p99_ms": 8.586,
+      "cached_prefix_p95_ms": 0.033,
+      "pss_kib": 169657
+    }
+  },
+  {
+    "pass": 3,
+    "mode": "core",
+    "measurement": {
+      "matches": 80,
+      "cases": 80,
+      "timed": 240,
+      "init_ms": 89.311,
+      "p50_ms": 0.684,
+      "p95_ms": 0.93,
+      "p99_ms": 2.495,
+      "cached_prefix_p95_ms": 0.029,
+      "pss_kib": 107908
+    }
+  },
+  {
+    "pass": 3,
+    "mode": "blend",
+    "measurement": {
+      "matches": 80,
+      "cases": 80,
+      "timed": 240,
+      "init_ms": 194.624,
+      "p50_ms": 3.452,
+      "p95_ms": 6.67,
+      "p99_ms": 8.852,
+      "cached_prefix_p95_ms": 0.028,
+      "pss_kib": 169328
+    }
+  }
+]

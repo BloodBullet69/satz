@@ -1,0 +1,1148 @@
+package ink.satz;
+
+import android.content.*;
+import android.inputmethodservice.InputMethodService;
+import android.os.*;
+import android.text.InputType;
+import android.view.*;
+import android.view.inputmethod.*;
+import java.util.*;
+import java.util.regex.*;
+
+public final class SatzIME extends InputMethodService {
+    static final Pattern WORD=Pattern.compile("[\\p{L}\\p{M}]+(?:['’][\\p{L}\\p{M}]+)*");
+    private static final Pattern BREAK=Pattern.compile("[.!?\\n]");
+    private final Handler ui=new Handler(Looper.getMainLooper());
+    private HandlerThread thread;private Handler worker;private Predictor predictor;
+    private Vault vault;private ClipboardManager clipboard;
+    Board board;android.content.SharedPreferences prefs;
+    final Insights.RuntimeHealth health=new Insights.RuntimeHealth();
+    final Dictation dictation=new Dictation(this);
+    String composing="",history="",pending="",pendingCtx="",learningContext="";
+    boolean restricted,privateMode,numeric,symbols,shift,locked,active,midword,raw;
+    private List<InlineSuggestion> pendingAutofill; // a response that came before the keyboard view existed
+    private String autofillField="";
+    private boolean resumed,autoCapital,manualShift,correctableField;
+    private boolean restoredSpelling;
+    RevisitedWord revisited;
+    static final class RevisitedWord {
+        final String word,context,following;
+        final int start,cursor;
+        final boolean selected;
+        RevisitedWord(String word,String context,String following,int start,int cursor){
+            this(word,context,following,start,cursor,false);
+        }
+        RevisitedWord(String word,String context,String following,int start,int cursor,boolean selected){
+            this.word=word;this.context=context;this.following=following;this.start=start;this.cursor=cursor;
+            this.selected=selected;
+        }
+        boolean same(RevisitedWord other){
+            return other!=null&&selected==other.selected&&start==other.start&&cursor==other.cursor&&word.equals(other.word)&&context.equals(other.context)&&following.equals(other.following);
+        }
+    }
+    private RevisitedWord wordAtCursor(InputConnection ic){
+        if(secret())return null;
+        if(selectionRange)return selectedWord(ic);
+        CharSequence text=null;
+        int offset=-1,pos=-1;
+        if(Build.VERSION.SDK_INT>=31){
+            SurroundingText near=ic.getSurroundingText(192,96,0);
+            if(near!=null){
+                if(near.getSelectionStart()!=near.getSelectionEnd())return null;
+                text=near.getText();offset=near.getOffset();pos=near.getSelectionEnd();
+            }
+        }
+        if(text==null||offset<0){
+            ExtractedTextRequest request=new ExtractedTextRequest();request.hintMaxChars=288;request.hintMaxLines=4;
+            ExtractedText near=ic.getExtractedText(request,0);
+            if(near!=null&&near.text!=null&&near.startOffset>=0){
+                if(near.selectionStart!=near.selectionEnd)return null;
+                int cursor=near.selectionEnd;
+                if(cursor<0||cursor>near.text.length())return null;
+                int left=Math.max(0,cursor-192);
+                text=near.text.subSequence(left,Math.min(near.text.length(),cursor+96));
+                offset=near.startOffset+left;pos=cursor-left;
+            }else{
+                // Older editor bridges sometimes implement only the relative text queries.
+                // Cross-check the absolute cursor before passing a region back to the editor.
+                int cursor=expected>=0?expected:selection;
+                if(cursor<0||cursor>2048)return null;
+                CharSequence left=ic.getTextBeforeCursor(cursor+1,0),right=ic.getTextAfterCursor(96,0);
+                CharSequence selected=ic.getSelectedText(0);
+                if(left==null||left.length()!=cursor||right==null||selected!=null&&selected.length()>0)return null;
+                pos=Math.min(192,cursor);offset=cursor-pos;
+                text=left.subSequence(offset,cursor).toString()+right;
+            }
+        }
+        if(offset<0||pos<0||pos>text.length())return null;
+        Matcher m=WORD.matcher(text);
+        while(m.find()){
+            if(m.start()>pos)break;
+            if(m.end()<pos||m.end()-m.start()>63||m.start()==0&&offset>0)continue;
+            String word=m.group(),context=contextOf(text.subSequence(0,m.start()).toString());
+            int start=offset+m.start(),end=m.end();
+            while(end<text.length()&&(text.charAt(end)==' '||text.charAt(end)=='\t'))end++;
+            String following="";
+            if(end>m.end()&&m.find(end)&&m.start()==end&&(m.end()<text.length()||text.length()-pos<96))
+                following=Predictor.norm(m.group());
+            return new RevisitedWord(word,context,following,start,offset+pos);
+        }
+        return null;
+    }
+    private RevisitedWord selectedWord(InputConnection ic){
+        int start=Math.min(selectionStart,selection),length=Math.max(selectionStart,selection)-start;
+        if(start<0||length<1||length>63)return null;
+        CharSequence value=ic.getSelectedText(0);
+        if(value==null||value.length()!=length||!WORD.matcher(value).matches())return null;
+        CharSequence before=ic.getTextBeforeCursor(192,0),after=ic.getTextAfterCursor(96,0);
+        if(before==null||after==null||before.length()<Math.min(start,192))return null;
+        // Check the whole token, including apostrophes and combining marks at either edge.
+        String around=before.toString()+value+after;
+        Matcher words=WORD.matcher(around);
+        do{if(!words.find())return null;}while(words.end()<=before.length());
+        if(words.start()!=before.length()||words.end()!=before.length()+length)return null;
+        String following="";
+        int next=words.end();
+        while(next<around.length()&&(around.charAt(next)==' '||around.charAt(next)=='\t'))next++;
+        if(next>words.end()&&words.find(next)&&words.start()==next&&(words.end()<around.length()||after.length()<96))
+            following=Predictor.norm(words.group());
+        return new RevisitedWord(value.toString(),contextOf(before.toString()),following,start,selection,true);
+    }
+    private String editedFrom="";
+    private int editedWordStart=-1;
+    /** Cursor right after a space that an accepted suggestion added; Space there is not doubled. */
+    private int autoSpaceEnd=-1;
+    private boolean reusedUndoSpace;
+    private org.json.JSONObject countedCorrectionDay;
+    boolean addressField,optionalFieldSuggestions,addressSuggestions;
+    /** Whole entries (docs/research/eintraege-lernen.md): the kind of entry this field takes, whether it may be
+     *  learned here, the stay in the field (its text as last seen, kept in memory only, handed to EntryMemory when the field is
+     *  left if it was typed, not filled from outside), and the entries offered in the strip. */
+    private EntryMemory.Kind entryKind;private boolean entryLearning,entryWasPrivate;private String entryFieldName;private int entryFieldId;
+    private final EntryMemory.Visit entryVisit=new EntryMemory.Visit();
+    /** When Satz last changed the editor (uptime). A change of the field's text long after that came from outside. */
+    private volatile long ownEditAt;private static final long OWN_EDIT_MS=1000;
+    private volatile Own ownWrapper;
+    private final Set<String> entryOffers=new HashSet<>();
+    private volatile SpaceCorrection spelling;
+    private volatile boolean destroyed;
+    private String undoLiteral="",undoWritten="",confirmedWrong="",confirmedRight="";
+    private int undoEnd=-1;
+    private void clearUndo(){autoSpaceEnd=-1;countedCorrectionDay=null;undoLiteral="";undoWritten="";undoEnd=-1;}
+    private String editorText="";
+    private int selectionStart=-1,selection=-1,expected=-1;private volatile int revision;
+    private boolean listening;private boolean clipProtected;private long seenClip,started=System.currentTimeMillis();private Runnable queued;
+    private final Runnable sync=this::syncEditor;
+    private boolean selectionRange;
+    private static final class WordTap {
+        final int index;
+        final TouchTap tap;
+        String intendedKey;
+        WordTap(int index,TouchTap tap){this.index=index;this.tap=tap;}
+    }
+    private List<WordTap> wordTaps=new ArrayList<>();
+    // Tap positions of the word being typed, only in memory, for the touch decoder in the strip.
+    float[] tapPoint;private List<float[]> decoderTaps=new ArrayList<>();private String decoderWord="";
+    // Personal key centres for the decoder, rebuilt at a word start when the touch histograms or the keyboard profile changed.
+    int tapRowWidth;private TouchModel touchModel;private String touchModelProfile="";private long touchModelRevision=-1;
+    // The model belongs to the keyboard, not to the row of the tapped key, so it is looked up by a top-row key's profile.
+    // With learning or everyday collection switched off the decoder gets no model.
+    private void refreshTouchModel(){
+        if(tapRowWidth<=0||!prefs.getBoolean("touchEverydayStats",true)||!prefs.getBoolean("learn",true)){touchModel=null;touchModelProfile="";return;}
+        LetterGeometry keys=LetterGeometry.of(de(),de()&&prefs.getBoolean("umlautKeys",false));
+        String profile=touchProfile(Math.round(tapRowWidth*LetterGeometry.LETTER_WEIGHT/keys.top.totalWeight()));long revision=vault.touchRevision();
+        if(revision==touchModelRevision&&profile.equals(touchModelProfile))return;
+        touchModel=vault.touchModel(profile);touchModelProfile=profile;touchModelRevision=revision;
+    }
+    private void clearDecoder(){decoderTaps=new ArrayList<>();decoderWord="";}
+    private List<WordTap> pendingWordTaps;
+    private long touchGeneration;
+    private final SharedPreferences.OnSharedPreferenceChangeListener touchSettings=(p,key)->{
+        if("learn".equals(key)||"private".equals(key)||"touchPersonal".equals(key)||"touchEverydayStats".equals(key)){
+            clearTouchDraft();touchModel=null;touchModelProfile="";
+        }
+    };
+    private final Runnable externalSelection=()->{
+        if(!active)return;
+        InputConnection ic=getCurrentInputConnection();if(ic==null)return;
+        if(!selectionRange&&selection==expected)return;
+        int revising=keepRevision();ic.finishComposingText();invalidatePending();revisionStart=revising;expected=-1;syncEditor();
+    };
+    private final ClipboardManager.OnPrimaryClipChangedListener clipListener=this::captureClip;
+    final Runnable settingsChanged=()->{if(active){predict();}};
+    @Override public void onCreate(){
+        super.onCreate();Insights.current=health;prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);
+        prefs.registerOnSharedPreferenceChangeListener(touchSettings);
+        vault.listeners.add(settingsChanged);clipboard=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        thread=new HandlerThread("Satz prediction",android.os.Process.THREAD_PRIORITY_BACKGROUND);thread.start();worker=new Handler(thread.getLooper());
+        worker.post(()->{try{
+            predictor=new Predictor(this);SpaceCorrection model=predictor.spellModel();java.util.function.ToIntFunction<String> index=predictor::lexiconId;lexicon=index;vault.memory.lexicon(index);if(destroyed)vault.memory.release(index);
+            ui.post(()->{if(!destroyed){spelling=model;vault.setSpelling(model);if(active)predict();}});
+            predictor.enableNeural(this);updatePredictionHealth();ui.post(()->{if(active)predict();});
+        }catch(Exception ignored){health.prediction=Insights.RuntimeHealth.Prediction.UNAVAILABLE;}});
+    }
+    private void updatePredictionHealth(){
+        health.prediction=predictor.neural()?Insights.RuntimeHealth.Prediction.HYBRID:Insights.RuntimeHealth.Prediction.LEXICAL;
+    }
+    boolean de(){return prefs.getString("layout","QWERTZ").equals("QWERTZ");}
+    // The stored switch also counts, in case Settings changed it before the listener ran.
+    boolean secret(){return restricted||privateMode||prefs.getBoolean("private",false);}
+    boolean practiceEditor(){
+        EditorInfo editor=getCurrentInputEditorInfo();
+        return editor!=null&&getPackageName().equals(editor.packageName)&&"ink.satz.practice".equals(editor.privateImeOptions);
+    }
+    String touchProfile(int width){
+        int widthDp=Math.round(width/getResources().getDisplayMetrics().density);
+        return (de()?"DE":"EN")+(de()&&prefs.getBoolean("umlautKeys",false)?"+":"")+"/"+
+            prefs.getInt("height",46)+"/"+getResources().getConfiguration().orientation+"/"+Math.round(widthDp/4f);
+    }
+    private boolean touchLearning(){
+        return active&&!privateMode&&!prefs.getBoolean("private",false)&&prefs.getBoolean("learn",true);
+    }
+    // Practice calibration needs its own switch. Everyday taps are learned by default, never in protected fields.
+    private boolean everydayTouch(){
+        return touchLearning()&&!secret()&&correctableField&&prefs.getBoolean("touchEverydayStats",true);
+    }
+    boolean canCaptureTouch(){
+        return touchLearning()&&prefs.getBoolean("touchPersonal",false)&&practiceEditor()||everydayTouch();
+    }
+    private void clearTouchDraft(){
+        wordTaps.clear();pendingWordTaps=null;
+    }
+    // Personal engine, stage 0 (docs/research/persoenlichkeits-engine.md): a finished word waits like `pending` until the
+    // next word confirms it, then its counts go to the memory. Nothing here changes what the strip or Space do.
+    private WordMemory.Field field=WordMemory.Field.OTHER;
+    /** This keyboard's lexicon as handed to the memory; released again when the keyboard goes. */
+    private volatile java.util.function.ToIntFunction<String> lexicon;
+    private String observed="",observedCue,restoredWord="";private WordMemory.Origin observedOrigin=WordMemory.Origin.TYPED;private int[] observedShadow;
+    /** The strip at 0, 1 and 2 typed letters of the current word: its typed prefix, the first three shown, the first three of the general model. */
+    private final String[] shadowPrefix=new String[3];
+    private final List<List<String>> shadowShown=new ArrayList<>(Arrays.asList(null,null,null)),shadowGeneral=new ArrayList<>(Arrays.asList(null,null,null));
+    private boolean memoryLearning(){return !secret()&&prefs.getBoolean("learn",true)&&!practiceEditor();}
+    /** Shadow counters are daily sums, so they follow the opt-in for daily learning activity (off by default). */
+    private boolean shadowCounting(){return prefs.getBoolean("activityCounts",false);}
+    /** The word before the one being finished: the last learned cue, the sentence start, or null when unknown (after a comma, a jump). */
+    private String memoryCue(String context){String last=Vault.last(context);return !last.isEmpty()?last:history.isEmpty()?WordMemory.START:null;}
+    private void stageObservation(String word,String cue,WordMemory.Origin origin){
+        observed=memoryLearning()&&word!=null?word:"";observedCue=cue;observedOrigin=origin;
+        observedShadow=observed.isEmpty()?null:shadowOutcome(Predictor.norm(observed));clearShadow();
+    }
+    private void commitObservation(){
+        if(!observed.isEmpty()&&memoryLearning()&&!vault.knownMistake(observed)){
+            vault.memory.observe(observedCue,observed,observedOrigin,field);
+            if(observedShadow!=null&&shadowCounting())vault.memory.countShadow(Vault.day(),observedShadow);
+        }
+        dropObservation();
+    }
+    private void dropObservation(){observed="";observedCue=null;observedShadow=null;}
+    private void clearShadow(){for(int k=0;k<3;k++){shadowPrefix[k]=null;shadowShown.set(k,null);shadowGeneral.set(k,null);}}
+    private void recordShadow(String prefix,List<String> shown,List<String> general){
+        String p=Predictor.norm(prefix);if(p.length()>2||!memoryLearning()||!shadowCounting())return;
+        shadowPrefix[p.length()]=p;shadowShown.set(p.length(),firstThree(shown));shadowGeneral.set(p.length(),firstThree(general));
+    }
+    private static List<String> firstThree(List<String> words){List<String> out=new ArrayList<>(3);for(String w:words){if(out.size()==3)break;out.add(Predictor.norm(w));}return out;}
+    /** Per typed-letter count 0, 1, 2: was the finished word among the first three with personal learning, without, in both, in neither (-1: no strip seen). */
+    private int[] shadowOutcome(String word){
+        int[] out={-1,-1,-1};
+        for(int k=0;k<3;k++){
+            if(shadowShown.get(k)==null||word.length()<=k||!word.startsWith(shadowPrefix[k]))continue;
+            boolean shown=shadowShown.get(k).contains(word),general=shadowGeneral.get(k).contains(word);
+            out[k]=shown&&general?WordMemory.BOTH:general?WordMemory.GENERAL:shown?WordMemory.PERSONAL:WordMemory.NEITHER;
+        }
+        return out;
+    }
+    private static WordMemory.Field fieldOf(EditorInfo e){
+        int type=e.inputType,v=type&InputType.TYPE_MASK_VARIATION,action=e.imeOptions&EditorInfo.IME_MASK_ACTION;
+        if(action==EditorInfo.IME_ACTION_SEARCH||v==InputType.TYPE_TEXT_VARIATION_FILTER)return WordMemory.Field.SEARCH;
+        if(v==InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE)return WordMemory.Field.CHAT;
+        if(v==InputType.TYPE_TEXT_VARIATION_EMAIL_SUBJECT||v==InputType.TYPE_TEXT_VARIATION_LONG_MESSAGE)return WordMemory.Field.MAIL;
+        if(action==EditorInfo.IME_ACTION_SEND)return WordMemory.Field.CHAT;
+        return (type&InputType.TYPE_TEXT_FLAG_MULTI_LINE)!=0?WordMemory.Field.NOTE:WordMemory.Field.OTHER;
+    }
+    private boolean touchDraftIsCurrent(){
+        long generation=vault.touchGeneration();
+        boolean enabled=everydayTouch();
+        if(generation!=touchGeneration||!enabled){
+            clearTouchDraft();
+            touchGeneration=generation;
+        }
+        return enabled;
+    }
+    private void confirmTouchWord(){
+        if(!touchDraftIsCurrent()||pendingWordTaps==null)return;
+        for(WordTap sample:pendingWordTaps){
+            if(sample.intendedKey==null)continue;
+            int bin=sample.tap.binFor(sample.intendedKey);
+            if(bin>=0)vault.recordTouchBin(sample.tap.profile,sample.intendedKey,bin);
+        }
+        pendingWordTaps=null;
+    }
+    private void stageTouchWord(String typed,String accepted){
+        if(!touchDraftIsCurrent()||wordTaps.isEmpty())return;
+        // A completion can confirm a typed prefix. Rewrites of a different length have
+        // ambiguous tap positions. Only a single substitution can relabel a tap.
+        boolean prefix=accepted.regionMatches(true,0,typed,0,typed.length());
+        boolean aligned=(prefix||typed.length()==accepted.length())&&WORD.matcher(typed).matches()&&WORD.matcher(accepted).matches();
+        int differences=0;
+        if(aligned&&!prefix)for(int i=0;i<typed.length();i++){
+            if(Character.toLowerCase(typed.charAt(i))!=Character.toLowerCase(accepted.charAt(i)))differences++;
+        }
+        for(WordTap sample:wordTaps){
+            sample.intendedKey=null;
+            if(!aligned)continue;
+            char letter=Character.toLowerCase(accepted.charAt(sample.index));
+            if(differences<=1||letter==Character.toLowerCase(typed.charAt(sample.index)))
+                sample.intendedKey=String.valueOf(letter);
+        }
+        pendingWordTaps=wordTaps;
+        wordTaps=new ArrayList<>();
+    }
+    String resolveTap(String physical,String neighbor,int step,double dx,int width){
+        boolean personal=prefs.getBoolean("touchPersonal",false)&&prefs.getBoolean("learn",true)&&!privateMode;
+        boolean contextual=prefs.getBoolean("touchContext",false);
+        if(!personal&&!contextual)return physical;
+        String profile="";
+        if(personal)profile=touchProfile(width);
+        if(secret()||!active||!correctableField||addressField||midword||resumed||revisited!=null||selectionRange||
+                restoredSpelling||shift||locked||neighbor.isEmpty()||Math.abs(dx)<.36||Math.abs(dx)>.5)return physical;
+        double literalDistance=dx-(personal?vault.touchBias(profile,physical):0);
+        double nextDistance=dx-step-(personal?vault.touchBias(profile,neighbor):0);
+        double advantage=contextual&&spelling!=null?spelling.touchAdvantage(composing,physical,neighbor):0;
+        return literalDistance*literalDistance-nextDistance*nextDistance+advantage>0?neighbor:physical;
+    }
+    @Override public boolean onEvaluateFullscreenMode(){return false;}
+    /** Every editor change Satz makes goes through this wrapper, which notes the time; reading passes through unchanged. */
+    @Override public InputConnection getCurrentInputConnection(){
+        InputConnection ic=super.getCurrentInputConnection();if(ic==null)return null;
+        Own wrapper=ownWrapper;if(wrapper!=null&&wrapper.target==ic)return wrapper;
+        // One wrapper per editor connection, so comparing connections (Dictation) still works.
+        synchronized(this){wrapper=ownWrapper;if(wrapper==null||wrapper.target!=ic)ownWrapper=wrapper=new Own(ic);return wrapper;}
+    }
+    private final class Own extends InputConnectionWrapper {
+        final InputConnection target;
+        Own(InputConnection target){super(target,false);this.target=target;}
+        private void mark(){ownEditAt=SystemClock.uptimeMillis();}
+        @Override public boolean beginBatchEdit(){mark();return super.beginBatchEdit();}
+        @Override public boolean commitText(CharSequence t,int p){mark();return super.commitText(t,p);}
+        @Override public boolean setComposingText(CharSequence t,int p){mark();return super.setComposingText(t,p);}
+        @Override public boolean setComposingRegion(int a,int b){mark();return super.setComposingRegion(a,b);}
+        @Override public boolean finishComposingText(){mark();return super.finishComposingText();}
+        @Override public boolean deleteSurroundingText(int a,int b){mark();return super.deleteSurroundingText(a,b);}
+        @Override public boolean deleteSurroundingTextInCodePoints(int a,int b){mark();return super.deleteSurroundingTextInCodePoints(a,b);}
+        @Override public boolean sendKeyEvent(KeyEvent e){mark();return super.sendKeyEvent(e);}
+        @Override public boolean commitCompletion(CompletionInfo c){mark();return super.commitCompletion(c);}
+        @Override public boolean commitCorrection(CorrectionInfo c){mark();return super.commitCorrection(c);}
+        @Override public boolean performContextMenuAction(int id){mark();return super.performContextMenuAction(id);}
+        @Override public boolean setSelection(int a,int b){mark();return super.setSelection(a,b);}
+        @Override public boolean commitContent(InputContentInfo c,int f,Bundle o){mark();return super.commitContent(c,f,o);}
+    }
+    @Override public View onCreateInputView(){board=new Board(this);if(pendingAutofill!=null){board.autofill(pendingAutofill);pendingAutofill=null;}return board.root;}
+    @Override public void onStartInput(EditorInfo e,boolean restarting){
+        keepRevision();trackRevision(null); // a restart without onFinishInput also leaves the word
+        // A restart of the same field (the app or autofill set its text) is not leaving it: no half-typed entry is handed over.
+        // A restart with another kind or another field is (Chrome moves between form fields this way).
+        boolean leaving=!restarting||entryKindOf(e)!=entryKind||e.fieldId!=entryFieldId||!Objects.equals(e.fieldName,entryFieldName);
+        if(leaving)finishEntry();super.onStartInput(e,restarting);dictation.leave(false);invalidatePending();
+        int type=e.inputType,cls=type&InputType.TYPE_MASK_CLASS,v=type&InputType.TYPE_MASK_VARIATION;
+        raw=type==InputType.TYPE_NULL;numeric=cls==InputType.TYPE_CLASS_NUMBER||cls==InputType.TYPE_CLASS_PHONE||cls==InputType.TYPE_CLASS_DATETIME;
+        boolean prose=(type&InputType.TYPE_TEXT_FLAG_MULTI_LINE)!=0||v==InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE||
+            v==InputType.TYPE_TEXT_VARIATION_LONG_MESSAGE;
+        restricted=raw||numeric||cls!=InputType.TYPE_CLASS_TEXT||
+            v==InputType.TYPE_TEXT_VARIATION_PASSWORD||v==InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD||
+            v==InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD||v==InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS||
+            v==InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS||v==InputType.TYPE_TEXT_VARIATION_URI||
+            (!prose&&(type&InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)!=0)||(e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)!=0;
+        addressField=cls==InputType.TYPE_CLASS_TEXT&&v==InputType.TYPE_TEXT_VARIATION_URI;
+        // For a clip copied with the keyboard hidden only what protects the copied content counts: a password or a field that asks
+        // not to learn (an incognito tab). A browser page without a focused field is TYPE_NULL and would otherwise block every copy.
+        clipProtected=cls==InputType.TYPE_CLASS_TEXT&&(v==InputType.TYPE_TEXT_VARIATION_PASSWORD||v==InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD||v==InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD)||
+            (cls==InputType.TYPE_CLASS_NUMBER&&v==InputType.TYPE_NUMBER_VARIATION_PASSWORD)||(e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)!=0;
+        // Chips of the last field never stay for the next one. A new start of the same field (a cold keyboard often gets two) keeps
+        // the chips and any drawing still under way. Chrome and WebView give every field of a page the same fieldId, so name, type,
+        // hint and label join the key; it stays in memory only.
+        String autofillField=e.packageName+"/"+e.fieldId+"/"+e.fieldName+"/"+e.inputType+"/"+e.hintText+"/"+e.label;
+        if(leaving&&!autofillField.equals(this.autofillField)||passwordField(e)){pendingAutofill=null;if(board!=null)board.autofill(null);}
+        this.autofillField=autofillField;
+        boolean ordinaryText=v==InputType.TYPE_TEXT_VARIATION_NORMAL||v==InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT
+            ||v==InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE||v==InputType.TYPE_TEXT_VARIATION_LONG_MESSAGE;
+        optionalFieldSuggestions=cls==InputType.TYPE_CLASS_TEXT&&restricted&&v!=InputType.TYPE_TEXT_VARIATION_PASSWORD&&
+            v!=InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD&&v!=InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD;
+        addressSuggestions=optionalFieldSuggestions&&!prefs.getBoolean("private",false);manualShift=false;
+        correctableField=(!restricted||ordinaryText&&Build.VERSION.SDK_INT>=31)&&v!=InputType.TYPE_TEXT_VARIATION_PERSON_NAME&&
+            v!=InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS&&!"ink.satz.practice".equals(e.privateImeOptions);
+        privateMode=prefs.getBoolean("private",false);field=fieldOf(e);
+        entryWasPrivate=privateMode||!leaving&&entryWasPrivate;entryKind=entryKindOf(e);entryFieldId=e.fieldId;entryFieldName=e.fieldName;if(leaving)entryVisit.enter(initialText(e));entryOffers.clear();
+        // A name or postal field that asks for no suggestions is protected like any other; e-mail and web address fields are
+        // restricted by their kind already, so only the editor's no-learning flag holds them back.
+        entryLearning=entryLearning(e);
+        if(!entryLearning)entryVisit.forget();
+        if(privateMode||!correctableField||restricted){
+            // Android also starts a null editor for our non-editable settings screen.
+            if(privateMode||!raw||!getPackageName().equals(e.packageName))CorrectionDiagnostics.clear();
+        }
+        selectionStart=e.initialSelStart;selection=e.initialSelEnd;selectionRange=selectionStart!=selection;expected=-1;symbols=false;locked=false;
+        // Satz never restarts a field: other text after a restart was set from outside (TextView.setText, so also autofill).
+        if(entryLearning&&!leaving)readEntry(false); // after the selection of the restarted field is known
+    }
+    // Autofill in the suggestion bar (Android 11+): the chosen autofill service (Google, Samsung Pass, a password manager)
+    // renders its suggestions, Satz only places them. Satz never sees their text; a tap is handled by the service and can fill
+    // every field of the form. Password fields and private input ask for none, so Android shows its own menu at the field there.
+    // Incognito fields (no personalized learning) also ask for none.
+    // Android may ask before onStartInput and before the keyboard view exists, so the field is judged by the editor Android
+    // already holds for it, and the request needs no Board.
+    boolean inlineAutofill(){
+        EditorInfo e=getCurrentInputEditorInfo();
+        return Build.VERSION.SDK_INT>=30&&e!=null&&prefs.getBoolean("inlineAutofill",true)&&!passwordField(e)&&
+            (e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)==0&&!privateMode&&!prefs.getBoolean("private",false);
+    }
+    static boolean passwordField(EditorInfo e){
+        int cls=e.inputType&InputType.TYPE_MASK_CLASS,v=e.inputType&InputType.TYPE_MASK_VARIATION;
+        return cls==InputType.TYPE_CLASS_TEXT&&(v==InputType.TYPE_TEXT_VARIATION_PASSWORD||v==InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD||
+            v==InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD)||cls==InputType.TYPE_CLASS_NUMBER&&v==InputType.TYPE_NUMBER_VARIATION_PASSWORD||
+            passwordHint(e.hintText); // a password field only marked by autofill hints shows nothing Satz can read; its placeholder often says so
+    }
+    private static boolean passwordHint(CharSequence hint){
+        if(hint==null)return false;String h=hint.toString().toLowerCase(Locale.ROOT);return h.contains("passwor")||h.contains("kennwort")||h.equals("pin");
+    }
+    @Override public InlineSuggestionsRequest onCreateInlineSuggestionsRequest(Bundle uiExtras){
+        return inlineAutofill()?Board.autofillRequest(this):null;
+    }
+    // Once Android shows a form's suggestions inline, it reuses that for the next field (username, then password) without
+    // asking again and without its menu. Satz still shows nothing in a password field (owner's rule: never suggest there): the
+    // response is dropped and chips already held are hidden. Saved passwords stay reachable through the field's own
+    // Autofill menu item; Satz sees none of them either way.
+    // Autofill counts reach the log only after `adb shell setprop log.tag.SatzAutofill DEBUG` (emulator checks), never by default.
+    static boolean autofillLog(){return android.util.Log.isLoggable("SatzAutofill",android.util.Log.DEBUG);}
+    boolean autofillAllowed(){
+        return Build.VERSION.SDK_INT>=30&&prefs.getBoolean("inlineAutofill",true)&&!privateMode&&!prefs.getBoolean("private",false)&&
+            chipsAllowed(getCurrentInputEditorInfo());
+    }
+    /** Chips may show in this field: not in a password field, whatever the service sends, and not without a known field. */
+    static boolean chipsAllowed(EditorInfo e){return e!=null&&!passwordField(e);}
+    @Override public boolean onInlineSuggestionsResponse(InlineSuggestionsResponse response){
+        if(!autofillAllowed())return false;
+        if(autofillLog())android.util.Log.d("SatzAutofill","response "+response.getInlineSuggestions().size()+(board==null?" before view":"")); // counts only
+        if(board==null)pendingAutofill=response.getInlineSuggestions();else board.autofill(response.getInlineSuggestions());
+        return true;
+    }
+    @Override public void onStartInputView(EditorInfo e,boolean restarting){
+        super.onStartInputView(e,restarting);active=true;privateMode=prefs.getBoolean("private",false);
+        if(board!=null)board.reset();syncEditor();listen();captureClip();
+    }
+    private void invalidatePending(){
+        clearTouchDraft();clearDecoder();
+        revisited=null;editedFrom="";editedWordStart=-1;revisionStart=-1;
+        restoredSpelling=false;
+        clearUndo();confirmedWrong="";confirmedRight="";autoCapital=false;revision++;ui.removeCallbacks(sync);ui.removeCallbacks(externalSelection);composing="";history="";pending="";pendingCtx="";learningContext="";midword=false;resumed=false;
+        dropObservation();clearShadow();restoredWord="";
+        editorText="";if(worker!=null)worker.post(()->{if(predictor!=null)predictor.clear();});
+    }
+    @Override public void onFinishInputView(boolean finishing){
+        // Leaving the field, the app or the keyboard with the cursor still in a changed word ends its revision.
+        // Hiding the keyboard does not end the field; its entry is handed over in onFinishInput.
+        keepRevision();trackRevision(null);active=false;dictation.leave(false);invalidatePending();if(board!=null)board.end();vault.flush();vault.memory.save();vault.entries.save();super.onFinishInputView(finishing);
+    }
+    @Override public void onFinishInput(){keepRevision();trackRevision(null);finishEntry();active=false;dictation.leave(false);invalidatePending();vault.memory.save();vault.entries.save();super.onFinishInput();}
+    @Override public void onDestroy(){
+        if(Insights.current==health)Insights.current=null;
+        finishEntry();destroyed=true;active=false;dictation.leave(false);unlisten();invalidatePending();vault.listeners.remove(settingsChanged);vault.setSpelling(null);vault.flush();vault.memory.save();vault.memory.release(lexicon);
+        prefs.unregisterOnSharedPreferenceChangeListener(touchSettings);
+        worker.post(()->{if(predictor!=null)predictor.close();});thread.quitSafely();super.onDestroy();
+    }
+    private void syncEditor(){
+        if(!active)return;InputConnection ic=getCurrentInputConnection();if(ic==null)return;
+        boolean oldShift=shift;history="";midword=false;revisited=null;
+        if(!secret()){
+            CharSequence s=ic.getTextBeforeCursor(useEditor()?EditorMemory.LIMIT:192,0),after=ic.getTextAfterCursor(2,0);
+            String before=s==null?"":s.toString();
+            if(!composing.isEmpty()&&before.endsWith(composing))before=before.substring(0,before.length()-composing.length());
+            midword=composing.isEmpty()&&(selectionRange||(!before.isEmpty()&&Character.isLetter(before.codePointBefore(before.length())))||
+                (after!=null&&after.length()>0&&Character.isLetter(Character.codePointAt(after,0))));
+            if(midword)revisited=wordAtCursor(ic);
+            if(!midword&&resumedRevision())revisionTo=composing;else trackRevision(midword?revisited:null);
+            history=revisited==null?contextOf(before):revisited.context;
+            editorText=useEditor()?EditorMemory.bounded(before):"";
+            shift=locked||(!midword&&composing.isEmpty()&&prefs.getBoolean("capital",true)&&
+                (before.isEmpty()||before.matches("(?s).*[.!?]\\s+$")||before.endsWith("\n")));
+        }else shift=locked;
+        if(board!=null&&oldShift!=shift)board.render();predict();
+    }
+    /** A word changed in place (the cursor moved into it, by tapping or sliding on the space bar, and letters were
+     *  added or removed there): once the cursor leaves it, an unknown old spelling that looks like a typo of the new one
+     *  counts as a repair, as a word deleted and typed again does. Its old form then never shows or protects itself. */
+    private int revisionStart=-1;private String revisionFrom="",revisionTo="";
+    /** The word under revision taken up again as composing text (Delete at its end): still the same word, not left. */
+    private boolean resumedRevision(){return revisionStart>=0&&resumed&&!composing.isEmpty()&&expected>=0&&expected-composing.length()==revisionStart;}
+    /** A cursor move resets the pending state but not the word under revision: the move is how the writer leaves it,
+     *  and syncEditor afterwards sees whether it was left. Letters retyped as composing text are taken first. */
+    private int keepRevision(){if(resumedRevision())revisionTo=composing;return revisionStart;}
+    private void trackRevision(RevisitedWord at){
+        if(revisionStart>=0&&(at==null||at.start!=revisionStart)){
+            String from=revisionFrom,to=revisionTo;revisionStart=-1;
+            if(!from.equals(to)&&!to.isEmpty()&&memoryLearning()&&spelling!=null&&!spelling.known(from)
+                &&vault.selectableRepair(from,to))vault.practiceError(from,to,Vault.day());
+        }
+        if(at==null||at.selected)return;
+        if(revisionStart!=at.start){revisionStart=at.start;revisionFrom=at.word;}
+        revisionTo=at.word;
+    }
+    /** Learned words on, and personal details (e-mail addresses, names, addresses) not switched off on their own. */
+    private boolean entriesOn(){return prefs.getBoolean("learn",true)&&prefs.getBoolean("learnEntries",true);}
+    /** Entries offered beside the autofill chips (#77), in the strip's order. While Satz itself is the autofill service, an
+     *  entry equal to one of the writer's own details ("Meine Angaben") is left out, since Satz's chip shows that value already.
+     *  The details are only compared here, never kept or shown by the keyboard. */
+    List<String> entriesBesideChips(List<String> candidates){
+        List<String> out=new ArrayList<>();for(String w:candidates)if(entryOffers.contains(w))out.add(w);
+        if(out.isEmpty()||Build.VERSION.SDK_INT<26)return out;
+        android.view.autofill.AutofillManager manager=getSystemService(android.view.autofill.AutofillManager.class);
+        if(manager==null||!manager.hasEnabledAutofillServices())return out;
+        out.removeIf(Profile.get(this)::shows);
+        return out;
+    }
+    /** An e-mail field whose entries are learned: the strip's hint names the field instead of saying learning is off. */
+    boolean learnsEntries(){return entryLearning&&entryKind==EntryMemory.Kind.EMAIL&&!privateMode;}
+    /** Private mode can be turned on wherever Satz learns from the field, also in e-mail and web address fields (#66), and off wherever it is on. */
+    boolean privacyOffered(){return !restricted||privateMode||entryLearning;}
+    private boolean entryLearning(EditorInfo e){
+        boolean noSuggestions=(e.inputType&InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)!=0&&(entryKind==EntryMemory.Kind.NAME||entryKind==EntryMemory.Kind.POSTAL);
+        return entryKind!=null&&!noSuggestions&&!privateMode&&entriesOn()&&(e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)==0
+            &&!"ink.satz.practice".equals(e.privateImeOptions);
+    }
+    private static EntryMemory.Kind entryKindOf(EditorInfo e){
+        int type=e.inputType,v=type&InputType.TYPE_MASK_VARIATION;
+        if((type&InputType.TYPE_MASK_CLASS)!=InputType.TYPE_CLASS_TEXT)return null;
+        if(v==InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS||v==InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS)return EntryMemory.Kind.EMAIL;
+        if(v==InputType.TYPE_TEXT_VARIATION_PERSON_NAME)return EntryMemory.Kind.NAME;
+        if(v==InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS)return EntryMemory.Kind.POSTAL;
+        if(v==InputType.TYPE_TEXT_VARIATION_URI)return EntryMemory.Kind.WEB;
+        return null;
+    }
+    /** The whole field as it stands, if it is short enough to be one entry. */
+    private void readEntry(boolean own){
+        // A field that was private at some point is never handed over, even after private mode is turned off in it.
+        if(entryWasPrivate){entryVisit.forget();return;}
+        InputConnection ic=getCurrentInputConnection();if(ic==null)return;
+        // Text before and after the cursor leave out a selection; the whole field includes it.
+        CharSequence before=ic.getTextBeforeCursor(EntryMemory.MAX_LENGTH+1,0),after=ic.getTextAfterCursor(EntryMemory.MAX_LENGTH+1,0);
+        CharSequence selected=selectionStart!=selection?ic.getSelectedText(0):"";
+        entryVisit.seen(before==null||after==null||selected==null||before.length()+selected.length()+after.length()>EntryMemory.MAX_LENGTH?null
+            :before.toString()+selected+after,own);
+    }
+    /** The field's text as the editor reported it on entering (API 30 on), so a value autofill or the app put in before is known. */
+    private static String initialText(EditorInfo e){
+        if(Build.VERSION.SDK_INT<30)return null;
+        CharSequence before=e.getInitialTextBeforeCursor(EntryMemory.MAX_LENGTH+1,0),after=e.getInitialTextAfterCursor(EntryMemory.MAX_LENGTH+1,0);
+        CharSequence selected=e.initialSelStart!=e.initialSelEnd?e.getInitialSelectedText(0):"";
+        return before==null||after==null||selected==null?null:before.toString()+selected+after;
+    }
+    /** Leaving a field hands its entry to EntryMemory, which keeps it as text only from the second use on another day; only a
+     *  value typed here counts, not one autofill, the app or a web page put in. */
+    private void finishEntry(){
+        String typed=entryVisit.leave();
+        if(typed!=null&&entryLearning&&entryKind!=null&&!privateMode&&entriesOn())vault.entries.observe(entryKind,typed);
+    }
+    /** Entries to offer: in a field of their kind, those that begin with the field's text before the cursor, ahead of
+     *  the rest; in ordinary text after four letters of a fresh word (six for an e-mail address; entries_bench.py, tune), one e-mail address for a small first letter or
+     *  one name for a capital, as a single slot. */
+    private List<String> entryOffers(String composing,boolean engine){
+        List<String> offers=new ArrayList<>();
+        if(privateMode||!entriesOn())return offers;
+        InputConnection ic=getCurrentInputConnection();if(ic==null)return offers;
+        if(entryKind!=null){
+            // A postal field shows ordinary word suggestions only (owner's decision, 30.11.): its entries wait for filling a whole form.
+            if(!entryLearning||entryKind==EntryMemory.Kind.POSTAL||secret()&&!addressSuggestions)return offers;
+            CharSequence before=ic.getTextBeforeCursor(EntryMemory.MAX_LENGTH+1,0);if(before==null||before.length()>EntryMemory.MAX_LENGTH)return offers;
+            offers.addAll(vault.entries.complete(entryKind,before.toString(),2));
+        }else if(engine&&composing.length()>=4&&Character.isLetter(composing.codePointAt(0))){
+            CharSequence gap=ic.getTextBeforeCursor(composing.length()+1,0);
+            if(gap==null||gap.length()>composing.length()&&!Character.isWhitespace(gap.charAt(0)))return offers;
+            EntryMemory.Kind kind=Character.isUpperCase(composing.codePointAt(0))?EntryMemory.Kind.NAME:EntryMemory.Kind.EMAIL;
+            // An address whose start is an ordinary word (schatz@, info@) would show while that word is written: six letters (tune).
+            // Before that only one whose first part is the whole word and ends at a dot, hyphen or underscore (louis.beispiel@),
+            // since that sign would end the word; not when that word is an ordinary lowercase word (will.smith@, ernst.x@).
+            if(kind==EntryMemory.Kind.EMAIL&&composing.length()<6){
+                SpaceCorrection model=spelling;
+                if(model!=null&&!model.lowercaseWord(composing))offers.addAll(vault.entries.completeFirstPart(composing,1));
+                return offers;
+            }
+            offers.addAll(vault.entries.complete(kind,composing,1));
+        }
+        return offers;
+    }
+    private void chooseEntry(InputConnection ic,String value){
+        clearUndo();clearTouchDraft();
+        if(entryKind!=null){
+            // The entry takes the place of the field's text before the cursor as it is now, not as it was when offered.
+            CharSequence before=ic.getTextBeforeCursor(EntryMemory.MAX_LENGTH+1,0);if(before==null||before.length()>EntryMemory.MAX_LENGTH)return;
+            ic.beginBatchEdit();
+            try{ic.finishComposingText();if(before.length()>0)ic.deleteSurroundingText(before.length(),0);ic.commitText(value,1);}finally{ic.endBatchEdit();}
+            countActivity(Vault.ActivityCount.ACCEPTED);invalidatePending();syncEditor();return;
+        }
+        // In ordinary text the entry replaces the word being composed like a suggestion and confirms the word before it.
+        // The entry itself is not counted as a word; choosing it is one more use of it.
+        // Like a chosen suggestion: a space already after the cursor is taken instead of adding a second one.
+        // Before punctuation (Louis Beispiel, …) no space is added, as for a chosen suggestion.
+        CharSequence after=ic.getTextAfterCursor(1,0);boolean existingSpace=after!=null&&after.length()>0&&after.charAt(0)==' ';
+        String end=existingSpace||after==null||after.length()==0||Character.isLetterOrDigit(after.charAt(0))?" ":"";
+        int old=composing.length();ic.beginBatchEdit();
+        try{if(existingSpace)ic.deleteSurroundingText(0,1);if(!ic.commitText(value+end,1))return;ic.finishComposingText();}finally{ic.endBatchEdit();}
+        countActivity(Vault.ActivityCount.ACCEPTED);
+        commitPending();learningContext="";restoredWord="";
+        if(memoryLearning()&&entriesOn())vault.entries.observe(value.indexOf('@')>=0?EntryMemory.Kind.EMAIL:EntryMemory.Kind.NAME,value);
+        moved(value.length()+end.length()-old);if(end.equals(" ")&&expected>=0)autoSpaceEnd=expected;
+        composing="";resumed=false;midword=false;history=contextOf(history+" "+value+" ");shift=locked;clearDecoder();entryOffers.clear();
+        refreshEditor(ic);board.render();predict();
+    }
+    static String contextOf(String before){
+        String[] parts=BREAK.split(before,-1);Matcher m=WORD.matcher(parts[parts.length-1]);
+        ArrayDeque<String> list=new ArrayDeque<>();while(m.find()){list.add(Predictor.norm(m.group()));if(list.size()>Predictor.WINDOW)list.remove();}
+        return String.join(" ",list);
+    }
+    private boolean useEditor(){return !secret()&&prefs.getBoolean("learn",true)&&prefs.getBoolean("editorContext",true);}
+    private void refreshEditor(InputConnection ic){
+        if(!useEditor()){editorText="";return;}
+        CharSequence text=ic.getTextBeforeCursor(EditorMemory.LIMIT,0);
+        editorText=text==null?"":EditorMemory.bounded(text.toString());
+    }
+    @Override public void onUpdateSelection(int os,int oe,int ns,int ne,int cs,int ce){
+        super.onUpdateSelection(os,oe,ns,ne,cs,ce);selectionStart=ns;selection=ne;selectionRange=ns!=ne;
+        if(entryLearning)readEntry(SystemClock.uptimeMillis()-ownEditAt<OWN_EDIT_MS); // also while the keyboard is hidden (a hardware keyboard edits on)
+        if(!active||os==ns&&oe==ne)return;
+        if(dictation.showing()&&!dictation.verifying())dictation.leave(true);
+        if(ns==ne&&(ne==expected||(!composing.isEmpty()&&ce==ne)))return;
+        if(ns!=ne||ce<0||ce!=ne){
+            ui.removeCallbacks(externalSelection);
+            // Coalesced callbacks can refer to an older local key. Recheck the live cursor before discarding composition.
+            ui.postDelayed(externalSelection,22);
+        }
+    }
+    private void moved(int by){expected=(expected>=0?expected:selection);if(expected>=0)expected+=by;}
+    private static String appendLearningCue(String context,String word){
+        return (Vault.last(context)+" "+Predictor.norm(word)).trim();
+    }
+    private void commitPending(){
+        if(!secret()&&prefs.getBoolean("learn",true)){
+            if(!confirmedWrong.isEmpty())vault.practiceError(confirmedWrong,confirmedRight,Vault.day());
+            if(!pending.isEmpty())vault.observe(pendingCtx,pending,Vault.day());
+        }
+        commitObservation();
+        confirmedWrong="";confirmedRight="";pending="";pendingCtx="";
+    }
+    void letter(String value,TouchTap touch){
+        restoredSpelling=false;
+        if(board.searching){board.search(value);return;}board.typing();
+        InputConnection ic=getCurrentInputConnection();if(ic==null)return;commitPending();
+        clearUndo();
+        if(composing.isEmpty())autoCapital=shift&&!locked&&!manualShift;
+        manualShift=false;
+        if(selectionRange&&composing.isEmpty()){
+            // Replacing a selection places the new text at its left edge.
+            expected=Math.min(selectionStart,selection);
+            selectionRange=false;midword=false;revisited=null;ui.removeCallbacks(externalSelection);
+        }
+        if(midword||resumed){
+            RevisitedWord prior=wordAtCursor(ic);
+            editedWordStart=prior==null?-1:prior.start;
+        }
+        String text=shift?value.toUpperCase(Locale.ROOT):value;
+        boolean written=false;int touchIndex=-1;
+        if((!secret()||addressSuggestions)&&!midword&&!symbols&&(Character.isLetter(text.codePointAt(0))||(!composing.isEmpty()&&text.equals("'")))){
+            if(composing.length()+text.length()>64){ic.finishComposingText();composing="";midword=true;wordTaps.clear();}
+            if(!midword){
+                String next=composing+text;
+                if(ic.setComposingText(next,1)){
+                    written=true;touchIndex=composing.length();composing=next;
+                }else{written=ic.commitText(text,1);composing="";midword=true;wordTaps.clear();}
+            }else written=ic.commitText(text,1);
+        }else if(raw){legacyText(ic,text);}else written=ic.commitText(text,1);
+        if(written){
+            confirmTouchWord();
+            if(touch!=null&&touchIndex>=0&&text.length()==1&&everydayTouch())wordTaps.add(new WordTap(touchIndex,touch));
+            if(touchIndex>=0&&text.length()==1){
+                if(!composing.regionMatches(0,decoderWord,0,touchIndex)||decoderWord.length()!=touchIndex){decoderTaps=new ArrayList<>();for(int i=0;i<touchIndex;i++)decoderTaps.add(null);}
+                if(decoderTaps.isEmpty())refreshTouchModel();
+                decoderTaps.add(secret()?null:tapPoint);decoderWord=composing;
+            }
+        }
+        moved(text.length());if(shift&&!locked){shift=false;board.render();}if(midword)syncEditor();else predict();
+    }
+    void separator(String text){
+        if(board.searching){board.search(text);return;}InputConnection ic=getCurrentInputConnection();if(ic==null)return;
+        if(" ".equals(text)&&spaceAlreadyAdded(ic)){autoSpaceEnd=-1;return;}
+        clearUndo();commitPending();
+        boolean edited=!editedFrom.isEmpty();
+        if(edited&&!secret()&&prefs.getBoolean("learn",true)&&!composing.isEmpty()&&
+            !Predictor.norm(composing).startsWith(Predictor.norm(editedFrom))&&
+            !PracticeSet.signature(editedFrom,composing).isEmpty()){
+            confirmedWrong=editedFrom;confirmedRight=composing;
+        }
+        editedFrom="";
+        boolean changedExisting=editedWordStart>=0;
+        RevisitedWord target=changedExisting?wordAtCursor(ic):null;
+        boolean atEditedEnd=target!=null&&target.start==editedWordStart&&target.cursor==target.start+target.word.length();
+        editedWordStart=-1;
+        if(" ".equals(text)&&(!edited||atEditedEnd)&&applyCorrection(ic,atEditedEnd?target:null))return;
+        // While finishing a repair in an existing sentence, Space can advance over its separator.
+        CharSequence next=atEditedEnd&&" ".equals(text)?ic.getTextAfterCursor(1,0):null;
+        boolean reuseSpace=next!=null&&next.length()==1&&next.charAt(0)==' ';
+        String finishedWord=composing;boolean finished=false;
+        if(!composing.isEmpty()){
+            boolean canLearn=(!resumed||restoredSpelling)&&!secret()&&prefs.getBoolean("learn",true);
+            finished=ic.finishComposingText();pending=canLearn?composing:"";pendingCtx=learningContext;
+            stageObservation(canLearn?composing:"",memoryCue(learningContext),composing.equals(restoredWord)?WordMemory.Origin.RESTORED:WordMemory.Origin.TYPED);restoredWord="";
+            learningContext=canLearn?appendLearningCue(learningContext,composing):"";resumed=false;
+            history=contextOf(history+" "+composing+" ");composing="";clearDecoder();
+        }else if(midword&&!secret()){CharSequence s=ic.getTextBeforeCursor(192,0);history=contextOf(s==null?"":s.toString());learningContext="";}
+        restoredSpelling=false;
+        boolean written=reuseSpace&&ic.setSelection(target.cursor+1,target.cursor+1);
+        if(written)expected=target.cursor+1;
+        else{
+            if(raw)legacyText(ic,text);else written=ic.commitText(text,1);
+            moved(text.length());
+        }
+        if(written)confirmTouchWord();
+        if(written&&finished)stageTouchWord(finishedWord,finishedWord);
+        else wordTaps.clear();
+        midword=false;revisited=null;
+        if(!" ".equals(text))learningContext="";
+        if(BREAK.matcher(text).find()){history="";learningContext="";shift=!secret()&&prefs.getBoolean("capital",true);board.render();}
+        refreshEditor(ic);
+        predict();
+    }
+    private boolean applyCorrection(InputConnection ic,RevisitedWord target){
+        SpaceCorrection model=spelling;
+        if(model==null||!vault.ready||privateMode||(restricted&&!addressSuggestions)||!correctableField||selectionRange||restoredSpelling||target==null&&(resumed||midword||composing.isEmpty())
+            ||!prefs.getBoolean("autocorrect",true))return false;
+        String literal=target==null?composing:target.word;
+        // Letters typed right after a digit are an ordinal or unit suffix (2nd, 4th, 3te, 10er), never a word to replace;
+        // this also holds for learned practice repairs, which were learned on words without a digit.
+        if(target==null){CharSequence lead=ic.getTextBeforeCursor(literal.length()+1,0);
+            if(lead!=null&&lead.length()==literal.length()+1&&Character.isDigit(lead.charAt(0)))return false;}
+
+        boolean personal=!secret()&&prefs.getBoolean("learn",true);
+        boolean diagnose=personal&&!prefs.getBoolean("private",false)&&prefs.getBoolean("correctionDiagnostics",true);
+        SpaceCorrection.Trace trace=diagnose?new SpaceCorrection.Trace():null;
+        long started=diagnose?System.nanoTime():0;
+        String fixed=null;
+        String normalized=Predictor.norm(literal);
+        if(personal&&!model.known(literal)&&(literal.equals(normalized)||autoCapital&&literal.equals(Predictor.upper(normalized)))){
+            fixed=vault.practiced(literal);
+            if(fixed!=null)fixed=model.display(fixed,autoCapital);
+        }
+        boolean learned=fixed!=null;
+        // Tap positions exist only for a word typed in one go; a revisited word and a protected field are judged by letters alone.
+        List<float[]> taps=target==null&&!secret()&&decoderWord.equals(literal)&&decoderTaps.size()==literal.length()?decoderTaps:null;
+        if(!learned)fixed=model.correct(literal,de(),autoCapital,personal?vault.practicePatterns():Collections.emptySet(),secret()?"":target==null?history:target.context,trace,taps,prefs.getBoolean("umlautKeys",false),taps==null?null:touchModel);
+        String outcome=null;
+        if(fixed!=null){
+            if(!secret()&&(vault.keepsSpelling(literal,personal)||previouslyTyped(literal,target!=null)||personal&&vault.declined(literal,fixed,Vault.day())))outcome="protected-spelling";
+            else outcome=commitCorrection(ic,target,literal,fixed)?"applied":"editor-declined";
+        }
+        if(trace!=null)CorrectionDiagnostics.record(literal,fixed,learned,trace,started,outcome);
+        return "applied".equals(outcome);
+    }
+    private boolean commitCorrection(InputConnection ic,RevisitedWord target,String literal,String fixed){
+        CharSequence after=ic.getTextAfterCursor(1,0);
+        if(after==null||after.length()>0&&!Character.isWhitespace(after.charAt(0)))return false;
+        CharSequence before=ic.getTextBeforeCursor(literal.length(),0);
+        if(before==null||!literal.contentEquals(before))return false;
+        boolean reuse=target!=null&&after.length()>0&&after.charAt(0)==' ';
+        ic.beginBatchEdit();
+        try{
+            if(target!=null){
+                if(!target.same(wordAtCursor(ic))||!ic.setComposingRegion(target.start,target.cursor+(reuse?1:0)))return false;
+            }
+            if(!ic.commitText(fixed+" ",1)){ic.finishComposingText();return false;}
+        }finally{ic.endBatchEdit();}
+        confirmTouchWord();
+        if(target==null)stageTouchWord(literal,fixed);
+        else wordTaps.clear();
+        if(target!=null)expected=target.start+fixed.length()+1;else moved(fixed.length()+1-literal.length());
+        countedCorrectionDay=countActivity(Vault.ActivityCount.APPLIED);
+        reusedUndoSpace=reuse;revisited=null;
+        undoLiteral=literal;undoWritten=fixed+" ";undoEnd=expected;
+        if(target==null)stageObservation(fixed,memoryCue(learningContext),WordMemory.Origin.CORRECTED);else dropObservation();
+        composing="";pending="";learningContext="";resumed=false;midword=false;history=contextOf(history+" "+fixed+" ");clearDecoder();
+        refreshEditor(ic);predict();return true;
+    }
+    private boolean previouslyTyped(String literal,boolean editing){
+        if(editorText.isEmpty())return false;
+        Matcher words=WORD.matcher(editorText);
+        while(words.find())if(literal.equalsIgnoreCase(words.group())&&(!editing||words.end()!=editorText.length()))return true;
+        return false;
+    }
+    private boolean undoCorrection(InputConnection ic){
+        if(undoLiteral.isEmpty())return false;
+        org.json.JSONObject countedDay=countedCorrectionDay;
+        String typed=undoLiteral,written=undoWritten;int end=undoEnd;clearUndo();
+        if(end<written.length()||selectionRange)return false;
+        if(secret()){
+            if(Build.VERSION.SDK_INT<31)return false;
+            SurroundingText near=ic.getSurroundingText(written.length(),0,0);
+            if(near==null||near.getSelectionStart()!=near.getSelectionEnd()||near.getOffset()<0||
+                near.getOffset()+near.getSelectionEnd()!=end||!written.contentEquals(near.getText()))return false;
+        }else{
+        ExtractedText snapshot=ic.getExtractedText(new ExtractedTextRequest(),0);
+        if(snapshot==null||snapshot.text==null){
+            if(end>2048||selection!=end&&expected!=end)return false;
+            CharSequence before=ic.getTextBeforeCursor(end+1,0),selected=ic.getSelectedText(0);
+            if(before==null||before.length()!=end||!before.toString().endsWith(written)||selected!=null&&selected.length()>0)return false;
+        }else{
+            if(snapshot.selectionStart!=snapshot.selectionEnd||snapshot.startOffset<0||snapshot.selectionEnd>snapshot.text.length()||
+                snapshot.startOffset+snapshot.selectionEnd!=end||snapshot.selectionEnd<written.length())return false;
+            if(!written.contentEquals(snapshot.text.subSequence(snapshot.selectionEnd-written.length(),snapshot.selectionEnd)))return false;
+        }
+        }
+        ic.beginBatchEdit();
+        try{
+            if(!ic.setComposingRegion(end-written.length(),end-(reusedUndoSpace?1:0)))return false;
+            if(!ic.setComposingText(typed,1)){ic.finishComposingText();return false;}
+            expected=end-written.length()+typed.length();composing=typed;resumed=true;restoredSpelling=true;
+            dropObservation();restoredWord=typed;
+        }finally{ic.endBatchEdit();}
+        if(active&&!secret())vault.countImmediateUndo(countedDay);
+        if(active&&!secret()&&prefs.getBoolean("learn",true)){vault.rejectRepair(typed,written.trim(),Vault.day());if(!privateMode)vault.declineCorrection(typed,written.trim(),Vault.day());}
+        CorrectionDiagnostics.undo(typed);
+        syncEditor();return true;
+    }
+    void changeShift(){manualShift=true;}
+    void toggleAddressSuggestions(){
+        if(!optionalFieldSuggestions||privateMode)return;
+        InputConnection ic=getCurrentInputConnection();if(ic!=null)ic.finishComposingText();
+        invalidatePending();addressSuggestions=!addressSuggestions;board.reset();syncEditor();
+    }
+    private org.json.JSONObject countActivity(Vault.ActivityCount kind){
+        return active&&!secret()&&!practiceEditor()?vault.countActivity(kind):null;
+    }
+    void choose(String value){
+        editedFrom="";
+        if((secret()&&!addressSuggestions)||value==null||value.isEmpty())return;
+        InputConnection ic=getCurrentInputConnection();if(ic==null)return;
+        if(entryOffers.contains(value)){chooseEntry(ic,value);return;}
+        clearUndo();
+        if(midword||resumed&&!restoredSpelling){
+            clearTouchDraft();revisionStart=-1;
+            pending="";pendingCtx="";learningContext="";dropObservation();
+            RevisitedWord live=wordAtCursor(ic);
+            RevisitedWord target=midword?revisited:live;
+            if(target==null||!target.same(live)||(!midword&&(!target.word.equals(composing)
+                    ||target.cursor!=target.start+target.word.length()))){syncEditor();return;}
+            // A replaced last word gets the same trailing space as a freshly accepted suggestion, so the next word does not stick to it.
+            boolean closes=!target.selected&&atFieldEnd(ic,target);
+            ic.beginBatchEdit();
+            try{
+                if((target.selected||resumed||ic.setComposingRegion(target.start,target.start+target.word.length()))&&ic.commitText(value,1)){
+                    countActivity(Vault.ActivityCount.ACCEPTED);
+                    expected=target.start+value.length();
+                    editedWordStart=target.start;composing="";resumed=false;restoredSpelling=true;
+                    if(closes&&ic.commitText(" ",1)){expected++;editedWordStart=-1;autoSpaceEnd=expected;}
+                    if(target.selected){selectionRange=false;selectionStart=selection=expected;}
+                    if(!secret()&&prefs.getBoolean("learn",true)&&spelling!=null&&!spelling.known(target.word)
+                        &&vault.selectableRepair(target.word,value)){
+                        confirmedWrong=target.word;confirmedRight=value;
+                    }
+                }
+                ic.finishComposingText();
+            }finally{ic.endBatchEdit();}
+            syncEditor();return;
+        }
+        restoredSpelling=false;
+        CharSequence after=ic.getTextAfterCursor(1,0);
+        boolean existingSpace=after!=null&&after.length()>0&&after.charAt(0)==' ';
+        String end=existingSpace||after==null||after.length()==0||Character.isLetterOrDigit(after.charAt(0))?" ":"";
+        // A next-word suggestion right after "Hallo," or "Satz." needs its own leading space.
+        String lead=composing.isEmpty()?gapBefore(ic.getTextBeforeCursor(1,0)):"";
+        int old=composing.length();ic.beginBatchEdit();
+        try{if(existingSpace)ic.deleteSurroundingText(0,1);if(!ic.commitText(lead+value+end,1))return;ic.finishComposingText();}finally{ic.endBatchEdit();}
+        confirmTouchWord();
+        if(vault.isShortcutExpansion(composing,value))wordTaps.clear();
+        else{
+            stageTouchWord(composing,value);
+            confirmTouchWord();
+        }
+        countActivity(Vault.ActivityCount.ACCEPTED);
+        // Choosing the next word confirms the preceding typed word. The selected word is not learned by the old
+        // rule (Vault.observe), but the counting memory notes it as chosen or predicted.
+        commitPending();
+        boolean cue=!secret()&&!resumed&&!selectionRange&&prefs.getBoolean("learn",true)
+            &&end.equals(" ")&&value.length()<=40&&WORD.matcher(value).matches()
+            &&!vault.isShortcutExpansion(composing,value);
+        stageObservation(cue?value:"",memoryCue(learningContext),old==0?WordMemory.Origin.PREDICTED:WordMemory.Origin.CHOSEN);restoredWord="";
+        learningContext=cue?appendLearningCue(learningContext,value):"";
+        if(!secret()&&!resumed&&prefs.getBoolean("learn",true)&&spelling!=null&&!spelling.known(composing)
+            &&composing.length()>=4&&!Predictor.norm(value).startsWith(Predictor.norm(composing))
+            &&vault.selectableRepair(composing,value)){
+            confirmedWrong=composing;confirmedRight=value;
+        }
+        moved(lead.length()+value.length()+end.length()-old);if(end.equals(" ")&&expected>=0)autoSpaceEnd=expected;composing="";resumed=false;midword=false;history=contextOf(history+" "+value+" ");shift=locked;clearDecoder();
+        refreshEditor(ic);
+        board.render();predict();
+    }
+    /** Space to put before an inserted next word: after a letter, digit or closing punctuation, never after a space, line break, bracket or hyphen. */
+    static String gapBefore(CharSequence before){
+        if(before==null||before.length()==0)return "";
+        char c=before.charAt(before.length()-1);
+        return Character.isLetterOrDigit(c)||",.;:!?)]}…".indexOf(c)>=0?" ":"";
+    }
+    /** Space right after an accepted suggestion's own space: the cursor has not moved and a space precedes it. */
+    private boolean spaceAlreadyAdded(InputConnection ic){
+        if(autoSpaceEnd<0||!composing.isEmpty()||selectionRange||midword||resumed)return false;
+        if(autoSpaceEnd!=(expected>=0?expected:selection))return false;
+        CharSequence before=ic.getTextBeforeCursor(1,0);
+        return before!=null&&before.length()==1&&before.charAt(0)==' ';
+    }
+    /** True when nothing follows the word under the cursor, i.e. it is the last word of the field. */
+    private static boolean atFieldEnd(InputConnection ic,RevisitedWord target){
+        int rest=target.start+target.word.length()-target.cursor;
+        if(rest<0)return false;
+        CharSequence after=ic.getTextAfterCursor(rest+1,0);
+        return after!=null&&after.length()==rest;
+    }
+    boolean dictationAllowed(){
+        EditorInfo info=getCurrentInputEditorInfo();
+        return !privateMode&&!prefs.getBoolean("private",false)&&(!restricted||info!=null&&getPackageName().equals(info.packageName)
+                &&"ink.satz.voicePreview".equals(info.privateImeOptions)&&
+                (info.inputType&(InputType.TYPE_MASK_CLASS|InputType.TYPE_MASK_VARIATION))==InputType.TYPE_CLASS_TEXT);
+    }
+    boolean commitDictation(String value){
+        InputConnection ic=getCurrentInputConnection();
+        if(!active||!dictationAllowed()||ic==null||!ic.commitText(value,1))return false;
+        invalidatePending();board.reset();syncEditor();return true;
+    }
+    void prepareDictation(InputConnection ic){
+        ic.finishComposingText();invalidatePending();syncEditor();
+    }
+    void insert(String value){
+        if(secret())return;InputConnection ic=getCurrentInputConnection();if(ic==null)return;
+        ic.finishComposingText();ic.commitText(value,1);invalidatePending();expected=-1;board.reset();syncEditor();
+    }
+    void delete(){
+        restoredSpelling=false;
+        if(board.searching){board.searchBack();return;}
+        InputConnection ic=getCurrentInputConnection();if(ic==null)return;pending="";learningContext="";dropObservation();
+        confirmedWrong="";confirmedRight="";autoSpaceEnd=-1;
+        touchDraftIsCurrent();
+        List<WordTap> previousTouch=pendingWordTaps;pendingWordTaps=null;
+        if(undoCorrection(ic)){
+            if(previousTouch!=null&&everydayTouch())wordTaps=previousTouch;
+            return;
+        }
+        if(midword||resumed){
+            RevisitedWord prior=wordAtCursor(ic);
+            editedWordStart=prior!=null&&prior.cursor>prior.start?prior.start:-1;
+        }
+        if(!composing.isEmpty()){
+            if(editedFrom.isEmpty()&&!secret()&&prefs.getBoolean("learn",true)&&spelling!=null&&
+                composing.length()>=3&&!spelling.known(composing))editedFrom=composing;
+            int cut=previous(composing),removed=composing.length()-cut;moved(-removed);
+            if(decoderWord.equals(composing)&&decoderTaps.size()==composing.length()){decoderTaps=new ArrayList<>(decoderTaps.subList(0,cut));decoderWord=composing.substring(0,cut);}
+            composing=composing.substring(0,cut);
+            wordTaps.removeIf(sample->sample.index>=cut);
+            if(composing.isEmpty()){editedFrom="";resumed=false;ic.commitText("",1);ic.finishComposingText();}else ic.setComposingText(composing,1);predict();return;
+        }
+        if(raw||secret()){sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);return;}
+        CharSequence selected=ic.getSelectedText(0);
+        if(selected!=null&&selected.length()>0)ic.commitText("",1);
+        else{CharSequence s=ic.getTextBeforeCursor(96,0);if(s==null||s.length()==0)sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);
+            else ic.deleteSurroundingText(s.length()-previous(s.toString()),0);}
+        expected=-1;
+        if(selected==null||selected.length()==0)resumeEditedWord(ic);
+        syncEditor();
+    }
+    private void resumeEditedWord(InputConnection ic){
+        RevisitedWord target=wordAtCursor(ic);
+        if(target==null||target.cursor!=target.start+target.word.length())return;
+        if(ic.setComposingRegion(target.start,target.cursor)){
+            composing=target.word;resumed=true;expected=target.cursor;
+        }
+    }
+    static int previous(String s){android.icu.text.BreakIterator it=android.icu.text.BreakIterator.getCharacterInstance();it.setText(s);it.last();return Math.max(0,it.previous());}
+    private boolean learnAtSend(InputConnection ic,String word,boolean separated){
+        if(!active||secret()||!correctableField||!vault.ready||spelling==null||!prefs.getBoolean("learn",true)
+            ||midword||resumed||selectionRange||word.isEmpty())return false;
+        int n=word.length()+(separated?1:0);
+        CharSequence before=ic.getTextBeforeCursor(n,0);
+        if(before==null||before.length()!=n||!word.contentEquals(before.subSequence(0,word.length())))return false;
+        if(separated&&Character.isLetterOrDigit(before.charAt(n-1)))return false;
+        return spelling.known(word)||vault.keepsSpelling(word,true)||
+            spelling.correct(word,de(),autoCapital,Collections.emptySet(),history)==null;
+    }
+    void enter(){
+        if(board.searching){board.stopSearch();return;}
+        EditorInfo e=getCurrentInputEditorInfo();InputConnection ic=getCurrentInputConnection();if(ic==null||e==null)return;
+        int action=e.imeOptions&EditorInfo.IME_MASK_ACTION;
+        if((e.imeOptions&EditorInfo.IME_FLAG_NO_ENTER_ACTION)==0&&action!=EditorInfo.IME_ACTION_NONE&&action!=EditorInfo.IME_ACTION_UNSPECIFIED){
+            boolean separated=composing.isEmpty();
+            String ending=separated?pending:composing,cue=separated?pendingCtx:learningContext;
+            boolean remember=action==EditorInfo.IME_ACTION_SEND&&learnAtSend(ic,ending,separated);
+            boolean finished=ic.finishComposingText();
+            boolean dispatched=ic.performEditorAction(e.actionId!=0?e.actionId:action);
+            if(finished&&dispatched){
+                confirmTouchWord();
+                stageTouchWord(composing,composing);
+                confirmTouchWord();
+            }
+            if(remember&&finished&&dispatched){
+                if(!confirmedWrong.isEmpty()&&ending.equals(confirmedRight))vault.practiceError(confirmedWrong,confirmedRight,Vault.day());
+                vault.observe(cue,ending,Vault.day());
+            }
+            if(finished&&dispatched&&action==EditorInfo.IME_ACTION_SEND){
+                // Sending confirms the last word. A typed one only where the old rule learns it; one from the strip always.
+                if(!separated){if(remember)stageObservation(composing,memoryCue(learningContext),composing.equals(restoredWord)?WordMemory.Origin.RESTORED:WordMemory.Origin.TYPED);}
+                else if(!remember&&(observedOrigin==WordMemory.Origin.TYPED||observedOrigin==WordMemory.Origin.RESTORED))dropObservation();
+                commitObservation();
+            }
+            invalidatePending();
+        }else if(raw)sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);else separator("\n");
+    }
+    void cursor(int key){InputConnection ic=getCurrentInputConnection();if(ic==null)return;int revising=keepRevision();ic.finishComposingText();invalidatePending();revisionStart=revising;expected=-1;sendDownUpKeyEvents(key);ui.postDelayed(sync,30);}
+    private void legacyText(InputConnection ic,String text){
+        KeyEvent[] events=KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD).getEvents(text.toCharArray());
+        if(events==null){ic.commitText(text,1);return;}
+        for(KeyEvent event:events)ic.sendKeyEvent(event);
+    }
+    void switchLayout(){prefs.edit().putString("layout",de()?"QWERTY":"QWERTZ").apply();board.render();predict();}
+    void privacy(){
+        privateMode=!privateMode;if(privateMode){CorrectionDiagnostics.clear();entryVisit.forget();entryLearning=false;entryWasPrivate=true;}
+        // Turned off: offers return; readEntry keeps this field out.
+        else{EditorInfo editor=getCurrentInputEditorInfo();entryLearning=editor!=null&&entryLearning(editor);}
+        addressSuggestions=optionalFieldSuggestions&&!privateMode;prefs.edit().putBoolean("private",privateMode).apply();InputConnection ic=getCurrentInputConnection();if(ic!=null)ic.finishComposingText();
+        invalidatePending();board.reset();syncEditor();listen();
+    }
+    void feedback(View v){if(prefs.getBoolean("haptic",true)){
+        int style=prefs.getInt("hapticStyle",1);
+        v.performHapticFeedback(style==0?HapticFeedbackConstants.CLOCK_TICK:style==2?HapticFeedbackConstants.VIRTUAL_KEY:HapticFeedbackConstants.KEYBOARD_TAP);
+    }}
+    void settings(){startActivity(new Intent(this,Settings.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));}
+    void predict(){
+        int ticket=++revision;if(queued!=null)worker.removeCallbacks(queued);
+        if(!active||board==null)return;
+        if((secret()&&!addressSuggestions)||midword&&revisited==null||board.searching){entryOffers.clear();board.suggestions(Collections.emptyList());return;}
+        boolean generic=addressSuggestions;
+        RevisitedWord target=revisited;
+        boolean reviewing=target!=null||resumed&&!restoredSpelling&&!secret();
+        boolean manualCapitalOffer=!reviewing&&!secret()&&!autoCapital&&composing.length()>=4
+            &&Character.isUpperCase(composing.codePointAt(0));
+        String h=generic?"":history,p=target==null?composing:target.word;boolean german=de(),upper=shift,umlautKeys=prefs.getBoolean("umlautKeys",false);
+        String document=useEditor()?editorText:"";
+        List<float[]> taps=!generic&&target==null&&!reviewing&&!secret()&&decoderWord.equals(p)&&decoderTaps.size()==p.length()?new ArrayList<>(decoderTaps):null;
+        TouchModel keys=taps==null?null:touchModel;
+        List<String> personal=generic?Collections.emptyList():prefs.getBoolean("learn",true)?vault.personal(h,p):explicitOnly(p);
+        String phrase=!secret()&&!resumed&&!midword&&!selectionRange&&prefs.getBoolean("learn",true)
+            ?vault.prefixedPhrase(h,p,personal):null;
+        String repair=!generic&&personal.isEmpty()?vault.repair(p,prefs.getBoolean("learn",true)):null;
+        boolean shadow=!generic&&target==null&&!reviewing;
+        // Personal engine, stage 1: the counting memory ranks learned words in the predictor, so they no longer go first.
+        // Dictionary entries and shortcuts keep their place; a learned phrase keeps the third slot it has today.
+        boolean engine=!generic&&!secret()&&prefs.getBoolean("learn",true);
+        List<String> first=personal;
+        if(engine){
+            first=explicitOnly(p);
+            if(phrase==null)for(String w:personal)if(w.indexOf(' ')>0&&!first.contains(w))phrase=w;
+        }
+        Set<String> mistakes=engine?vault.mistakes():null;
+        boolean keepGeneral=engine&&shadow&&memoryLearning()&&shadowCounting();
+        final String learnedPhrase=phrase;final List<String> leading=first;
+        final List<String> offers=target==null&&!reviewing?entryOffers(p,engine):Collections.emptyList();final boolean entryField=entryKind!=null;
+        if(p.isEmpty()&&h.isEmpty()&&personal.isEmpty()&&offers.isEmpty()){entryOffers.clear();board.suggestions(Collections.emptyList());if(shadow)recordShadow(p,Collections.emptyList(),Collections.emptyList());return;}
+        queued=()->{
+            if(ticket!=revision)return;List<String> base=Collections.emptyList(),general=null;
+            if(predictor!=null){
+                predictor.personal(engine?vault.memory.view():null,mistakes,keepGeneral);
+                predictor.context(h,document);updatePredictionHealth();base=predictor.suggest(p,german,umlautKeys,false,taps,keys);
+                if(keepGeneral)general=predictor.withGeneral(()->predictor.suggest(p,german,umlautKeys,false,taps,keys));
+                if(target!=null&&spelling!=null)base=spelling.rankForEdit(base,p,target.following);
+            }
+            LinkedHashMap<String,String> words=new LinkedHashMap<>();
+            if(reviewing&&spelling!=null&&!p.isEmpty()){
+                String correction=spelling.correct(p,german,Character.isUpperCase(p.codePointAt(0)),Collections.emptySet(),h);
+                if(correction!=null)words.put(Predictor.norm(correction),correction);
+            }
+            for(String w:leading)words.putIfAbsent(Predictor.norm(w),w);
+            String normalized=Predictor.norm(p);
+            if(reviewing&&spelling!=null&&!p.isEmpty()&&p.equals(normalized)){
+                String display=spelling.display(normalized,false);
+                if(!display.equals(p))words.putIfAbsent(normalized,display);
+            }
+            // Keep the first ordinary completion available while offering a repair for a manually capitalized noun.
+            String capitalRepair=manualCapitalOffer&&spelling!=null?
+                spelling.correct(p,german,true,Collections.emptySet(),h):null;
+            for(String w:base){
+                if(capitalRepair!=null&&!words.isEmpty())words.putIfAbsent(Predictor.norm(capitalRepair),capitalRepair);
+                if(repair!=null&&words.size()==2)words.putIfAbsent(Predictor.norm(repair),repair);
+                words.putIfAbsent(Predictor.norm(w),upper?Predictor.upper(w):w);
+            }
+            if(capitalRepair!=null)words.putIfAbsent(Predictor.norm(capitalRepair),capitalRepair);
+            if(repair!=null)words.putIfAbsent(Predictor.norm(repair),repair);
+            if(target!=null){
+                if(p.equals(words.get(normalized))||!p.equals(normalized))words.remove(normalized);
+                if(predictor!=null&&words.size()<3&&p.length()>=4){
+                    String prefix=p.substring(0,p.offsetByCodePoints(p.length(),-2));
+                    for(String w:predictor.suggest(prefix,german,umlautKeys,false))
+                        if(!w.equalsIgnoreCase(p))words.putIfAbsent(Predictor.norm(w),w);
+                }
+            }
+            if(predictor!=null&&words.size()<3){
+                for(String candidate:predictor.wholeWordRepairs(p,german)){
+                    words.putIfAbsent(Predictor.norm(candidate),candidate);
+                    if(words.size()==3)break;
+                }
+            }
+            List<String> result=new ArrayList<>(words.values());
+            if(learnedPhrase!=null&&!result.contains(learnedPhrase))result.add(Math.min(2,result.size()),learnedPhrase);
+            List<String> generalStrip=general!=null?general:base;
+            if(entryField){result.removeAll(offers);result.addAll(0,offers);}
+            else for(String e:offers)if(!result.contains(e))result.add(Math.min(1,result.size()),e);
+            ui.post(()->{if(active&&ticket==revision&&board!=null){entryOffers.clear();entryOffers.addAll(offers);board.suggestions(result);if(shadow)recordShadow(p,result,generalStrip);}});
+        };worker.post(queued);
+    }
+    private List<String> explicitOnly(String p){
+        if(p.isEmpty())return Collections.emptyList();return vault.explicit(p);
+    }
+    // The listener stays registered while the service lives, not only while the keyboard shows: what is copied with the keyboard
+    // hidden (a copy button on a page, a selection's Copy) is captured then. Android lets only the selected keyboard read the
+    // clipboard in the background; opening the keyboard reads the current clip once more in case a copy was missed.
+    private void listen(){if(!prefs.getBoolean("clips",false)){unlisten();return;}if(!listening){clipboard.addPrimaryClipChangedListener(clipListener);listening=true;}}
+    private void unlisten(){if(listening){clipboard.removePrimaryClipChangedListener(clipListener);listening=false;}}
+    void enableClips(){prefs.edit().putBoolean("clips",true).apply();listen();captureClip();}
+    void captureClip(){
+        if(destroyed||!prefs.getBoolean("clips",false))return;
+        try{
+            // Check the description of the same clip that is read, not a separately fetched one.
+            ClipData clip=clipboard.getPrimaryClip();if(clip==null||clip.getItemCount()==0)return;
+            ClipDescription d=clip.getDescription();if(d==null)return;
+            // Each clip is looked at once (its time stamp, in memory only): a clip removed from the history does not come back
+            // when the keyboard opens again, and one copied in a protected field is not taken in later from another field.
+            long stamp=d.getTimestamp();if(stamp!=0&&stamp==seenClip)return;
+            // Shown, the field's protection counts as before. Hidden, private mode and the last field's protection of its content
+            // count (a password, a field that asks not to learn): such a clip is dropped, not taken in later from another field.
+            if(active?secret():privateMode||prefs.getBoolean("private",false)||clipProtected){seenClip=stamp;return;}
+            // A clip older than this process that is more than an hour old was there before: after the keyboard was restarted
+            // it is not taken in again (a removed entry would otherwise come back as new).
+            if(stamp!=0&&stamp<started&&System.currentTimeMillis()-stamp>3600000L){seenClip=stamp;return;}
+            if(!vault.ready)return;seenClip=stamp;
+            // Text of any kind: a selection copied in a browser is text/html, whose item also carries the plain text.
+            if(!d.hasMimeType("text/*")||(d.getExtras()!=null&&d.getExtras().getBoolean("android.content.extra.IS_SENSITIVE",false)))return;
+            CharSequence s=clip.getItemAt(0).getText();if(s==null||s.length()>2048)return;String t=s.toString();
+            if(t.matches("(?is).*BEGIN .*PRIVATE KEY.*")||t.matches("[\\s\\d-]{4,24}")||t.matches("[A-Za-z0-9_+/=-]{24,}"))return;
+            vault.clip(t,stamp>0&&stamp<=System.currentTimeMillis()?stamp:System.currentTimeMillis());if(active&&board!=null&&board.panel.equals("Clipboard"))board.render();
+        }catch(SecurityException ignored){}
+    }
+    Vault vault(){return vault;}
+    EmojiCatalog emojis;boolean emojiLoading,emojiFailed;
+    void loadEmojis(){
+        if(emojis!=null||emojiLoading||emojiFailed)return;emojiLoading=true;
+        new Thread(()->{
+            EmojiCatalog result=null;try{result=new EmojiCatalog(getApplicationContext());}catch(java.io.IOException unavailable){}
+            EmojiCatalog loaded=result;ui.post(()->{emojis=loaded;emojiFailed=loaded==null;emojiLoading=false;
+                if(active&&board!=null&&board.panel.equals("Emoji"))board.render();});
+        },"Satz emoji index").start();
+    }
+    void chooseEmoji(EmojiCatalog.Item item){
+        if(secret())return;InputConnection ic=getCurrentInputConnection();if(ic==null)return;
+        ic.finishComposingText();if(!ic.commitText(item.glyph,1))return;
+        if(prefs.getBoolean("learn",true))vault.usedEmoji(item.glyph);
+        invalidatePending();expected=-1;syncEditor();
+    }
+}
+

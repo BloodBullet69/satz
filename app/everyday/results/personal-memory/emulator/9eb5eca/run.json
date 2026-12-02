@@ -1,0 +1,14 @@
+{
+  "level": "E",
+  "date": "2026-11-30",
+  "commit": "9eb5eca32529c62d6aadc67462d2dcf64f14635f",
+  "command": "app/qa/VERIFY.ps1 -Checks personal-memory,speed",
+  "build": "app/BUILD.ps1, local, versionName 0.6.9 / versionCode 31, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f, permissions: RECORD_AUDIO only",
+  "device": "emulator KeyboardLab35, API 35 userdebug, QWERTZ, DE+EN, empty vault",
+  "install_path": "0.6.8 -> release 0.6.9 (install -r) -> PR build (install -r), firstInstallTime kept",
+  "baseline": {"apk": "GitHub release satz-0.6.9, SHA-256 74377ae1323d73e71c5123f52931c082264ff963d543aeeabd3be09c11573ba1", "file": "baseline-0.6.9-result-speed.json", "note": "main ed30ec2 has no app/src change against satz-0.6.9"},
+  "runs": "one run each",
+  "crashes": "logcat FATAL EXCEPTION 0, crash buffer empty",
+  "memory_file_plaintext": "no probe word found in plaintext in /data/data/ink.satz.keyboard (memory.v1 273 bytes, personal.v1 3282 bytes)",
+  "finding": "memory-restore does not restore learn/private/autocorrect: the backup row in qaMemoryBackup is never flushed (Vault.flush returns early, nothing marked dirty), so restore sees no backup and returns. Reproduced: learn=false, private=true before prepare -> learn=true, private=false after restore."
+}

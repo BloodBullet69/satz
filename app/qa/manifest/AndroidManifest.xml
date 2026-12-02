@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ink.satz.test">
+  <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
+  <!-- TypingTest reads the keyboard's visible texts from Satz's resources (#106); package visibility since API 30. -->
+  <queries><package android:name="ink.satz.keyboard"/></queries>
+  <application android:label="Satz QA" android:theme="@android:style/Theme.Material.NoActionBar"><activity android:name=".Fixture" android:exported="true"/>
+    <!-- Test-only autofill service for the inline chip check (address-autofill); chosen per adb, never on a real phone. -->
+    <service android:name=".QaAutofill" android:label="Satz QA Autofill" android:exported="true" android:permission="android.permission.BIND_AUTOFILL_SERVICE">
+      <intent-filter><action android:name="android.service.autofill.AutofillService"/></intent-filter>
+      <meta-data android:name="android.autofill" android:resource="@xml/qa_autofill"/>
+    </service>
+  </application>
+  <instrumentation android:name=".TypingTest" android:targetPackage="ink.satz.test"/>
+  <instrumentation android:name=".PanelTest" android:targetPackage="ink.satz.test"/>
+  <instrumentation android:name="ink.satz.AppChecks" android:targetPackage="ink.satz.keyboard"/>
+  <instrumentation android:name="ink.satz.ReferenceChecks" android:targetPackage="ink.satz.reference"/>
+  <instrumentation android:name="ink.satz.PracticeChecks" android:targetPackage="ink.satz.keyboard"/>
+  <instrumentation android:name="ink.satz.SettingsChecks" android:targetPackage="ink.satz.keyboard"/>
+  <instrumentation android:name="ink.satz.TouchHistogramChecks" android:targetPackage="ink.satz.keyboard"/>
+  <instrumentation android:name="ink.satz.DesignFixtures" android:targetPackage="ink.satz.keyboard"/>
+</manifest>

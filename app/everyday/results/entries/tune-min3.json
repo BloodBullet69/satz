@@ -1,0 +1,14 @@
+{
+ "part": "tune",
+ "rule": {
+  "min": 3
+ },
+ "writers": 23,
+ "words": 460647,
+ "wrong_per_1000": 1.75,
+ "wrong_name_per_1000": 0.423,
+ "wrong_mail_per_1000": 1.326,
+ "writer_median_per_1000": 1.549,
+ "writer_max_per_1000": 5.045,
+ "commit": "c7ca1f27d8b2dc7ac9ea5a7a1db592780bb0582c"
+}

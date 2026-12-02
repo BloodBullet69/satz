@@ -1,0 +1,55 @@
+{
+  "panel_sha256": "864802116e78e4a6f5312c561fae1fd849d7f56949322d19da31792897db0ee7",
+  "baseline": {
+    "public-repeated-cue-en": {
+      "n": 750,
+      "top1": 263,
+      "top3": 421
+    },
+    "public-repeated-cue-de": {
+      "n": 645,
+      "top1": 170,
+      "top3": 262
+    },
+    "constructed-switch-en-de": {
+      "n": 4,
+      "top1": 0,
+      "top3": 0
+    },
+    "constructed-switch-de-en": {
+      "n": 4,
+      "top1": 0,
+      "top3": 1
+    }
+  },
+  "candidate": {
+    "public-repeated-cue-en": {
+      "n": 750,
+      "top1": 283,
+      "top3": 439,
+      "gained_top3": 19,
+      "lost_top3": 1
+    },
+    "public-repeated-cue-de": {
+      "n": 645,
+      "top1": 171,
+      "top3": 265,
+      "gained_top3": 3,
+      "lost_top3": 0
+    },
+    "constructed-switch-en-de": {
+      "n": 4,
+      "top1": 0,
+      "top3": 4,
+      "gained_top3": 4,
+      "lost_top3": 0
+    },
+    "constructed-switch-de-en": {
+      "n": 4,
+      "top1": 0,
+      "top3": 4,
+      "gained_top3": 3,
+      "lost_top3": 0
+    }
+  }
+}

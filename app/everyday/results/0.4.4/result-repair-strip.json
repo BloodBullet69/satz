@@ -1,0 +1,63 @@
+{
+  "external-spelling.tsv": {
+    "groups": {
+      "en-other": [
+        714,
+        49,
+        438,
+        495,
+        316
+      ],
+      "en-single": [
+        3286,
+        2601,
+        2909,
+        1616,
+        2487
+      ]
+    },
+    "time": {
+      "p50_ms": 0.1211,
+      "p95_ms": 0.5835,
+      "p99_ms": 1.4209
+    }
+  },
+  "reference-spelling.tsv": {
+    "groups": {
+      "de-other": [
+        23,
+        5,
+        9,
+        5,
+        7
+      ],
+      "de-single": [
+        183,
+        149,
+        156,
+        22,
+        124
+      ],
+      "en-other": [
+        39,
+        4,
+        27,
+        26,
+        15
+      ],
+      "en-single": [
+        726,
+        609,
+        684,
+        205,
+        545
+      ]
+    },
+    "time": {
+      "p50_ms": 0.0611,
+      "p95_ms": 0.4764,
+      "p99_ms": 1.0603
+    }
+  },
+  "columns": "pairs,previous_top3,current_top3,strip_expanded,current_top1"
+}

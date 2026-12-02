@@ -1,0 +1,50 @@
+{
+  "de-dev": {
+    "tests": 500,
+    "baseline": 316,
+    "reordered": 323,
+    "available": 396,
+    "rescued": 10,
+    "spoiled": 3
+  },
+  "en-dev": {
+    "tests": 500,
+    "baseline": 323,
+    "reordered": 336,
+    "available": 403,
+    "rescued": 17,
+    "spoiled": 4
+  },
+  "de-test": {
+    "tests": 500,
+    "baseline": 300,
+    "reordered": 310,
+    "available": 402,
+    "rescued": 14,
+    "spoiled": 4
+  },
+  "en-test": {
+    "tests": 500,
+    "baseline": 320,
+    "reordered": 339,
+    "available": 402,
+    "rescued": 23,
+    "spoiled": 4
+  },
+  "de-en": {
+    "tests": 328,
+    "baseline": 146,
+    "reordered": 159,
+    "available": 218,
+    "rescued": 13,
+    "spoiled": 0
+  },
+  "en-de": {
+    "tests": 287,
+    "baseline": 167,
+    "reordered": 169,
+    "available": 253,
+    "rescued": 3,
+    "spoiled": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "0.1.0": {
+    "cases": 204,
+    "in_surface_dictionary": 154,
+    "p2_cases": 204,
+    "p2_hits": 4,
+    "p3_cases": 204,
+    "p3_hits": 14,
+    "p4_cases": 195,
+    "p4_hits": 45
+  },
+  "0.2.0": {
+    "cases": 204,
+    "in_surface_dictionary": 169,
+    "p2_cases": 204,
+    "p2_hits": 16,
+    "p3_cases": 204,
+    "p3_hits": 27,
+    "p4_cases": 195,
+    "p4_hits": 52
+  }
+}

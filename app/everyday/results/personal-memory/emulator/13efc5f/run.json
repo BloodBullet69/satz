@@ -1,0 +1,13 @@
+{
+  "level": "E",
+  "date": "2026-11-30",
+  "commit": "13efc5f",
+  "build": "app/BUILD.ps1, local, versionName 0.7.0 / versionCode 32, APK SHA-256 d4a0a3a8688d21a267a04f445e2dc950c3f6ada49e7d9f600eb728d511cff133, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f, permissions: RECORD_AUDIO only",
+  "device": "emulator, API 35 userdebug, QWERTZ, DE+EN",
+  "start": "original data of 0.7.0, then install -r of this build",
+  "verify": "app/qa/VERIFY.ps1 -Checks personal-memory: passed, exit code 0, corrected_once_not_offered true, revision_inside_word, revision_resumed_word and revision_field_left true (result-personal-memory.json)",
+  "hand_check": "Case A of ../76d0c32/run.json on day 1: wahrscheinlcih made an own word ('wah' -> Wahrscheinlcih · Wahr · Wahrscheinlich), repaired in place (arrows to the word's end, Delete x3, 'ich', arrows out). Right after: 'wa' -> Was · Wants · Wa, 'wah' -> Wants · Wahr · Wahrscheinlich, 'wahrs' -> Wahrscheinlich · Wahrscheinlichkeit · Wahrscheinlichkeiten. The old form leaves the strip at once.",
+  "crashes": "logcat crash buffer empty",
+  "after": "0.7.0 (920ac41) installed again, shared_prefs and no_backup restored from the backup of before the first check and synced, Gboard default, emulator shut down with reboot -p",
+  "not_checked": ["the owner's phone (level G)", "speed and the other hand cases of 76d0c32 (not repeated)"]
+}

@@ -1,0 +1,38 @@
+{
+  "personal": {
+    "synthetic_contexts": 32,
+    "early_promotions": 0,
+    "test_day_22_recalled": 32,
+    "single_day_burst_promotions": 0,
+    "private_auto_unstable_persisted": 0,
+    "edit_delete_reset_pass": true
+  },
+  "phrases": {
+    "de": {
+      "eligible": 111,
+      "lex_threshold_offered": 19,
+      "lex_threshold_hits": 1,
+      "agreement_offered": 4,
+      "agreement_hits": 2
+    },
+    "en": {
+      "eligible": 112,
+      "lex_threshold_offered": 15,
+      "lex_threshold_hits": 1,
+      "agreement_offered": 5,
+      "agreement_hits": 1
+    },
+    "de-en": {
+      "eligible": 77,
+      "lex_threshold_offered": 12,
+      "lex_threshold_hits": 0,
+      "agreement_offered": 1,
+      "agreement_hits": 0
+    },
+    "en-de": {
+      "eligible": 61,
+      "lex_threshold_offered": 14,
+      "lex_threshold_hits": 0
+    }
+  }
+}

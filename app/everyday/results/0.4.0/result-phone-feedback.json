@@ -1,0 +1,10 @@
+{
+  "passed": [
+    "automatic correction, single backspace undo and literal recommit",
+    "German and English correction and stale undo after cursor movement",
+    "preceding word resolves an otherwise ambiguous German and English misspelling",
+    "editor-local spelling and name-field protection",
+    "per-field generic suggestions and protected password",
+    "extra visible symbol row"
+  ]
+}

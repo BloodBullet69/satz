@@ -1,0 +1,9 @@
+{
+  "package": "ink.satz.keyboard",
+  "version": "0.4.6",
+  "apk_sha256": "61f78b8f83c90ad8c7acf8b2b005cb3253d24fefdecb14ec13bef39bdc388956",
+  "installed_sha256": "61f78b8f83c90ad8c7acf8b2b005cb3253d24fefdecb14ec13bef39bdc388956",
+  "signer_sha256": "052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "requested_permissions": 0,
+  "apk_bytes": 49354440
+}

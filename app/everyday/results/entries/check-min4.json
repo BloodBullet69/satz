@@ -1,0 +1,14 @@
+{
+ "part": "check",
+ "rule": {
+  "min": 4
+ },
+ "writers": 33,
+ "words": 661179,
+ "wrong_per_1000": 0.23,
+ "wrong_name_per_1000": 0.073,
+ "wrong_mail_per_1000": 0.157,
+ "writer_median_per_1000": 0.1,
+ "writer_max_per_1000": 1.049,
+ "commit": "c7ca1f27d8b2dc7ac9ea5a7a1db592780bb0582c"
+}

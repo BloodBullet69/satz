@@ -1,0 +1,13 @@
+{
+  "package": "package: name='ink.satz.keyboard' versionCode='5' versionName='0.4.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'",
+  "abis": "native-code: 'arm64-v8a' 'x86_64'",
+  "min_sdk": "sdkVersion:'28'",
+  "file_bytes": 49350344,
+  "sha256": "c22512670ff5880e225c71ffaae9593e849aa9b6bf628ae8533fd571b1b58c60",
+  "installed_sha256": "c22512670ff5880e225c71ffaae9593e849aa9b6bf628ae8533fd571b1b58c60",
+  "permissions": [],
+  "certificate": "Signer #1 certificate SHA-256 digest: 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "same_signer_as_030": true,
+  "gboard": "versionName=14.2.09.629370537-preload-x86_64",
+  "airplane": "1"
+}

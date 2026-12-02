@@ -1,0 +1,45 @@
+work\046\voice\encoder.int8.onnx: 1 file pushed, 0 skipped. 50.8 MB/s (652282294 bytes in 12.240s)
+work\046\voice\decoder.int8.onnx: 1 file pushed, 0 skipped. 48.0 MB/s (11845274 bytes in 0.235s)
+work\046\voice\joiner.int8.onnx: 1 file pushed, 0 skipped. 53.3 MB/s (6355277 bytes in 0.114s)
+work\046\voice\tokens.txt: 1 file pushed, 0 skipped. 73.8 MB/s (93939 bytes in 0.001s)
+work\046\voice\de.wav: 1 file pushed, 0 skipped. 128.6 MB/s (121388 bytes in 0.001s)
+work\046\voice\en.wav: 1 file pushed, 0 skipped. 191.1 MB/s (184608 bytes in 0.001s)
+work\046\voice\sherpa-onnx-v2.0.3-android-x86_64-termux-shared\bin\sherpa-onnx-offline: 1 file pushed, 0 skipped. 60.2 MB/s (2115208 bytes in 0.034s)
+work\046\voice\sherpa-onnx-v2.0.3-android-x86_64-termux-shared\lib\libonnxruntime.so: 1 file pushed, 0 skipped. 123.0 MB/s (25581120 bytes in 0.198s)
+work\046\voice\data\data\com.termux\files\usr\lib\libc++_shared.so: 1 file pushed, 0 skipped. 113.8 MB/s (1390752 bytes in 0.012s)
+/k2-fsa/sherpa-onnx/sherpa-onnx/csrc/parse-options.cc:Read:379 ./sherpa-onnx-offline --tokens=tokens.txt --encoder=encoder.int8.onnx --decoder=decoder.int8.onnx --joiner=joiner.int8.onnx --model-type=nemo_transducer --num-threads=2 de.wav en.wav
+
+OfflineRecognizerConfig(feat_config=FeatureExtractorConfig(sampling_rate=16000, feature_dim=80, low_freq=20, high_freq=-400, dither=0, normalize_samples=True, snip_edges=False), model_config=OfflineModelConfig(transducer=OfflineTransducerModelConfig(encoder_filename="encoder.int8.onnx", decoder_filename="decoder.int8.onnx", joiner_filename="joiner.int8.onnx"), paraformer=OfflineParaformerModelConfig(model=""), nemo_ctc=OfflineNemoEncDecCtcModelConfig(model=""), whisper=OfflineWhisperModelConfig(encoder="", decoder="", language="", task="transcribe", tail_paddings=-1, enable_token_timestamps=False, enable_segment_timestamps=False, ), fire_red_asr=OfflineFireRedAsrModelConfig(encoder="", decoder=""), tdnn=OfflineTdnnModelConfig(model=""), zipformer_ctc=OfflineZipformerCtcModelConfig(model=""), wenet_ctc=OfflineWenetCtcModelConfig(model=""), sense_voice=OfflineSenseVoiceModelConfig(model="", language="auto", use_itn=False), moonshine=OfflineMoonshineModelConfig(preprocessor="", encoder="", uncached_decoder="", cached_decoder="", merged_decoder="", decoder="", ), dolphin=OfflineDolphinModelConfig(model=""), canary=OfflineCanaryModelConfig(encoder="", decoder="", src_lang="", tgt_lang="", use_pnc=True), cohere_transcribe=OfflineCohereTranscribeModelConfig(encoder="", decoder="", language="", use_punct=True, use_itn=True), omnilingual=OfflineOmnilingualAsrCtcModelConfig(model=""), funasr_nano=OfflineFunASRNanoModelConfig(encoder_adaptor="", llm="", embedding="", tokenizer="", system_prompt="You are a helpful assistant.", user_prompt="语音转写：", max_new_tokens=512, temperature=1e-06, top_p=0.8, seed=42, language="", itn=True, hotwords=""), medasr=OfflineMedAsrCtcModelConfig(model=""), fire_red_asr_ctc=OfflineFireRedAsrCtcModelConfig(model=""), qwen3_asr=OfflineQwen3ASRModelConfig(conv_frontend="", encoder="", decoder="", tokenizer="", hotwords="", max_total_len=512, max_new_tokens=128, temperature=1e-06, top_p=0.8, seed=42), telespeech_ctc="", tokens="tokens.txt", num_threads=2, debug=False, provider="cpu", model_type="nemo_transducer", modeling_unit="cjkchar", bpe_vocab=""), lm_config=OfflineLMConfig(model="", scale=0.5, lodr_scale=0.01, lodr_fst="", lodr_backoff_id=-1), ctc_fst_decoder_config=OfflineCtcFstDecoderConfig(graph="", max_active=3000), decoding_method="greedy_search", max_active_paths=4, hotwords_file="", hotwords_score=1.5, blank_penalty=0, rule_fsts="", rule_fars="", hr=HomophoneReplacerConfig(lexicon="", rule_fsts=""))
+Creating recognizer ...
+recognizer created in 5.339 s
+Started
+/k2-fsa/sherpa-onnx/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 22050
+   output_sample_rate: 16000
+
+/k2-fsa/sherpa-onnx/sherpa-onnx/csrc/offline-stream.cc:AcceptWaveformImpl:170 Creating a resampler:
+   in_sample_rate: 24000
+   output_sample_rate: 16000
+
+Done!
+
+de.wav
+----
+en.wav
+----
+num threads: 2
+decoding method: greedy_search
+Elapsed seconds: 0.752 s
+Real time factor (RTF): 0.752 / 6.597 = 0.114
+{"lang": "", "lang_probs": [], "emotion": "", "event": "", "text": "Alles hat ein Ende, nur die Wurst hat zwei.", "timestamps": [0.00, 0.24, 0.40, 0.64, 0.80, 0.96, 1.12, 1.28, 1.44, 1.60, 1.76, 1.92, 2.08, 2.32, 2.40, 2.56], "durations": [0.24, 0.16, 0.24, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.24, 0.08, 0.16, 0.08], "tokens":[" Al", "les", " hat", " ein", " En", "de", ",", " nur", " die", " W", "ur", "st", " hat", " zwe", "i", "."], "ys_log_probs": [-0.000165, -0.000114, -0.000073, -0.000027, -0.000512, 0.000000, -0.001451, -0.000326, -0.001328, -0.000691, -0.002123, -0.000004, -0.002426, -0.061408, -0.042728, -0.012774], "words": []}
+{"lang": "", "lang_probs": [], "emotion": "", "event": "", "text": "Ask not what your country can do for you, ask what you can do for your country.", "timestamps": [0.00, 0.24, 0.40, 0.64, 0.80, 0.96, 1.04, 1.12, 1.20, 1.28, 1.44, 1.60, 1.68, 1.92, 2.08, 2.24, 2.40, 2.56, 2.64, 2.80, 2.96, 3.12, 3.28, 3.36, 3.44, 3.52, 3.68], "durations": [0.24, 0.16, 0.24, 0.16, 0.16, 0.08, 0.08, 0.08, 0.08, 0.16, 0.16, 0.08, 0.24, 0.16, 0.16, 0.16, 0.16, 0.08, 0.16, 0.16, 0.16, 0.16, 0.08, 0.08, 0.08, 0.16, 0.08], "tokens":[" A", "sk", " not", " what", " your", " co", "un", "tr", "y", " can", " do", " for", " you", ",", " a", "sk", " what", " you", " can", " do", " for", " your", " co", "un", "tr", "y", "."], "ys_log_probs": [-0.001417, -0.000013, -0.000396, -0.000082, -0.000061, -0.000074, -0.000025, 0.000000, 0.000000, -0.000010, -0.000004, -0.000006, -0.000043, -0.376356, -0.031246, -0.000002, -0.000069, -0.000142, -0.000048, -0.000015, -0.000002, -0.000031, -0.000116, -0.000042, -0.000000, -0.000001, -0.013233], "words": []}
+Real time (s): 7.846864
+User time (s): 2.694541
+System time (s): 4.277730
+Max RSS (KiB): 825860
+Major faults: 243
+Minor faults: 512360
+File system inputs: 1319272
+File system outputs: 0
+Voluntary context switches: 960
+Involuntary context switches: 1527

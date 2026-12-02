@@ -1,0 +1,18 @@
+{
+ "part": "tune",
+ "rule": {
+  "min": 4,
+  "mail_min": 6,
+  "mail_rule": "separator",
+  "set": "wordname-en",
+  "guard": true
+ },
+ "writers": 23,
+ "words": 460647,
+ "wrong_per_1000": 0.085,
+ "wrong_name_per_1000": 0.085,
+ "wrong_mail_per_1000": 0.0,
+ "writer_median_per_1000": 0.05,
+ "writer_max_per_1000": 0.649,
+ "commit": "1547b6e34822e8cf12b91cbb7e388b4825515781"
+}

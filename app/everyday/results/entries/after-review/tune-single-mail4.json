@@ -1,0 +1,16 @@
+{
+ "part": "tune",
+ "rule": {
+  "min": 4,
+  "mail_min": 4,
+  "set": "single"
+ },
+ "writers": 23,
+ "words": 460647,
+ "wrong_per_1000": 0.28,
+ "wrong_name_per_1000": 0.046,
+ "wrong_mail_per_1000": 0.234,
+ "writer_median_per_1000": 0.05,
+ "writer_max_per_1000": 3.345,
+ "commit": "127615f6bdddec23ec7d447abb5d963767086d74"
+}

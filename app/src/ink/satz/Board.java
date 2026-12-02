@@ -1,0 +1,500 @@
+package ink.satz;
+
+import android.os.*;
+import android.view.*;
+import android.widget.*;
+import org.json.*;
+import java.util.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import static ink.satz.Style.*;
+import ink.satz.keyboard.R;
+
+final class Board {
+    private static final int TOOLBAR=0xff252827, SPACE_FILL=0xff454b48;
+    final SatzIME s;final LinearLayout root;private LinearLayout strip;
+    String panel="";boolean searching;private String query="";
+    private final AlternateKeys alternates=new AlternateKeys(this);
+    private boolean tools,moreSymbols;private List<String> candidates=Collections.emptyList();
+    private String category=EmojiCatalog.GROUPS[0],family="";private int tabOffset;private final Handler timer=new Handler(Looper.getMainLooper());
+    private long lastShift;private int accent;
+    Board(SatzIME service){s=service;root=new LinearLayout(s);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BLACK);root.setPadding(dp(s,2),0,dp(s,2),dp(s,3));
+        root.getViewTreeObserver().addOnGlobalLayoutListener(this::fitNavigation);render();}
+    private View microphone;
+    private void fitNavigation(){
+        WindowInsets insets=root.getRootWindowInsets();if(insets==null||root.getDisplay()==null)return;
+        android.util.DisplayMetrics display=new android.util.DisplayMetrics();root.getDisplay().getRealMetrics(display);
+        int[] xy=new int[2];root.getLocationOnScreen(xy);
+        int nav=android.os.Build.VERSION.SDK_INT>=30?insets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom:insets.getStableInsetBottom();
+        if(nav==0){
+            int height=s.getResources().getIdentifier("navigation_bar_height","dimen","android");
+            if(height!=0)nav=s.getResources().getDimensionPixelSize(height);
+        }
+        int overlap=Math.max(0,Math.min(nav,xy[1]+root.getHeight()-display.heightPixels+nav));
+        int bottom=dp(s,3)+Math.max(dp(s,s.prefs.getInt("lift",0)),overlap);
+        if(root.getPaddingBottom()!=bottom)root.setPadding(dp(s,2),0,dp(s,2),bottom);
+    }
+    void reset(){panel="";searching=false;query="";family="";tools=false;moreSymbols=false;candidates=Collections.emptyList();render();}
+    void end(){autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.cancel();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
+    int height(){int base=s.prefs.getInt("height",46);
+        if(s.getResources().getConfiguration().orientation==2)base=Math.min(base,35);return base;}
+    void render(){
+        alternates.cancel();timer.removeCallbacksAndMessages(null);accent=s.prefs.getInt("accent",ACCENT);
+        if(s.dictation.showing()){panel="";searching=false;microphone=null;}
+        if(panel.equals("Cursor")){cursorPanel();return;}
+        root.removeAllViews();strip=row(s);root.addView(strip,-1,dp(s,42));
+        if(s.dictation.showing())s.dictation.draw(strip);else paintStrip();
+        if(panel.equals("Clipboard")||panel.equals("Snippets")){listPanel();return;}
+        if(panel.equals("Emoji")&&!searching){emojiGrid();return;}
+        if(searching){emojiResults();}
+        if(s.numeric&&!s.symbols&&!searching){numberPad();return;}
+        if(s.prefs.getBoolean("numbers",true)&&!s.symbols&&!searching)letters("1234567890",Math.max(28,height()-11),true);
+        if(s.symbols&&!searching){
+            letters(moreSymbols?"~\u0060|•√π÷×¶∆":"1234567890",height(),true);
+            letters(moreSymbols?"£¢€¥°^©®™":"@#$%&-+()",height(),false);
+            letters(moreSymbols?"§±≠≈∞µ†…‰":"_=[]{}<>?",height(),false);
+            LinearLayout r=keyRow(height());key(r,moreSymbols?"123":"=\\<","More symbols",1.3f,CTRL,()->{moreSymbols=!moreSymbols;render();});
+            for(char ch:(moreSymbols?"{}[]<>":"!\"':;/").toCharArray())character(r,String.valueOf(ch),LetterGeometry.LETTER_WEIGHT,false);
+            deleteKey(r);
+        }else{
+            LetterGeometry layout=LetterGeometry.of(s.de(),s.prefs.getBoolean("umlautKeys",false));
+            letters(layout.top.letters,height(),false);
+            LinearLayout r=keyRow(height());if(layout.middle.sideWeight>0)spacer(r,layout.middle.sideWeight);
+            for(char ch:layout.middle.letters.toCharArray())character(r,String.valueOf(ch),LetterGeometry.LETTER_WEIGHT,false);
+            if(layout.middle.sideWeight>0)spacer(r,layout.middle.sideWeight);
+            r=keyRow(height());View sh=icon(r,"Shift",layout.bottom.sideWeight,BLACK,s.shift||s.locked?accent:INK,()->{
+                s.changeShift();long now=SystemClock.uptimeMillis();if(now-lastShift<360){s.locked=true;s.shift=true;}else{s.locked=false;s.shift=!s.shift;}lastShift=now;render();});
+            sh.setSelected(s.locked);
+            if(Build.VERSION.SDK_INT>=30)sh.setStateDescription(str(s.locked?R.string.kb_a11y_shift_caps_lock:s.shift?R.string.kb_a11y_shift_upper:R.string.kb_a11y_shift_lower));
+            sh.setOnLongClickListener(v->{s.locked=!s.locked;s.shift=s.locked;render();return true;});
+            for(char ch:layout.bottom.letters.toCharArray())character(r,String.valueOf(ch),LetterGeometry.LETTER_WEIGHT,false);deleteKey(r);
+        }
+        LinearLayout bottom=keyRow(height());
+        key(bottom,s.symbols?"ABC":"?123","Symbols",1.4f,CTRL,()->{s.symbols=!s.symbols;render();});
+        key(bottom,",","Comma",.8f,CTRL,()->s.separator(","));
+        if(!s.secret())icon(bottom,"Emoji",.9f,CTRL,INK,()->open("Emoji"));
+        View space=key(bottom,searching?str(R.string.kb_space):s.de()?"DE · EN":"EN · DE","Space",4.2f,SPACE_FILL,()->s.separator(" "));
+        if(!searching)cursorGesture(space);
+        key(bottom,".","Period",.8f,CTRL,()->s.separator("."));
+        String action=actionLabel();
+        if(action.isEmpty())icon(bottom,"Enter",1.4f,accent,DARK,s::enter);
+        else fitText((TextView)key(bottom,actionText(action),action,1.4f,accent,s::enter),14,8);
+    }
+    private void cursorGesture(View space){
+        class Scrub implements View.OnTouchListener,View.OnLongClickListener{
+            float origin;int position;boolean held;long lastTick;
+            public boolean onLongClick(View v){held=true;s.feedback(v);return true;}
+            public boolean onTouch(View v,MotionEvent event){
+                switch(event.getActionMasked()){
+                    case MotionEvent.ACTION_DOWN:origin=event.getRawX();position=0;held=false;lastTick=0;break;
+                    case MotionEvent.ACTION_MOVE:
+                        if(held){
+                            int stride=dp(s,14);
+                            int next=(int)((event.getRawX()-origin)/stride);
+                            int steps=next-position;
+                            for(int i=0;i<Math.min(50,Math.abs(steps));i++)s.cursor(steps<0?KeyEvent.KEYCODE_DPAD_LEFT:KeyEvent.KEYCODE_DPAD_RIGHT);
+                            if(steps!=0&&event.getEventTime()-lastTick>=32&&s.prefs.getBoolean("haptic",true)){
+                                v.performHapticFeedback(android.os.Build.VERSION.SDK_INT>=34?
+                                    HapticFeedbackConstants.SEGMENT_FREQUENT_TICK:HapticFeedbackConstants.CLOCK_TICK);
+                                lastTick=event.getEventTime();
+                            }
+                            position=next;
+                        }
+                        break;
+                    case MotionEvent.ACTION_CANCEL:case MotionEvent.ACTION_UP:held=false;break;
+                }
+                return false;
+            }
+        }
+        Scrub scrub=new Scrub();space.setOnTouchListener(scrub);space.setOnLongClickListener(scrub);
+    }
+    private String actionLabel(){
+        android.view.inputmethod.EditorInfo e=s.getCurrentInputEditorInfo();if(e==null||(e.imeOptions&0x40000000)!=0)return "";
+        switch(e.imeOptions&255){case 2:return "Go";case 3:return "Search";case 4:return "Send";case 5:return "Next";case 6:return "Done";default:return "";}
+    }
+    /** Visible text of the action key in the system language; its id stays the English name (KeyNames). */
+    private String actionText(String action){
+        switch(action){case "Go":return str(R.string.kb_action_go);case "Search":return str(R.string.kb_action_search);case "Send":return str(R.string.kb_action_send);
+        case "Next":return str(R.string.kb_action_next);case "Done":return str(R.string.kb_action_done);default:return action;}
+    }
+    private LinearLayout keyRow(int h){LinearLayout r=row(s);root.addView(r,-1,dp(s,h));return r;}
+    private void spacer(LinearLayout r,float w){r.addView(new View(s),new LinearLayout.LayoutParams(0,1,w));}
+    private void fit(LinearLayout r,View v,float w,int color,int radius,Runnable run){
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,w);
+        boolean typingRow=r.getParent()==root&&r!=strip&&(panel.isEmpty()||searching);
+        if(typingRow){
+            String name=KeyNames.id(v);
+            boolean pill=name.equals("Space")||name.equals("Symbols")||color==accent;
+            int fill=name.equals("Space")?SPACE_FILL:color==accent?accent:CTRL;
+            button(v,pill?fill:BLACK,pill?28:6);
+            if(pill){
+                int x=dp(s,3),y=dp(s,5);
+                v.setBackground(new android.graphics.drawable.InsetDrawable(v.getBackground(),x,y,x,y));
+            }
+        }else{
+            button(v,r==strip&&color==BLACK?TOOLBAR:color,radius);
+            lp.setMargins(dp(s,2),dp(s,2),dp(s,2),dp(s,2));
+        }
+        r.addView(v,lp);
+        v.setOnClickListener(clicked->{s.feedback(clicked);run.run();});
+    }
+    private View key(LinearLayout r,String text,String desc,float w,int color,Runnable run){
+        TextView v=label(s,text,desc.equals("Space")?12:text.length()>2?14:22,color==accent?DARK:INK);v.setSingleLine(true);KeyNames.name(v,desc);fit(r,v,w,color,7,run);return v;
+    }
+    private View icon(LinearLayout r,String desc,float w,int color,int tint,Runnable run){
+        Icon v=KeyNames.name(new Icon(s,desc,tint),desc);fit(r,v,w,color,9,run);return v;
+    }
+    private void letters(String letters,int h,boolean small){LinearLayout r=keyRow(h);for(char c:letters.toCharArray())character(r,String.valueOf(c),LetterGeometry.LETTER_WEIGHT,small);}
+    private void character(LinearLayout r,String c,float w,boolean small){
+        boolean word=Character.isLetter(c.charAt(0));
+        String text=word&&s.shift?c.toUpperCase(Locale.ROOT):c;
+        String hint=word?AlternateKeys.symbol(c,s.de()):"";
+        String options=AlternateKeys.options(c,hint,s.shift,s.prefs.getBoolean("aUmlaut",false));
+        String preview=!options.isEmpty()&&s.prefs.getBoolean("hints",true)?options.substring(0,1):"";
+        AlternateKeys.KeyFace v=new AlternateKeys.KeyFace(s,text,preview,small?17:22);
+        KeyNames.name(v,c,c);fit(r,v,w,KEY,7,()->alternate(c));
+
+
+        if(word||!options.isEmpty())alternates.bind(v,options);
+    }
+    private TouchTap letterTouch;
+    void tapKey(View key,float x,float y){
+        if(!searching&&!s.symbols&&key.getWidth()>0){
+            LinearLayout row=(LinearLayout)key.getParent();
+            double dx=x/key.getWidth()-.5;
+            int step=dx<0?-1:1;
+            View adjacent=row.getChildAt(row.indexOfChild(key)+step);
+            String letter=KeyNames.id(key);
+            String neighbor=adjacent instanceof AlternateKeys.KeyFace?KeyNames.id(adjacent):"";
+            if(Character.isLetter(letter.charAt(0))){
+                String chosen=s.resolveTap(letter,neighbor,step,dx,key.getWidth());
+                if(s.canCaptureTouch()){
+                    letterTouch=new TouchTap(s.touchProfile(key.getWidth()),letter,neighbor,
+                        touchBin(key,key,x,y),neighbor.isEmpty()?-1:touchBin(key,adjacent,x,y));
+                    if(s.practiceEditor()){
+                        PracticeActivity.recordTap(letterTouch,dx,step);
+                        letterTouch=null;
+                    }
+                }
+                // Tap position for the touch decoder, in row-width and key-height shares. Nothing visible changes.
+                s.tapPoint=row.getWidth()>0&&key.getHeight()>0?new float[]{(key.getLeft()+x)/row.getWidth(),y/key.getHeight()}:null;
+                s.tapRowWidth=row.getWidth();
+                try{(chosen.equals(letter)?key:adjacent).performClick();}
+                finally{letterTouch=null;s.tapPoint=null;}
+                return;
+            }
+        }
+        key.performClick();
+    }
+    private static int touchBin(View source,View target,float x,float y){
+        if(target.getWidth()<=0||target.getHeight()<=0)return -1;
+        double dx=(x+source.getLeft()-target.getLeft())/target.getWidth()-.5;
+        double dy=(y+source.getTop()-target.getTop())/target.getHeight()-.5;
+        return Insights.KeyStats.bin(dx,dy);
+    }
+    void typing(){tools=false;}
+    void alternate(String c){
+        if(Character.isLetter(c.codePointAt(0))||c.equals("'")||searching)s.letter(c,letterTouch);else s.separator(c);
+    }
+    private void deleteKey(LinearLayout r){
+        View del=icon(r,"Delete",LetterGeometry.CONTROL_WEIGHT,CTRL,INK,s::delete);
+        Runnable repeat=new Runnable(){public void run(){if(del.isPressed()&&s.active){s.delete();timer.postDelayed(this,68);}}};
+        del.setOnLongClickListener(v->{repeat.run();return true;});
+        del.setOnTouchListener((v,e)->{if(e.getActionMasked()==MotionEvent.ACTION_UP||e.getActionMasked()==MotionEvent.ACTION_CANCEL)timer.removeCallbacks(repeat);return false;});
+    }
+    private void numberPad(){
+        for(String row:new String[]{"123","456","789"})letters(row,height(),false);
+        LinearLayout r=keyRow(height());key(r,"−","Minus",1,CTRL,()->s.separator("-"));key(r,"0","0",1,KEY,()->s.separator("0"));key(r,".","Decimal",1,KEY,()->s.separator("."));deleteKey(r);
+        r=keyRow(height());key(r,"#+=","Symbols",1,CTRL,()->{s.symbols=true;render();});key(r,str(R.string.kb_space),"Space",2,KEY,()->s.separator(" "));icon(r,"Enter",1,accent,DARK,s::enter);
+    }
+    private String candidatePrefix="",candidateHistory="";
+    private SatzIME.RevisitedWord candidateTarget;
+    void suggestions(List<String> list){candidateTarget=s.revisited;candidates=new ArrayList<>(list);candidatePrefix=s.composing;candidateHistory=s.history;
+        // The chips stay put while words are predicted behind them; only the remembered entries beside them follow the typing (#77).
+        if(autofillRow!=null&&autofillRow.getParent()==strip&&autofillShown()){autofillEntries();return;}
+        paintStrip();}
+    // Autofill chips (Android 11+, SatzIME.inlineAutofill): views rendered by the autofill service, which also handles their tap.
+    private List<View> autofill=Collections.emptyList();private int autofillRound;private HorizontalScrollView autofillRow;private LinearLayout autofillEntries;
+    // Held while the chips are drawn and shown: Android keeps its drawing callback only weakly, through the suggestion.
+    private List<android.view.inputmethod.InlineSuggestion> autofillSource=Collections.emptyList();
+    private boolean autofillShown(){return !autofill.isEmpty()&&!tools&&panel.isEmpty()&&s.autofillAllowed();}
+    static android.view.inputmethod.InlineSuggestionsRequest autofillRequest(android.content.Context s){
+        int width=s.getResources().getDisplayMetrics().widthPixels;
+        android.widget.inline.InlinePresentationSpec spec=new android.widget.inline.InlinePresentationSpec.Builder(
+            new android.util.Size(dp(s,48),dp(s,32)),new android.util.Size(width*3/4,dp(s,36))).setStyle(autofillStyle(s)).build();
+        return new android.view.inputmethod.InlineSuggestionsRequest.Builder(Collections.singletonList(spec)).setMaxSuggestionCount(6).build();
+    }
+    // The style travels as the bundle androidx.autofill.inline reads (UI version 1; same keys as its Style builders, Apache-2.0),
+    // written here because Satz has no AndroidX. Without a valid style the renderer draws nothing.
+    private static Bundle autofillStyle(android.content.Context s){
+        Bundle chip=new Bundle();chip.putBoolean("view_style",true);
+        chip.putParcelable("background",android.graphics.drawable.Icon.createWithResource(s,R.drawable.autofill_chip).setTint(CTRL));
+        chip.putIntArray("padding",new int[]{dp(s,12),0,dp(s,12),0});chip.putIntArray("layout_margin",new int[]{dp(s,3),0,dp(s,3),0});
+        Bundle title=new Bundle();title.putBoolean("text_view_style",true);title.putInt("text_size_unit",android.util.TypedValue.COMPLEX_UNIT_SP);
+        title.putFloat("text_size",14);title.putInt("text_color",INK);
+        Bundle subtitle=new Bundle();subtitle.putBoolean("text_view_style",true);subtitle.putInt("text_size_unit",android.util.TypedValue.COMPLEX_UNIT_SP);
+        subtitle.putFloat("text_size",12);subtitle.putInt("text_color",MUTED);
+        Bundle icon=new Bundle();icon.putBoolean("image_view_style",true);icon.putInt("image_max_width",dp(s,20));icon.putInt("image_max_height",dp(s,20));
+        icon.putIntArray("layout_margin",new int[]{0,0,dp(s,6),0});
+        Bundle v1=new Bundle();v1.putBoolean("style_v1",true);v1.putBundle("chip_style",chip);v1.putBundle("title_style",title);
+        v1.putBundle("subtitle_style",subtitle);v1.putBundle("start_icon_style",icon);v1.putBundle("single_icon_chip_style",chip);
+        Bundle styles=new Bundle();String version="androidx.autofill.inline.ui.version:v1";
+        styles.putStringArrayList("androidx.autofill.inline.ui.version:key",new ArrayList<>(Collections.singletonList(version)));styles.putBundle(version,v1);
+        return styles;
+    }
+    void autofill(List<android.view.inputmethod.InlineSuggestion> list){
+        int round=++autofillRound;
+        // Pinned suggestions (a password manager's vault icon) are never filtered by Android while typing. Alone they would hold
+        // the bar for the whole field, so the chips show only while the service still offers something to fill.
+        boolean offers=false;if(list!=null&&Build.VERSION.SDK_INT>=30)for(android.view.inputmethod.InlineSuggestion o:list)offers|=!o.getInfo().isPinned();
+        if(!offers){boolean had=!autofill.isEmpty();autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;if(had)paintStrip();return;}
+        // A pinned suggestion (the service's own entry point) goes last, as Android advises.
+        List<android.view.inputmethod.InlineSuggestion> order=new ArrayList<>(list);
+        Collections.sort(order,(a,b)->Boolean.compare(a.getInfo().isPinned(),b.getInfo().isPinned()));autofillSource=order;
+        View[] views=new View[order.size()];int[] left={views.length};
+        android.util.Size size=new android.util.Size(ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.WRAP_CONTENT);
+        for(int i=0;i<order.size();i++){int at=i;
+            // Each chip shows as soon as it is drawn, in the service's order; one that never arrives holds back no other.
+            java.util.function.Consumer<android.widget.inline.InlineContentView> done=view->{
+                if(round!=autofillRound)return;views[at]=view;left[0]--;
+                List<View> shown=new ArrayList<>();for(View v:views)if(v!=null)shown.add(v);
+                if(left[0]==0&&SatzIME.autofillLog())android.util.Log.d("SatzAutofill","chips "+shown.size()+" of "+views.length); // counts only, never content
+                if(shown.isEmpty()&&left[0]>0)return;
+                autofill=shown;autofillRow=null;autofillEntries=null;paintStrip();
+            };
+            // A suggestion the service cannot draw at this size is left out; it never takes the keyboard down.
+            try{order.get(i).inflate(s,size,s.getMainExecutor(),done);}catch(RuntimeException e){done.accept(null);}
+        }
+    }
+    private void autofillChips(){
+        if(autofillRow==null){
+            autofillRow=new HorizontalScrollView(s);autofillRow.setHorizontalScrollBarEnabled(false);
+            LinearLayout chips=new LinearLayout(s);chips.setGravity(Gravity.CENTER_VERTICAL);
+            // The view arrives with the size the service drew it at; its own WRAP_CONTENT would measure to nothing in a scroll row.
+            for(View chip:autofill){
+                if(chip.getParent()!=null)((ViewGroup)chip.getParent()).removeView(chip);
+                ViewGroup.LayoutParams given=chip.getLayoutParams();
+                chips.addView(chip,new LinearLayout.LayoutParams(given!=null&&given.width>0?given.width:-2,given!=null&&given.height>0?given.height:-2));
+            }
+            autofillEntries=new LinearLayout(s);autofillEntries.setGravity(Gravity.CENTER_VERTICAL);chips.addView(autofillEntries,new LinearLayout.LayoutParams(-2,-1));
+            autofillRow.addView(chips,new FrameLayout.LayoutParams(-2,-1));
+        }
+        autofillEntries();
+        if(autofillRow.getParent()!=null)((ViewGroup)autofillRow.getParent()).removeView(autofillRow);
+        strip.addView(autofillRow,new LinearLayout.LayoutParams(0,-1,3));
+    }
+    // Remembered entries (EntryMemory) after the service's chips, drawn like them, so a chip that fills the whole form no longer
+    // hides an address the writer typed before (#77). One the own chip already shows is left out (SatzIME.entriesBesideChips).
+    private void autofillEntries(){
+        if(autofillEntries==null)return;autofillEntries.removeAllViews();
+        String p=candidatePrefix,h=candidateHistory;SatzIME.RevisitedWord target=candidateTarget;
+        for(String word:s.entriesBesideChips(candidates)){
+            TextView v=label(s,word,14,INK);v.setSingleLine(true);v.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            v.setMaxWidth(s.getResources().getDisplayMetrics().widthPixels*3/4);v.setPadding(dp(s,12),0,dp(s,12),0);KeyNames.name(v,"Suggest "+word,s.getString(R.string.kb_a11y_suggest,word));
+            button(v,CTRL,12);
+            LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(s,32));lp.setMargins(dp(s,3),0,dp(s,3),0);autofillEntries.addView(v,lp);
+            v.setOnClickListener(clicked->{s.feedback(clicked);if(p.equals(s.composing)&&h.equals(s.history)&&target==s.revisited)s.choose(word);});
+        }
+    }
+    private void tool(LinearLayout r,String name,Runnable action){Icon v=KeyNames.name(new Icon(s,name,MUTED),name);fit(r,v,1,BLACK,10,action);}
+    private void paintStrip(){
+        if(strip==null||s.dictation.showing())return;
+        paintContents();
+        microphone=!s.dictationAllowed()?null:icon(strip,"Microphone",.95f,CTRL,0xffe6e3ff,s.dictation::start);
+        if(microphone!=null){
+            android.graphics.drawable.GradientDrawable surface=new android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{0xff625d90,0xff363956,0xff29494d});
+            surface.setCornerRadius(dp(s,22));surface.setStroke(dp(s,1),0xff747192);
+            android.graphics.drawable.RippleDrawable ripple=new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x557fd4e0),surface,null);
+            microphone.setBackground(new android.graphics.drawable.InsetDrawable(ripple,dp(s,2),dp(s,3),dp(s,2),dp(s,3)));
+            // A tap starts dictation; the key gives a little under the finger, as before. Holding or sliding does nothing more.
+            View key=microphone;
+            key.setOnTouchListener((v,e)->{
+                int action=e.getActionMasked();
+                if(action==MotionEvent.ACTION_DOWN&&android.animation.ValueAnimator.areAnimatorsEnabled())key.animate().scaleX(.91f).scaleY(.91f).setDuration(85).start();
+                else if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL)key.animate().scaleX(1).scaleY(1).setDuration(120).start();
+                return false;
+            });
+        }
+    }
+    private void paintContents(){
+        if(strip==null)return;strip.removeAllViews();strip.setBackgroundColor(TOOLBAR);
+        if(!panel.isEmpty()){
+            icon(strip,"Back",.75f,BLACK,accent,()->{reset();s.predict();});
+            TextView title=label(s,searching?(query.isEmpty()?str(R.string.kb_search_emoji):query):panelTitle(),16,INK);strip.addView(title,new LinearLayout.LayoutParams(0,-1,3));
+            if(panel.equals("Emoji")){Icon search=KeyNames.name(new Icon(s,"Search",MUTED),searching?"Browse emoji":"Search emoji");fit(strip,search,1,BLACK,10,()->{searching=!searching;query="";family="";render();});}
+            else if(panel.equals("Snippets"))tool(strip,"Settings",s::settings);
+            return;
+        }
+        icon(strip,"Tools",.68f,BLACK,accent,()->{tools=!tools;paintStrip();});
+        if(autofillShown()){autofillChips();return;}
+        boolean noStrip=candidates.isEmpty()||s.secret()&&!s.addressSuggestions;
+        if(noStrip&&tools){
+            tool(strip,"Layout",s::switchLayout);
+            if(s.optionalFieldSuggestions&&!s.privateMode)addressToggle();
+            tool(strip,"Settings",s::settings);return;
+        }
+        boolean showTools=tools||noStrip;
+        if(showTools){
+            if(!s.secret()){
+                for(String name:s.prefs.getString("tools","Clipboard,Emoji,Snippets,Layout,Cursor").split(",")){
+                    if(name.isEmpty())continue;tool(strip,name,()->open(name));
+                }
+            }else{
+                TextView hint=label(s,str(s.privateMode?R.string.kb_hint_private_input:s.addressField?R.string.kb_hint_address:s.learnsEntries()?R.string.kb_hint_email:s.optionalFieldSuggestions?R.string.kb_hint_learning_off:R.string.kb_hint_private_field),13,MUTED);strip.addView(hint,new LinearLayout.LayoutParams(0,-1,3));
+                if(s.optionalFieldSuggestions&&!s.privateMode)addressToggle();else tool(strip,"Layout",s::switchLayout);
+            }
+            tool(strip,"Settings",s::settings);if(s.privacyOffered())tool(strip,"Private",s::privacy);return;
+        }
+        String p=candidatePrefix,h=candidateHistory;SatzIME.RevisitedWord target=candidateTarget;
+        for(int i=0;i<3;i++){
+            String word=i<candidates.size()?candidates.get(i):"";
+            TextView v=label(s,word,word.length()>12?13:16,i==0?accent:INK);v.setSingleLine(true);v.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            if(word.isEmpty())KeyNames.name(v,"Empty suggestion");else KeyNames.name(v,"Suggest "+word,s.getString(R.string.kb_a11y_suggest,word));
+            fit(strip,v,1,BLACK,6,()->{if(!word.isEmpty()&&p.equals(s.composing)&&h.equals(s.history)&&target==s.revisited)s.choose(word);});
+        }
+    }
+    private String str(int id){return s.getString(id);}
+    /** A word on a key shrinks to stay on one line (large system font, longer German words); at normal size it stays as it is. */
+    static void fitText(TextView v,int size,int sideDp){
+        // Measured by hand against the key's drawn shape (inset and round ends, narrower than the view): autosize on a single
+        // line either never shrinks (horizontal scrolling) or drops letters that wrap into a hidden second line.
+        float most=android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,size,v.getResources().getDisplayMetrics());
+        float least=android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,8,v.getResources().getDisplayMetrics());
+        v.addOnLayoutChangeListener((view,l,t,r,b,ol,ot,or,ob)->{
+            float room=(r-l)-2*dp(v.getContext(),sideDp);if(room<=0)return;
+            android.graphics.Paint paint=new android.graphics.Paint(v.getPaint());paint.setTextSize(most);
+            float width=paint.measureText(v.getText().toString()),target=width<=room?most:Math.max(least,most*room/width*.96f);
+            if(Math.abs(v.getTextSize()-target)>.5f)v.post(()->v.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,target));
+        });
+    }
+    /** English names of the emoji groups: the ids of their tabs (KeyNames). Title and spoken name follow the system language. */
+    private static final String[] ENGLISH_GROUPS={"Smileys","People","Nature","Food","Travel","Activities","Objects","Symbols","Flags"};
+    /** Title of the open panel in the system language; the panel's name stays the English identifier. */
+    private String panelTitle(){
+        switch(panel){case "Clipboard":return str(R.string.kb_panel_clipboard);case "Snippets":return str(R.string.kb_panel_snippets);case "Emoji":return str(R.string.kb_panel_emoji);default:return panel;}
+    }
+    /** Title of an emoji group in the system language (the group name stays the identifier). */
+    private String groupTitle(String group){
+        if(group.equals("Recent"))return str(R.string.kb_emoji_recent);if(group.equals("Frequent"))return str(R.string.kb_emoji_frequent);
+        String[] titles=s.getResources().getStringArray(R.array.kb_emoji_groups);
+        for(int i=0;i<EmojiCatalog.GROUPS.length&&i<titles.length;i++)if(EmojiCatalog.GROUPS[i].equals(group))return titles[i];
+        return group;
+    }
+    private void addressToggle(){
+        String title=str(s.addressSuggestions?R.string.kb_hide_suggestions:R.string.kb_suggest_words);
+        TextView toggle=KeyNames.name(label(s,title,12,INK),s.addressSuggestions?"Hide suggestions":"Suggest words");
+        fit(strip,toggle,2.4f,CTRL,12,s::toggleAddressSuggestions);
+    }
+    void open(String name){
+        tools=false;
+        if(name.equals("Layout")){s.switchLayout();return;}
+        if(name.equals("Cursor")){panel=name;cursorPanel();return;}
+        if(s.secret())return;
+        if(name.equals("Emoji")){category=s.prefs.getBoolean("learn",true)&&s.vault().list("emoji").length()>0?"Recent":EmojiCatalog.GROUPS[0];tabOffset=0;s.loadEmojis();}panel=name;searching=false;query="";family="";if(name.equals("Clipboard"))s.vault().expire();render();
+    }
+    private void cursorPanel(){
+        root.removeAllViews();strip=row(s);root.addView(strip,-1,dp(s,42));paintStrip();
+        LinearLayout r=keyRow(height()*2);String[] labels={"←","↑","↓","→"};int[] keys={21,19,20,22};
+        for(int i=0;i<keys.length;i++){final int k=keys[i];key(r,labels[i],"Move "+new String[]{"left","up","down","right"}[i],1,KEY,()->s.cursor(k));}
+        r=keyRow(height()*2);key(r,str(R.string.kb_return_to_keys),"Return to keys",1,CTRL,()->{reset();s.predict();});
+    }
+    private void listPanel(){
+        ScrollView scroll=new ScrollView(s);root.addView(scroll,-1,dp(s,height()*4));LinearLayout items=col(s);scroll.addView(items);
+        boolean clips=panel.equals("Clipboard");JSONArray a=s.vault().list(clips?"clips":"shortcuts");
+        if(clips&&!s.prefs.getBoolean("clips",false)){
+            LinearLayout r=row(s);items.addView(r,-1,dp(s,52));key(r,str(R.string.kb_enable_clips),"Enable clipboard history",1,CTRL,()->{s.enableClips();render();});return;
+        }
+        if(a.length()==0){TextView empty=label(s,str(clips?R.string.kb_clips_empty:R.string.kb_snippets_empty),15,MUTED);items.addView(empty,-1,dp(s,75));
+            if(clips){TextView hint=label(s,str(R.string.kb_clips_empty_hint),12,MUTED);hint.setPadding(dp(s,24),0,dp(s,24),0);items.addView(hint,-1,-2);}}
+        List<Integer> order=new ArrayList<>();for(int i=a.length()-1;i>=0;i--)order.add(i);
+        if(clips)order.sort((x,y)->Integer.compare(clipRank(a.optJSONObject(y)),clipRank(a.optJSONObject(x))));
+        for(int i:order){
+            JSONObject o=a.optJSONObject(i);String text=o.optString("text");LinearLayout r=row(s);
+            if(!clips){items.addView(r,-1,dp(s,46));TextView v=label(s,text,14,INK);v.setSingleLine(true);v.setEllipsize(android.text.TextUtils.TruncateAt.END);KeyNames.name(v,"Insert "+text,s.getString(R.string.kb_a11y_insert,text));fit(r,v,4,KEY,8,()->s.insert(text));continue;}
+            // A clip shows up to two lines, read from the start, with line breaks and runs of spaces folded into one space,
+            // and under it how long ago it was copied: a code block or a long answer is recognisable before it is inserted.
+            items.addView(r,-1,-2);r.setMinimumHeight(dp(s,62));LinearLayout cell=col(s);cell.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);cell.setPadding(dp(s,12),dp(s,8),dp(s,10),dp(s,8));
+            TextView preview=label(s,text.trim().replaceAll("\\s+"," "),14,INK);preview.setGravity(Gravity.START);preview.setMaxLines(2);preview.setEllipsize(android.text.TextUtils.TruncateAt.END);preview.setLineSpacing(0,1.1f);
+            long copied=o.optLong("time"),now=System.currentTimeMillis();
+            TextView age=label(s,now-copied<60000L?str(R.string.kb_clip_just_now):android.text.format.DateUtils.getRelativeTimeSpanString(copied,now,android.text.format.DateUtils.MINUTE_IN_MILLIS,android.text.format.DateUtils.FORMAT_ABBREV_RELATIVE).toString(),11,MUTED);age.setGravity(Gravity.START);age.setPadding(0,dp(s,3),0,0);
+            preview.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);age.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            cell.addView(preview,-1,-2);cell.addView(age,-1,-2);KeyNames.name(cell,"Insert "+text,s.getString(R.string.kb_a11y_insert,text));fit(r,cell,4,KEY,8,()->s.insert(text));
+            {
+                boolean pinned=o.optBoolean("pin"),favorite=o.optBoolean("favorite");
+                key(r,pinned?"●":"○",pinned?"Unpin clip":"Pin clip",1,CTRL,()->{s.vault().flag(i,"pin");render();});
+                key(r,favorite?"★":"☆",favorite?"Remove from favorites":"Add to favorites",1,CTRL,()->{s.vault().flag(i,"favorite");render();});
+                key(r,"×","Remove clip",.85f,CTRL,()->{s.vault().remove("clips",i);render();});
+            }
+        }
+    }
+    private int clipRank(JSONObject o){return (o.optBoolean("pin")?2:0)+(o.optBoolean("favorite")?1:0);}
+    private void emojiGrid(){
+        HorizontalScrollView nav=new HorizontalScrollView(s);nav.setHorizontalScrollBarEnabled(false);
+        LinearLayout tabs=row(s);nav.addView(tabs);root.addView(nav,-1,dp(s,38));
+        if(!family.isEmpty()){
+            tab(tabs,nav,s.getString(R.string.kb_emoji_back,groupTitle(category)),"Back to "+category,category,true);
+        }else{
+            if(s.prefs.getBoolean("learn",true)){tab(tabs,nav,groupTitle("Recent"),"Recent","Recent",false);tab(tabs,nav,groupTitle("Frequent"),"Frequent","Frequent",false);}
+            for(int i=0;i<EmojiCatalog.GROUPS.length;i++)tab(tabs,nav,groupTitle(EmojiCatalog.GROUPS[i]),ENGLISH_GROUPS[i],EmojiCatalog.GROUPS[i],false);
+        }
+        int offset=tabOffset;nav.post(()->nav.scrollTo(offset,0));
+        if(s.emojis==null){root.addView(label(s,str(s.emojiFailed?R.string.kb_emoji_unavailable:R.string.kb_emoji_loading),15,MUTED),-1,dp(s,height()*4));return;}
+        List<EmojiCatalog.Item> items;
+        if(!family.isEmpty())items=s.emojis.families.get(family);
+        else if(category.equals("Recent")||category.equals("Frequent"))items=s.emojis.history(s.vault().list("emoji"),category.equals("Frequent"));
+        else items=s.emojis.categories.get(category);
+        if(items==null||items.isEmpty()){
+            root.addView(label(s,str(category.equals("Frequent")?R.string.kb_emoji_frequent_empty:R.string.kb_emoji_recent_empty),15,MUTED),-1,dp(s,height()*4));return;
+        }
+        ScrollView scroll=new ScrollView(s);LinearLayout rows=col(s);scroll.addView(rows);
+        root.addView(scroll,-1,dp(s,height()*4));
+        int available=root.getWidth()-root.getPaddingLeft()-root.getPaddingRight();
+        int columns=Math.max(1,available/dp(s,43));
+        Runnable append=new Runnable(){
+            int index;
+            public void run(){
+                int end=Math.min(items.size(),index+columns*5);
+                while(index<end){
+                    LinearLayout line=row(s);rows.addView(line,-1,dp(s,height()));
+                    for(int col=0;col<columns;col++){
+                        if(index>=end){spacer(line,1);continue;}
+                        EmojiCatalog.Item item=items.get(index++);
+                        TextView cell=label(s,item.glyph,25,INK);KeyNames.name(cell,item.name,item.name);
+                        button(cell,BLACK,8);line.addView(cell,new LinearLayout.LayoutParams(0,-1,1));
+                        cell.setOnClickListener(v->{s.feedback(v);s.chooseEmoji(item);
+                            if(family.isEmpty()&&(category.equals("Recent")||category.equals("Frequent")))render();});
+                        if(family.isEmpty()&&s.emojis.families.get(item.base).size()>1)cell.setOnLongClickListener(v->{
+                            family=item.base;tabOffset=nav.getScrollX();s.feedback(v);render();return true;
+                        });
+                    }
+                }
+            }
+        };
+        append.run();
+        scroll.setOnScrollChangeListener((View v,int x,int y,int oldX,int oldY)->{
+            if(y>oldY&&rows.getHeight()-y-scroll.getHeight()<dp(s,height()*2))append.run();
+        });
+    }
+    private void tab(LinearLayout tabs,HorizontalScrollView nav,String title,String description,String group,boolean back){
+        boolean selected=group.equals(category)&&!back;TextView v=label(s,title,14,selected?accent:MUTED);
+        v.setPadding(dp(s,11),0,dp(s,11),0);button(v,selected?CTRL:BLACK,12);v.setSelected(selected);KeyNames.name(v,description,title);
+        tabs.addView(v,-2,-1);v.setOnClickListener(clicked->{s.feedback(v);category=group;family="";tabOffset=nav.getScrollX();render();});
+    }
+    private void emojiResults(){
+        HorizontalScrollView scroll=new HorizontalScrollView(s);scroll.setHorizontalScrollBarEnabled(false);
+        root.addView(scroll,-1,dp(s,height()));LinearLayout r=row(s);scroll.addView(r);
+        if(s.emojis==null){r.addView(label(s,str(R.string.kb_emoji_loading),14,MUTED));return;}
+        List<EmojiCatalog.Item> results=s.emojis.search(query);
+        for(EmojiCatalog.Item item:results){
+            View v=key(r,item.glyph,item.name,1,KEY,()->s.chooseEmoji(item));
+            LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)v.getLayoutParams();lp.weight=0;lp.width=dp(s,44);lp.height=dp(s,height()-4);v.setLayoutParams(lp);
+        }
+        if(results.isEmpty())r.addView(label(s,str(R.string.kb_emoji_none),14,MUTED),dp(s,110),dp(s,height()));
+    }
+    void search(String text){if(query.length()<48)query+=text.toLowerCase(Locale.ROOT);render();}
+    void searchBack(){if(!query.isEmpty())query=query.substring(0,SatzIME.previous(query));render();}
+    void stopSearch(){searching=false;render();}
+}
+

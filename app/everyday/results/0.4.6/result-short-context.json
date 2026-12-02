@@ -1,0 +1,35 @@
+{
+  "de": {
+    "clean": 2896,
+    "clean_changed": 0,
+    "slips": 2888,
+    "recovered": 83,
+    "wrong_replacement": 0
+  },
+  "de-validation": {
+    "clean": 2262,
+    "clean_changed": 0,
+    "slips": 2254,
+    "recovered": 75,
+    "wrong_replacement": 0
+  },
+  "en": {
+    "clean": 3192,
+    "clean_changed": 0,
+    "slips": 3192,
+    "recovered": 129,
+    "wrong_replacement": 0
+  },
+  "en-validation": {
+    "clean": 3380,
+    "clean_changed": 0,
+    "slips": 3380,
+    "recovered": 161,
+    "wrong_replacement": 0
+  },
+  "scoring": {
+    "p50_ms": 0.0079,
+    "p95_ms": 0.049,
+    "p99_ms": 0.5783
+  }
+}

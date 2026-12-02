@@ -1,0 +1,4003 @@
+{
+ "items": 1274,
+ "runs": {
+  "main": {
+   "errors": 0,
+   "missing": 1114,
+   "groups": {
+    "dreher": {
+     "n": 9,
+     "richtig": 4,
+     "leertaste_aendert": 4,
+     "stehen_gelassen": 5,
+     "anteil_richtig": 0.4444,
+     "strip_top3": {
+      "1": {
+       "n": 9,
+       "treffer": 1,
+       "anteil": 0.1111
+      },
+      "2": {
+       "n": 9,
+       "treffer": 2,
+       "anteil": 0.2222
+      },
+      "3": {
+       "n": 9,
+       "treffer": 3,
+       "anteil": 0.3333
+      },
+      "4": {
+       "n": 8,
+       "treffer": 4,
+       "anteil": 0.5
+      },
+      "5": {
+       "n": 6,
+       "treffer": 3,
+       "anteil": 0.5
+      },
+      "ende": {
+       "n": 9,
+       "treffer": 8,
+       "anteil": 0.8889
+      }
+     },
+     "buchstaben_gespart": 0.377
+    },
+    "dreher:de": {
+     "n": 7,
+     "richtig": 3,
+     "leertaste_aendert": 3,
+     "stehen_gelassen": 4,
+     "anteil_richtig": 0.4286,
+     "strip_top3": {
+      "1": {
+       "n": 7,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 7,
+       "treffer": 1,
+       "anteil": 0.1429
+      },
+      "3": {
+       "n": 7,
+       "treffer": 2,
+       "anteil": 0.2857
+      },
+      "4": {
+       "n": 7,
+       "treffer": 4,
+       "anteil": 0.5714
+      },
+      "5": {
+       "n": 5,
+       "treffer": 3,
+       "anteil": 0.6
+      },
+      "ende": {
+       "n": 7,
+       "treffer": 7,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.4
+    },
+    "dreher:en": {
+     "n": 2,
+     "stehen_gelassen": 1,
+     "richtig": 1,
+     "leertaste_aendert": 1,
+     "anteil_richtig": 0.5,
+     "strip_top3": {
+      "1": {
+       "n": 2,
+       "treffer": 1,
+       "anteil": 0.5
+      },
+      "2": {
+       "n": 2,
+       "treffer": 1,
+       "anteil": 0.5
+      },
+      "3": {
+       "n": 2,
+       "treffer": 1,
+       "anteil": 0.5
+      },
+      "4": {
+       "n": 1,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "5": {
+       "n": 1,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "ende": {
+       "n": 2,
+       "treffer": 1,
+       "anteil": 0.5
+      }
+     },
+     "buchstaben_gespart": 0.2727
+    },
+    "dreher:umlaut": {
+     "n": 1,
+     "stehen_gelassen": 1,
+     "anteil_richtig": 0.0,
+     "strip_top3": {
+      "1": {
+       "n": 1,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "3": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "4": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "5": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.8333
+    },
+    "englisch": {
+     "n": 5,
+     "richtig": 5,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "3": {
+       "n": 4,
+       "treffer": 2,
+       "anteil": 0.5
+      },
+      "4": {
+       "n": 2,
+       "treffer": 1,
+       "anteil": 0.5
+      },
+      "5": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 5,
+       "treffer": 5,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.25
+    },
+    "englisch:de": {
+     "n": 5,
+     "richtig": 5,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "3": {
+       "n": 4,
+       "treffer": 2,
+       "anteil": 0.5
+      },
+      "4": {
+       "n": 2,
+       "treffer": 1,
+       "anteil": 0.5
+      },
+      "5": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 5,
+       "treffer": 5,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.25
+    },
+    "korrekt": {
+     "n": 57,
+     "richtig": 55,
+     "umlaut_nicht_ergaenzt": 2,
+     "leertaste_aendert": 2,
+     "anteil_richtig": 0.9649,
+     "strip_top3": {
+      "1": {
+       "n": 57,
+       "treffer": 22,
+       "anteil": 0.386
+      },
+      "2": {
+       "n": 54,
+       "treffer": 32,
+       "anteil": 0.5926
+      },
+      "3": {
+       "n": 37,
+       "treffer": 25,
+       "anteil": 0.6757
+      },
+      "4": {
+       "n": 27,
+       "treffer": 22,
+       "anteil": 0.8148
+      },
+      "5": {
+       "n": 19,
+       "treffer": 15,
+       "anteil": 0.7895
+      },
+      "ende": {
+       "n": 57,
+       "treffer": 55,
+       "anteil": 0.9649
+      }
+     },
+     "buchstaben_gespart": 0.5119
+    },
+    "korrekt:de": {
+     "n": 30,
+     "richtig": 28,
+     "umlaut_nicht_ergaenzt": 2,
+     "leertaste_aendert": 2,
+     "anteil_richtig": 0.9333,
+     "strip_top3": {
+      "1": {
+       "n": 30,
+       "treffer": 13,
+       "anteil": 0.4333
+      },
+      "2": {
+       "n": 29,
+       "treffer": 19,
+       "anteil": 0.6552
+      },
+      "3": {
+       "n": 19,
+       "treffer": 13,
+       "anteil": 0.6842
+      },
+      "4": {
+       "n": 16,
+       "treffer": 12,
+       "anteil": 0.75
+      },
+      "5": {
+       "n": 11,
+       "treffer": 7,
+       "anteil": 0.6364
+      },
+      "ende": {
+       "n": 30,
+       "treffer": 28,
+       "anteil": 0.9333
+      }
+     },
+     "buchstaben_gespart": 0.5153
+    },
+    "korrekt:en": {
+     "n": 27,
+     "richtig": 27,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 27,
+       "treffer": 9,
+       "anteil": 0.3333
+      },
+      "2": {
+       "n": 25,
+       "treffer": 13,
+       "anteil": 0.52
+      },
+      "3": {
+       "n": 18,
+       "treffer": 12,
+       "anteil": 0.6667
+      },
+      "4": {
+       "n": 11,
+       "treffer": 10,
+       "anteil": 0.9091
+      },
+      "5": {
+       "n": 8,
+       "treffer": 8,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 27,
+       "treffer": 27,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.5077
+    },
+    "korrekt:umlaut": {
+     "n": 4,
+     "umlaut_nicht_ergaenzt": 2,
+     "richtig": 2,
+     "leertaste_aendert": 2,
+     "anteil_richtig": 0.5,
+     "strip_top3": {
+      "1": {
+       "n": 4,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 4,
+       "treffer": 1,
+       "anteil": 0.25
+      },
+      "3": {
+       "n": 4,
+       "treffer": 1,
+       "anteil": 0.25
+      },
+      "4": {
+       "n": 4,
+       "treffer": 2,
+       "anteil": 0.5
+      },
+      "5": {
+       "n": 4,
+       "treffer": 2,
+       "anteil": 0.5
+      },
+      "ende": {
+       "n": 4,
+       "treffer": 3,
+       "anteil": 0.75
+      }
+     },
+     "buchstaben_gespart": 0.4571
+    },
+    "namen": {
+     "n": 10,
+     "richtig": 10,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 10,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 10,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "3": {
+       "n": 10,
+       "treffer": 1,
+       "anteil": 0.1
+      },
+      "4": {
+       "n": 9,
+       "treffer": 7,
+       "anteil": 0.7778
+      },
+      "5": {
+       "n": 3,
+       "treffer": 3,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 10,
+       "treffer": 9,
+       "anteil": 0.9
+      }
+     },
+     "buchstaben_gespart": 0.2679
+    },
+    "namen:de": {
+     "n": 5,
+     "richtig": 5,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "3": {
+       "n": 5,
+       "treffer": 1,
+       "anteil": 0.2
+      },
+      "4": {
+       "n": 4,
+       "treffer": 3,
+       "anteil": 0.75
+      },
+      "5": {
+       "n": 2,
+       "treffer": 2,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 5,
+       "treffer": 5,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.2593
+    },
+    "namen:en": {
+     "n": 5,
+     "richtig": 5,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "3": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "4": {
+       "n": 5,
+       "treffer": 4,
+       "anteil": 0.8
+      },
+      "5": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 5,
+       "treffer": 4,
+       "anteil": 0.8
+      }
+     },
+     "buchstaben_gespart": 0.2759
+    },
+    "slang": {
+     "n": 4,
+     "richtig": 4,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 4,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 4,
+       "treffer": 1,
+       "anteil": 0.25
+      },
+      "3": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 4,
+       "treffer": 4,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.1538
+    },
+    "slang:de": {
+     "n": 3,
+     "richtig": 3,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 3,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 3,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "3": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 3,
+       "treffer": 3,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.1
+    },
+    "slang:en": {
+     "n": 1,
+     "richtig": 1,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 1,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.3333
+    },
+    "tippfehler": {
+     "n": 75,
+     "stehen_gelassen": 27,
+     "richtig": 48,
+     "leertaste_aendert": 48,
+     "anteil_richtig": 0.64,
+     "strip_top3": {
+      "1": {
+       "n": 75,
+       "treffer": 27,
+       "anteil": 0.36
+      },
+      "2": {
+       "n": 63,
+       "treffer": 26,
+       "anteil": 0.4127
+      },
+      "3": {
+       "n": 42,
+       "treffer": 18,
+       "anteil": 0.4286
+      },
+      "4": {
+       "n": 35,
+       "treffer": 21,
+       "anteil": 0.6
+      },
+      "5": {
+       "n": 29,
+       "treffer": 21,
+       "anteil": 0.7241
+      },
+      "ende": {
+       "n": 75,
+       "treffer": 75,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.4381
+    },
+    "tippfehler:de": {
+     "n": 35,
+     "richtig": 19,
+     "leertaste_aendert": 19,
+     "stehen_gelassen": 16,
+     "anteil_richtig": 0.5429,
+     "strip_top3": {
+      "1": {
+       "n": 35,
+       "treffer": 8,
+       "anteil": 0.2286
+      },
+      "2": {
+       "n": 32,
+       "treffer": 11,
+       "anteil": 0.3438
+      },
+      "3": {
+       "n": 22,
+       "treffer": 5,
+       "anteil": 0.2273
+      },
+      "4": {
+       "n": 21,
+       "treffer": 9,
+       "anteil": 0.4286
+      },
+      "5": {
+       "n": 20,
+       "treffer": 12,
+       "anteil": 0.6
+      },
+      "ende": {
+       "n": 35,
+       "treffer": 35,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.3917
+    },
+    "tippfehler:en": {
+     "n": 40,
+     "stehen_gelassen": 11,
+     "richtig": 29,
+     "leertaste_aendert": 29,
+     "anteil_richtig": 0.725,
+     "strip_top3": {
+      "1": {
+       "n": 40,
+       "treffer": 19,
+       "anteil": 0.475
+      },
+      "2": {
+       "n": 31,
+       "treffer": 15,
+       "anteil": 0.4839
+      },
+      "3": {
+       "n": 20,
+       "treffer": 13,
+       "anteil": 0.65
+      },
+      "4": {
+       "n": 14,
+       "treffer": 12,
+       "anteil": 0.8571
+      },
+      "5": {
+       "n": 9,
+       "treffer": 9,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 40,
+       "treffer": 40,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.4971
+    },
+    "tippfehler:umlaut": {
+     "n": 4,
+     "richtig": 2,
+     "leertaste_aendert": 2,
+     "stehen_gelassen": 2,
+     "anteil_richtig": 0.5,
+     "strip_top3": {
+      "1": {
+       "n": 4,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 4,
+       "treffer": 1,
+       "anteil": 0.25
+      },
+      "3": {
+       "n": 4,
+       "treffer": 2,
+       "anteil": 0.5
+      },
+      "4": {
+       "n": 4,
+       "treffer": 2,
+       "anteil": 0.5
+      },
+      "5": {
+       "n": 3,
+       "treffer": 2,
+       "anteil": 0.6667
+      },
+      "ende": {
+       "n": 4,
+       "treffer": 4,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.3043
+    }
+   },
+   "latency_ms": {
+    "tap_field": {
+     "n": 835,
+     "p50": 64,
+     "p95": 75,
+     "max": 78
+    },
+    "tap_strip": {
+     "n": 835,
+     "p50": 128,
+     "p95": 159,
+     "max": 276
+    },
+    "space_field": {
+     "n": 160,
+     "p50": 68,
+     "p95": 89,
+     "max": 105
+    },
+    "space_final": {
+     "n": 160,
+     "p50": 83,
+     "p95": 104,
+     "max": 118
+    }
+   },
+   "heads": [
+    {
+     "ime": "ink.satz.keyboard/ink.satz.SatzIME",
+     "sdk": 35,
+     "from": 0,
+     "to": 160,
+     "settle": 350
+    }
+   ]
+  },
+  "pr71": {
+   "errors": 0,
+   "missing": 1114,
+   "groups": {
+    "dreher": {
+     "n": 9,
+     "richtig": 4,
+     "leertaste_aendert": 4,
+     "stehen_gelassen": 5,
+     "anteil_richtig": 0.4444,
+     "strip_top3": {
+      "1": {
+       "n": 9,
+       "treffer": 1,
+       "anteil": 0.1111
+      },
+      "2": {
+       "n": 9,
+       "treffer": 2,
+       "anteil": 0.2222
+      },
+      "3": {
+       "n": 9,
+       "treffer": 3,
+       "anteil": 0.3333
+      },
+      "4": {
+       "n": 8,
+       "treffer": 4,
+       "anteil": 0.5
+      },
+      "5": {
+       "n": 6,
+       "treffer": 3,
+       "anteil": 0.5
+      },
+      "ende": {
+       "n": 9,
+       "treffer": 8,
+       "anteil": 0.8889
+      }
+     },
+     "buchstaben_gespart": 0.377
+    },
+    "dreher:de": {
+     "n": 7,
+     "richtig": 3,
+     "leertaste_aendert": 3,
+     "stehen_gelassen": 4,
+     "anteil_richtig": 0.4286,
+     "strip_top3": {
+      "1": {
+       "n": 7,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 7,
+       "treffer": 1,
+       "anteil": 0.1429
+      },
+      "3": {
+       "n": 7,
+       "treffer": 2,
+       "anteil": 0.2857
+      },
+      "4": {
+       "n": 7,
+       "treffer": 4,
+       "anteil": 0.5714
+      },
+      "5": {
+       "n": 5,
+       "treffer": 3,
+       "anteil": 0.6
+      },
+      "ende": {
+       "n": 7,
+       "treffer": 7,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.4
+    },
+    "dreher:en": {
+     "n": 2,
+     "stehen_gelassen": 1,
+     "richtig": 1,
+     "leertaste_aendert": 1,
+     "anteil_richtig": 0.5,
+     "strip_top3": {
+      "1": {
+       "n": 2,
+       "treffer": 1,
+       "anteil": 0.5
+      },
+      "2": {
+       "n": 2,
+       "treffer": 1,
+       "anteil": 0.5
+      },
+      "3": {
+       "n": 2,
+       "treffer": 1,
+       "anteil": 0.5
+      },
+      "4": {
+       "n": 1,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "5": {
+       "n": 1,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "ende": {
+       "n": 2,
+       "treffer": 1,
+       "anteil": 0.5
+      }
+     },
+     "buchstaben_gespart": 0.2727
+    },
+    "dreher:umlaut": {
+     "n": 1,
+     "stehen_gelassen": 1,
+     "anteil_richtig": 0.0,
+     "strip_top3": {
+      "1": {
+       "n": 1,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "3": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "4": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "5": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.8333
+    },
+    "englisch": {
+     "n": 5,
+     "richtig": 5,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "3": {
+       "n": 4,
+       "treffer": 2,
+       "anteil": 0.5
+      },
+      "4": {
+       "n": 2,
+       "treffer": 1,
+       "anteil": 0.5
+      },
+      "5": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 5,
+       "treffer": 5,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.25
+    },
+    "englisch:de": {
+     "n": 5,
+     "richtig": 5,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "3": {
+       "n": 4,
+       "treffer": 2,
+       "anteil": 0.5
+      },
+      "4": {
+       "n": 2,
+       "treffer": 1,
+       "anteil": 0.5
+      },
+      "5": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 5,
+       "treffer": 5,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.25
+    },
+    "korrekt": {
+     "n": 57,
+     "richtig": 55,
+     "umlaut_nicht_ergaenzt": 2,
+     "leertaste_aendert": 2,
+     "anteil_richtig": 0.9649,
+     "strip_top3": {
+      "1": {
+       "n": 57,
+       "treffer": 22,
+       "anteil": 0.386
+      },
+      "2": {
+       "n": 54,
+       "treffer": 32,
+       "anteil": 0.5926
+      },
+      "3": {
+       "n": 37,
+       "treffer": 25,
+       "anteil": 0.6757
+      },
+      "4": {
+       "n": 27,
+       "treffer": 22,
+       "anteil": 0.8148
+      },
+      "5": {
+       "n": 19,
+       "treffer": 15,
+       "anteil": 0.7895
+      },
+      "ende": {
+       "n": 57,
+       "treffer": 55,
+       "anteil": 0.9649
+      }
+     },
+     "buchstaben_gespart": 0.5119
+    },
+    "korrekt:de": {
+     "n": 30,
+     "richtig": 28,
+     "umlaut_nicht_ergaenzt": 2,
+     "leertaste_aendert": 2,
+     "anteil_richtig": 0.9333,
+     "strip_top3": {
+      "1": {
+       "n": 30,
+       "treffer": 13,
+       "anteil": 0.4333
+      },
+      "2": {
+       "n": 29,
+       "treffer": 19,
+       "anteil": 0.6552
+      },
+      "3": {
+       "n": 19,
+       "treffer": 13,
+       "anteil": 0.6842
+      },
+      "4": {
+       "n": 16,
+       "treffer": 12,
+       "anteil": 0.75
+      },
+      "5": {
+       "n": 11,
+       "treffer": 7,
+       "anteil": 0.6364
+      },
+      "ende": {
+       "n": 30,
+       "treffer": 28,
+       "anteil": 0.9333
+      }
+     },
+     "buchstaben_gespart": 0.5153
+    },
+    "korrekt:en": {
+     "n": 27,
+     "richtig": 27,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 27,
+       "treffer": 9,
+       "anteil": 0.3333
+      },
+      "2": {
+       "n": 25,
+       "treffer": 13,
+       "anteil": 0.52
+      },
+      "3": {
+       "n": 18,
+       "treffer": 12,
+       "anteil": 0.6667
+      },
+      "4": {
+       "n": 11,
+       "treffer": 10,
+       "anteil": 0.9091
+      },
+      "5": {
+       "n": 8,
+       "treffer": 8,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 27,
+       "treffer": 27,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.5077
+    },
+    "korrekt:umlaut": {
+     "n": 4,
+     "umlaut_nicht_ergaenzt": 2,
+     "richtig": 2,
+     "leertaste_aendert": 2,
+     "anteil_richtig": 0.5,
+     "strip_top3": {
+      "1": {
+       "n": 4,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 4,
+       "treffer": 1,
+       "anteil": 0.25
+      },
+      "3": {
+       "n": 4,
+       "treffer": 1,
+       "anteil": 0.25
+      },
+      "4": {
+       "n": 4,
+       "treffer": 2,
+       "anteil": 0.5
+      },
+      "5": {
+       "n": 4,
+       "treffer": 2,
+       "anteil": 0.5
+      },
+      "ende": {
+       "n": 4,
+       "treffer": 3,
+       "anteil": 0.75
+      }
+     },
+     "buchstaben_gespart": 0.4571
+    },
+    "namen": {
+     "n": 10,
+     "richtig": 10,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 10,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 10,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "3": {
+       "n": 10,
+       "treffer": 1,
+       "anteil": 0.1
+      },
+      "4": {
+       "n": 9,
+       "treffer": 7,
+       "anteil": 0.7778
+      },
+      "5": {
+       "n": 3,
+       "treffer": 3,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 10,
+       "treffer": 9,
+       "anteil": 0.9
+      }
+     },
+     "buchstaben_gespart": 0.2679
+    },
+    "namen:de": {
+     "n": 5,
+     "richtig": 5,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "3": {
+       "n": 5,
+       "treffer": 1,
+       "anteil": 0.2
+      },
+      "4": {
+       "n": 4,
+       "treffer": 3,
+       "anteil": 0.75
+      },
+      "5": {
+       "n": 2,
+       "treffer": 2,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 5,
+       "treffer": 5,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.2593
+    },
+    "namen:en": {
+     "n": 5,
+     "richtig": 5,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "3": {
+       "n": 5,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "4": {
+       "n": 5,
+       "treffer": 4,
+       "anteil": 0.8
+      },
+      "5": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 5,
+       "treffer": 4,
+       "anteil": 0.8
+      }
+     },
+     "buchstaben_gespart": 0.2759
+    },
+    "slang": {
+     "n": 4,
+     "richtig": 4,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 4,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 4,
+       "treffer": 1,
+       "anteil": 0.25
+      },
+      "3": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 4,
+       "treffer": 4,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.1538
+    },
+    "slang:de": {
+     "n": 3,
+     "richtig": 3,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 3,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 3,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "3": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 3,
+       "treffer": 3,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.1
+    },
+    "slang:en": {
+     "n": 1,
+     "richtig": 1,
+     "anteil_richtig": 1.0,
+     "strip_top3": {
+      "1": {
+       "n": 1,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 1,
+       "treffer": 1,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.3333
+    },
+    "tippfehler": {
+     "n": 75,
+     "stehen_gelassen": 23,
+     "richtig": 52,
+     "leertaste_aendert": 52,
+     "anteil_richtig": 0.6933,
+     "strip_top3": {
+      "1": {
+       "n": 75,
+       "treffer": 27,
+       "anteil": 0.36
+      },
+      "2": {
+       "n": 63,
+       "treffer": 26,
+       "anteil": 0.4127
+      },
+      "3": {
+       "n": 42,
+       "treffer": 18,
+       "anteil": 0.4286
+      },
+      "4": {
+       "n": 35,
+       "treffer": 21,
+       "anteil": 0.6
+      },
+      "5": {
+       "n": 29,
+       "treffer": 21,
+       "anteil": 0.7241
+      },
+      "ende": {
+       "n": 75,
+       "treffer": 75,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.4381
+    },
+    "tippfehler:de": {
+     "n": 35,
+     "richtig": 21,
+     "leertaste_aendert": 21,
+     "stehen_gelassen": 14,
+     "anteil_richtig": 0.6,
+     "strip_top3": {
+      "1": {
+       "n": 35,
+       "treffer": 8,
+       "anteil": 0.2286
+      },
+      "2": {
+       "n": 32,
+       "treffer": 11,
+       "anteil": 0.3438
+      },
+      "3": {
+       "n": 22,
+       "treffer": 5,
+       "anteil": 0.2273
+      },
+      "4": {
+       "n": 21,
+       "treffer": 9,
+       "anteil": 0.4286
+      },
+      "5": {
+       "n": 20,
+       "treffer": 12,
+       "anteil": 0.6
+      },
+      "ende": {
+       "n": 35,
+       "treffer": 35,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.3917
+    },
+    "tippfehler:en": {
+     "n": 40,
+     "stehen_gelassen": 9,
+     "richtig": 31,
+     "leertaste_aendert": 31,
+     "anteil_richtig": 0.775,
+     "strip_top3": {
+      "1": {
+       "n": 40,
+       "treffer": 19,
+       "anteil": 0.475
+      },
+      "2": {
+       "n": 31,
+       "treffer": 15,
+       "anteil": 0.4839
+      },
+      "3": {
+       "n": 20,
+       "treffer": 13,
+       "anteil": 0.65
+      },
+      "4": {
+       "n": 14,
+       "treffer": 12,
+       "anteil": 0.8571
+      },
+      "5": {
+       "n": 9,
+       "treffer": 9,
+       "anteil": 1.0
+      },
+      "ende": {
+       "n": 40,
+       "treffer": 40,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.4971
+    },
+    "tippfehler:umlaut": {
+     "n": 4,
+     "richtig": 3,
+     "leertaste_aendert": 3,
+     "stehen_gelassen": 1,
+     "anteil_richtig": 0.75,
+     "strip_top3": {
+      "1": {
+       "n": 4,
+       "treffer": 0,
+       "anteil": 0.0
+      },
+      "2": {
+       "n": 4,
+       "treffer": 1,
+       "anteil": 0.25
+      },
+      "3": {
+       "n": 4,
+       "treffer": 2,
+       "anteil": 0.5
+      },
+      "4": {
+       "n": 4,
+       "treffer": 2,
+       "anteil": 0.5
+      },
+      "5": {
+       "n": 3,
+       "treffer": 2,
+       "anteil": 0.6667
+      },
+      "ende": {
+       "n": 4,
+       "treffer": 4,
+       "anteil": 1.0
+      }
+     },
+     "buchstaben_gespart": 0.3043
+    }
+   },
+   "latency_ms": {
+    "tap_field": {
+     "n": 835,
+     "p50": 66,
+     "p95": 90,
+     "max": 116
+    },
+    "tap_strip": {
+     "n": 835,
+     "p50": 132,
+     "p95": 170,
+     "max": 268
+    },
+    "space_field": {
+     "n": 160,
+     "p50": 74,
+     "p95": 98,
+     "max": 118
+    },
+    "space_final": {
+     "n": 160,
+     "p50": 89,
+     "p95": 114,
+     "max": 142
+    }
+   },
+   "heads": [
+    {
+     "ime": "ink.satz.keyboard/ink.satz.SatzIME",
+     "sdk": 35,
+     "from": 0,
+     "to": 160,
+     "settle": 350
+    }
+   ]
+  }
+ },
+ "paarweise_richtig": {
+  "dreher": {
+   "beide": 4,
+   "keiner": 5
+  },
+  "korrekt": {
+   "beide": 55,
+   "keiner": 2
+  },
+  "tippfehler": {
+   "keiner": 23,
+   "beide": 48,
+   "pr71_allein": 4
+  },
+  "englisch": {
+   "beide": 5
+  },
+  "namen": {
+   "beide": 10
+  },
+  "slang": {
+   "beide": 4
+  }
+ },
+ "examples": {
+  "gbv1-0000": {
+   "group": "dreher",
+   "target": "einer",
+   "typed": "eienr",
+   "main": {
+    "res": "einer",
+    "shown": "eienr",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "einer",
+    "shown": "eienr",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0001": {
+   "group": "korrekt",
+   "target": "gelten",
+   "typed": "gelten",
+   "main": {
+    "res": "gelten",
+    "shown": "gelten",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "gelten",
+    "shown": "gelten",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0002": {
+   "group": "korrekt",
+   "target": "for",
+   "typed": "for",
+   "main": {
+    "res": "for",
+    "shown": "for",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "for",
+    "shown": "for",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0003": {
+   "group": "korrekt",
+   "target": "Cavalry",
+   "typed": "cavalry",
+   "main": {
+    "res": "Cavalry",
+    "shown": "Cavalry",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Cavalry",
+    "shown": "Cavalry",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0004": {
+   "group": "tippfehler",
+   "target": "such",
+   "typed": "yuch",
+   "main": {
+    "res": "yuch",
+    "shown": "yuch",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "yuch",
+    "shown": "yuch",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0005": {
+   "group": "korrekt",
+   "target": "Tag",
+   "typed": "tag",
+   "main": {
+    "res": "Tag",
+    "shown": "Tag",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Tag",
+    "shown": "Tag",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0006": {
+   "group": "tippfehler",
+   "target": "ehemalige",
+   "typed": "egemalige",
+   "main": {
+    "res": "ehemalige",
+    "shown": "egemalige",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "ehemalige",
+    "shown": "egemalige",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0007": {
+   "group": "tippfehler",
+   "target": "Milizen",
+   "typed": "mulizen",
+   "main": {
+    "res": "Mulizen",
+    "shown": "Mulizen",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "Mulizen",
+    "shown": "Mulizen",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0008": {
+   "group": "korrekt",
+   "target": "eine",
+   "typed": "eine",
+   "main": {
+    "res": "eine",
+    "shown": "eine",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "eine",
+    "shown": "eine",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0009": {
+   "group": "tippfehler",
+   "target": "früher",
+   "typed": "frzher",
+   "main": {
+    "res": "früher",
+    "shown": "frzher",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "früher",
+    "shown": "frzher",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0010": {
+   "group": "tippfehler",
+   "target": "traveling",
+   "typed": "travelinf",
+   "main": {
+    "res": "traveling",
+    "shown": "travelinf",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "traveling",
+    "shown": "travelinf",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0011": {
+   "group": "tippfehler",
+   "target": "mindestens",
+   "typed": "mindrstens",
+   "main": {
+    "res": "mindestens",
+    "shown": "mindrstens",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "mindestens",
+    "shown": "mindrstens",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0012": {
+   "group": "tippfehler",
+   "target": "Adelaide",
+   "typed": "adelaidw",
+   "main": {
+    "res": "Adelaidw",
+    "shown": "Adelaidw",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "Adelaidw",
+    "shown": "Adelaidw",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0013": {
+   "group": "tippfehler",
+   "target": "evacuation",
+   "typed": "evacuatipn",
+   "main": {
+    "res": "evacuation",
+    "shown": "evacuatipn",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "evacuation",
+    "shown": "evacuatipn",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0014": {
+   "group": "korrekt",
+   "target": "sind",
+   "typed": "sind",
+   "main": {
+    "res": "sind",
+    "shown": "sind",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "sind",
+    "shown": "sind",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0015": {
+   "group": "tippfehler",
+   "target": "ill",
+   "typed": "ull",
+   "main": {
+    "res": "ull",
+    "shown": "ull",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "ull",
+    "shown": "ull",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0016": {
+   "group": "tippfehler",
+   "target": "she",
+   "typed": "ahw",
+   "main": {
+    "res": "she",
+    "shown": "ahw",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "she",
+    "shown": "ahw",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0017": {
+   "group": "tippfehler",
+   "target": "Fernsehsender",
+   "typed": "fermsehsebder",
+   "main": {
+    "res": "Fermsehsebder",
+    "shown": "Fermsehsebder",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "Fermsehsebder",
+    "shown": "Fermsehsebder",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0018": {
+   "group": "korrekt",
+   "target": "parole",
+   "typed": "parole",
+   "main": {
+    "res": "parole",
+    "shown": "parole",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "parole",
+    "shown": "parole",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0019": {
+   "group": "korrekt",
+   "target": "South",
+   "typed": "south",
+   "main": {
+    "res": "South",
+    "shown": "South",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "South",
+    "shown": "South",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0020": {
+   "group": "korrekt",
+   "target": "generates",
+   "typed": "generates",
+   "main": {
+    "res": "generates",
+    "shown": "generates",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "generates",
+    "shown": "generates",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0021": {
+   "group": "tippfehler",
+   "target": "of",
+   "typed": "og",
+   "main": {
+    "res": "of",
+    "shown": "og",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "of",
+    "shown": "og",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0022": {
+   "group": "englisch",
+   "target": "post",
+   "typed": "post",
+   "main": {
+    "res": "post",
+    "shown": "post",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "post",
+    "shown": "post",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0023": {
+   "group": "tippfehler",
+   "target": "unbequeme",
+   "typed": "unhequsme",
+   "main": {
+    "res": "unbequeme",
+    "shown": "unhequsme",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "unbequeme",
+    "shown": "unhequsme",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0024": {
+   "group": "tippfehler",
+   "target": "vom",
+   "typed": "bkm",
+   "main": {
+    "res": "bkm",
+    "shown": "bkm",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "bkm",
+    "shown": "bkm",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0025": {
+   "group": "tippfehler",
+   "target": "die",
+   "typed": "due",
+   "main": {
+    "res": "die",
+    "shown": "due",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "die",
+    "shown": "due",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0026": {
+   "group": "korrekt",
+   "target": "der",
+   "typed": "der",
+   "main": {
+    "res": "der",
+    "shown": "der",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "der",
+    "shown": "der",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0027": {
+   "group": "tippfehler",
+   "target": "Obersten",
+   "typed": "oberdten",
+   "main": {
+    "res": "Oberdten",
+    "shown": "Oberdten",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "Oberdten",
+    "shown": "Oberdten",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0028": {
+   "group": "tippfehler",
+   "target": "saw",
+   "typed": "ssw",
+   "main": {
+    "res": "ssw",
+    "shown": "ssw",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "ssw",
+    "shown": "ssw",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0029": {
+   "group": "namen",
+   "target": "Yuki",
+   "typed": "yuki",
+   "main": {
+    "res": "Yuki",
+    "shown": "Yuki",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Yuki",
+    "shown": "Yuki",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0030": {
+   "group": "tippfehler",
+   "target": "making",
+   "typed": "makonf",
+   "main": {
+    "res": "making",
+    "shown": "makonf",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "making",
+    "shown": "makonf",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0031": {
+   "group": "namen",
+   "target": "Joaquin",
+   "typed": "joaquin",
+   "main": {
+    "res": "Joaquin",
+    "shown": "Joaquin",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Joaquin",
+    "shown": "Joaquin",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0032": {
+   "group": "dreher",
+   "target": "Finnish",
+   "typed": "fininsh",
+   "main": {
+    "res": "Fininsh",
+    "shown": "Fininsh",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "Fininsh",
+    "shown": "Fininsh",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0033": {
+   "group": "korrekt",
+   "target": "ist",
+   "typed": "ist",
+   "main": {
+    "res": "ist",
+    "shown": "ist",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "ist",
+    "shown": "ist",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0034": {
+   "group": "namen",
+   "target": "Kavya",
+   "typed": "kavya",
+   "main": {
+    "res": "Kavya",
+    "shown": "Kavya",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Kavya",
+    "shown": "Kavya",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0035": {
+   "group": "tippfehler",
+   "target": "jazz",
+   "typed": "jatz",
+   "main": {
+    "res": "jazz",
+    "shown": "jatz",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "jazz",
+    "shown": "jatz",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0036": {
+   "group": "korrekt",
+   "target": "New",
+   "typed": "new",
+   "main": {
+    "res": "New",
+    "shown": "New",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "New",
+    "shown": "New",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0037": {
+   "group": "korrekt",
+   "target": "kurdischen",
+   "typed": "kurdischen",
+   "main": {
+    "res": "kurdischen",
+    "shown": "kurdischen",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "kurdischen",
+    "shown": "kurdischen",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0038": {
+   "group": "tippfehler",
+   "target": "the",
+   "typed": "tbe",
+   "main": {
+    "res": "the",
+    "shown": "tbe",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "the",
+    "shown": "tbe",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0039": {
+   "group": "korrekt",
+   "target": "bisher",
+   "typed": "bisher",
+   "main": {
+    "res": "bisher",
+    "shown": "bisher",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "bisher",
+    "shown": "bisher",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0040": {
+   "group": "tippfehler",
+   "target": "the",
+   "typed": "tje",
+   "main": {
+    "res": "the",
+    "shown": "tje",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "the",
+    "shown": "tje",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0041": {
+   "group": "tippfehler",
+   "target": "what",
+   "typed": "qhat",
+   "main": {
+    "res": "what",
+    "shown": "qhat",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "what",
+    "shown": "qhat",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0042": {
+   "group": "dreher",
+   "target": "Europäischen",
+   "typed": "eurpoaischen",
+   "main": {
+    "res": "Eurpoaischen",
+    "shown": "Eurpoaischen",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "Eurpoaischen",
+    "shown": "Eurpoaischen",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0043": {
+   "group": "korrekt",
+   "target": "was",
+   "typed": "was",
+   "main": {
+    "res": "was",
+    "shown": "was",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "was",
+    "shown": "was",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0044": {
+   "group": "dreher",
+   "target": "weitere",
+   "typed": "wietere",
+   "main": {
+    "res": "weitere",
+    "shown": "wietere",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "weitere",
+    "shown": "wietere",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0045": {
+   "group": "korrekt",
+   "target": "out",
+   "typed": "out",
+   "main": {
+    "res": "out",
+    "shown": "out",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "out",
+    "shown": "out",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0046": {
+   "group": "dreher",
+   "target": "Stunden",
+   "typed": "stundne",
+   "main": {
+    "res": "Stundne",
+    "shown": "Stundne",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "Stundne",
+    "shown": "Stundne",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0047": {
+   "group": "namen",
+   "target": "Aoife",
+   "typed": "aoife",
+   "main": {
+    "res": "Aoife",
+    "shown": "Aoife",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Aoife",
+    "shown": "Aoife",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0048": {
+   "group": "korrekt",
+   "target": "im",
+   "typed": "im",
+   "main": {
+    "res": "im",
+    "shown": "im",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "im",
+    "shown": "im",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0049": {
+   "group": "korrekt",
+   "target": "Massa",
+   "typed": "massa",
+   "main": {
+    "res": "Massa",
+    "shown": "Massa",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Massa",
+    "shown": "Massa",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0050": {
+   "group": "tippfehler",
+   "target": "chemical",
+   "typed": "chemicak",
+   "main": {
+    "res": "chemical",
+    "shown": "chemicak",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "chemical",
+    "shown": "chemicak",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0051": {
+   "group": "tippfehler",
+   "target": "Indizien",
+   "typed": "induzien",
+   "main": {
+    "res": "Induzien",
+    "shown": "Induzien",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "Induzien",
+    "shown": "Induzien",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0052": {
+   "group": "tippfehler",
+   "target": "aufgerollt",
+   "typed": "aufzrrollt",
+   "main": {
+    "res": "aufgerollt",
+    "shown": "aufzrrollt",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "aufgerollt",
+    "shown": "aufzrrollt",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0053": {
+   "group": "korrekt",
+   "target": "förderte",
+   "typed": "forderte",
+   "main": {
+    "res": "forderte",
+    "shown": "forderte",
+    "cls": "umlaut_nicht_ergaenzt"
+   },
+   "pr71": {
+    "res": "forderte",
+    "shown": "forderte",
+    "cls": "umlaut_nicht_ergaenzt"
+   }
+  },
+  "gbv1-0054": {
+   "group": "tippfehler",
+   "target": "changes",
+   "typed": "changws",
+   "main": {
+    "res": "changes",
+    "shown": "changws",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "changes",
+    "shown": "changws",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0055": {
+   "group": "tippfehler",
+   "target": "of",
+   "typed": "ot",
+   "main": {
+    "res": "ot",
+    "shown": "ot",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "of",
+    "shown": "ot",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0056": {
+   "group": "korrekt",
+   "target": "Weg",
+   "typed": "weg",
+   "main": {
+    "res": "Weg",
+    "shown": "Weg",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Weg",
+    "shown": "Weg",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0057": {
+   "group": "tippfehler",
+   "target": "Barbara",
+   "typed": "byrbata",
+   "main": {
+    "res": "Byrbata",
+    "shown": "Byrbata",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "Byrbata",
+    "shown": "Byrbata",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0058": {
+   "group": "tippfehler",
+   "target": "ausreichend",
+   "typed": "ausrejchend",
+   "main": {
+    "res": "ausreichend",
+    "shown": "ausrejchend",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "ausreichend",
+    "shown": "ausrejchend",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0059": {
+   "group": "tippfehler",
+   "target": "gelassener",
+   "typed": "gelasswnee",
+   "main": {
+    "res": "gelassener",
+    "shown": "gelasswnee",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "gelassener",
+    "shown": "gelasswnee",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0060": {
+   "group": "tippfehler",
+   "target": "same",
+   "typed": "dame",
+   "main": {
+    "res": "same",
+    "shown": "dame",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "same",
+    "shown": "dame",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0061": {
+   "group": "korrekt",
+   "target": "Journalist",
+   "typed": "journalist",
+   "main": {
+    "res": "Journalist",
+    "shown": "Journalist",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Journalist",
+    "shown": "Journalist",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0062": {
+   "group": "tippfehler",
+   "target": "and",
+   "typed": "snd",
+   "main": {
+    "res": "and",
+    "shown": "snd",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "and",
+    "shown": "snd",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0063": {
+   "group": "englisch",
+   "target": "cool",
+   "typed": "cool",
+   "main": {
+    "res": "cool",
+    "shown": "cool",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "cool",
+    "shown": "cool",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0064": {
+   "group": "korrekt",
+   "target": "invited",
+   "typed": "invited",
+   "main": {
+    "res": "invited",
+    "shown": "invited",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "invited",
+    "shown": "invited",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0065": {
+   "group": "tippfehler",
+   "target": "den",
+   "typed": "sen",
+   "main": {
+    "res": "sen",
+    "shown": "sen",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "sen",
+    "shown": "sen",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0066": {
+   "group": "korrekt",
+   "target": "bomb",
+   "typed": "bomb",
+   "main": {
+    "res": "bomb",
+    "shown": "bomb",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "bomb",
+    "shown": "bomb",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0067": {
+   "group": "tippfehler",
+   "target": "the",
+   "typed": "thw",
+   "main": {
+    "res": "the",
+    "shown": "thw",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "the",
+    "shown": "thw",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0068": {
+   "group": "korrekt",
+   "target": "persönlichen",
+   "typed": "personlichen",
+   "main": {
+    "res": "persönlichen",
+    "shown": "personlichen",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "persönlichen",
+    "shown": "personlichen",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0069": {
+   "group": "korrekt",
+   "target": "Kampf",
+   "typed": "kampf",
+   "main": {
+    "res": "Kampf",
+    "shown": "Kampf",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Kampf",
+    "shown": "Kampf",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0070": {
+   "group": "tippfehler",
+   "target": "Space",
+   "typed": "spaxe",
+   "main": {
+    "res": "Spaxe",
+    "shown": "Spaxe",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "Spaxe",
+    "shown": "Spaxe",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0071": {
+   "group": "namen",
+   "target": "Aylin",
+   "typed": "aylin",
+   "main": {
+    "res": "Aylin",
+    "shown": "Aylin",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Aylin",
+    "shown": "Aylin",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0072": {
+   "group": "korrekt",
+   "target": "Islamic",
+   "typed": "islamic",
+   "main": {
+    "res": "Islamic",
+    "shown": "Islamic",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Islamic",
+    "shown": "Islamic",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0073": {
+   "group": "tippfehler",
+   "target": "nachteilige",
+   "typed": "nachreulige",
+   "main": {
+    "res": "nachreulige",
+    "shown": "nachreulige",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "nachreulige",
+    "shown": "nachreulige",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0074": {
+   "group": "korrekt",
+   "target": "davon",
+   "typed": "davon",
+   "main": {
+    "res": "davon",
+    "shown": "davon",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "davon",
+    "shown": "davon",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0075": {
+   "group": "korrekt",
+   "target": "und",
+   "typed": "und",
+   "main": {
+    "res": "und",
+    "shown": "und",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "und",
+    "shown": "und",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0076": {
+   "group": "tippfehler",
+   "target": "der",
+   "typed": "dse",
+   "main": {
+    "res": "der",
+    "shown": "dse",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "der",
+    "shown": "dse",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0077": {
+   "group": "tippfehler",
+   "target": "die",
+   "typed": "siw",
+   "main": {
+    "res": "siw",
+    "shown": "siw",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "siw",
+    "shown": "siw",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0078": {
+   "group": "tippfehler",
+   "target": "Wähler",
+   "typed": "qyhler",
+   "main": {
+    "res": "Qyhler",
+    "shown": "Qyhler",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "Qyhler",
+    "shown": "Qyhler",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0079": {
+   "group": "namen",
+   "target": "Jonas",
+   "typed": "jonas",
+   "main": {
+    "res": "Jonas",
+    "shown": "Jonas",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Jonas",
+    "shown": "Jonas",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0080": {
+   "group": "tippfehler",
+   "target": "they",
+   "typed": "tbey",
+   "main": {
+    "res": "they",
+    "shown": "tbey",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "they",
+    "shown": "tbey",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0081": {
+   "group": "tippfehler",
+   "target": "gamma",
+   "typed": "gamms",
+   "main": {
+    "res": "gamms",
+    "shown": "gamms",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "gamms",
+    "shown": "gamms",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0082": {
+   "group": "tippfehler",
+   "target": "the",
+   "typed": "ghs",
+   "main": {
+    "res": "the",
+    "shown": "ghs",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "the",
+    "shown": "ghs",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0083": {
+   "group": "tippfehler",
+   "target": "im",
+   "typed": "um",
+   "main": {
+    "res": "um",
+    "shown": "um",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "um",
+    "shown": "um",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0084": {
+   "group": "tippfehler",
+   "target": "to",
+   "typed": "tl",
+   "main": {
+    "res": "to",
+    "shown": "tl",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "to",
+    "shown": "tl",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0085": {
+   "group": "dreher",
+   "target": "Stadion",
+   "typed": "stadino",
+   "main": {
+    "res": "Stadino",
+    "shown": "Stadino",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "Stadino",
+    "shown": "Stadino",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0086": {
+   "group": "korrekt",
+   "target": "des",
+   "typed": "des",
+   "main": {
+    "res": "des",
+    "shown": "des",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "des",
+    "shown": "des",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0087": {
+   "group": "korrekt",
+   "target": "der",
+   "typed": "der",
+   "main": {
+    "res": "der",
+    "shown": "der",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "der",
+    "shown": "der",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0088": {
+   "group": "englisch",
+   "target": "fix",
+   "typed": "fix",
+   "main": {
+    "res": "fix",
+    "shown": "fix",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "fix",
+    "shown": "fix",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0089": {
+   "group": "korrekt",
+   "target": "der",
+   "typed": "der",
+   "main": {
+    "res": "der",
+    "shown": "der",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "der",
+    "shown": "der",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0090": {
+   "group": "englisch",
+   "target": "party",
+   "typed": "party",
+   "main": {
+    "res": "party",
+    "shown": "party",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "party",
+    "shown": "party",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0091": {
+   "group": "tippfehler",
+   "target": "there",
+   "typed": "therd",
+   "main": {
+    "res": "there",
+    "shown": "therd",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "there",
+    "shown": "therd",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0092": {
+   "group": "korrekt",
+   "target": "und",
+   "typed": "und",
+   "main": {
+    "res": "und",
+    "shown": "und",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "und",
+    "shown": "und",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0093": {
+   "group": "tippfehler",
+   "target": "im",
+   "typed": "km",
+   "main": {
+    "res": "km",
+    "shown": "km",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "km",
+    "shown": "km",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0094": {
+   "group": "dreher",
+   "target": "waren",
+   "typed": "wraen",
+   "main": {
+    "res": "waren",
+    "shown": "wraen",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "waren",
+    "shown": "wraen",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0095": {
+   "group": "tippfehler",
+   "target": "to",
+   "typed": "ti",
+   "main": {
+    "res": "to",
+    "shown": "ti",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "to",
+    "shown": "ti",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0096": {
+   "group": "korrekt",
+   "target": "sind",
+   "typed": "sind",
+   "main": {
+    "res": "sind",
+    "shown": "sind",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "sind",
+    "shown": "sind",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0097": {
+   "group": "tippfehler",
+   "target": "ist",
+   "typed": "isz",
+   "main": {
+    "res": "ist",
+    "shown": "isz",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "ist",
+    "shown": "isz",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0098": {
+   "group": "tippfehler",
+   "target": "Burst",
+   "typed": "vzrst",
+   "main": {
+    "res": "Vzrst",
+    "shown": "Vzrst",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "Vzrst",
+    "shown": "Vzrst",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0099": {
+   "group": "korrekt",
+   "target": "appearance",
+   "typed": "appearance",
+   "main": {
+    "res": "appearance",
+    "shown": "appearance",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "appearance",
+    "shown": "appearance",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0100": {
+   "group": "korrekt",
+   "target": "Zschäpe",
+   "typed": "zschape",
+   "main": {
+    "res": "Zschape",
+    "shown": "Zschape",
+    "cls": "umlaut_nicht_ergaenzt"
+   },
+   "pr71": {
+    "res": "Zschape",
+    "shown": "Zschape",
+    "cls": "umlaut_nicht_ergaenzt"
+   }
+  },
+  "gbv1-0101": {
+   "group": "tippfehler",
+   "target": "highly",
+   "typed": "gighly",
+   "main": {
+    "res": "highly",
+    "shown": "gighly",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "highly",
+    "shown": "gighly",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0102": {
+   "group": "tippfehler",
+   "target": "der",
+   "typed": "ser",
+   "main": {
+    "res": "der",
+    "shown": "ser",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "der",
+    "shown": "ser",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0103": {
+   "group": "tippfehler",
+   "target": "is",
+   "typed": "ie",
+   "main": {
+    "res": "is",
+    "shown": "ie",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "is",
+    "shown": "ie",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0104": {
+   "group": "korrekt",
+   "target": "Van",
+   "typed": "van",
+   "main": {
+    "res": "Van",
+    "shown": "Van",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Van",
+    "shown": "Van",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0105": {
+   "group": "korrekt",
+   "target": "Deutsche",
+   "typed": "deutsche",
+   "main": {
+    "res": "Deutsche",
+    "shown": "Deutsche",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Deutsche",
+    "shown": "Deutsche",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0106": {
+   "group": "tippfehler",
+   "target": "der",
+   "typed": "srr",
+   "main": {
+    "res": "der",
+    "shown": "srr",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "der",
+    "shown": "srr",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0107": {
+   "group": "tippfehler",
+   "target": "auf",
+   "typed": "ajc",
+   "main": {
+    "res": "auf",
+    "shown": "ajc",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "auf",
+    "shown": "ajc",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0108": {
+   "group": "namen",
+   "target": "Arjun",
+   "typed": "arjun",
+   "main": {
+    "res": "Arjun",
+    "shown": "Arjun",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Arjun",
+    "shown": "Arjun",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0109": {
+   "group": "korrekt",
+   "target": "he",
+   "typed": "he",
+   "main": {
+    "res": "he",
+    "shown": "he",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "he",
+    "shown": "he",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0110": {
+   "group": "tippfehler",
+   "target": "werden",
+   "typed": "wedden",
+   "main": {
+    "res": "werden",
+    "shown": "wedden",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "werden",
+    "shown": "wedden",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0111": {
+   "group": "korrekt",
+   "target": "nicht",
+   "typed": "nicht",
+   "main": {
+    "res": "nicht",
+    "shown": "nicht",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "nicht",
+    "shown": "nicht",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0112": {
+   "group": "korrekt",
+   "target": "einen",
+   "typed": "einen",
+   "main": {
+    "res": "einen",
+    "shown": "einen",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "einen",
+    "shown": "einen",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0113": {
+   "group": "korrekt",
+   "target": "do",
+   "typed": "do",
+   "main": {
+    "res": "do",
+    "shown": "do",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "do",
+    "shown": "do",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0114": {
+   "group": "tippfehler",
+   "target": "the",
+   "typed": "thr",
+   "main": {
+    "res": "the",
+    "shown": "thr",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "the",
+    "shown": "thr",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0115": {
+   "group": "tippfehler",
+   "target": "by",
+   "typed": "jy",
+   "main": {
+    "res": "by",
+    "shown": "jy",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "by",
+    "shown": "jy",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0116": {
+   "group": "korrekt",
+   "target": "Tsunami",
+   "typed": "tsunami",
+   "main": {
+    "res": "Tsunami",
+    "shown": "Tsunami",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Tsunami",
+    "shown": "Tsunami",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0117": {
+   "group": "tippfehler",
+   "target": "afghanische",
+   "typed": "sfghanische",
+   "main": {
+    "res": "afghanische",
+    "shown": "sfghanische",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "afghanische",
+    "shown": "sfghanische",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0118": {
+   "group": "korrekt",
+   "target": "Ehud",
+   "typed": "ehud",
+   "main": {
+    "res": "Ehud",
+    "shown": "Ehud",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Ehud",
+    "shown": "Ehud",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0119": {
+   "group": "slang",
+   "target": "nix",
+   "typed": "nix",
+   "main": {
+    "res": "nix",
+    "shown": "nix",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "nix",
+    "shown": "nix",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0120": {
+   "group": "korrekt",
+   "target": "talks",
+   "typed": "talks",
+   "main": {
+    "res": "talks",
+    "shown": "talks",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "talks",
+    "shown": "talks",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0121": {
+   "group": "korrekt",
+   "target": "vom",
+   "typed": "vom",
+   "main": {
+    "res": "vom",
+    "shown": "vom",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "vom",
+    "shown": "vom",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0122": {
+   "group": "tippfehler",
+   "target": "dafür",
+   "typed": "dafut",
+   "main": {
+    "res": "dafür",
+    "shown": "dafut",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "dafür",
+    "shown": "dafut",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0123": {
+   "group": "tippfehler",
+   "target": "are",
+   "typed": "sre",
+   "main": {
+    "res": "are",
+    "shown": "sre",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "are",
+    "shown": "sre",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0124": {
+   "group": "tippfehler",
+   "target": "in",
+   "typed": "un",
+   "main": {
+    "res": "un",
+    "shown": "un",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "un",
+    "shown": "un",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0125": {
+   "group": "tippfehler",
+   "target": "least",
+   "typed": "leasr",
+   "main": {
+    "res": "least",
+    "shown": "leasr",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "least",
+    "shown": "leasr",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0126": {
+   "group": "tippfehler",
+   "target": "sei",
+   "typed": "seu",
+   "main": {
+    "res": "seu",
+    "shown": "seu",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "seu",
+    "shown": "seu",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0127": {
+   "group": "tippfehler",
+   "target": "wurden",
+   "typed": "wurewn",
+   "main": {
+    "res": "wurden",
+    "shown": "wurewn",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "wurden",
+    "shown": "wurewn",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0128": {
+   "group": "tippfehler",
+   "target": "of",
+   "typed": "og",
+   "main": {
+    "res": "of",
+    "shown": "og",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "of",
+    "shown": "og",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0129": {
+   "group": "korrekt",
+   "target": "have",
+   "typed": "have",
+   "main": {
+    "res": "have",
+    "shown": "have",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "have",
+    "shown": "have",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0130": {
+   "group": "namen",
+   "target": "Pemberton",
+   "typed": "pemberton",
+   "main": {
+    "res": "Pemberton",
+    "shown": "Pemberton",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Pemberton",
+    "shown": "Pemberton",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0131": {
+   "group": "korrekt",
+   "target": "over",
+   "typed": "over",
+   "main": {
+    "res": "over",
+    "shown": "over",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "over",
+    "shown": "over",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0132": {
+   "group": "tippfehler",
+   "target": "an",
+   "typed": "sm",
+   "main": {
+    "res": "sm",
+    "shown": "sm",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "sm",
+    "shown": "sm",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0133": {
+   "group": "korrekt",
+   "target": "the",
+   "typed": "the",
+   "main": {
+    "res": "the",
+    "shown": "the",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "the",
+    "shown": "the",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0134": {
+   "group": "slang",
+   "target": "oki",
+   "typed": "oki",
+   "main": {
+    "res": "oki",
+    "shown": "oki",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "oki",
+    "shown": "oki",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0135": {
+   "group": "korrekt",
+   "target": "newspaper",
+   "typed": "newspaper",
+   "main": {
+    "res": "newspaper",
+    "shown": "newspaper",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "newspaper",
+    "shown": "newspaper",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0136": {
+   "group": "tippfehler",
+   "target": "kaufte",
+   "typed": "kaufze",
+   "main": {
+    "res": "kaufte",
+    "shown": "kaufze",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "kaufte",
+    "shown": "kaufze",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0137": {
+   "group": "korrekt",
+   "target": "fell",
+   "typed": "fell",
+   "main": {
+    "res": "fell",
+    "shown": "fell",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "fell",
+    "shown": "fell",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0138": {
+   "group": "tippfehler",
+   "target": "them",
+   "typed": "zhem",
+   "main": {
+    "res": "them",
+    "shown": "zhem",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "them",
+    "shown": "zhem",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0139": {
+   "group": "tippfehler",
+   "target": "is",
+   "typed": "id",
+   "main": {
+    "res": "id",
+    "shown": "id",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "id",
+    "shown": "id",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0140": {
+   "group": "tippfehler",
+   "target": "performance",
+   "typed": "performsbfe",
+   "main": {
+    "res": "performance",
+    "shown": "performsbfe",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "performance",
+    "shown": "performsbfe",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0141": {
+   "group": "korrekt",
+   "target": "will",
+   "typed": "will",
+   "main": {
+    "res": "will",
+    "shown": "will",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "will",
+    "shown": "will",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0142": {
+   "group": "englisch",
+   "target": "password",
+   "typed": "password",
+   "main": {
+    "res": "password",
+    "shown": "password",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "password",
+    "shown": "password",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0143": {
+   "group": "slang",
+   "target": "mega",
+   "typed": "mega",
+   "main": {
+    "res": "mega",
+    "shown": "mega",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "mega",
+    "shown": "mega",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0144": {
+   "group": "namen",
+   "target": "Nevio",
+   "typed": "nevio",
+   "main": {
+    "res": "Nevio",
+    "shown": "Nevio",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Nevio",
+    "shown": "Nevio",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0145": {
+   "group": "dreher",
+   "target": "some",
+   "typed": "soem",
+   "main": {
+    "res": "some",
+    "shown": "soem",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "some",
+    "shown": "soem",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0146": {
+   "group": "korrekt",
+   "target": "einem",
+   "typed": "einem",
+   "main": {
+    "res": "einem",
+    "shown": "einem",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "einem",
+    "shown": "einem",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0147": {
+   "group": "korrekt",
+   "target": "the",
+   "typed": "the",
+   "main": {
+    "res": "the",
+    "shown": "the",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "the",
+    "shown": "the",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0148": {
+   "group": "tippfehler",
+   "target": "who",
+   "typed": "eho",
+   "main": {
+    "res": "eho",
+    "shown": "eho",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "who",
+    "shown": "eho",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0149": {
+   "group": "korrekt",
+   "target": "Tarifangebot",
+   "typed": "tarifangebot",
+   "main": {
+    "res": "Tarifangebot",
+    "shown": "Tarifangebot",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Tarifangebot",
+    "shown": "Tarifangebot",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0150": {
+   "group": "tippfehler",
+   "target": "remain",
+   "typed": "rekain",
+   "main": {
+    "res": "remain",
+    "shown": "rekain",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "remain",
+    "shown": "rekain",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0151": {
+   "group": "tippfehler",
+   "target": "verstorbenen",
+   "typed": "verstorbdnen",
+   "main": {
+    "res": "verstorbenen",
+    "shown": "verstorbdnen",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "verstorbenen",
+    "shown": "verstorbdnen",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0152": {
+   "group": "dreher",
+   "target": "stellte",
+   "typed": "steltle",
+   "main": {
+    "res": "steltle",
+    "shown": "steltle",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "steltle",
+    "shown": "steltle",
+    "cls": "stehen_gelassen"
+   }
+  },
+  "gbv1-0153": {
+   "group": "korrekt",
+   "target": "between",
+   "typed": "between",
+   "main": {
+    "res": "between",
+    "shown": "between",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "between",
+    "shown": "between",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0154": {
+   "group": "tippfehler",
+   "target": "müssen",
+   "typed": "musaen",
+   "main": {
+    "res": "musaen",
+    "shown": "musaen",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "müssen",
+    "shown": "musaen",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0155": {
+   "group": "slang",
+   "target": "hmm",
+   "typed": "hmm",
+   "main": {
+    "res": "hmm",
+    "shown": "hmm",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "hmm",
+    "shown": "hmm",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0156": {
+   "group": "korrekt",
+   "target": "ostwärts",
+   "typed": "ostwarts",
+   "main": {
+    "res": "ostwärts",
+    "shown": "ostwarts",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "ostwärts",
+    "shown": "ostwarts",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0157": {
+   "group": "namen",
+   "target": "Milena",
+   "typed": "milena",
+   "main": {
+    "res": "Milena",
+    "shown": "Milena",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "Milena",
+    "shown": "Milena",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0158": {
+   "group": "korrekt",
+   "target": "line",
+   "typed": "line",
+   "main": {
+    "res": "line",
+    "shown": "line",
+    "cls": "richtig"
+   },
+   "pr71": {
+    "res": "line",
+    "shown": "line",
+    "cls": "richtig"
+   }
+  },
+  "gbv1-0159": {
+   "group": "tippfehler",
+   "target": "auch",
+   "typed": "aich",
+   "main": {
+    "res": "aich",
+    "shown": "aich",
+    "cls": "stehen_gelassen"
+   },
+   "pr71": {
+    "res": "auch",
+    "shown": "aich",
+    "cls": "richtig"
+   }
+  }
+ }
+}

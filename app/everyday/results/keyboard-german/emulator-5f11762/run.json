@@ -1,0 +1,15 @@
+{
+  "level": "E",
+  "date": "2026-12-01",
+  "commit": "5f11762",
+  "build": "app/BUILD.ps1, local, versionName 0.7.9 / versionCode 41, APK SHA-256 dec6af0da2cd8ebbe45cd75c21632cd3cf6273f4d9ccb1a85bc9a9b0f68a1cf5, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "device": "QA emulator, API 35 userdebug, 1080x2400 at 420 dpi, QWERTZ; Android font size 1.3 for the screenshots, system language English and then Deutsch",
+  "verify": "VERIFY.ps1 -Checks typing (English, font size 1.0): passed, 25 of 25 marks",
+  "font_scale_130": {
+    "action_key": "the text now sits inside the key shape and shrinks, but German loses its last letter: the key shows 'Suche' instead of 'Suchen' and 'Sende' instead of 'Senden' (whole word visible, centred, no clipping at the edge). 'Search' (EN) is complete and smaller. 'Weiter' and 'Fertig' are drawn smaller than 'Los', 'Go', 'Send', 'Next', 'Done'",
+    "dictation": "unchanged from 3f123fa: 'Verwerfen' and 'Retry here' still reach the edge of their buttons (about 2 px left)",
+    "likely_cause": "level T: action key: with maxLines 1 and no horizontal scrolling the word breaks inside itself and the second line ('n') is hidden; dictation buttons: the side padding from fitText is set before setBackground(InsetDrawable ...), and setting a background with its own padding replaces the view padding"
+  },
+  "crashes": "logcat crash buffer: no FATAL EXCEPTION",
+  "after": "system language English (United States) only, font size 1.0, microphone permission revoked, 0.7.0 (920ac41) reinstalled, original preferences restored and synced, Gboard default, emulator shut down"
+}

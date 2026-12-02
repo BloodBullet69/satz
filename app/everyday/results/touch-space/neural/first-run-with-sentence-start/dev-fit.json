@@ -1,0 +1,49 @@
+{
+  "split": "dev",
+  "panel_sha256": "3100aaf06e830adf28c61574d575e79e3ab559ba93f9a2fa47afbf7a826181f2",
+  "source_commit": "a725dde5da477497033fca2577b96354f278f0e1",
+  "released": {
+    "threshold": 0.93,
+    "strict": 0.97,
+    "capitalized": 0.98,
+    "agree": 0.8
+  },
+  "approach": "B",
+  "model_monotone": [
+    -1,
+    0,
+    0,
+    0,
+    0,
+    -1,
+    -1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "budget_today_cv": {
+    "false_on_clean": 24,
+    "repaired": 33358,
+    "wrong_word_for_mistyped": 410
+  },
+  "chosen_cv": {
+    "false_on_clean": 24,
+    "repaired": 34717,
+    "wrong_word_for_mistyped": 367,
+    "threshold": 0.95,
+    "strict": 0.955,
+    "capitalized": 0.955
+  },
+  "table_max_drift": 9.236368114784455e-09,
+  "tables": {
+    "baseline": -0.32836470007896423
+  }
+}

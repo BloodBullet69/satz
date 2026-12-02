@@ -1,0 +1,26 @@
+{
+  "level": "E",
+  "date": "2026-12-01",
+  "commit": "767730d (af20a2a checked first with the same VERIFY result)",
+  "build": "app/BUILD.ps1, local, versionName 0.7.8, APK SHA-256 3e23442f108dd56f0a0ec2b8572153a4f6b4ad4292bfc1c8a8611e2bff7511a1, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "device": "QA emulator, API 35 userdebug, 1080x2400 at 420 dpi, QWERTZ, DE+EN; original QA preferences restored before VERIFY; started with emulator audio and local gRPC (token) so the virtual microphone can be fed; host microphone off",
+  "verify": {
+    "typing": "VERIFY.ps1 -Checks typing: passed, 25 of 25 marks (result-typing.json)",
+    "voice-gestures": "VERIFY.ps1 -Checks voice-gestures: passed, tap cancel keeps text, hold-swipe lock and release, editor restart cancels, no microphone in password fields (result-voice-gestures.json)"
+  },
+  "media": {
+    "audio": "public speech fixtures of the project cache (German sample, 1.5 s silence, English sample; CC BY 4.0), resampled to 16 kHz mono and streamed into the emulator microphone with EmulatorController.injectAudio",
+    "recognized": "with animations: 'Es hat ein Ende, Modivus hat zwei. Ask not what your country can do for you, ask what you can do for your country. Yeah.'; animations off: 'Alles hat ein Ende, nur die Wurst hat zwei. Ask not what ...' (recognition after about 1 s)",
+    "diktatleiste-verlauf.png": "strip during recording, one frame per second while speech plays (screenrecord frames)",
+    "diktatleiste-verlauf-ohne-anim.png": "the same with animator, transition and window scale 0",
+    "diktatleiste-uebersicht.png": "rows: recording, transcribing, recording with animations off, transcribing with animations off, 'Saved recording' (keyboard hidden during recording, field reopened, microphone tapped), 'Discard recording?' (cancel tapped in that state)"
+  },
+  "observations": {
+    "animations_on": "the line takes a new shape with the speech and settles to a flat dotted line in silence; while transcribing it is a flat line with a brighter section",
+    "animations_off": "one fixed shape whose height follows the level; flat in silence; transcribing shows a still line",
+    "cancel_target": "Cancel dictation 126 x 110 px during recording = 48 x 42 dp; tapping it opened 'Discard recording?' in the saved state; Keep returned to 'Saved recording', Discard removed it"
+  },
+  "crashes": "logcat crash buffer: no FATAL EXCEPTION",
+  "after": "0.7.0 (920ac41) reinstalled, microphone permission revoked, original preferences restored and synced, animation scales as before, Gboard default, emulator shut down",
+  "not_checked": ["the owner's phone (level G)", "frame rate and battery", "real voice instead of the public samples", "landscape"]
+}

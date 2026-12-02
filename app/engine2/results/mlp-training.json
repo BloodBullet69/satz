@@ -1,0 +1,28 @@
+{
+  "kind": "mlp",
+  "examples": 5788196,
+  "dev_known_targets": 397,
+  "epochs": [
+    {
+      "epoch": 1,
+      "steps": 3200000,
+      "loss": 5.736388274601528,
+      "validation_nll": 5.956160545349121,
+      "seconds": 7.332803299999796
+    },
+    {
+      "epoch": 2,
+      "steps": 3200000,
+      "loss": 5.050538006282988,
+      "validation_nll": 5.888075828552246,
+      "seconds": 7.062220600004366
+    },
+    {
+      "epoch": 3,
+      "steps": 3200000,
+      "loss": 4.795819055466425,
+      "validation_nll": 5.871926307678223,
+      "seconds": 7.231127299994114
+    }
+  ]
+}

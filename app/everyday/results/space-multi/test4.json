@@ -1,0 +1,155 @@
+{
+  "split": "test4",
+  "baseline": "4e19aaa",
+  "candidate_parent": "cb410c24f926b7eca9e129e8be7304df08eb2440",
+  "worktree_dirty": false,
+  "layout": "QWERTZ (de) / QWERTY (en), no sentence context, no personalization",
+  "panel_sha256": "13666dec288ea6a392c3995c8cbe468384fe432514550ef51933b56af0ebb1f1",
+  "groups": {
+    "clean-capital-de": {
+      "baseline_changed_valid": 13,
+      "candidate_changed_valid": 13,
+      "decision_changed": 0,
+      "n": 1849,
+      "baseline_host_p95_ms": 0.319,
+      "candidate_host_p95_ms": 0.236
+    },
+    "clean-de": {
+      "baseline_changed_valid": 20,
+      "candidate_changed_valid": 20,
+      "decision_changed": 0,
+      "n": 3000,
+      "baseline_host_p95_ms": 0.321,
+      "candidate_host_p95_ms": 0.258
+    },
+    "clean-en": {
+      "decision_changed": 0,
+      "n": 263,
+      "baseline_host_p95_ms": 0.005,
+      "candidate_host_p95_ms": 0.002
+    },
+    "crate-human-en": {
+      "baseline_fixed": 811,
+      "baseline_wrong": 37,
+      "candidate_fixed": 812,
+      "candidate_wrong": 38,
+      "decision_changed": 2,
+      "gained": 1,
+      "lost": 0,
+      "n": 2000,
+      "baseline_host_p95_ms": 1.664,
+      "candidate_host_p95_ms": 2.112
+    },
+    "damaged-1-de": {
+      "baseline_fixed": 36,
+      "baseline_wrong": 2,
+      "candidate_fixed": 36,
+      "candidate_wrong": 2,
+      "decision_changed": 0,
+      "gained": 0,
+      "lost": 0,
+      "n": 100,
+      "baseline_host_p95_ms": 4.19,
+      "candidate_host_p95_ms": 5.797
+    },
+    "damaged-1-en": {
+      "baseline_fixed": 29,
+      "candidate_fixed": 29,
+      "decision_changed": 0,
+      "gained": 0,
+      "lost": 0,
+      "n": 35,
+      "baseline_host_p95_ms": 0.905,
+      "candidate_host_p95_ms": 0.651
+    },
+    "damaged-2-de": {
+      "baseline_fixed": 44,
+      "baseline_wrong": 10,
+      "candidate_fixed": 44,
+      "candidate_wrong": 12,
+      "decision_changed": 2,
+      "gained": 0,
+      "lost": 0,
+      "n": 223,
+      "baseline_host_p95_ms": 6.07,
+      "candidate_host_p95_ms": 9.201
+    },
+    "damaged-2-en": {
+      "baseline_fixed": 15,
+      "baseline_wrong": 2,
+      "candidate_fixed": 16,
+      "candidate_wrong": 2,
+      "decision_changed": 1,
+      "gained": 1,
+      "lost": 0,
+      "n": 62,
+      "baseline_host_p95_ms": 5.504,
+      "candidate_host_p95_ms": 5.903
+    },
+    "damaged-3-de": {
+      "baseline_fixed": 24,
+      "baseline_wrong": 7,
+      "candidate_fixed": 33,
+      "candidate_wrong": 8,
+      "decision_changed": 10,
+      "gained": 9,
+      "lost": 0,
+      "n": 197,
+      "baseline_host_p95_ms": 7.27,
+      "candidate_host_p95_ms": 9.123
+    },
+    "damaged-3-en": {
+      "baseline_fixed": 4,
+      "candidate_fixed": 10,
+      "candidate_wrong": 1,
+      "decision_changed": 7,
+      "gained": 6,
+      "lost": 0,
+      "n": 46,
+      "baseline_host_p95_ms": 3.667,
+      "candidate_host_p95_ms": 3.802
+    },
+    "damaged-4-de": {
+      "baseline_fixed": 6,
+      "baseline_wrong": 1,
+      "candidate_fixed": 14,
+      "candidate_wrong": 1,
+      "decision_changed": 8,
+      "gained": 8,
+      "lost": 0,
+      "n": 78,
+      "baseline_host_p95_ms": 10.873,
+      "candidate_host_p95_ms": 8.398
+    },
+    "damaged-4-en": {
+      "baseline_wrong": 1,
+      "candidate_wrong": 1,
+      "decision_changed": 0,
+      "gained": 0,
+      "lost": 0,
+      "n": 6,
+      "baseline_host_p95_ms": 6.622,
+      "candidate_host_p95_ms": 6.634
+    },
+    "owner-brief-capital-de": {
+      "baseline_fixed": 1,
+      "candidate_fixed": 2,
+      "decision_changed": 1,
+      "gained": 1,
+      "lost": 0,
+      "n": 5,
+      "baseline_host_p95_ms": 3.816,
+      "candidate_host_p95_ms": 4.075
+    },
+    "owner-brief-de": {
+      "baseline_fixed": 1,
+      "candidate_fixed": 2,
+      "decision_changed": 1,
+      "gained": 1,
+      "lost": 0,
+      "n": 5,
+      "baseline_host_p95_ms": 3.99,
+      "candidate_host_p95_ms": 4.293
+    }
+  }
+}

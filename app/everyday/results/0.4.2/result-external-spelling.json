@@ -1,0 +1,12 @@
+{
+  "columns": "pairs,correct,wrong,clean_target_changed,single_edit_pairs",
+  "groups": {
+    "en": [
+      4000,
+      1514,
+      81,
+      10,
+      3286
+    ]
+  }
+}

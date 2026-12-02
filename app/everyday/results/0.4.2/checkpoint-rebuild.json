@@ -1,0 +1,7 @@
+{
+  "release": "0.4.2",
+  "rebuilt_apk_sha256": "62e4cf4c2121a82492047c32bb73afc467c3092298047927071355d2aa9cc338",
+  "entry_count": 22,
+  "payload_entries_match_independent_clone": true,
+  "different_entries": []
+}

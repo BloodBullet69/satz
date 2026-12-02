@@ -1,0 +1,163 @@
+{
+  "audit": {
+    "manual_word_reloaded": true,
+    "selected_and_private_words_excluded": true,
+    "shortcut_reloaded": true,
+    "sensitive_clip_excluded": true
+  },
+  "hybrid": {
+    "load_ms": 134.0633,
+    "neural_at_start": true,
+    "groups": {
+      "de": {
+        "boundaries": 160,
+        "next_hits": 20,
+        "prefix_cases": 152,
+        "prefix_hits": 66
+      },
+      "en": {
+        "boundaries": 160,
+        "next_hits": 28,
+        "prefix_cases": 129,
+        "prefix_hits": 58
+      },
+      "de-en": {
+        "boundaries": 100,
+        "next_hits": 1,
+        "prefix_cases": 90,
+        "prefix_hits": 11
+      },
+      "en-de": {
+        "boundaries": 100,
+        "next_hits": 3,
+        "prefix_cases": 98,
+        "prefix_hits": 23
+      }
+    },
+    "boundary": {
+      "p50_ms": 0.8611,
+      "p95_ms": 5.0852,
+      "p99_ms": 8.5664
+    },
+    "cached_prefix": {
+      "p50_ms": 0.0178,
+      "p95_ms": 0.0356,
+      "p99_ms": 0.1739
+    },
+    "neural_at_end": true,
+    "process_pss_kib": 94096
+  },
+  "learn": {
+    "learning_controls": true,
+    "encrypted_snapshot": true
+  },
+  "lex": {
+    "load_ms": 203.129,
+    "neural_at_start": false,
+    "groups": {
+      "de": {
+        "boundaries": 160,
+        "next_hits": 17,
+        "prefix_cases": 152,
+        "prefix_hits": 59
+      },
+      "en": {
+        "boundaries": 160,
+        "next_hits": 27,
+        "prefix_cases": 129,
+        "prefix_hits": 59
+      },
+      "de-en": {
+        "boundaries": 100,
+        "next_hits": 0,
+        "prefix_cases": 90,
+        "prefix_hits": 11
+      },
+      "en-de": {
+        "boundaries": 100,
+        "next_hits": 0,
+        "prefix_cases": 98,
+        "prefix_hits": 25
+      }
+    },
+    "boundary": {
+      "p50_ms": 0.5249,
+      "p95_ms": 1.1796,
+      "p99_ms": 5.9026
+    },
+    "cached_prefix": {
+      "p50_ms": 0.0155,
+      "p95_ms": 0.0308,
+      "p99_ms": 0.2397
+    },
+    "neural_at_end": false,
+    "process_pss_kib": 30281
+  },
+  "outside": {
+    "application": "Android Settings search",
+    "portrait_query": "wlan",
+    "restored_query": "an",
+    "rotation_preserved_query": false,
+    "keyboard": "Satz",
+    "landscape_typing": true
+  },
+  "rotation": {
+    "native_editor_text_survived_recreation": true,
+    "continued_in_landscape": true
+  },
+  "settings": {
+    "passed": [
+      "height dialog",
+      "layout dialog",
+      "accent selection",
+      "haptic selection",
+      "number row toggle",
+      "learning switch",
+      "toolbar reorder",
+      "toolbar visibility",
+      "dictionary dialog editing",
+      "dictionary removal"
+    ]
+  },
+  "speed": {
+    "burst_correct": true,
+    "characters": 35,
+    "burst_ms": 2590.8093,
+    "rendered_frames": 528,
+    "janky_frames": 5,
+    "frame_p95_ms": 28,
+    "touch_to_accessible_strip_samples": 24,
+    "p50_ms": 113.0655,
+    "p95_ms": 164.7709,
+    "max_ms": 181.5786
+  },
+  "typing": {
+    "passed": [
+      "composing span and sentence capitalization",
+      "mixed literal typing and boundary strip",
+      "stored shortcut via suggestion",
+      "personal dictionary completion",
+      "German long-press characters",
+      "composing backspace and mixed language",
+      "cursor move and insertion",
+      "selection replacement",
+      "transposed prefix offers correction and preserves literal",
+      "acceptance reuses existing space",
+      "grapheme deletion",
+      "QWERTZ and QWERTY geometry",
+      "number and symbol rows",
+      "German emoji search and insert",
+      "clipboard capture pin favorite and paste",
+      "sensitive clipboard exclusion and removal",
+      "password literal entry delete and privacy",
+      "no-personalized-learning field",
+      "numeric editor",
+      "editor Send action",
+      "multiline Enter",
+      "restored ordinary editor",
+      "WebView composition commit and deletion",
+      "legacy TYPE_NULL editor key events"
+    ],
+    "visible_ime_process_pss_kib": 103351
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "de": {
+    "clean": 2896,
+    "clean_changed": 0,
+    "slips": 2888,
+    "recovered": 81,
+    "wrong_replacement": 2
+  },
+  "en": {
+    "clean": 3192,
+    "clean_changed": 0,
+    "slips": 3192,
+    "recovered": 129,
+    "wrong_replacement": 0
+  },
+  "scoring": {
+    "p50_ms": 0.0078,
+    "p95_ms": 0.0379,
+    "p99_ms": 0.3924
+  }
+}

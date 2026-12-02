@@ -1,0 +1,128 @@
+{
+  "split": "dev",
+  "baseline": "5414982",
+  "candidate_parent": "96106c5f829902b7d6aa0baeaf565a556cb9d135",
+  "worktree_dirty": false,
+  "layout": "QWERTZ (de) / QWERTY (en), no sentence context, no personalization",
+  "panel_sha256": "7ef394b06a70a018c4f148f8978ad9dd61b26fcbc2711c85041548c829ee7ed8",
+  "groups": {
+    "clean-capital-de": {
+      "baseline_changed_valid": 7,
+      "candidate_changed_valid": 8,
+      "decision_changed": 1,
+      "n": 1630,
+      "baseline_host_p95_ms": 0.16,
+      "candidate_host_p95_ms": 0.16
+    },
+    "clean-capital-en": {
+      "baseline_changed_valid": 2,
+      "candidate_changed_valid": 2,
+      "decision_changed": 0,
+      "n": 690,
+      "baseline_host_p95_ms": 0.068,
+      "candidate_host_p95_ms": 0.09
+    },
+    "clean-de": {
+      "baseline_changed_valid": 14,
+      "candidate_changed_valid": 15,
+      "decision_changed": 1,
+      "n": 3000,
+      "baseline_host_p95_ms": 0.164,
+      "candidate_host_p95_ms": 0.17
+    },
+    "clean-en": {
+      "baseline_changed_valid": 11,
+      "candidate_changed_valid": 11,
+      "decision_changed": 0,
+      "n": 3000,
+      "baseline_host_p95_ms": 0.003,
+      "candidate_host_p95_ms": 0.009
+    },
+    "damaged-1-de": {
+      "baseline_fixed": 48,
+      "baseline_wrong": 1,
+      "candidate_fixed": 59,
+      "candidate_wrong": 3,
+      "decision_changed": 13,
+      "gained": 11,
+      "lost": 0,
+      "n": 103,
+      "baseline_host_p95_ms": 0.174,
+      "candidate_host_p95_ms": 2.474
+    },
+    "damaged-1-en": {
+      "baseline_fixed": 88,
+      "candidate_fixed": 93,
+      "decision_changed": 5,
+      "gained": 5,
+      "lost": 0,
+      "n": 132,
+      "baseline_host_p95_ms": 0.155,
+      "candidate_host_p95_ms": 1.479
+    },
+    "damaged-2-de": {
+      "baseline_fixed": 7,
+      "baseline_wrong": 7,
+      "candidate_fixed": 62,
+      "candidate_wrong": 9,
+      "decision_changed": 57,
+      "gained": 55,
+      "lost": 0,
+      "n": 250,
+      "baseline_host_p95_ms": 0.157,
+      "candidate_host_p95_ms": 6.187
+    },
+    "damaged-2-en": {
+      "baseline_fixed": 4,
+      "baseline_wrong": 8,
+      "candidate_fixed": 60,
+      "candidate_wrong": 8,
+      "decision_changed": 56,
+      "gained": 56,
+      "lost": 0,
+      "n": 260,
+      "baseline_host_p95_ms": 0.153,
+      "candidate_host_p95_ms": 4.461
+    },
+    "damaged-3-de": {
+      "baseline_wrong": 2,
+      "candidate_fixed": 33,
+      "candidate_wrong": 4,
+      "decision_changed": 35,
+      "gained": 33,
+      "lost": 0,
+      "n": 182,
+      "baseline_host_p95_ms": 0.169,
+      "candidate_host_p95_ms": 7.931
+    },
+    "damaged-3-en": {
+      "candidate_fixed": 15,
+      "candidate_wrong": 1,
+      "decision_changed": 16,
+      "gained": 15,
+      "lost": 0,
+      "n": 161,
+      "baseline_host_p95_ms": 0.146,
+      "candidate_host_p95_ms": 5.823
+    },
+    "damaged-4-de": {
+      "candidate_fixed": 7,
+      "decision_changed": 7,
+      "gained": 7,
+      "lost": 0,
+      "n": 64,
+      "baseline_host_p95_ms": 0.179,
+      "candidate_host_p95_ms": 5.077
+    },
+    "damaged-4-en": {
+      "candidate_fixed": 1,
+      "candidate_wrong": 2,
+      "decision_changed": 3,
+      "gained": 1,
+      "lost": 0,
+      "n": 47,
+      "baseline_host_p95_ms": 0.168,
+      "candidate_host_p95_ms": 6.573
+    }
+  }
+}

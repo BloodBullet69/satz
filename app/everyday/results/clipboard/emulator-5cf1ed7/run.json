@@ -1,0 +1,20 @@
+{
+  "level": "E",
+  "date": "2026-12-02",
+  "commit": "5cf1ed7",
+  "baseline": "0718c9d (origin/main), before image from the first check (emulator-0ad5af0)",
+  "change": "Clipboard history (PR #110) plus fix: with the keyboard hidden only private mode, password fields and IME_FLAG_NO_PERSONALIZED_LEARNING block capture, not TYPE_NULL; entries carry the system copy time",
+  "build": "app/BUILD.ps1, local, versionName 0.7.11, APK SHA-256 1002a7207757e20a852dc21657f139576b2ece1d7a7bc632120922d2995b2f3b, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "device": "QA emulator, API 35 userdebug, 1080x2400 at 420 dpi, QWERTZ, system language Deutsch (Deutschland) with English second; installed as an update over 0.7.0 with the original QA preferences",
+  "typing": "passed, 26 of 26 marks including 'clipboard capture with keyboard hidden' (result-typing.json); run after restoring the original QA preferences and removing the learning files",
+  "manual_chrome": {
+    "setup": "synthetic local test page served on localhost through adb reverse (secure context, so navigator.clipboard works): four textareas, a selectable paragraph, a copy button using navigator.clipboard.writeText, an input field",
+    "copy_selection_keyboard_hidden": "passed: keyboard hidden (mInputShown=false), a word selected by long-press and copied with Chrome's Kopieren; after tapping the field and opening the clipboard tool the word is listed (docs/design/review/clipboard-110/kopiert-geschlossen-fix.png)",
+    "copy_button_keyboard_hidden": "passed: right after the selection copy, the copy button (navigator.clipboard.writeText) with the keyboard hidden; both entries are listed, so the background listener caught each copy, not only the last clip read on opening",
+    "copy_time": "entries show the system copy time: an entry copied about a minute before opening showed 'Vor 1 Min.'",
+    "incognito_counter_check": "passed: incognito tab, field tapped (imeOptions 0x12000001, NO_PERSONALIZED_LEARNING), keyboard hidden, a word copied; in a normal tab the field was tapped and the clipboard tool opened twice: the word is not listed, while pasting it into the field shows the copy did happen",
+    "history_rendering": "same four entries as the before image, address pinned (docs/design/review/clipboard-110/vergleich.png, keyboard panel only); empty state with the hint (nachher-leer.png)"
+  },
+  "crashes": "logcat crash buffer: no FATAL EXCEPTION",
+  "not_checked": ["the owner's phone (level G)", "apps other than Chrome", "other VERIFY checks"]
+}

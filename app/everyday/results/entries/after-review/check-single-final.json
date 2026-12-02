@@ -1,0 +1,17 @@
+{
+ "part": "check",
+ "rule": {
+  "min": 4,
+  "mail_min": 6,
+  "mail_rule": "min",
+  "set": "single"
+ },
+ "writers": 33,
+ "words": 661179,
+ "wrong_per_1000": 0.082,
+ "wrong_name_per_1000": 0.074,
+ "wrong_mail_per_1000": 0.008,
+ "writer_median_per_1000": 0.0,
+ "writer_max_per_1000": 0.898,
+ "commit": "127615f6bdddec23ec7d447abb5d963767086d74"
+}

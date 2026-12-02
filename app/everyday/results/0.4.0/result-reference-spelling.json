@@ -1,0 +1,19 @@
+{
+  "columns": "pairs,correct,wrong,clean_target_changed,single_edit_pairs",
+  "groups": {
+    "de": [
+      206,
+      43,
+      1,
+      0,
+      183
+    ],
+    "en": [
+      765,
+      351,
+      9,
+      0,
+      726
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "next": {
+    "eligible": 745,
+    "gained": 59,
+    "lost": 10,
+    "delta_percentage_points": 6.577181208053691,
+    "stratified_case_bootstrap_95_percentage_points": [
+      4.429530201342282,
+      8.590604026845638
+    ]
+  },
+  "p2": {
+    "eligible": 646,
+    "gained": 68,
+    "lost": 9,
+    "delta_percentage_points": 9.13312693498452,
+    "stratified_case_bootstrap_95_percentage_points": [
+      6.656346749226006,
+      11.609907120743035
+    ]
+  },
+  "mistap": {
+    "eligible": 401,
+    "gained": 126,
+    "lost": 9,
+    "delta_percentage_points": 29.177057356608476,
+    "stratified_case_bootstrap_95_percentage_points": [
+      24.438902743142144,
+      33.915211970074814
+    ]
+  }
+}

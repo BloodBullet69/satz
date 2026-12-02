@@ -1,0 +1,24 @@
+{
+  "level": "E",
+  "date": "2026-12-01",
+  "commit": "33b0b60 (f34a4b2 checked first: same VERIFY result)",
+  "build": "app/BUILD.ps1, local, versionName 0.7.9, APK SHA-256 5b988bf6fd7e8031f0a4e52a4cf3ee8106c05945ff17eecc0cd60bb37a8a7539, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "device": "QA emulator, API 35 userdebug, 1080x2400 at 420 dpi, QWERTZ, DE+EN; started with emulator audio and local gRPC so public speech can be streamed into the microphone",
+  "verify_english": {
+    "typing": "passed, 25 of 25 marks",
+    "everyday": "passed, 4 of 4 marks",
+    "voice-gestures": "passed (tap cancel keeps text, long press is a tap, editor restart cancels, no microphone in password fields)"
+  },
+  "german_visual": {
+    "how": "system language switched to Deutsch (Deutschland) in Android settings, font scale 1.0; fields from a Chrome data: page (type=email, type=password, enterkeyhint go/search/send/next/done/enter) and the QA Fixture",
+    "dictation": "recording (timer), 'Wird erkannt', 'Gespeicherte Aufnahme' with 'Erneut', 'Aufnahme verwerfen?' with 'Behalten' and 'Verwerfen': all fit; 'Verwerfen' fills its button with about 8 dp left on each side",
+    "hints": "e-mail field 'E-Mail-Feld' with 'Ausblenden'; password field 'Geschütztes Feld': fit",
+    "action_key": "Los, Suchen, Senden, Weiter, Fertig, plain enter as icon: none cut at font scale 1.0; Suchen and Senden leave about 4 dp to the edge of the key",
+    "panels": "Zwischenablage with 'Kopierter Text erscheint hier', Textkürzel with 'Textkürzel in den Einstellungen anlegen', Emoji with tabs Zuletzt, Häufig, Smileys, Menschen, Natur, Essen, Reisen, Aktivitäten, Objekte, Symbole (row scrolls sideways, Reisen starts at the right edge), search field 'Emoji suchen', 'Keine Treffer', space key 'Leertaste' in emoji search",
+    "content_descriptions": "stay English (Microphone, Cancel dictation, Finish recording, Keep audio, Discard recording, Search emoji, Recent, Frequent), as intended by 33b0b60"
+  },
+  "finding_font_scale_130": "with Android font size 1.3 (German): 'Verwerfen' breaks into two lines inside its button ('Verwerfe' / 'n'), the action key shows 'Suche' and 'Sende' with the last letter cut off. 'E-Mail-Feld', 'Ausblenden', 'Gespeicherte Aufnahme', 'Erneut', 'Behalten' fit. English at 1.3 was not checked; 'Search' is about as wide as 'Suchen' (level T)",
+  "crashes": "logcat crash buffer: no FATAL EXCEPTION",
+  "after": "system language back to English (United States) only, font scale 1.0, microphone permission revoked, 0.7.0 (920ac41) reinstalled, original preferences restored and synced, Gboard default, emulator shut down",
+  "not_checked": ["the owner's phone (level G)", "English at font scale 1.3", "font scales above 1.3", "dictation notices (toasts) in German"]
+}

@@ -1,0 +1,6 @@
+{
+  "case_only_review": true,
+  "existing_separator": true,
+  "repair_after_delete": true,
+  "isz_space_and_undo": true
+}

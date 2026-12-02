@@ -1,0 +1,14 @@
+{
+  "space": {
+    "cases": 101,
+    "correct": 0,
+    "wrong": 0,
+    "clean_target_changed": 0
+  },
+  "suggestion_candidate": {
+    "cases": 101,
+    "correct": 47,
+    "wrong": 3,
+    "clean_target_changed": 0
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "level": "E",
+  "date": "2026-12-01",
+  "commit": "60903ab (a52e9ad checked first: VERIFY settings and voice-gestures passed there too)",
+  "build": "app/BUILD.ps1, local, versionName 0.7.8, APK SHA-256 3c3be134f23ceb286b7edd4a5790a77554c8d9d9a4ca0375eb799919c8612e2d, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "device": "QA emulator, API 35 userdebug, 1080x2400 at 420 dpi, app in English; original QA preferences restored before VERIFY",
+  "verify": {
+    "settings": "VERIFY.ps1 -Checks settings: passed (result-settings.json)",
+    "voice-gestures": "VERIFY.ps1 -Checks voice-gestures: passed; tap cancel keeps text, long press acts as a tap, editor restart cancels, no microphone in password fields (result-voice-gestures.json)"
+  },
+  "scroll_back": {
+    "method": "Settings > Intelligence, scrolled to the end; positions read from uiautomator bounds",
+    "bottom": "before: BUILDING BLOCKS y=908, Dictation y=1599, Learning activity y=1814. Learning activity > Back, three rounds: identical each time, also 3 s later",
+    "middle": "scrolled to BUILDING BLOCKS y=1487; Dictation > Back: identical",
+    "touch_during_return": "from the bottom: Learning activity > Back, then a 550 px downward swipe on the Dictation row 50 ms and 250 ms after Back. The page followed the finger (BUILDING BLOCKS y=1631 and 1592) and stayed there 1.5 s and 4.5 s later; no jump back to the stored position, no page opened"
+  },
+  "crashes": "logcat crash buffer: no FATAL EXCEPTION",
+  "after": "0.7.0 (920ac41) reinstalled, original preferences restored and synced, Gboard default, emulator shut down",
+  "not_checked": ["the owner's phone (level G)", "pages with numbers from activity counting switched on (counting was off, the QA data has no learned words)", "a stationary touch during the return (it opens the row, as intended)"]
+}

@@ -1,0 +1,34 @@
+{
+  "de": {
+    "total": 6,
+    "distance_excluded": 0,
+    "input_excluded": 0,
+    "paired": 6,
+    "satz": 2,
+    "gboard": 0
+  },
+  "de-en": {
+    "total": 6,
+    "distance_excluded": 0,
+    "input_excluded": 0,
+    "paired": 6,
+    "satz": 4,
+    "gboard": 4
+  },
+  "en": {
+    "total": 6,
+    "distance_excluded": 0,
+    "input_excluded": 0,
+    "paired": 6,
+    "satz": 4,
+    "gboard": 4
+  },
+  "en-de": {
+    "total": 6,
+    "distance_excluded": 0,
+    "input_excluded": 0,
+    "paired": 6,
+    "satz": 3,
+    "gboard": 0
+  }
+}
