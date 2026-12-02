@@ -420,6 +420,29 @@ final class Vault {
         Set<String> result=new HashSet<>();for(String sig:examples.keySet())if(examples.get(sig).size()>=2&&dates.get(sig).size()>=3)result.add(sig);
         patternCache=Collections.unmodifiableSet(result);return patternCache;
     }
+    /**
+     * Weak spots for today's practice (PracticeSet.focus), read from what the Vault keeps anyway: the days each slip was
+     * fixed before today (in practice and while typing; corrections taken back do not count) and the touch histogram of
+     * the keyboard profile with the most taps. Nothing is stored for it.
+     */
+    PracticeSet.Focus practiceFocus(long today){
+        if(!ready)return PracticeSet.Focus.NONE;
+        Map<String,Set<Long>> days=new HashMap<>();
+        JSONArray pairs=list("practice");
+        for(int i=0;i<pairs.length();i++){
+            JSONObject row=pairs.optJSONObject(i);if(row==null||undoPending(row))continue;
+            String sig=PracticeSet.signature(row.optString("key"),row.optString("text"));JSONArray seen=row.optJSONArray("seen");
+            if(sig.isEmpty()||seen==null)continue;
+            for(int j=0;j<seen.length();j++){long day=seen.optLong(j,today);if(day<today)days.computeIfAbsent(sig,k->new HashSet<>()).add(day);}
+        }
+        Map<String,Integer> mistakes=new HashMap<>();for(Map.Entry<String,Set<Long>> e:days.entrySet())mistakes.put(e.getKey(),e.getValue().size());
+        Map<String,double[]> keys=new HashMap<>();List<String> profiles=touchProfiles();
+        Insights.TouchStats stats=profiles.isEmpty()?null:touchStats(profiles.get(0));
+        if(stats!=null)for(Map.Entry<String,Insights.KeyStats> e:stats.keys.entrySet()){
+            Insights.KeyStats k=e.getValue();keys.put(e.getKey(),new double[]{k.n,k.meanX,k.meanY,k.varX,k.varY});
+        }
+        return PracticeSet.focus(mistakes,keys);
+    }
     boolean keepsSpelling(String word,boolean useLearning){
         String key=Predictor.norm(word);
         for(String group:new String[]{"dictionary","shortcuts"}){

@@ -83,6 +83,8 @@ public class RenderScreens {
             c.pause().stop().destroy();idle();
         }
     }
+    /** The sentence the practice shows, which with the fixture's slips and taps comes from the day's focus. */
+    private static String shown(PracticeActivity page)throws Exception{java.lang.reflect.Field f=PracticeActivity.class.getDeclaredField("prompt");f.setAccessible(true);return (String)f.get(page);}
     /** Opens the practice at a fixed place of today's set: sentence 4 (filled) or 1 (empty), or after the tenth. */
     static void practice(SharedPreferences prefs,String page,boolean filled,File f)throws Exception{
         int index=page.equals("Practice done")?10:filled?3:0;
@@ -90,10 +92,10 @@ public class RenderScreens {
         ActivityController<PracticeActivity> c=Robolectric.buildActivity(PracticeActivity.class).create().start().resume().visible().windowFocusChanged(true);
         idle();
         if(page.equals("Practice ready")){
-            EditText input=edit(c.get().getWindow().getDecorView());input.requestFocus();input.setText(PracticeSet.prompt(Vault.day(),index));input.setSelection(input.length());idle();
+            EditText input=edit(c.get().getWindow().getDecorView());input.requestFocus();input.setText(shown(c.get()));input.setSelection(input.length());idle();
         }
         if(page.equals("Practice typing")){
-            EditText input=edit(c.get().getWindow().getDecorView());String[] words=PracticeSet.prompt(Vault.day(),index).split(" ");
+            EditText input=edit(c.get().getWindow().getDecorView());String[] words=shown(c.get()).split(" ");
             // Filled: two words right, the third with two letters swapped and finished. Empty: the second word half typed.
             String third=words[2].length()>3?words[2].substring(0,1)+words[2].charAt(2)+words[2].charAt(1)+words[2].substring(3):words[2]+"x";
             input.requestFocus();input.setText(filled?words[0]+" "+words[1]+" "+third+" ":words[0]+" "+words[1].substring(0,Math.max(1,words[1].length()/2)));input.setSelection(input.length());

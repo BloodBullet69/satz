@@ -1,0 +1,67 @@
+{
+  "level": "E",
+  "date": "2026-12-02",
+  "commit": "ca4b6bb",
+  "build": {
+    "how": "app/BUILD.ps1, local",
+    "versionName": "0.7.14",
+    "versionCode": 46,
+    "apk_sha256": "9f6e0186fd12da1bbf6e46ccc41dfc42bf6db57aa936def6197ef2e21e4f8cac",
+    "cert_sha256": "052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+    "permissions": [
+      "RECORD_AUDIO",
+      "VIBRATE"
+    ]
+  },
+  "device": "emulator, API 35, system language English; installed with install -r over 0.7.0",
+  "runs": {
+    "practice": {
+      "count": 1,
+      "exit_code": 0,
+      "result": {
+        "daily_prompt_and_progress": true,
+        "confirmed_only": true,
+        "distinct_days": true,
+        "optional_bonus_progress": true,
+        "same_day_distinct_prompts": true,
+        "transfer_across_words": true,
+        "ambiguity_and_forgetting": true,
+        "touch_confirmation_gating_and_reset": true,
+        "focus_from_own_slips": true
+      }
+    },
+    "settings": {
+      "count": 1,
+      "exit_code": 0,
+      "result": {
+        "passed": [
+          "height dialog",
+          "layout dialog",
+          "accent selection",
+          "haptic selection",
+          "number row toggle",
+          "learning switch",
+          "enable dedicated umlaut row",
+          "change primary A alternate",
+          "automatic correction switch",
+          "hint toggle",
+          "hold time",
+          "bottom lift",
+          "editor retrieval toggle",
+          "toolbar reorder",
+          "toolbar visibility",
+          "dictionary dialog editing",
+          "dictionary removal"
+        ]
+      }
+    }
+  },
+  "crashes": "logcat crash buffer empty after both runs",
+  "not_checked": [
+    "maintainer's phone (level G)",
+    "German system language",
+    "other VERIFY checks",
+    "manual use of the practice screen",
+    "branch merged with current main"
+  ]
+}
