@@ -30,5 +30,5 @@
   },
   "crashes": "logcat crash buffers empty on both emulators",
   "after": "QA emulator: 0.7.0 (920ac41), original preferences restored and synced, Gboard default, shut down with reboot -p. Comparison AVD: 0.7.0 release reinstalled, Satz data restored from a tar taken before the run and synced, Satz default input method as found, shut down with reboot -p.",
-  "not_checked": ["the owner's phone (level G)", "Gboard not run again (gbv1 Gboard numbers stay those of PR #57)", "the branch merged with current main"]
+  "not_checked": ["the maintainer's phone (level G)", "Gboard not run again (gbv1 Gboard numbers stay those of PR #57)", "the branch merged with current main"]
 }

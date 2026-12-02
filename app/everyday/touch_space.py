@@ -15,13 +15,13 @@ Splits are frozen by file hash. Writers and texts are disjoint between them:
          were already used by test5 of steps A and B and test6d of step D, the sentences are new to every Satz panel).
          Measured once with the first thresholds (0.95 / 0.97 / 0.7).
   test7: UD German-HDT train-b-1, UD English-ESLSpok train, CTeTex test, LittlePrince test and ParTUT dev, TSI
-         writers 09-16 again (held out; sentences new to every Satz panel and to the review of PR #43). Measured
+         writers 09-16 again (held out; sentences new to every Satz panel and to the earlier touch review). Measured
          once with the stricter thresholds (0.95 / 0.98 / 0.8) chosen on dev after that review.
   test10s: UD German-LIT test, UD English-CHILDES dev and ESLSpok dev and test, TSI writers 09-16 again (held out for
          the recalibration of issues #59 and #61; sentences new to every Satz panel). Measured once with the variants
          chosen on dev before the run (--taps-baseline, one --gate per variant).
   test11s: XQuAD de contexts, Taskmaster-2 user turns (restaurant search, music), TSI writers 09-16 again (held out for
-         the combined thresholds chosen after the review of PR #63; no part-of-speech tags, so no name counts).
+         the combined thresholds chosen after the review of the combined thresholds; no part-of-speech tags, so no name counts).
   test12s: the odd half of the Denglisch Reddit corpus and the user turns of the Schema-Guided Dialogue test part, TSI
          writers 09-16 again (held out for the neural context at Space, touch_space_neural.py; measured once with --neural).
 
@@ -72,7 +72,7 @@ SOURCES = {
                 "en": [("ud10/en-childes-dev.conllu", "50233b8123256b2910b6adbf5abcaef8a58af9054affe9c95bbdc643fec87972"),
                        ("ud10/en-eslspok-dev.conllu", "7034c651d3deec369149139a75da31a61e673b9735ae88589695ab1d2d235000"),
                        ("ud10/en-eslspok-test.conllu", "7d3b37af353205dc3b2964937e7c511e7763cdca25ec9c830638a2540ffe04be")]},
-    # After the review of PR #63, for the combined thresholds chosen on dev: XQuAD de contexts (google-deepmind/xquad at
+    # After the review of the combined thresholds, for the combined thresholds chosen on dev: XQuAD de contexts (google-deepmind/xquad at
     # 7d30520) and the user turns of Taskmaster-2 restaurant-search and music (google-research-datasets/Taskmaster at d92cb6a).
     "test11s": {"de": [("t11/xquad.de.json", "990b5d746746ed65ed4702ea5f35f99ffa4e2f1c390c07d003642acd937916f9")],
                 "en": [("t11/tm2-restaurant-search.json", "fb9735f89e7ebc7c877f976da4c30391af6a6277991b597c0755564657ff8f47"),
@@ -82,7 +82,7 @@ SOURCES = {
     # Schema-Guided Dialogue dataset (google-research-datasets/dstc8-schema-guided-dialogue at e852981, test/dialogues_001-034).
     "test12s": {"de": [("mixed.zip", "7f09a4f0d246130ce87b5c4e43eb66d4b6aa13a226895861de13468ee223e04b")],
                 "en": [("t12/sgd", "7feacb4a7b6bd93cbaf81bcbc226380d20767b203276c475549978b3237898ba")]},
-    # Issue #58 (Shift check only, --split test13s): GermEval-2014 NER test (Wikipedia and news, CC BY 4.0; LFS file of
+    # Shift-word check only (--split test13s): GermEval-2014 NER test (Wikipedia and news, CC BY 4.0; LFS file of
     # philipp-kohl/ner-datasets raw_data/germeval_14) and the WNUT-17 test part (leondz/emerging_entities_17, CC BY 4.0).
     # The entity tags mark names. New to every Satz panel.
     "test13s": {"de": [("t13/germeval14-test.tsv", "ec6e6adce5ed71cee119ae758e569ea4be54c6be5319b3b49dfcdcb05e51301b")],
@@ -329,7 +329,7 @@ def chat(pools=None, draws=60, context=False):
 
 
 def swaps(pools=None, per_lang=4000):
-    """Issue #61: words of dev sentences with one adjacent pair of letters swapped and every tap on its aimed key.
+    """Swap check: words of dev sentences with one adjacent pair of letters swapped and every tap on its aimed key.
 
     A dev-type check like the Gboard comparison's group "dreher": every seventh dev sentence, one random swap per word of
     two or more letters (lower case a-z only), tapped by the dev writer of the sentence under the "normal" noise and
@@ -364,7 +364,7 @@ def swaps(pools=None, per_lang=4000):
 
 
 def shifted(split="dev", pools=None):
-    """Issue #58: capitalized words in the middle of a sentence, typed with Shift (the first letter upper case).
+    """Shift check: capitalized words in the middle of a sentence, typed with Shift (the first letter upper case).
 
     Every token after the first of a sentence that is written as one capital and lower-case letters (German nouns,
     names, English names) is typed like the main panel (real tap noise, conditions "normal" and "fuzzy", swaps), then

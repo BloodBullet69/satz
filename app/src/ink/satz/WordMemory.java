@@ -58,7 +58,7 @@ class WordMemory {
     private int[] resolved=new int[256];
     private boolean publishQueued;
     private volatile View view;
-    /** Short horizon (approach A step 4, owner's approval of 30.11.2026): per word a count that halves every HALF_LIFE
+    /** Short horizon (approach A step 4, maintainer's approval of 30.11.2026): per word a count that halves every HALF_LIFE
      *  words written, so the file shows roughly which words came lately, but no order within that and no time. Kept in
      *  units of inflate, which grows by one step per word and is folded back in now and then. */
     static final double HALF_LIFE=5000,STEP=Math.pow(2,1/HALF_LIFE);

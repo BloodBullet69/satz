@@ -1,6 +1,6 @@
 # Satz Keyboard 0.4.0
 
-[Install the signed APK](../../../Satz-Keyboard-0.4.0.apk) · [Install and enable](../INSTALL.md) · [Previous word-completion, effort and switching trials](FINDINGS.md)
+[Install and enable](../INSTALL.md) · [Previous word-completion, effort and switching trials](FINDINGS.md)
 
 **Space corrects a high-confidence typo by default.** Immediate Backspace restores the original spelling, and a second Space keeps it. The option is **Correct mistaps on space**. Real taps verified English `meetign → meeting`, German `nachrihct → Nachricht`, and the context-dependent cases `current statee → current state` and `ein kiilogramm → ein Kilogramm`. Moving the cursor invalidates undo. Known words, names in personal entries, manually capitalized words and sensitive fields have additional protections.
 

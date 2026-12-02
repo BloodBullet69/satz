@@ -8,7 +8,7 @@ Stand 01.12.2026 · Messbericht und Entscheidungsvorlage zu Issue #59 und #61, F
 2. **Zwei Ansätze auf dev verglichen** (Kreuzvalidierung, gleiche Grenzen für Fehlgriffe wie heute): A, zwei zusätzliche Merkmale für das Gate: +1,6 % Reparaturen. **B, der Kontext fließt in die Kandidatensuche selbst: +4,2 %**, dabei weniger falsche Wörter. Gewählt: B.
 3. **Am Satzanfang bleibt alles wie heute.** Ein erster Lauf mit Kontext auch ohne Vorwort ersetzte seltene Chat-Wörter mehr als doppelt so oft (41 → 102) und reparierte 9 % weniger echte Rechtschreibfehler. Deshalb gilt der Kontext nur mit mindestens einem Wort davor. Ohne Modell (abgeschaltet, zu langsam, noch nicht gelaufen) entscheidet die Leertaste bitgleich wie 0.7.1.
 4. **Held-out test12s, einmal gemessen:** repariert 57,6 → 59,5 % (16.603 → 17.158 von 28.817), falsche Wörter für Vertipper 181 → 182, **richtig getippte Wörter ersetzt 27 → 30** von 31.229. Drei der vier neuen Ersetzungen sind Endungen von Ordnungszahlen („2nd“, „4th“), die das Panel als eigene Wörter tippt. Dagegen hilft eine neue Regel (Buchstaben direkt hinter einer Ziffer werden nie ersetzt, T). Die vierte ist „geliftet“ → „gelüftet“; dafür entfällt „fachkraefte“ → „fachkräfte“.
-5. Weil die Rohzahl der falschen Ersetzungen steigt, entscheidet der Eigentümer. **Empfehlung: B mit der Ziffern-Regel übernehmen.** Der Eigentümer hat am 01.12.2026 „Ja, nach Review und Emulator“ gewählt.
+5. Weil die Rohzahl der falschen Ersetzungen steigt, entscheidet der Maintainer. **Empfehlung: B mit der Ziffern-Regel übernehmen.** Der Maintainer hat am 01.12.2026 „Ja, nach Review und Emulator“ gewählt.
 
 ## Was sich ändert
 
@@ -23,7 +23,7 @@ Stand 01.12.2026 · Messbericht und Entscheidungsvorlage zu Issue #59 und #61, F
 - **Dev-Prüfungen:** `chat` (seltene gültige Kurzwörter ohne Kontext), neu **`chat-context`** (dieselben Wörter nach den ersten ein bis acht Wörtern eines zufälligen dev-Satzes; ein harter Fall, weil das seltene Wort selten in einen Nachrichtensatz passt), `crate` (echte englische Rechtschreibfehler ohne Kontext), `swap` (Buchstabendreher, #61).
 - **test12s** (neu, vorher nie gelesen): die ungerade Hälfte des Denglisch-Reddit-Korpus (HaifaCLG/Denglisch 0910130, Hälften nach dem Hash aus `context_bench.py`, dev8 hat die gerade) und die Nutzerzüge des Testteils von Schema-Guided Dialogue (google-research-datasets/dstc8-schema-guided-dialogue e852981, jeder Satz einmal), TSI-Schreiber 09–16, je Sprache 15.000 Wörter, 60.046 Zeilen, Panel `3a0d06d2…`. Ohne Wortarten, also ohne Namenszählung. Einmal gemessen, nur mit der fertigen Variante, danach verbraucht.
 - Gepaart gegen `a725dde` mit Tipp-Positionen auf beiden Seiten (`--taps-baseline`). Auf der Kandidatenseite läuft das Modell vor jedem Wort außerhalb der Zeitmessung, wie in der App beim vorherigen Wort (`--neural`).
-- Wahl der Schwellen: nur auf der dev-Kreuzvalidierung, als größte Zahl Reparaturen, bei der weder richtig getippte Wörter ersetzt noch Vertippern falsche Wörter gegeben werden als mit dem heutigen Gate. CAPITALIZED bleibt mindestens 0,98 (Wahl des Eigentümers in F, wegen „tim“ → „tom“).
+- Wahl der Schwellen: nur auf der dev-Kreuzvalidierung, als größte Zahl Reparaturen, bei der weder richtig getippte Wörter ersetzt noch Vertippern falsche Wörter gegeben werden als mit dem heutigen Gate. CAPITALIZED bleibt mindestens 0,98 (Wahl des Maintainers in F, wegen „tim“ → „tom“).
 
 ## Zwei Ansätze (dev, Kreuzvalidierung, nur Wörter mit Vorgeschichte)
 
@@ -106,7 +106,7 @@ Die Schwankung zwischen gleichwertigen Varianten liegt bei etwa ±1,5 %; kein Er
 
 Warum die Leiste nicht hilft: Der Kandidat der Leertaste steht bei 30.289 seiner 45.943 richtigen Fälle auch auf Platz 1 der Leiste, aber bei richtig getippten Wörtern (51.855 mit Kandidat) ebenfalls 1.607-mal. Die Leiste rechnet mit denselben Tippkosten und demselben Kontext; sie trennt richtig getippte seltene Wörter nicht besser von Vertippern. Dass Gboard im Vergleich (#59) mehr ersetzt, kauft es mit deutlich mehr falschen Ersetzungen (gbv1: 23 gegen 0).
 
-Was bleibt: Die Grenze setzt das Budget für falsche Ersetzungen, nicht die Kandidatensuche (richtiger Kandidat bei 45.943 von 57.765 Vertippern, davon 33.039 freigegeben). Mehr Reparaturen gibt es nur mit einem besseren Kontextmodell (Ansatz B aus [kontextmodell-schritt-e.md](kontextmodell-schritt-e.md), Freigabe des Eigentümers nötig), mit persönlichem Wissen an der Leertaste (Stufe 4 der Persönlichkeits-Engine, test9p-c) oder mit einer Lockerung, die mehr falsche Ersetzungen bringt (Freigabe des Eigentümers). Realwortfehler (no/on, ist/its, 2.293 der kurzen Dreher) brauchen eine neue Eingriffsart.
+Was bleibt: Die Grenze setzt das Budget für falsche Ersetzungen, nicht die Kandidatensuche (richtiger Kandidat bei 45.943 von 57.765 Vertippern, davon 33.039 freigegeben). Mehr Reparaturen gibt es nur mit einem besseren Kontextmodell (Ansatz B aus [kontextmodell-schritt-e.md](kontextmodell-schritt-e.md), Freigabe des Maintainers nötig), mit persönlichem Wissen an der Leertaste (Stufe 4 der Persönlichkeits-Engine, test9p-c) oder mit einer Lockerung, die mehr falsche Ersetzungen bringt (Freigabe des Maintainers). Realwortfehler (no/on, ist/its, 2.293 der kurzen Dreher) brauchen eine neue Eingriffsart.
 
 ## Wiederholen
 

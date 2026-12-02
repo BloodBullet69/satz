@@ -11,5 +11,5 @@
   },
   "crashes": "logcat crash buffer: no FATAL EXCEPTION",
   "after": "system language English (United States) only, font size 1.0, microphone permission revoked, 0.7.0 (920ac41) reinstalled, original preferences restored and synced, Gboard default, emulator shut down",
-  "not_checked": ["the owner's phone (level G)", "font size 1.0 not looked at again on this head (VERIFY typing only)", "font sizes above 1.3"]
+  "not_checked": ["the maintainer's phone (level G)", "font size 1.0 not looked at again on this head (VERIFY typing only)", "font sizes above 1.3"]
 }

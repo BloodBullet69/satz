@@ -99,7 +99,7 @@ _LOWER = None
 
 
 def lowercase_word(word):
-    """A lexicon word usually written in lowercase (will, ernst; not louis or paul): SpaceCorrection.lowercaseWord."""
+    """A lexicon word usually written in lowercase (will, ernst; not paul or lena): SpaceCorrection.lowercaseWord."""
     global _LOWER
     if _LOWER is None:
         data, o, _LOWER = (pb.ASSETS / "lex.pack").read_bytes(), 4, set()

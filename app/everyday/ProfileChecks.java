@@ -164,7 +164,7 @@ final class ProfileChecks {
         field(f,SECRET,null,"text",null,TEXT,"CREDIT_CARD_NUMBER");
 
         // Second development set (after the review of 5f5b73e): combined labels, names of something else, cards, districts.
-        // Written for the rules, not taken from the reviewer's probe, which stays the test.
+        // Written for the rules, not taken from the independent review's probe, which stays the test.
         f="dev2-combined-and-names";
         ProfileFields.Slot BOTH=ProfileFields.Slot.POSTAL_CITY;
         field(f,STREET,null,"text",null,TEXT,"Straße, Nr.");

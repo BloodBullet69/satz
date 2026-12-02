@@ -18,6 +18,17 @@ Ideas are welcome as issues. Satz stays offline: features that need a network co
 
 ## Pull requests
 
-Small, focused pull requests are easiest to review. Please describe the behaviour before and after and how you checked it (emulator, desktop replay, compiled only). Changes to correction or prediction need a paired measurement against the current version on held-out data; [docs/RESEARCH.md](docs/RESEARCH.md) and [docs/research](docs/research) show how measurements are done. The keyboard's look (keys, suggestion strip, toolbar) is deliberately stable and changes only after discussion in an issue.
+Small, focused pull requests are easiest to review. Please describe the behaviour before and after and how you checked it. The documents in this repository mark every claim with an evidence level:
+
+| Level | Meaning |
+| --- | --- |
+| **G** | seen on a real phone |
+| **E** | checked on the emulator (test or result file) |
+| **R** | desktop replay or benchmark (data set, n, commit) |
+| **K** | compiled or statically checked |
+| **T** | reasoned from the code only |
+| **U** | not checked |
+
+Changes to correction or prediction need a paired measurement against the current version on held-out data; [docs/RESEARCH.md](docs/RESEARCH.md) and [docs/research](docs/research) show how measurements are done. The keyboard's look (keys, suggestion strip, toolbar) is deliberately stable and changes only after discussion in an issue.
 
 The maintainer works with AI assistance when reviewing and answering. By contributing you agree that your contribution is licensed under the [GPL-3.0](LICENSE).

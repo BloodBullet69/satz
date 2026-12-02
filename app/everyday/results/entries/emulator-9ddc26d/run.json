@@ -12,5 +12,5 @@
   ],
   "crashes": "logcat crash buffer empty",
   "after": "0.7.0 (920ac41) installed again, shared_prefs and no_backup restored and synced, auto_time 1 and host time, Gboard default, emulator shut down with reboot -p",
-  "not_checked": ["a real hardware keyboard", "the owner's phone (level G)"]
+  "not_checked": ["a real hardware keyboard", "the maintainer's phone (level G)"]
 }

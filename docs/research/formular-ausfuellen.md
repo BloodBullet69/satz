@@ -2,13 +2,13 @@
 
 Stand 01.12.2026. Vergleich, Entscheidung und Datenmodell; A umgesetzt in PR #70, B offen.
 
-**Entscheidung (Eigentümer, 30.11.2026):** A und B, beides wählbar. Zuerst A (Autofill in der Leiste, mit Schalter in der App), danach B als optionaler eigener Satz-Autofill-Dienst. Der Wunsch des Eigentümers gilt als Grundsatzfreigabe für B; das Datenmodell unten ist vor der Umsetzung festgehalten (freigabepflichtig: neue Datenart, neuer Systemdienst). C ist verworfen.
+**Entscheidung (Maintainer, 30.11.2026):** A und B, beides wählbar. Zuerst A (Autofill in der Leiste, mit Schalter in der App), danach B als optionaler eigener Satz-Autofill-Dienst. Der Wunsch des Maintainers gilt als Grundsatzfreigabe für B; das Datenmodell unten ist vor der Umsetzung festgehalten (freigabepflichtig: neue Datenart, neuer Systemdienst). C ist verworfen.
 
 ## Wunsch
 
 Wunsch (30.11.): In einem Formular mit einem Tipp „meine Adresse eintragen“, und Straße, Hausnummer, PLZ, Ort usw. landen in den richtigen Feldern, wie bei Google. Genauso mit der E-Mail-Adresse. In Passwortfeldern weder lernen noch vorschlagen. Persönliche Angaben in der App abschaltbar, standardmäßig an (Schalter `learnEntries` aus PR #69).
 
-Was schon da ist (PR #64, #69): E-Mail-Adressen, Namen und Adresszeilen werden je Feld gelernt und im Feld ihrer Art vorn in der Leiste angeboten. In Adressfeldern zeigt die Leiste auf Wunsch des Eigentümers normale Wortvorschläge. Das füllt immer nur das Feld, in dem der Cursor steht.
+Was schon da ist (PR #64, #69): E-Mail-Adressen, Namen und Adresszeilen werden je Feld gelernt und im Feld ihrer Art vorn in der Leiste angeboten. In Adressfeldern zeigt die Leiste auf Wunsch des Maintainers normale Wortvorschläge. Das füllt immer nur das Feld, in dem der Cursor steht.
 
 ## Die technische Grenze
 
@@ -18,7 +18,7 @@ Seit Android 11 (API 30) kann die Tastatur diese Autofill-Vorschläge in ihrer e
 
 Satz unterstützt heute keine Inline-Vorschläge (`app/res/xml/method.xml` ohne `supportsInlineSuggestions`). **Folgerung (T):** Ist auf dem Telefon ein Autofill-Dienst mit gespeicherter Adresse aktiv (Google oder Samsung Pass), sollte schon heute beim Antippen eines Adressfelds ein Menü am Feld erscheinen, das alle Felder füllt. Das ist vor jeder Entscheidung auf dem Telefon zu prüfen (G).
 
-Nur **ein** Autofill-Dienst ist unter Android gleichzeitig der bevorzugte (Systemeinstellung „Passwörter, Passkeys und Autofill“). Passkey- und Passwort-Anbieter über Credential Manager können seit Android 14 zusätzlich aktiv sein, das klassische Autofill in Formularen kommt aber vom einen bevorzugten Dienst (T, nach Android-Einstellungen; auf dem S24 zu prüfen). Chrome nutzt fremde Autofill-Dienste erst, wenn in Chrome „Autofill-Dienste › Autofill mit einem anderen Dienst“ gewählt ist (ab Chrome 131/135, [Android Developers Blog](https://android-developers.googleblog.com/2024/10/chrome-3p-autofill-services.html)); sonst füllt Chrome mit seinem eigenen Google-Autofill und zeigt gespeicherte Adressen in einer eigenen Zeile über der Tastatur, unabhängig von Satz (T).
+Nur **ein** Autofill-Dienst ist unter Android gleichzeitig der bevorzugte (Systemeinstellung „Passwörter, Passkeys und Autofill“). Passkey- und Passwort-Anbieter über Credential Manager können seit Android 14 zusätzlich aktiv sein, das klassische Autofill in Formularen kommt aber vom einen bevorzugten Dienst (T, nach Android-Einstellungen; auf dem Referenztelefon zu prüfen). Chrome nutzt fremde Autofill-Dienste erst, wenn in Chrome „Autofill-Dienste › Autofill mit einem anderen Dienst“ gewählt ist (ab Chrome 131/135, [Android Developers Blog](https://android-developers.googleblog.com/2024/10/chrome-3p-autofill-services.html)); sonst füllt Chrome mit seinem eigenen Google-Autofill und zeigt gespeicherte Adressen in einer eigenen Zeile über der Tastatur, unabhängig von Satz (T).
 
 ## Ansätze
 
@@ -28,9 +28,9 @@ Satz meldet `supportsInlineSuggestions` und implementiert `onCreateInlineSuggest
 
 - **Daten:** Satz speichert nichts Neues und sieht die Inhalte der Chips nicht. Keine neue Datenart, keine neue Berechtigung. Woher die Adresse kommt, entscheidet der gewählte Dienst (bei Google im Konto, also nicht offline; das liegt außerhalb von Satz).
 - **Passwortfelder:** Satz fordert in Passwortfeldern keine Inline-Vorschläge an. Dann zeigt Android das Menü des Passwortdiensts wie heute am Feld; Satz zeigt dort nichts.
-- **Android:** ab 11 (S24 hat 14 bis 16). Unter 11 bleibt das Menü am Feld wie heute.
+- **Android:** ab 11 (das Referenztelefon hat 14 bis 16). Unter 11 bleibt das Menü am Feld wie heute.
 - **Aufwand:** klein bis mittel, etwa 1–2 Tage. `SatzIME` (Anfrage, Antwort, Chips in die Leiste), `method.xml`. Das Aussehen der Chips gibt Satz als Stil-Bundle vor; die Hilfsklassen dafür liegen in AndroidX (`androidx.autofill.inline`). Ohne AndroidX entweder leeres Bundle (Standardaussehen des Dienstes) oder die wenigen Klassen (Apache-2.0) als Quelltext übernehmen. Emulatorprüfung braucht einen Autofill-Dienst im Emulator (Google-Konto oder ein kleiner Testdienst in `app/qa/`).
-- **Freigabe:** Änderung an der Vorschlagsleiste (Tastatur-UI) braucht die Freigabe des Eigentümers. Board und Tasten bleiben gleich.
+- **Freigabe:** Änderung an der Vorschlagsleiste (Tastatur-UI) braucht die Freigabe des Maintainers. Board und Tasten bleiben gleich.
 - **Grenze:** Füllt nur, was der vorhandene Dienst kennt. Hat der Nutzer dort keine Adresse, passiert nichts.
 
 ### B · Satz wird selbst Autofill-Dienst mit lokal gespeicherter Adresse
@@ -42,7 +42,7 @@ Neue Komponente `SatzAutofill extends AutofillService` mit `android:permission="
 - **Hauptnachteil:** Satz **ersetzt** den bisherigen Autofill-Dienst. Wer Google oder Samsung Pass für Passwörter in Apps nutzt, verliert dort das Ausfüllen (Passkeys über Credential Manager bleiben, T). Satz müsste dann selbst Passwörter verwalten, was ausdrücklich nicht gewollt ist.
 - **Android:** ab 8 (alle Satz-Geräte), Inline-Chips in der Leiste zusätzlich ab 11, wenn A ebenfalls gebaut ist.
 - **Aufwand:** groß, etwa 1–2 Wochen. Feld-Erkennung über Autofill-Hinweise, HTML-`autocomplete` und deutsche/englische Beschriftungen („Straße“, „PLZ“, „Hausnr.“), Aufteilung von Straße und Hausnummer, wenn ein Formular nur ein Feld hat, Datensatz mit Darstellung fürs Menü und für die Leiste, Einstellungsseite fürs Profil, Prüfung in Chrome, Samsung Internet und typischen Apps.
-- **Freigabe:** neue Datenart, neuer Systemdienst, Einstellungen-Screen; braucht die Freigabe des Eigentümers.
+- **Freigabe:** neue Datenart, neuer Systemdienst, Einstellungen-Screen; braucht die Freigabe des Maintainers.
 
 ### C · Nur die Tastatur füllt der Reihe nach
 
@@ -102,14 +102,14 @@ A speichert nichts und hat deshalb nur seinen eigenen Schalter; im Privatmodus f
 - **Was der Dienst von fremden Apps liest:** bei jeder Anfrage nur die Feldbeschreibung (Autofill-Hinweise, HTML-`autocomplete`, Feldart, Beschriftung) im Arbeitsspeicher, um Felder zuzuordnen. Feldinhalte fremder Apps werden nie gelesen, gespeichert oder geloggt. `onSaveRequest` wird nicht angeboten (kein `SaveInfo`).
 - **Passwörter:** Felder mit Passwort-Feldart oder Hinweis `password`, `newPassword`, `oneTimeCode` oder Kreditkarte werden nie gefüllt und lassen den ganzen Datensatz für dieses Feld leer. Satz ist kein Passwortmanager und speichert nie Passwörter.
 - **Manifest:** `<service android:name="ink.satz.SatzAutofill" android:permission="android.permission.BIND_AUTOFILL_SERVICE" android:exported="true">` mit `intent-filter android.service.autofill.AutofillService` und `meta-data android.autofill` (verweist auf die Einstellungen). Keine `uses-permission`, keine Netzwerkberechtigung.
-- **AGENTS.md:** Die neue Datenart wird im PR von B unter „Lokal erhobene Daten“ eingetragen.
+- **docs/PRIVACY.md:** Die neue Datenart wird im PR von B dort eingetragen.
 
 ### Umsetzung A (PR #70)
 
 - `SatzIME.inlineAutofill()`: Android 11+, Schalter `inlineAutofill` an, kein Passwortfeld (Text- und Zahlen-Passwort, dazu Platzhaltertext mit Passwort/Kennwort/PIN, denn die Autofill-Hinweise eines Felds sieht die Tastatur nicht), kein Inkognito-Feld (`IME_FLAG_NO_PERSONALIZED_LEARNING`), kein Privatmodus. Sonst keine Anfrage, und Android zeigt sein Menü am Feld.
 - `Board.autofillRequest()`: eine Darstellungsangabe (Chip 48×32 dp bis ¾ Bildschirmbreite×36 dp), höchstens 6 Vorschläge. Der Stil wird als Bundle im Format von `androidx.autofill.inline` v1 geschrieben (Chip `CTRL` mit 12 dp Rundung wie der Schalter in der Leiste, Titel `INK` 14 sp, Untertitel `MUTED` 12 sp), weil Satz kein AndroidX hat. Ohne gültigen Stil zeichnet Android nichts.
 - `Board.autofill()`: Chips des Dienstes, angeheftete zuletzt, in einer waagerecht scrollbaren Zeile anstelle der drei Wortvorschläge, neben Werkzeug- und Mikrofonknopf. Neue Wortvorschläge zeichnen die Leiste dahinter nicht neu. Ein leerer Bescheid des Dienstes (der Text passt nicht mehr) bringt die Wortvorschläge zurück; ein neues Feld und das Ausblenden der Tastatur leeren die Chips. Gemerkte Einträge des Felds (#64) stehen seit Issue #77 als gleich geformte Chips hinter denen des Dienstes und folgen dem Tippen; ist Satz selbst der Dienst, fehlt ein Eintrag, den eine Angabe aus „Meine Angaben“ genau wiedergibt (`Profile.shows`, nur Vergleich).
-- Anfragen und Zeigen sind getrennt: Satz fragt in Passwort- und Inkognito-Feldern nie an. Hat Android ein Formular aber schon inline begonnen (erst Benutzername, dann Passwort), schickt es die Vorschläge des nächsten Felds ohne neue Anfrage und ohne sein Menü. Satz zeigt sie dort trotzdem nicht (Regel des Eigentümers: im Passwortfeld nichts vorschlagen; bis 0.7.3 zeigte Satz sie, nach einem Review-Befund). `SatzIME.chipsAllowed` verwirft Antworten im Passwortfeld und blendet gehaltene Chips aus; Schalter aus und Privatmodus blenden sie überall aus. Kosten (T): Gespeicherte Passwörter erreicht man nach einem Chip im Benutzernamenfeld nur über „Autofill“ im Feldmenü oder die App des Passwortmanagers, denn Android zeigt dann auch sein Menü nicht.
+- Anfragen und Zeigen sind getrennt: Satz fragt in Passwort- und Inkognito-Feldern nie an. Hat Android ein Formular aber schon inline begonnen (erst Benutzername, dann Passwort), schickt es die Vorschläge des nächsten Felds ohne neue Anfrage und ohne sein Menü. Satz zeigt sie dort trotzdem nicht (Regel des Maintainers: im Passwortfeld nichts vorschlagen; bis 0.7.3 zeigte Satz sie, nach einem Review-Befund). `SatzIME.chipsAllowed` verwirft Antworten im Passwortfeld und blendet gehaltene Chips aus; Schalter aus und Privatmodus blenden sie überall aus. Kosten (T): Gespeicherte Passwörter erreicht man nach einem Chip im Benutzernamenfeld nur über „Autofill“ im Feldmenü oder die App des Passwortmanagers, denn Android zeigt dann auch sein Menü nicht.
 - Android hält den Zeichen-Rückruf eines Vorschlags nur schwach; Satz hält die Vorschläge, solange ihre Chips gezeichnet werden oder sichtbar sind (Review-Befund, passt zum Emulatorbefund „erstes Formular nach Kaltstart ohne Chips“). Ein zweiter Start desselben Felds verwirft laufende Chips nicht mehr. Das Log nennt dazu `response n` (nur Anzahl).
 - Chips erscheinen nur, solange mindestens ein nicht angehefteter Vorschlag da ist. Angeheftete (Tresor-Symbol eines Passwortmanagers) filtert Android beim Tippen nie weg; allein würden sie die Wortvorschläge im ganzen Feld verdrängen.
 - Jeder Chip behält die Größe, in der der Dienst ihn gezeichnet hat (Android setzt sie als `LayoutParams` der `InlineContentView`); mit WRAP_CONTENT misst er in der Scrollzeile 0 px (Emulator-Befund zu df3df5b). Chips erscheinen einzeln, sobald sie gezeichnet sind. Das Log nennt nur Anzahlen (`SatzAutofill: chips n of m`), nie Inhalte, und schreibt nur nach `adb shell setprop log.tag.SatzAutofill DEBUG` (Emulatorprüfung), im Alltag nie.
@@ -133,4 +133,4 @@ A speichert nichts und hat deshalb nur seinen eigenen Schalter; im Privatmodus f
 
 ## Ungeprüft
 
-- Alles hier ist T (Android-Doku und Code gelesen). Ob auf dem Referenztelefon (Galaxy S24 Ultra) heute schon ein Autofill-Menü erscheint (U), ob Samsung Pass Inline-Vorschläge liefert (U), wie die Chips ohne AndroidX-Stil aussehen (U), ob Chrome eigene Google-Vorschläge an die Tastatur gibt, solange kein fremder Dienst gewählt ist (U).
+- Alles hier ist T (Android-Doku und Code gelesen). Ob auf dem Referenztelefon heute schon ein Autofill-Menü erscheint (U), ob Samsung Pass Inline-Vorschläge liefert (U), wie die Chips ohne AndroidX-Stil aussehen (U), ob Chrome eigene Google-Vorschläge an die Tastatur gibt, solange kein fremder Dienst gewählt ist (U).

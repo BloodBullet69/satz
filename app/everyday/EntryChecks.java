@@ -31,16 +31,16 @@ final class EntryChecks {
         int day=EntryMemory.today();
 
         File f=new File(dir,"entries.v1");Memory m=open(f);
-        m.observe(E,"louis.beispiel@example.org",day);m.drain();
-        check("first_use_not_offered",m.complete(E,"lo",3).isEmpty());
+        m.observe(E,"henrik.beispiel@example.org",day);m.drain();
+        check("first_use_not_offered",m.complete(E,"he",3).isEmpty());
         check("first_use_not_in_file",!f.exists()||!plain(f).contains("beispiel"));
-        m.observe(E,"Louis.Beispiel@Example.org ",day+1);m.drain();
-        check("second_use_offered",m.complete(E,"l",3).equals(Collections.singletonList("Louis.Beispiel@Example.org")));
+        m.observe(E,"Henrik.Beispiel@Example.org ",day+1);m.drain();
+        check("second_use_offered",m.complete(E,"h",3).equals(Collections.singletonList("Henrik.Beispiel@Example.org")));
         check("email_ignores_case",m.entries(E).get(0).uses==2);
-        check("kinds_apart",m.complete(N,"l",3).isEmpty());
-        check("no_offer_for_whole_entry",m.complete(E,"louis.beispiel@example.org",3).isEmpty());
-        check("invalid_email_ignored",EntryMemory.clean(E,"louis@")==null&&EntryMemory.clean(E,"nur text")==null&&EntryMemory.clean(E,"a@b.de")!=null);
-        check("name_without_digits",EntryMemory.clean(N,"Louis 2")==null&&EntryMemory.clean(N,"  Louis   Beispiel ").equals("Louis Beispiel"));
+        check("kinds_apart",m.complete(N,"h",3).isEmpty());
+        check("no_offer_for_whole_entry",m.complete(E,"henrik.beispiel@example.org",3).isEmpty());
+        check("invalid_email_ignored",EntryMemory.clean(E,"henrik@")==null&&EntryMemory.clean(E,"nur text")==null&&EntryMemory.clean(E,"a@b.de")!=null);
+        check("name_without_digits",EntryMemory.clean(N,"Henrik 2")==null&&EntryMemory.clean(N,"  Henrik   Beispiel ").equals("Henrik Beispiel"));
 
         // Only typed values are learned (EntryMemory.Visit): not what autofill, the app or a web page put in.
         EntryMemory.Visit v=new EntryMemory.Visit();
@@ -63,11 +63,11 @@ final class EntryChecks {
         v.enter("");v.seen("qa@example.org",false);v.leave();v.enter("");v.seen("qc@example.org",true);
         check("visit_leaving_resets","qc@example.org".equals(v.leave()));
 
-        // Names keep case: "louis" and "Louis" are different entries.
-        m.observe(N,"Louis Beispiel",day);m.observe(N,"louis beispiel",day);m.drain();
-        check("name_keeps_case",m.complete(N,"lou",3).isEmpty());
-        m.observe(N,"Louis Beispiel",day+1);m.drain();
-        check("name_after_second",m.complete(N,"lou",3).equals(Collections.singletonList("Louis Beispiel")));
+        // Names keep case: "henrik" and "Henrik" are different entries.
+        m.observe(N,"Henrik Beispiel",day);m.observe(N,"henrik beispiel",day);m.drain();
+        check("name_keeps_case",m.complete(N,"hen",3).isEmpty());
+        m.observe(N,"Henrik Beispiel",day+1);m.drain();
+        check("name_after_second",m.complete(N,"hen",3).equals(Collections.singletonList("Henrik Beispiel")));
 
         // Most used first.
         m.observe(P,"Musterstraße 12",day-1);m.observe(P,"Musterstraße 12",day);m.observe(P,"Musterweg 3",day-2);m.observe(P,"Musterweg 3",day-1);m.observe(P,"Musterweg 3",day);m.drain();
@@ -76,7 +76,7 @@ final class EntryChecks {
         // Roundtrip through the encrypted file; the text of an entry given once is not in it.
         m.observe(E,"einmal.fremd@example.net",day);m.drain();
         Memory r=open(f);
-        check("roundtrip",r.complete(E,"l",3).equals(m.complete(E,"l",3))&&r.complete(P,"m",3).equals(m.complete(P,"m",3)));
+        check("roundtrip",r.complete(E,"h",3).equals(m.complete(E,"h",3))&&r.complete(P,"m",3).equals(m.complete(P,"m",3)));
         check("file_encrypted",!new String(Files.readAllBytes(f.toPath()),StandardCharsets.ISO_8859_1).contains("Muster"));
         check("once_given_not_in_file",!plain(f).contains("fremd"));
         r.observe(E,"einmal.fremd@example.net",day+1);r.drain();
@@ -109,29 +109,29 @@ final class EntryChecks {
 
         // Twice in one sitting (a typo repeated while retrying a form) is not stored; a near copy of a kept entry needs three uses.
         File t=new File(dir,"typo.v1");Memory ty=open(t);
-        ty.observe(E,"louis.beispeil@example.org",day);ty.observe(E,"louis.beispeil@example.org",day);ty.drain();
-        check("same_day_twice_not_kept",ty.complete(E,"lou",3).isEmpty());
-        ty.observe(E,"louis.beispiel@example.org",day-3);ty.observe(E,"louis.beispiel@example.org",day-2);
-        ty.observe(E,"louis.beispel@example.org",day-1);ty.observe(E,"louis.beispel@example.org",day);ty.drain();
-        boolean twoClose=ty.complete(E,"lou",3).equals(Collections.singletonList("louis.beispiel@example.org"));
-        ty.observe(E,"louis.beispel@example.org",day);ty.drain();
-        boolean sameDay=ty.complete(E,"lou",3).size()==1;
-        ty.observe(E,"louis.beispel@example.org",day+1);ty.drain();
+        ty.observe(E,"henrik.beispeil@example.org",day);ty.observe(E,"henrik.beispeil@example.org",day);ty.drain();
+        check("same_day_twice_not_kept",ty.complete(E,"hen",3).isEmpty());
+        ty.observe(E,"henrik.beispiel@example.org",day-3);ty.observe(E,"henrik.beispiel@example.org",day-2);
+        ty.observe(E,"henrik.beispel@example.org",day-1);ty.observe(E,"henrik.beispel@example.org",day);ty.drain();
+        boolean twoClose=ty.complete(E,"hen",3).equals(Collections.singletonList("henrik.beispiel@example.org"));
+        ty.observe(E,"henrik.beispel@example.org",day);ty.drain();
+        boolean sameDay=ty.complete(E,"hen",3).size()==1;
+        ty.observe(E,"henrik.beispel@example.org",day+1);ty.drain();
         // On its third day the near form is kept; the earlier form, unused since and given on fewer days, gives way.
-        check("close_entry_needs_three",twoClose&&sameDay&&ty.complete(E,"lou",3).equals(Collections.singletonList("louis.beispel@example.org")));
+        check("close_entry_needs_three",twoClose&&sameDay&&ty.complete(E,"hen",3).equals(Collections.singletonList("henrik.beispel@example.org")));
         // In ordinary text the whole first part before a dot offers the address; part of it, or a part ending at @, does not.
         File fp=new File(dir,"first.v1");Memory fi=open(fp);
-        for(int k=2;k>=1;k--){fi.observe(E,"louis.beispiel@example.org",day-k);fi.observe(E,"info@example.org",day-k);fi.observe(E,"anna-lena_x@example.org",day-k);}fi.drain();
-        check("first_part_offers",fi.completeFirstPart("Louis",1).equals(Collections.singletonList("louis.beispiel@example.org"))
-            &&fi.completeFirstPart("anna",1).size()==1&&fi.completeFirstPart("loui",1).isEmpty()&&fi.completeFirstPart("info",1).isEmpty()
-            &&fi.completeFirstPart("louis.",1).isEmpty());
+        for(int k=2;k>=1;k--){fi.observe(E,"henrik.beispiel@example.org",day-k);fi.observe(E,"info@example.org",day-k);fi.observe(E,"anna-lena_x@example.org",day-k);}fi.drain();
+        check("first_part_offers",fi.completeFirstPart("Henrik",1).equals(Collections.singletonList("henrik.beispiel@example.org"))
+            &&fi.completeFirstPart("anna",1).size()==1&&fi.completeFirstPart("henr",1).isEmpty()&&fi.completeFirstPart("info",1).isEmpty()
+            &&fi.completeFirstPart("henrik.",1).isEmpty());
         // A typo kept first (two days) gives way to the right form once that has three days.
         File g2=new File(dir,"gmial.v1");Memory gm=open(g2);
-        gm.observe(E,"louis@gmial.com",day-4);gm.observe(E,"louis@gmial.com",day-3);
-        gm.observe(E,"louis@gmail.com",day-2);gm.observe(E,"louis@gmail.com",day-1);gm.drain();
-        boolean typoFirst=gm.complete(E,"lou",3).equals(Collections.singletonList("louis@gmial.com"));
-        gm.observe(E,"louis@gmail.com",day);gm.drain();
-        check("right_form_replaces_earlier_typo",typoFirst&&gm.complete(E,"lou",3).equals(Collections.singletonList("louis@gmail.com")));
+        gm.observe(E,"henrik@gmial.com",day-4);gm.observe(E,"henrik@gmial.com",day-3);
+        gm.observe(E,"henrik@gmail.com",day-2);gm.observe(E,"henrik@gmail.com",day-1);gm.drain();
+        boolean typoFirst=gm.complete(E,"hen",3).equals(Collections.singletonList("henrik@gmial.com"));
+        gm.observe(E,"henrik@gmail.com",day);gm.drain();
+        check("right_form_replaces_earlier_typo",typoFirst&&gm.complete(E,"hen",3).equals(Collections.singletonList("henrik@gmail.com")));
         // Two similar addresses both in use stay: the one used on more days is not replaced.
         File g3=new File(dir,"both.v1");Memory bo=open(g3);
         for(int k=10;k>=6;k--)bo.observe(E,"anna@example.org",day-k);

@@ -15,5 +15,5 @@
     "first_open_after_update": "a word copied with the keyboard hidden on the baseline was taken in when the keyboard first opened after the update (new process); its age then showed 'Gerade eben', i.e. the time of capture, not of copying"
   },
   "crashes": "logcat crash buffer: no FATAL EXCEPTION",
-  "not_checked": ["the owner's phone (level G)", "other apps than Chrome for the hidden-keyboard copy", "other VERIFY checks"]
+  "not_checked": ["the maintainer's phone (level G)", "other apps than Chrome for the hidden-keyboard copy", "other VERIFY checks"]
 }

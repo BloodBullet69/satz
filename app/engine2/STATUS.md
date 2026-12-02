@@ -2,7 +2,7 @@
 
 The current [0.2.1 AMOLED build](AMOLED.md) uses the same prediction model, dictionary and learning rules. This page records the 0.2.0 benchmark.
 
-**The signed update improves English next-word prediction and recovery from damaged prefixes. Switching languages before the first letter remains the weakest case.** Install over 0.1.0 to retain the encrypted personal store. Tests used the actual offline Android IME on an Android 15 x86_64 emulator. A Samsung Galaxy S24 Ultra was unavailable. [APK](../../../Satz-Keyboard-0.2.0.apk) · [Install and enable](../INSTALL.md) · [Live keyboard comparison](LIVE-RESULTS.md) · [Reproduce](REPRODUCE.md)
+**The signed update improves English next-word prediction and recovery from damaged prefixes. Switching languages before the first letter remains the weakest case.** Install over 0.1.0 to retain the encrypted personal store. Tests used the actual offline Android IME on an Android 15 x86_64 emulator. The reference phone was unavailable. [Install and enable](../INSTALL.md) · [Live keyboard comparison](LIVE-RESULTS.md) · [Reproduce](REPRODUCE.md)
 
 ## Architecture decision
 
@@ -21,7 +21,7 @@ The development comparison used 474 contexts across six groups. It gave equal we
 
 An oracle that supplied the next language produced only a small overall gain with this ranking method. On development DE→EN cases it left both next-word and two-letter hits unchanged. This test supports retaining simultaneous input for this release. A separately trained monolingual model or an explicit switch-language intent could behave differently.
 
-The 11,973,672-byte ONNX model uses dynamically quantized linear layers and two ONNX Runtime CPU threads on Android. Compared with the floating-point student, top-one agreement was 96.8% and top-three overlap 97.2% on development inputs. Loading, inference and prefix search run on a background worker. Three consecutive neural calls above 60 ms disable neural scoring for that predictor instance. The lexical pack remains available. The app has no network permission. GPU and NPU acceleration on the S24 have not been benchmarked.
+The 11,973,672-byte ONNX model uses dynamically quantized linear layers and two ONNX Runtime CPU threads on Android. Compared with the floating-point student, top-one agreement was 96.8% and top-three overlap 97.2% on development inputs. Loading, inference and prefix search run on a background worker. Three consecutive neural calls above 60 ms disable neural scoring for that predictor instance. The lexical pack remains available. The app has no network permission. GPU and NPU acceleration on the reference phone have not been benchmarked.
 
 ### Alternatives considered
 
@@ -100,7 +100,7 @@ The APK includes Tatoeba source IDs and authors, upstream notices, Apache 2.0 te
 
 ## Remaining work that could change the decision
 
-1. Run the same offline trials with the S24 Ultra's current, fully provisioned bilingual Gboard. Compare warm/cold start, frame timing, power and thermal behavior, then run a voluntary on-device trial of actual suggestion acceptance over multiple days. Keep only aggregate counters locally if the user opts in.
+1. Run the same offline trials with the reference phone's current, fully provisioned bilingual Gboard. Compare warm/cold start, frame timing, power and thermal behavior, then run a voluntary on-device trial of actual suggestion acceptance over multiple days. Keep only aggregate counters locally if the user opts in.
 2. Collect or license conversational German–English switch training data from a source separate from Denglisch evaluation. Measure first-word switch accuracy, remaining letters and false language changes separately. An explicit language switch is worth retesting with an independently trained language-conditioned decoder.
 3. Test compound-component candidates, compound boundaries and spatial touch evidence on real tap traces. Measure exact recovery of unfamiliar words and unwanted suggestions. Reduce the memory cost of arc arrays and model loading if device measurements confirm pressure. Compare each change against this tagged release and the same frozen panels.
 

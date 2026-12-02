@@ -1,0 +1,20 @@
+name: Idea
+description: Suggest an improvement or a new feature
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Satz stays offline. Features that need a network connection, accounts, telemetry or cloud services will not be added.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like Satz to do?
+      description: The situation and what is missing today
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: A made-up example of how it would work

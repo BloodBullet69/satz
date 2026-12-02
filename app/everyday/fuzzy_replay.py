@@ -80,7 +80,7 @@ def simulated_panel(lang):
 
 
 def run_panel(tmp, panel, harness, ref=None):
-    for name in ("Predictor","EditorMemory","SpaceCorrection","FuzzyRepair","WordMemory"):  # Predictor needs WordMemory since stage 1 (PR #56)
+    for name in ("Predictor","EditorMemory","SpaceCorrection","FuzzyRepair","WordMemory"):  # Predictor needs WordMemory since stage 1
         path=SRC/(name+".java")
         if ref:
             obj=f"{ref}:{path.as_posix()}"

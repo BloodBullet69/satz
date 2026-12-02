@@ -277,7 +277,7 @@ public final class Settings extends Activity {
 
     /**
      * Home hero: the way into the Intelligence hub. It says whether Satz is learning and shows nothing Satz has collected;
-     * the typing portrait and the counts stand on the hub only (owner's decision of 2026-12-01).
+     * the typing portrait and the counts stand on the hub only (maintainer's decision of 2026-12-01).
      */
     private void personalEngineCard(){
         LinearLayout hero=ui.clickableHero(body,()->go("Intelligence"));
