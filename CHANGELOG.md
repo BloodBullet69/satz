@@ -2,6 +2,10 @@
 
 What changed in each version of Satz, newest first. Detailed notes with evidence levels and known limitations are in [docs/releases](docs/releases). Signed APKs are on the [releases page](https://github.com/BloodBullet69/satz/releases). Numbers like PR #63 or Issue #58 in these notes refer to the development history, which is not public.
 
+## Version 0.7.13
+
+The app is now simply called "Satz": the start page title and the name under the app icon. Android's keyboard list, setup and About keep the official name "Satz Keyboard". Satz is now licensed under GPL-3.0. Correction, prediction, learning, dictation and stored data are unchanged. Compiled and rendered on the desktop; nothing yet on the emulator or a phone. [Release note](docs/releases/0.7.13.md)
+
 ## Version 0.7.12
 
 The clipboard history now also catches what you copy while the keyboard is closed, for example with a copy button on a web page or in an AI app, or a selection copied in the browser (which Android delivers as HTML and Satz used to skip). Entries show up to two lines and how long ago they were copied. Password fields, private mode, clips marked sensitive and a field that asks not to learn, such as a field in an incognito tab, stay excluded (with the keyboard closed, the last opened field counts). The history is still off by default; correction, prediction and learning are unchanged. Checked on the emulator in Chrome; other apps and the phone are not checked yet. [Release note](docs/releases/0.7.12.md)
