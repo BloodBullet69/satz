@@ -5,12 +5,44 @@ import java.util.*;
 /**
  * Desktop checks of stage 1 in the Predictor (personal_bench.py --checks): own words outside the lexicon reach the
  * strip, the writer's known typos do not, counted lexicon words rise, the strip without the memory stays the general
- * one, and a new view replaces the cached context. Prints one JSON object.
+ * one, and a new view replaces the cached context. Since stage 2 also word pairs and sentence starts (stage2). Prints
+ * one JSON object.
  */
 public class PersonalChecks {
     static final Map<String,Boolean> checks=new LinkedHashMap<>();
     static void check(String name,boolean ok){checks.put(name,ok);if(!ok)System.err.println("FAILED "+name);}
     static int rank(List<String> strip,String word){for(int i=0;i<strip.size();i++)if(strip.get(i).equalsIgnoreCase(word))return i;return 99;}
+    /** Stage 2 on a real WordMemory: word pairs and sentence starts reach the strip before the first letter, only after
+     *  their cue, and go with the word when it is forgotten. */
+    static void stage2(Predictor p)throws Exception{
+        java.io.File file=java.io.File.createTempFile("checks",".v1");file.delete();
+        PersonalReplay.Memory m=new PersonalReplay.Memory(file);m.lexicon(p::lexiconId);
+        for(int i=0;i<8;i++){
+            m.observe(WordMemory.START,"Servus",WordMemory.Origin.TYPED,WordMemory.Field.CHAT);
+            m.observe("servus","kaktus",WordMemory.Origin.TYPED,WordMemory.Field.CHAT);
+            m.observe("lieber","xandrovic",WordMemory.Origin.TYPED,WordMemory.Field.CHAT);
+            m.observe(null,"heute",WordMemory.Origin.TYPED,WordMemory.Field.CHAT);
+        }
+        m.drain();WordMemory.View v=m.view();
+        p.personal(null,null,false);p.context("servus","");List<String> plain=p.suggest("",true,false,false);
+        check("knows_no_starts_without_memory",!p.knowsSentenceStarts());
+        p.personal(v,Collections.emptySet(),true);p.context("servus","");List<String> after=p.suggest("",true,false,false);
+        check("pair_before_first_letter",rank(after,"kaktus")<3&&rank(plain,"kaktus")>=3);
+        check("pair_general_strip_unchanged",p.withGeneral(()->p.suggest("",true,false,false)).equals(plain));
+        p.context("heute","");check("pair_only_after_its_cue",rank(p.suggest("",true,false,false),"kaktus")>=3);
+        p.context("lieber","");check("own_word_after_its_cue",rank(p.suggest("",true,false,false),"xandrovic")<3);
+        p.context("","");check("sentence_start_known",p.knowsSentenceStarts()&&rank(p.suggest("",true,false,false),"servus")<3);
+        // At a sentence start only learned sentence starts, no general words, also not "is", "and".
+        List<String> starts=p.suggest("",true,false,false);
+        check("start_only_learned",!starts.isEmpty()&&starts.stream().allMatch(w->Predictor.norm(w).equals("servus")));
+        p.sentenceStarts(false);p.context("","");List<String> off=p.suggest("",true,false,false);p.sentenceStarts(true);
+        check("start_switch_off_no_filter",off.stream().anyMatch(w->!Predictor.norm(w).equals("servus")));
+        m.forget("kaktus");m.drain();p.personal(m.view(),Collections.emptySet(),false);p.context("servus","");
+        check("pair_forgotten_with_word",rank(p.suggest("",true,false,false),"kaktus")>=3&&rank(p.suggest("ka",true,false,false),"kaktus")>=3);
+        m.clear();m.drain();p.personal(m.view(),Collections.emptySet(),false);p.context("","");
+        check("no_starts_after_clear",!p.knowsSentenceStarts());
+        file.delete();
+    }
     public static void main(String[] args)throws Exception{
         try(Predictor p=new Predictor(new android.content.Context())){
             p.enableNeural(new android.content.Context());
@@ -47,6 +79,7 @@ public class PersonalChecks {
             p.personal(view,Collections.emptySet(),false);p.context(history,"Xandrovic kommt morgen. Xandrovic und ich");
             List<String> both=p.suggest("xan",true,false,false);
             check("own_and_editor_word_once",both.stream().filter(w->w.equalsIgnoreCase("xandrovic")).count()==1);
+            stage2(p);
         }
         StringBuilder out=new StringBuilder("{\"checks\":{");
         int i=0;for(Map.Entry<String,Boolean> e:checks.entrySet())out.append(i++==0?"":",").append('"').append(e.getKey()).append("\":").append(e.getValue());

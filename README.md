@@ -27,7 +27,7 @@ Satz predicts, corrects and learns on the device. It has no network permission, 
 | --- | --- |
 | **Bilingual prediction** | One model for German and English together, including mixed sentences. Suggestions weigh the sentence so far, the word frequency and where your fingers actually landed. QWERTZ and QWERTY layouts. |
 | **Correction on Space** | A touch decoder reads every tap against the nearby keys. Space replaces a word only when a calibrated check is confident, and Backspace right after restores what you typed. A correction you take back twice is never applied again. |
-| **Personal learning** | Satz learns the words you use, your own spellings, recurring corrections and where you hit each key, and ranks suggestions accordingly. Every learned word, correction and entry can be reviewed and forgotten in the app. |
+| **Personal learning** | Satz learns the words you use, the words you tend to put after each other and how you start sentences, your own spellings, recurring corrections and where you hit each key, and ranks suggestions accordingly. Every learned word, correction and entry can be reviewed and forgotten in the app. |
 | **Remembered entries and forms** | Names, e-mail and web addresses you type yourself again and again are offered in matching fields. Optionally Satz acts as Android's autofill service for your own details entered in the app. |
 | **Dictation** | Speak German or English. Recognition runs offline with NVIDIA Parakeet, and the keys stay visible while you record. |
 | **Everyday tools** | Clipboard history (off by default), emoji search, text shortcuts, cursor keys, a personal dictionary and a short daily typing practice that aims at your own frequent slips and least accurate keys and also calibrates touch. |
@@ -72,7 +72,7 @@ Claims about quality in this repository name how they were checked: on a phone, 
 
 ## How Satz is made
 
-Satz is built with AI coding assistants, mainly Claude by Anthropic, which write most of the code, measurements and documents. The maintainer sets the goals, tests every release on a phone and decides what ships; every change gets an independent review before it is merged.
+Satz is built with AI coding assistants, mainly Claude by Anthropic, which write most of the code, measurements and documents. The maintainer sets the goals, tests releases on a phone and decides what ships; every change gets an independent review before it is merged.
 
 ## Contributing
 
@@ -92,3 +92,7 @@ Bundled third-party components keep their own licenses, listed in [app/assets/SO
 - Inter and JetBrains Mono fonts (SIL OFL 1.1), Lucide icons (ISC)
 
 Test data in this repository that is not part of the app keeps its source's license, for example the Wikinews sentences of the [Gboard comparison set](docs/research/gboard-vergleich/README.md) (CC BY 2.5). Gboard is a trademark of Google LLC; Satz is not affiliated with Google, and the comparisons use it only as a reference.
+
+## Support
+
+If Satz is useful to you, you can leave a voluntary donation on [Ko-fi](https://ko-fi.com/satzkeyboard).

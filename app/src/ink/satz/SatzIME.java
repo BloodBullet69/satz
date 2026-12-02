@@ -1062,13 +1062,19 @@ public final class SatzIME extends InputMethodService {
         boolean keepGeneral=engine&&shadow&&memoryLearning()&&shadowCounting();
         final String learnedPhrase=phrase;final List<String> leading=first;
         final List<String> offers=target==null&&!reviewing?entryOffers(p,engine):Collections.emptyList();final boolean entryField=entryKind!=null;
-        if(p.isEmpty()&&h.isEmpty()&&personal.isEmpty()&&offers.isEmpty()){entryOffers.clear();board.suggestions(Collections.emptyList());if(shadow)recordShadow(p,Collections.emptyList(),Collections.emptyList());return;}
+        // Stage 2: at a sentence start the strip stays empty before a letter, unless the memory has seen sentences begin
+        // and the switch "Suggestions at sentence start" is on (decision of 02.12.2026, on by default).
+        boolean sentenceStart=p.isEmpty()&&h.isEmpty();
+        WordMemory.View memoryView=engine&&sentenceStart&&prefs.getBoolean("sentenceStarts",true)?vault.memory.view():null;
+        boolean starts=memoryView!=null&&memoryView.startRow>=0;
+        if(sentenceStart&&!starts&&personal.isEmpty()&&offers.isEmpty()){entryOffers.clear();board.suggestions(Collections.emptyList());if(shadow)recordShadow(p,Collections.emptyList(),Collections.emptyList());return;}
         queued=()->{
             if(ticket!=revision)return;List<String> base=Collections.emptyList(),general=null;
             if(predictor!=null){
-                predictor.personal(engine?vault.memory.view():null,mistakes,keepGeneral);
+                predictor.personal(engine?vault.memory.view():null,mistakes,keepGeneral);predictor.sentenceStarts(prefs.getBoolean("sentenceStarts",true));
                 predictor.context(h,document);updatePredictionHealth();base=predictor.suggest(p,german,umlautKeys,false,taps,keys);
-                if(keepGeneral)general=predictor.withGeneral(()->predictor.suggest(p,german,umlautKeys,false,taps,keys));
+                // Without the memory the strip is empty at a sentence start, so that is the general strip there.
+                if(keepGeneral)general=sentenceStart?Collections.emptyList():predictor.withGeneral(()->predictor.suggest(p,german,umlautKeys,false,taps,keys));
                 if(target!=null&&spelling!=null)base=spelling.rankForEdit(base,p,target.following);
             }
             LinkedHashMap<String,String> words=new LinkedHashMap<>();

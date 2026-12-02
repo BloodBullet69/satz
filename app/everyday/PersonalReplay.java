@@ -15,7 +15,8 @@ import java.util.*;
  *   M lang history editor target taps  strips for every prefix of target, without and with the memory
  * Answer to M: one line "context_general context_personal TAB strips without (k=0..n) TAB strips with TAB suggest times".
  * A strip is the first three suggestions joined by |, as SatzIME.predict builds it from Predictor.suggest and the
- * whole-word repairs; empty at the first word of a sentence before a letter. Compiled from another commit, where
+ * whole-word repairs; empty at the first word of a sentence before a letter, except with the memory once it knows
+ * sentence starts (stage 2, Predictor.knowsSentenceStarts). Compiled from another commit, where
  * Predictor has no personal(), every strip "with" is the strip without.
  */
 public class PersonalReplay {
@@ -39,10 +40,11 @@ public class PersonalReplay {
     public static void main(String[] args)throws Exception{
         File dir=new File(args[0]);dir.mkdirs();
         // Looked up by reflection, so the same harness also compiles against a commit without the personal engine.
-        java.lang.reflect.Method personal=null,lexicon=null,views=null,ids=null;
+        java.lang.reflect.Method personal=null,lexicon=null,views=null,ids=null,starts=null;
         for(java.lang.reflect.Method m:Predictor.class.getDeclaredMethods()){
             if(m.getName().equals("personal")&&m.getParameterCount()==3)personal=m;
             if(m.getName().equals("lexiconId"))ids=m;
+            if(m.getName().equals("knowsSentenceStarts"))starts=m;
         }
         for(java.lang.reflect.Method m:WordMemory.class.getDeclaredMethods()){
             if(m.getName().equals("lexicon"))lexicon=m;
@@ -85,7 +87,9 @@ public class PersonalReplay {
                             for(int k=0;k<=target.length();k++){
                                 String p=target.substring(0,k);
                                 long s=System.nanoTime();
-                                List<String> top=k==0&&history.isEmpty()?Collections.emptyList():strip(predictor,p,german,taps.subList(0,k));
+                                // At a sentence start the strip stays empty before a letter, unless (stage 2) the memory knows sentence starts.
+                                boolean empty=k==0&&history.isEmpty()&&!(side==1&&starts!=null&&(Boolean)starts.invoke(predictor));
+                                List<String> top=empty?Collections.emptyList():strip(predictor,p,german,taps.subList(0,k));
                                 if(k>0)times.append(times.length()==0?"":",").append(side).append(':').append(System.nanoTime()-s);
                                 strips[side].append(k==0?"":";").append(String.join("|",top));
                             }

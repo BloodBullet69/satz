@@ -48,6 +48,8 @@
     <string name="pred_autocorrect_detail">Die Leertaste korrigiert wahrscheinliche Einzelfehler. Drücke direkt danach die Rücktaste, um deine Schreibweise wiederherzustellen.</string>
     <string name="pred_editor">Wörter aus dem aktuellen Textfeld nutzen</string>
     <string name="pred_editor_detail">Bei eingeschaltetem Lernen können Wörter aus dem aktuellen Textfeld früher in den Vorschlägen erscheinen.</string>
+    <string name="pred_sentence_starts">Vorschläge am Satzanfang</string>
+    <string name="pred_sentence_starts_detail">Bei eingeschaltetem Lernen zeigt die Leiste vor dem ersten Buchstaben Wörter, mit denen du Sätze oft beginnst. Aus: Sie bleibt dort leer.</string>
     <string name="pred_words_shortcuts">Wörter und Kürzel</string>
     <string name="pred_dictionary">Persönliches Wörterbuch</string>
     <string name="pred_shortcuts">Textkürzel</string>
@@ -419,6 +421,9 @@
     <string name="about_group_type">Schriften und Icons</string>
     <string-array name="about_notice_details"><item>Woher Wortschatz, Trainingstexte und Emoji stammen</item><item>Parakeet von NVIDIA für das Diktat, CC BY 4.0</item><item>Wer die Sätze für das Vorhersagemodell beigetragen hat</item><item>Lizenztext, auf den mehrere Hinweise verweisen</item><item>Worthäufigkeiten für Deutsch und Englisch</item><item>Wer die deutschen Sätze beigetragen hat, CC BY 2.0 FR</item><item>Wer die englischen Sätze beigetragen hat, CC BY 2.0 FR</item><item>Führt die Modelle auf dem Gerät aus, MIT-Lizenz</item><item>Fremdsoftware, die ONNX Runtime enthält</item><item>Emoji-Folgen und ihre Namen</item><item>Alle Symbole der App</item><item>Schrift für Wörter, Zahlen und Kürzel</item><item>Schrift für alle übrigen Texte</item></string-array>
     <string name="about_notice_missing">Dieser Text ist in dieser Version nicht enthalten.</string>
+    <string name="about_support">Satz unterstützen</string>
+    <string name="about_support_detail">Freiwillige Spende über Ko-fi · öffnet den Browser</string>
+    <string name="about_support_no_browser">Kein Browser gefunden. Die Adresse lautet %1$s</string>
     <string name="pred_expansion_error">Gib den Text ein, den das Kürzel ausschreibt</string>
     <string name="toolbar_preview">So steht die Leiste in einem gewöhnlichen Textfeld. Du öffnest sie links neben den Vorschlägen. Einstellungen, private Eingabe und die Diktattaste stehen immer am Ende.</string>
     <string name="toolbar_preview_description">Vorschau der Leiste: %1$s, Einstellungen, private Eingabe, Diktattaste.</string>
