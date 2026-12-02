@@ -1,0 +1,80 @@
+{
+  "level": "E",
+  "date": "2026-11-30",
+  "commit": "c484b1e",
+  "baseline": "920ac41 (0.7.0 as on main, local build, APK SHA-256 412ad99fae9dcf1d53f0d2089a31d5a3b87e4cfef1ae4a8ba264deb8f1825d4a)",
+  "build": "app/BUILD.ps1, local, versionName 0.7.0 / versionCode 32, APK SHA-256 265ff04b9a94b4c2ad5342bf40beec907b6d5f91681f5a2d8ca42b2cadf837c9, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f, permissions: RECORD_AUDIO only",
+  "device": "emulator, API 35 userdebug, QWERTZ, DE+EN, UI language English. A second emulator (Gboard comparison) ran on the same PC the whole time, so latencies carry extra load noise.",
+  "start": "0.7.0 (920ac41) installed, preferences layout=QWERTZ, clips=true, setupSeen=true, no memory or vault file",
+  "method": "Free typing in the test app's plain text field (ink.satz.test/.Fixture) by tapping Satz keys via adb input tap; strip read from uiautomator dump --windows (content-desc 'Suggest X'). Every probe opens a fresh field, so words of the current field (editor extras) play no part. The probe word is typed letter by letter and the strip is read after each letter. The first letter is capitalised by the sentence start, so the strip shows capitalised words.",
+  "steps": [
+    {
+      "step": "format 1 data from 0.7.0",
+      "action": "on 0.7.0: field 'moosquarz moosquarz ende ', leave the field",
+      "observed": "memory.v1 written (123 bytes, format 1 of stage 0). Fresh field on 0.7.0: 'mo' -> More · Most · Motors, 'moo' -> Moon · Moo · Mood (no Moosquarz; the old Vault rule needs two days)",
+      "result": "baseline: 0.7.0 does not show a word typed twice on one day"
+    },
+    {
+      "step": "old data taken over",
+      "action": "install -r of the build of c484b1e over 0.7.0, nothing typed yet",
+      "observed": "'m' -> Makes · M · Mit, 'mo' -> Moosquarz · More · Most, 'moo' -> Moosquarz · Moo · Moon",
+      "result": "passed: the two typed observations of the format 1 file count (format 1 has no recent counts, and the Vault rows alone would give one observation, below OWN_TYPED=2)"
+    },
+    {
+      "step": "learns in a normal field",
+      "action": "field 'glimmerfarn glimmerfarn ende ' (text kept as typed, no correction)",
+      "observed": "before: 'g' -> Goes · G · Gets, 'gl' -> Gleich · Glaube · Global. After: 'g' -> Glimmerfarn · G · Goes, 'gl' -> Glimmerfarn · Gleich · Glaube, 'gli' -> Glimmerfarn · Gli · Glimpse",
+      "result": "passed: first place after one letter"
+    },
+    {
+      "step": "learns in a normal field (second word, for the restart)",
+      "action": "field 'torfkobold torfkobold ende '",
+      "observed": "'t' -> The · T · To, 'to' -> To · Torfkobold · Tom",
+      "result": "passed: second place after two letters, not after one"
+    },
+    {
+      "step": "nothing learned in a password field",
+      "action": "Chrome, data:text/html <input type=password>, Satz keyboard: 'sperrkiesel sperrkiesel ende '",
+      "observed": "fresh field before and after: 's' -> Says · S · Starts, 'sp' -> Spends · Spent · Speaks, 'spe' -> Spends · Spent · Speaks",
+      "result": "passed: strip unchanged"
+    },
+    {
+      "step": "nothing learned in private mode",
+      "action": "Fixture field, toolbar 'Private' on, 'nebelkrug nebelkrug ende ' (field shows lower case and an empty strip, as in private mode), 'Private' off again",
+      "observed": "fresh field before and after: 'n' -> Needs · N · Nicht, 'ne' -> Needs · Ne · Never, 'neb' -> Neben · Nebel · Nebenan",
+      "result": "passed: strip unchanged; preference private=false afterwards"
+    },
+    {
+      "step": "forgotten word goes at once",
+      "action": "Settings > Prediction and learning > Learned words > glimmerfarn > Remove (the list showed glimmerfarn and Glimmerfarn; both went)",
+      "observed": "fresh field about 5 s later: 'g' -> Goes · G · Gets, 'gl' -> Gleich · Glaube · Global, 'gli' -> Going · Gli · Glimpse",
+      "result": "passed: the strip is back to the state before glimmerfarn was typed"
+    },
+    {
+      "step": "survives a restart",
+      "action": "adb reboot of the emulator (memory.v1 last written 17:27, 170 bytes, now format 2)",
+      "observed": "'to' -> To · Torfkobold · Tom, 'mo' -> Moosquarz · More · Most, 'gl' -> Gleich · Glaube · Global (forgotten word stays away), 'neb' and 'spe' unchanged",
+      "result": "passed"
+    }
+  ],
+  "verify": {
+    "run1": "app/qa/VERIFY.ps1 -Checks speed,personal-memory on the data left by the steps above: both passed, exit code 0 (result-speed-run1.json, result-personal-memory.json)",
+    "run2": "app/qa/VERIFY.ps1 -Checks speed: passed, exit code 0 (result-speed-run2.json)",
+    "baseline": "0.7.0 (920ac41) installed again with install -r, original app data restored, then VERIFY -Checks speed twice: both passed (baseline-0.7.0-result-speed-run1/2.json). The run1 file is copied from the VERIFY log line because its results directory was mistyped; the values are the instrumentation result unchanged."
+  },
+  "speed_ms": {
+    "c484b1e": {"run1": {"p50": 98.4, "p95": 183.2, "max": 198.3}, "run2": {"p50": 117.7, "p95": 202.4, "max": 269.4}},
+    "0.7.0": {"run1": {"p50": 115.0, "p95": 175.8, "max": 203.6}, "run2": {"p50": 109.9, "p95": 205.4, "max": 214.7}},
+    "reading": "touch to strip, 24 samples per run. The two builds overlap; the spread between runs of one build (p95 175-205 ms) is far larger than the +0.2 ms the desktop measurement allows, so this run can only rule out a gross slowdown. Data differed: the PR runs had the three test words in the memory, the baseline runs the original empty data."
+  },
+  "crashes": "logcat crash buffer empty after the manual steps and after the runs, no FATAL EXCEPTION",
+  "after": "0.7.0 (920ac41, APK 412ad99f...) installed again, app data restored from a tar of before the check (preferences byte-equal, no memory or vault file), Gboard default input method, enabled input methods as before, emulator shut down as before the check",
+  "not_checked": [
+    "the owner's phone (level G); learning behaviour over days and the short horizon over thousands of words",
+    "the input flag IME_FLAG_NO_PERSONALIZED_LEARNING by hand (covered by personal-memory at the memory level, not at the strip)",
+    "learn=false",
+    "a format 1 file that already held own words from several days or many words; only a small file of one session was taken over",
+    "a word typed only once (short horizon) on the device",
+    "latency below emulator noise; the desktop numbers of the PR stay the measure for the +0.2 ms / +1 ms limits"
+  ]
+}

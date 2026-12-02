@@ -1,0 +1,159 @@
+param([string]$Serial="emulator-5576",[string[]]$Checks=@("lex","hybrid","learn","typing","speed","rotation","outside","audit","settings"),[string]$ResultsDirectory=$PSScriptRoot)
+$ErrorActionPreference="Stop"
+if($Serial -notmatch '^emulator-\d+$'){throw "Verification uses synthetic personal data and is intended for a dedicated emulator."}
+$repo=Split-Path (Split-Path $PSScriptRoot)
+$cache=if($env:KEYBOARD_CACHE){$env:KEYBOARD_CACHE}else{Join-Path (Split-Path (Split-Path $repo)) work}
+$lab="$cache/phase2";$build="$cache/phase3/build";$qa="$cache/phase3/tests"
+$bt="$lab/sdk/build-tools/35.0.0";$platform="$lab/sdk/platforms/android-35/android.jar";$adb="$lab/sdk/platform-tools/adb.exe"
+function check($step){if($LASTEXITCODE){throw "$step failed"}}
+function touchCheck([string]$Runner,[string]$Mode){
+    $report=& $adb -s $Serial shell am instrument -w -e mode $Mode "ink.satz.test/$Runner"
+    $report | Write-Host
+    $row=$report | Where-Object {$_ -like 'INSTRUMENTATION_RESULT: result=*'} | Select-Object -Last 1
+    if(!$row -or !($report -contains 'INSTRUMENTATION_CODE: -1')){throw "Check $Mode ($Runner) failed"}
+    $row.Substring("INSTRUMENTATION_RESULT: result=".Length) | ConvertFrom-Json
+}
+New-Item -ItemType Directory -Force "$qa/classes","$qa/dex","$qa/assets" | Out-Null
+New-Item -ItemType Directory -Force $ResultsDirectory | Out-Null
+& "$lab/venv/Scripts/python" "$PSScriptRoot/probes.py" "$qa/assets/probes.tsv";check "Replay generation"
+if(Test-Path "$cache/engine2/panels.json"){
+    if("editor-replay" -in $Checks -or "space-replay" -in $Checks){
+        & "$lab/venv/Scripts/python" "$repo/app/everyday/replay.py" "$qa/assets/everyday.tsv";check "Editor replay generation"
+    }
+    & "$lab/venv/Scripts/python" "$repo/app/engine2/panel.py" "$qa/assets/live.tsv" "$qa/assets/mistaps.tsv";check "Live panel generation"
+    & "$lab/venv/Scripts/python" "$repo/app/engine2/fresh_panel.py" "$qa/assets";check "Independent panel generation"
+}
+if("reference-spelling" -in $Checks -or "external-spelling" -in $Checks -or "repair-strip" -in $Checks){
+    & "$lab/venv/Scripts/python" "$repo/app/everyday/spelling_reference.py" "$cache/phone-feedback" "$qa/assets/reference-spelling.tsv";check "Spelling references"
+}
+if("external-spelling" -in $Checks -or "repair-strip" -in $Checks){
+    & "$lab/venv/Scripts/python" "$repo/app/everyday/spelling_external.py" "$cache/042/words.csv" "$qa/assets/external-spelling.tsv" "$qa/assets/reference-spelling.tsv";check "Independent English spelling panel"
+}
+if("writer-replay-dev" -in $Checks -or "writer-replay-held" -in $Checks){
+    & "$lab/venv/Scripts/python" "$repo/app/everyday/writer_replay.py" "$qa/assets/writers.tsv";check "Chronological writer replay"
+}
+if("speech" -in $Checks -or "seed-public-voice" -in $Checks){
+    & "$lab/venv/Scripts/python" "$PSScriptRoot/voice_fixtures.py" "$cache/046/voice" "$qa/assets";check "Public speech fixtures"
+}
+if("short-context" -in $Checks){
+    & "$lab/venv/Scripts/python" "$repo/app/everyday/short_context.py" $cache "$qa/assets/short-context.tsv";check "Short correction panel"
+}
+if("rare-spelling" -in $Checks){
+    & "$lab/venv/Scripts/python" "$repo/app/everyday/rare_spelling.py" "$qa/assets/rare-spelling.tsv";check "Rare word selection"
+}
+$files=Get-ChildItem "$PSScriptRoot/*.java" | Select-Object -ExpandProperty FullName
+& javac -encoding UTF-8 --release 11 -classpath "$platform;$build/satz.jar;$lab/ort/classes.jar" -d "$qa/classes" @files;check "Compile"
+& jar cf "$qa/tests.jar" -C "$qa/classes" .;check "Jar"
+& "$bt/d8.bat" --min-api 28 --release --lib $platform --classpath "$build/satz.jar" --output "$qa/dex" "$qa/tests.jar";check "Dex"
+& "$bt/aapt.exe" package -f -M "$PSScriptRoot/manifest/AndroidManifest.xml" -S "$PSScriptRoot/manifest/res" -A "$qa/assets" -I $platform -F "$qa/test.apk";check "Package"
+Push-Location "$qa/dex";try{& "$bt/aapt.exe" add "$qa/test.apk" classes.dex | Out-Null;check "Add DEX"}finally{Pop-Location}
+& "$bt/zipalign.exe" -f 4 "$qa/test.apk" "$qa/aligned.apk";check "Align"
+& "$bt/apksigner.bat" sign --ks "$build/key/satz.p12" --ks-pass "file:$build/key/password" --out "$qa/signed.apk" "$qa/aligned.apk";check "Sign"
+& $adb -s $Serial install -r "$qa/signed.apk";check "Install fixture"
+& $adb -s $Serial shell ime enable ink.satz.keyboard/ink.satz.SatzIME
+& $adb -s $Serial shell ime set ink.satz.keyboard/ink.satz.SatzIME
+foreach($mode in $Checks){
+    if($mode -eq "personal-multi-repair"){
+        $stages=[ordered]@{}
+        try{
+            $stages.prepare=touchCheck "ink.satz.AppChecks" "personal-fixture-setup"
+            $stages.editor=touchCheck ".TypingTest" "personal-multi-repair"
+        }finally{
+            $stages.restore=touchCheck "ink.satz.AppChecks" "personal-fixture-restore"
+        }
+        $stages | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 "$ResultsDirectory/result-$mode.json"
+        continue
+    }
+    if($mode -eq "personal-memory"){
+        $stages=[ordered]@{}
+        try{
+            $stages.prepare=touchCheck "ink.satz.AppChecks" "memory-prepare"
+            $stages.typing=touchCheck ".TypingTest" "memory-typing"
+            $stages.audit=touchCheck "ink.satz.AppChecks" "memory-audit"
+        }finally{
+            $stages.restore=touchCheck "ink.satz.AppChecks" "memory-restore"
+        }
+        $stages | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 "$ResultsDirectory/result-$mode.json"
+        continue
+    }
+    if($mode -eq "accepted-context"){
+        # Needs the typing fixture (shortcut satzqa, default settings) and the seeded cue days; audit-accepted removes the seeds again.
+        $stages=[ordered]@{};$audited=$false
+        try{
+            $stages.fixture=touchCheck "ink.satz.AppChecks" "typing-fixture-setup"
+            $stages.seed=touchCheck "ink.satz.AppChecks" "seed-accepted"
+            $stages.strip=touchCheck ".TypingTest" "accepted-context"
+            $stages.audit=touchCheck "ink.satz.AppChecks" "audit-accepted";$audited=$true
+        }finally{
+            try{if(!$audited){$stages.clean=touchCheck "ink.satz.AppChecks" "clean-accepted"}}
+            finally{$stages.restore=touchCheck "ink.satz.AppChecks" "typing-fixture-restore"}
+        }
+        $stages | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 "$ResultsDirectory/result-$mode.json"
+        continue
+    }
+    if($mode -eq "activity-days"){
+        $stages=[ordered]@{}
+        try{
+            $stages.prepare=touchCheck "ink.satz.AppChecks" "activity-prepare"
+            $stages.typing=touchCheck ".TypingTest" "activity-typing"
+            $stages.audit=touchCheck "ink.satz.AppChecks" "activity-audit"
+        }finally{
+            $stages.restore=touchCheck "ink.satz.AppChecks" "activity-restore"
+        }
+        $stages | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 "$ResultsDirectory/result-$mode.json"
+        continue
+    }
+    if($mode -eq "touch-histogram"){
+        $runner="ink.satz.TouchHistogramChecks"
+        $stages=[ordered]@{}
+        try{
+            $stages.prepare=touchCheck $runner "prepare"
+            $stages.switchedOff=touchCheck ".TypingTest" "touch-histogram-off"
+            $stages.enable=touchCheck $runner "enable"
+            $stages.switchedOn=touchCheck ".TypingTest" "touch-histogram-on"
+            $stages.liveAndReset=touchCheck $runner "live"
+            $stages.reload=touchCheck $runner "reload"
+        }finally{
+            $stages.restore=touchCheck $runner "restore"
+        }
+        $stages | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 "$ResultsDirectory/result-$mode.json"
+        continue
+    }
+    if($mode -eq "everyday-reload"){
+        & $adb -s $Serial shell am force-stop ink.satz.keyboard
+        & $adb -s $Serial shell am start -W -n ink.satz.keyboard/ink.satz.Settings | Out-Null
+        & $adb -s $Serial shell ime enable ink.satz.keyboard/ink.satz.SatzIME
+        & $adb -s $Serial shell ime set ink.satz.keyboard/ink.satz.SatzIME
+    }
+    $runner=if($mode -in "typing","speed","outside","rotation","everyday","everyday-reload","everyday-options","phone-feedback","repair-touch","accepted-context","sent-endings","chrome","touch-on","touch-off","decision-diagnostics","relative-editor","selected-word","review-060","missing-spaces","fuzzy-repair","editor-switch-cue","phrase-prefix","voice-gestures","web-editor","voice-retry"){".TypingTest"}elseif($mode -eq "practice"){"ink.satz.PracticeChecks"}elseif($mode -eq "settings"){"ink.satz.SettingsChecks"}else{"ink.satz.AppChecks"}
+    $temporaryMic=$mode -eq 'voice-gestures' -and !((& $adb -s $Serial shell dumpsys package ink.satz.keyboard) -match 'android.permission.RECORD_AUDIO: granted=true')
+    if($temporaryMic){& $adb -s $Serial shell pm grant ink.satz.keyboard android.permission.RECORD_AUDIO;check "Test microphone permission"}
+    if($mode -in "everyday","everyday-options","touch-on","touch-off"){
+        $layout=if($mode -like "touch-*"){$mode}elseif($mode -eq "everyday-options"){"options-on"}else{"options-default"}
+        $setup=& $adb -s $Serial shell am instrument -w -e mode $layout ink.satz.test/ink.satz.AppChecks
+        if(!($setup -contains 'INSTRUMENTATION_CODE: -1')){throw "Could not apply the test layout"}
+    }
+    $typingFixture=$mode -in "typing","speed"
+    try{
+        if($typingFixture){
+            $setup=& $adb -s $Serial shell am instrument -w -e mode typing-fixture-setup ink.satz.test/ink.satz.AppChecks
+            if(!($setup -contains 'INSTRUMENTATION_CODE: -1')){$setup;throw "Could not seed the typing fixture"}
+        }
+        $report=& $adb -s $Serial shell am instrument -w -e mode $mode "ink.satz.test/$runner"
+    }
+    finally{
+        if($typingFixture){
+            $restored=& $adb -s $Serial shell am instrument -w -e mode typing-fixture-restore ink.satz.test/ink.satz.AppChecks
+            if(!($restored -contains 'INSTRUMENTATION_CODE: -1')){$restored;throw "Could not restore the typing fixture"}
+        }
+        if($temporaryMic){& $adb -s $Serial shell pm revoke ink.satz.keyboard android.permission.RECORD_AUDIO;check "Restore microphone permission"}
+        if($mode -in "everyday","everyday-options","touch-on","touch-off"){
+            $restored=& $adb -s $Serial shell am instrument -w -e mode options-restore ink.satz.test/ink.satz.AppChecks
+            if(!($restored -contains 'INSTRUMENTATION_CODE: -1')){throw "Could not restore the layout"}
+        }
+    }
+    $report
+    $row=$report | Where-Object {$_ -like 'INSTRUMENTATION_RESULT: result=*'} | Select-Object -Last 1
+    if(!$row -or !($report -contains 'INSTRUMENTATION_CODE: -1')){throw "$mode verification failed"}
+    $row.Substring("INSTRUMENTATION_RESULT: result=".Length) | ConvertFrom-Json | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 "$ResultsDirectory/result-$mode.json"
+}

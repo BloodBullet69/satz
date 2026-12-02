@@ -1,0 +1,16 @@
+{
+  "level": "E",
+  "date": "2026-12-01",
+  "commit": "3f123fa",
+  "build": "app/BUILD.ps1, local, versionName 0.7.9 / versionCode 41, APK SHA-256 16be80bd48cb6db18d484f75f05a5a7200d74effed395e194ee51eb47a6a976c, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "device": "QA emulator, API 35 userdebug, 1080x2400 at 420 dpi, QWERTZ; Android font size 1.3 for the screenshots, system language English and then Deutsch",
+  "verify": "VERIFY.ps1 -Checks typing (English, font size 1.0): passed, 25 of 25 marks",
+  "font_scale_130": {
+    "action_key": "still cut at the right edge: 'Search' (EN), 'Suchen' and 'Senden' (DE) look the same as on 33b0b60. Go, Send, Next, Done, Los, Weiter, Fertig fit",
+    "dictation": "'Verwerfen' now stays on one line but its first and last letters touch the edge of the button; 'Retry here' (EN) likewise. 'Discard', 'Keep', 'Behalten', 'Erneut' fit with room",
+    "measured": "action key view 916..1075 px (159 px), visible key shape 924..1066 px (142 px) at the centre row; Discard recording view 859..1064 px",
+    "likely_cause": "level T: auto-size fits the text to the TextView's own width, but the visible key shape is narrower than the view (and the dictation buttons have no side padding), so text that fits the view is clipped by or touches the shape"
+  },
+  "crashes": "logcat crash buffer: no FATAL EXCEPTION",
+  "after": "the emulator was stopped from outside during the reset; restarted, then 0.7.0 (920ac41) reinstalled, original preferences restored and synced, system language English (United States) only, font size 1.0, microphone permission revoked, Gboard default, emulator shut down"
+}

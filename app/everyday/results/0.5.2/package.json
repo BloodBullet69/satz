@@ -1,0 +1,11 @@
+{
+  "package": "ink.satz.keyboard",
+  "version": "0.5.2",
+  "sha256": "3786b787000011951db7a4ad212eded125cecb242136818b0be0b2de94210a9b",
+  "installed_sha256": "3786b787000011951db7a4ad212eded125cecb242136818b0be0b2de94210a9b",
+  "signer_sha256": "052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "permissions": [
+    "uses-permission: name='android.permission.RECORD_AUDIO'"
+  ],
+  "bytes": 773957849
+}

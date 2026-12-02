@@ -1,0 +1,14 @@
+{
+ "checks": {
+  "test_words_outside_lexicon": true,
+  "own_word_in_strip": true,
+  "counted_word_rises": true,
+  "known_typo_not_shown": true,
+  "general_strip_without_memory": true,
+  "view_change_recomputes": true,
+  "recent_word_in_strip": true,
+  "own_and_editor_word_once": true
+ },
+ "passed": true,
+ "commit": "20075f4c304b8c253bb7574920c4816ca4ea5c25"
+}

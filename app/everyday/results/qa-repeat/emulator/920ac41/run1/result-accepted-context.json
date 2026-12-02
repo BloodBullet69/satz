@@ -1,0 +1,32 @@
+﻿{
+    "fixture":  {
+                    "mode":  "typing-fixture-setup",
+                    "ok":  true
+                },
+    "seed":  {
+                 "mode":  "seed-accepted",
+                 "cue_days":  [
+                                  0,
+                                  0
+                              ],
+                 "protected_word_excluded":  true,
+                 "shortcut_context_excluded":  true
+             },
+    "strip":  {
+                  "quarzlotus":  true,
+                  "amberlark":  true
+              },
+    "audit":  {
+                  "mode":  "audit-accepted",
+                  "cue_days":  [
+                                   3,
+                                   3
+                               ],
+                  "protected_word_excluded":  true,
+                  "shortcut_context_excluded":  true
+              },
+    "restore":  {
+                    "mode":  "typing-fixture-restore",
+                    "ok":  true
+                }
+}

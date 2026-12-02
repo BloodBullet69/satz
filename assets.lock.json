@@ -1,0 +1,75 @@
+[
+  {
+    "path": "de-train.conllu",
+    "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_German-GSD/r2.17/de_gsd-ud-train.conllu",
+    "sha256": "6e573e8c49b35217b94c9c24f163fad6f78796f1ad9fc6aa2dbba411199a7619"
+  },
+  {
+    "path": "de-test.conllu",
+    "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_German-GSD/r2.17/de_gsd-ud-test.conllu",
+    "sha256": "23dec3e3dfe773b1f90f1510a49169a6bd391e940de47606375a43a431fda3cf"
+  },
+  {
+    "path": "en-train.conllu",
+    "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_English-EWT/r2.17/en_ewt-ud-train.conllu",
+    "sha256": "6fe5692f2e02198262483daba0626efe346dd19f0ce6c3ee7728b08af9b90a9c"
+  },
+  {
+    "path": "en-test.conllu",
+    "url": "https://raw.githubusercontent.com/UniversalDependencies/UD_English-EWT/r2.17/en_ewt-ud-test.conllu",
+    "sha256": "b837531faddd54f5c89cf5259cfe5306b075556a9ff19b2271393df29c6b02f8"
+  },
+  {
+    "path": "mixed.zip",
+    "url": "https://raw.githubusercontent.com/HaifaCLG/Denglisch/091013054fc4c5d40ede8c9692df572459a70832/corpus/Manu_corpus_collapsed.csv.zip",
+    "sha256": "7f09a4f0d246130ce87b5c4e43eb66d4b6aa13a226895861de13468ee223e04b"
+  },
+  {
+    "path": "llama.zip",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/download/b8143/llama-b8143-bin-win-cpu-x64.zip",
+    "sha256": "6de78a4cdfa4065e3a67966e22363ce1fded6901961171475c61afba275e0c44",
+    "extract": "llama",
+    "marker": "llama-server.exe"
+  },
+  {
+    "path": "gemma-q8.gguf",
+    "url": "https://huggingface.co/ggml-org/gemma-3-270m-GGUF/resolve/360e988e4c99209d62d171ca1a46aceb4b224791/gemma-3-270m-Q8_0.gguf",
+    "sha256": "e00cf79514204dfe2f4d6943f277ffea7fd8a4c8e955b4b7a869cfc157694881"
+  },
+  {
+    "path": "phase2/de-q8.gguf",
+    "url": "https://github.com/VerbalJungle/FUTO-Transformer-DE/releases/download/v0.9_1-quantized/FUTO-German-0_9_1-q8.gguf",
+    "sha256": "183f2f38539dbe9602d7465d37fb0a7114043c66e512a5f63b90b9f596b165f3"
+  },
+  {
+    "path": "phase2/lfm-q4.gguf",
+    "url": "https://huggingface.co/chartreuse-verte/LFM2.5-350M-Base-GGUF/resolve/b67520d572ab5d7caa2db719e541a3e1221dac73/LFM2.5-350M-Base-Q4_K_M.gguf",
+    "sha256": "d258e2676d87fb0ffccdc1ccb94a8a84cf3662d31781ab7d99295735960c90c1"
+  },
+  {
+    "path": "phase2/ort.aar",
+    "url": "https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.23.2/onnxruntime-android-1.23.2.aar",
+    "sha256": "82048d1f462218adae4ba76477089ab0ba76093d84f733540066db1a8ba6b827",
+    "extract": "phase2/ort",
+    "marker": "classes.jar"
+  },
+  {
+    "path": "phase2/tools.zip",
+    "url": "https://dl.google.com/android/repository/commandlinetools-win-13114758_latest.zip",
+    "sha256": "98b565cb657b012dae6794cefc0f66ae1efb4690c699b78a614b4a6a3505b003",
+    "extract": "phase2/cli",
+    "marker": "cmdline-tools/bin/sdkmanager.bat"
+  },
+  {
+    "path": "phase2/src.zip",
+    "url": "https://codeload.github.com/ggml-org/llama.cpp/zip/refs/tags/b8143",
+    "sha256": "e7d4dd2a994f5e17c4de17d562a4a1f907fb8af3c31152aae94c050d241ac72d",
+    "extract": "phase2/upstream",
+    "marker": "llama.cpp-b8143/CMakeLists.txt"
+  },
+  {
+    "path": "phase2/heliboard.apk",
+    "url": "https://github.com/HeliBorg/HeliBoard/releases/download/v4.2/HeliBoard_4.2-nouserlib.apk",
+    "sha256": "0697b897907466a58510e98bc02fbad7487d17a88816535387e2a4d303df9624"
+  }
+]

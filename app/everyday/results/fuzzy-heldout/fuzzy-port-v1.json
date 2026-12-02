@@ -1,0 +1,105 @@
+{
+  "layout": "QWERTZ neighbor edits",
+  "baseline": "8e7b4fa",
+  "candidate_parent": "1ec59d3a3e85eefd2d3c1aabe86a2cc385a29cc8",
+  "worktree_dirty": false,
+  "panel_sha256": "cc4c2d45594e4fefd4fab9754c35f5b9f82c76c9e981b6961e51b74c33d85034",
+  "groups": {
+    "clean-de": {
+      "n": 400,
+      "baseline_top1": 327,
+      "candidate_top1": 327,
+      "baseline_top3": 353,
+      "candidate_top3": 353,
+      "gained": 0,
+      "lost": 0,
+      "strip_changed": 0,
+      "baseline_host_p95_ms": 3.437,
+      "candidate_host_p95_ms": 2.667
+    },
+    "clean-en": {
+      "n": 400,
+      "baseline_top1": 335,
+      "candidate_top1": 335,
+      "baseline_top3": 365,
+      "candidate_top3": 365,
+      "gained": 0,
+      "lost": 0,
+      "strip_changed": 0,
+      "baseline_host_p95_ms": 0.135,
+      "candidate_host_p95_ms": 0.133
+    },
+    "one-two-de": {
+      "n": 250,
+      "baseline_top1": 161,
+      "candidate_top1": 161,
+      "baseline_top3": 190,
+      "candidate_top3": 190,
+      "gained": 0,
+      "lost": 0,
+      "strip_changed": 7,
+      "baseline_host_p95_ms": 13.769,
+      "candidate_host_p95_ms": 8.318
+    },
+    "one-two-en": {
+      "n": 250,
+      "baseline_top1": 190,
+      "candidate_top1": 190,
+      "baseline_top3": 220,
+      "candidate_top3": 220,
+      "gained": 0,
+      "lost": 0,
+      "strip_changed": 8,
+      "baseline_host_p95_ms": 11.708,
+      "candidate_host_p95_ms": 6.927
+    },
+    "seven-three-de": {
+      "n": 150,
+      "baseline_top1": 61,
+      "candidate_top1": 65,
+      "baseline_top3": 71,
+      "candidate_top3": 81,
+      "gained": 10,
+      "lost": 0,
+      "strip_changed": 20,
+      "baseline_host_p95_ms": 8.053,
+      "candidate_host_p95_ms": 5.618
+    },
+    "seven-three-en": {
+      "n": 150,
+      "baseline_top1": 58,
+      "candidate_top1": 68,
+      "baseline_top3": 69,
+      "candidate_top3": 89,
+      "gained": 20,
+      "lost": 0,
+      "strip_changed": 26,
+      "baseline_host_p95_ms": 6.758,
+      "candidate_host_p95_ms": 4.711
+    },
+    "three-de": {
+      "n": 250,
+      "baseline_top1": 128,
+      "candidate_top1": 133,
+      "baseline_top3": 152,
+      "candidate_top3": 162,
+      "gained": 10,
+      "lost": 0,
+      "strip_changed": 17,
+      "baseline_host_p95_ms": 23.216,
+      "candidate_host_p95_ms": 14.433
+    },
+    "three-en": {
+      "n": 250,
+      "baseline_top1": 129,
+      "candidate_top1": 135,
+      "baseline_top3": 154,
+      "candidate_top3": 172,
+      "gained": 18,
+      "lost": 0,
+      "strip_changed": 26,
+      "baseline_host_p95_ms": 13.524,
+      "candidate_host_p95_ms": 8.828
+    }
+  }
+}

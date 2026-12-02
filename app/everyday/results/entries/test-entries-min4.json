@@ -1,0 +1,14 @@
+{
+ "part": "test-entries",
+ "rule": {
+  "min": 4
+ },
+ "writers": 20,
+ "words": 1809780,
+ "wrong_per_1000": 0.256,
+ "wrong_name_per_1000": 0.145,
+ "wrong_mail_per_1000": 0.112,
+ "writer_median_per_1000": 0.188,
+ "writer_max_per_1000": 2.044,
+ "commit": "c7ca1f27d8b2dc7ac9ea5a7a1db592780bb0582c"
+}

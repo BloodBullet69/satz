@@ -1,0 +1,41 @@
+{
+  "panel_sha256": "4972f3d9c1d4712976b634ce7d92f0adf6289a3be578a7a3a12bbf0370c49c51",
+  "groups": {
+    "clean-de": {
+      "inputs": 2000,
+      "eligible": 262,
+      "first_wrong": 228,
+      "sole_wrong": 17,
+      "two_neighbors_wrong": 1
+    },
+    "clean-en": {
+      "inputs": 2000,
+      "eligible": 78,
+      "first_wrong": 76,
+      "sole_wrong": 3
+    },
+    "reference-de": {
+      "inputs": 23,
+      "eligible": 7,
+      "first_wrong": 2,
+      "first_rescued": 2
+    },
+    "reference-en": {
+      "inputs": 39,
+      "eligible": 33,
+      "first_wrong": 21,
+      "first_rescued": 11,
+      "two_neighbors_wrong": 1
+    },
+    "external-en": {
+      "inputs": 714,
+      "eligible": 662,
+      "first_rescued": 342,
+      "first_wrong": 318,
+      "two_neighbors_wrong": 5,
+      "two_neighbors_rescued": 10,
+      "sole_rescued": 5,
+      "sole_wrong": 4
+    }
+  }
+}

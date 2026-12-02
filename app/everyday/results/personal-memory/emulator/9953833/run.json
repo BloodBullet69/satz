@@ -1,0 +1,19 @@
+{
+  "level": "E",
+  "date": "2026-11-30",
+  "commit": "99538336554f11e7661890cc00df2443805ca8a9",
+  "command": "app/qa/VERIFY.ps1 -Checks personal-memory,speed",
+  "build": "app/BUILD.ps1, local, versionName 0.6.9 / versionCode 31, APK SHA-256 02e2af2a79408c66bfddd3fe55f662a455f8a883224cd9f24d2c8790737249a8, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f, permissions: RECORD_AUDIO only",
+  "device": "emulator KeyboardLab35, API 35 userdebug, QWERTZ, DE+EN, empty vault restored from a backup before each run",
+  "install_path": "release 0.6.9 -> PR build (install -r), firstInstallTime kept",
+  "results": {
+    "result-personal-memory.json": "all four stages passed, default settings; preferences byte-identical afterwards",
+    "probe-learn-off-private-on.json": "same check starting from learn=false, private=true: all stages passed, both settings back afterwards",
+    "result-speed.json / result-speed-run2.json": "PR, two runs",
+    "baseline-0.6.9-result-speed-run2.json": "release 0.6.9 (SHA-256 74377ae1...3ba1), second run; first run in ../9eb5eca/baseline-0.6.9-result-speed.json"
+  },
+  "crashes": "logcat FATAL EXCEPTION 0, crash buffer empty",
+  "memory_file_plaintext": "no probe word found in plaintext in /data/data/ink.satz.keyboard",
+  "note_not_idempotent": "A second personal-memory run on the same data fails in the typing stage (Expected 'Das ist ok ', got 'Das isz ok '): the undo in the first run makes the existing Vault.declineCorrection protect 'isz' (unchanged from main); memory-restore clears only the word memory. Passes again from fresh data.",
+  "note_speed_private": "speed expects auto-capitalisation; with private=true it fails ('meet' instead of 'Meet'), because secret() skips reading the field. Same code on main; seen on 2b9161e with deliberately non-default settings."
+}

@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ink.satz.compare">
+  <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
+  <application android:label="Satz Vergleich" android:theme="@android:style/Theme.Material.NoActionBar">
+    <activity android:name=".Pad" android:exported="true" android:windowSoftInputMode="stateAlwaysVisible|adjustResize"/>
+  </application>
+  <instrumentation android:name=".Runner" android:targetPackage="ink.satz.compare"/>
+</manifest>

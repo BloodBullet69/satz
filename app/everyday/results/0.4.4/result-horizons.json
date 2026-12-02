@@ -1,0 +1,8 @@
+{
+  "logical_days": 95,
+  "learned_two_edit_repair_and_ambiguity": true,
+  "same_day_typo_excluded": true,
+  "provisional_context_and_expiry": true,
+  "stable_and_changed_ranks": true,
+  "edit_and_forget": true
+}

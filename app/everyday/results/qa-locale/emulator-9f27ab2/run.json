@@ -1,0 +1,24 @@
+{
+  "level": "E",
+  "date": "2026-12-02",
+  "commit": "9f27ab2",
+  "change": "TypingTest reads the visible keyboard texts kb_hint_private_input and kb_emoji_loading from Satz's resources in the system language (createPackageContext), QA manifest has <queries> for ink.satz.keyboard (#106, PR #108)",
+  "build": "app/BUILD.ps1, local, versionName 0.7.11 / versionCode 43, APK SHA-256 0c17f0e35f309463cf1fe1c751e468bcd9ba0e33b161fd30798b86936b85dad3, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "device": "QA emulator, API 35 userdebug, 1080x2400 at 420 dpi, QWERTZ, DE+EN; installed as an update over 0.7.0 with the original QA preferences; before each German run the original preferences were restored and the learning files removed",
+  "english": {
+    "system_language": "English (United States)",
+    "typing": "passed, 25 of 25 marks (en/result-typing.json)",
+    "everyday": "passed, 4 of 4 marks (en/result-everyday.json)",
+    "voice-gestures": "passed (en/result-voice-gestures.json)"
+  },
+  "german": {
+    "system_language": "Deutsch (Deutschland) set in Android settings, English second",
+    "typing": "passed, 25 of 25 marks (de/result-typing.json); before #106 this run stopped after 17 marks at privateHint ('AssertionError: private mode not on', see key-names/emulator-48f839f)",
+    "everyday": "passed, 4 of 4 marks (de/result-everyday.json)",
+    "voice-gestures": "passed (de/result-voice-gestures.json)"
+  },
+  "microphone": "voice-gestures ran with RECORD_AUDIO as VERIFY handles it; no speech was injected (the check does not need recognised speech)",
+  "crashes": "logcat crash buffer: no FATAL EXCEPTION",
+  "after": "system language English (United States) only, microphone permission not granted, 0.7.0 (920ac41) reinstalled, original preferences restored and synced, Gboard default, emulator shut down",
+  "not_checked": ["the owner's phone (level G)"]
+}

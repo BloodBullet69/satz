@@ -1,0 +1,103 @@
+package ink.satz;
+
+import ink.satz.keyboard.R;
+import android.app.*;
+import android.content.*;
+import android.os.*;
+import android.view.*;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.*;
+import org.json.*;
+
+/** Drives the installed activity's native controls and dialogs, then restores the affected preferences. */
+public class SettingsChecks extends Instrumentation {
+    Settings activity;SharedPreferences prefs;JSONArray passed=new JSONArray();
+    public void onCreate(Bundle b){super.onCreate(b);start();}
+    View item(View v,String label){
+        if(v instanceof TextView && ((TextView)v).getText().toString().startsWith(label))return v;
+        if(label.contentEquals(v.getContentDescription()==null?"":v.getContentDescription()))return v;
+        if(v instanceof ViewGroup){ViewGroup group=(ViewGroup)v;for(int i=0;i<group.getChildCount();i++){View found=item(group.getChildAt(i),label);if(found!=null)return found;}}
+        return null;
+    }
+    void click(String label){
+        boolean[] found={false};
+        runOnMainSync(()->{View v=item(activity.getWindow().getDecorView(),label);if(v!=null){found[0]=true;v.performClick();}});
+        if(!found[0])throw new AssertionError("Missing control "+label);
+        SystemClock.sleep(120);
+    }
+    /**
+     * Taps a label on the open dialog card. The card rises into place, so the tap waits until the label has stood at
+     * the same spot for four rounds (a little longer than the card moves) and then goes to its middle.
+     */
+    void dialog(String text){
+        android.graphics.Rect last=null;int still=0;
+        for(int i=0;i<60;i++){
+            AccessibilityNodeInfo root=getUiAutomation().getRootInActiveWindow();android.graphics.Rect r=null;
+            if(root!=null)for(AccessibilityNodeInfo node:root.findAccessibilityNodeInfosByText(text)){
+                if(!text.equalsIgnoreCase(String.valueOf(node.getText())))continue;
+                r=new android.graphics.Rect();node.getBoundsInScreen(r);break;
+            }
+            still=r!=null&&r.equals(last)?still+1:0;last=r;
+            if(still>=4){
+                long t=SystemClock.uptimeMillis();for(int act:new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP}){
+                    MotionEvent e=MotionEvent.obtain(t,SystemClock.uptimeMillis(),act,r.centerX(),r.centerY(),0);
+                    e.setSource(InputDevice.SOURCE_TOUCHSCREEN);getUiAutomation().injectInputEvent(e,true);e.recycle();}
+                SystemClock.sleep(350);return;
+            }
+            SystemClock.sleep(80);
+        }
+        throw new AssertionError("Missing dialog choice "+text);
+    }
+    /** Labels and choices come from Satz's own resources in the system language (#106), so the check runs in English and German alike. */
+    String s(int id,Object... args){return activity.getString(id,args);}
+    String option(int array,int index){return activity.getResources().getStringArray(array)[index];}
+    void check(String name,boolean pass){if(!pass)throw new AssertionError(name);passed.put(name);}
+    AccessibilityNodeInfo editable(AccessibilityNodeInfo root){
+        if(root==null)return null;if(root.isEditable())return root;
+        for(int i=0;i<root.getChildCount();i++){AccessibilityNodeInfo field=editable(root.getChild(i));if(field!=null)return field;}
+        return null;
+    }
+    public void onStart(){
+        Bundle out=new Bundle();int status=Activity.RESULT_CANCELED;
+        prefs=getTargetContext().getSharedPreferences("preferences",0);
+        java.util.Map<String,?> original=prefs.getAll();
+        try{
+            activity=(Settings)startActivitySync(new Intent(getTargetContext(),Settings.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            if(!prefs.getBoolean("setupSeen",false))runOnMainSync(activity::onBackPressed);
+            SystemClock.sleep(700);click(s(R.string.home_dictation));click(s(R.string.voice_clear));click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.keys_height));dialog(option(R.array.keys_heights,2));check("height dialog",prefs.getInt("height",46)==54);
+            click(s(R.string.keys_layout));dialog("QWERTY");check("layout dialog",prefs.getString("layout","").equals("QWERTY"));
+            click(s(R.string.keys_accent));dialog(option(R.array.keys_accents,1));check("accent selection",prefs.getInt("accent",0)==0xffadd9ef);
+            click(s(R.string.keys_haptic_style));dialog(option(R.array.keys_haptic_styles,0));check("haptic selection",prefs.getInt("hapticStyle",1)==0);
+            boolean numbers=prefs.getBoolean("numbers",true);click(s(R.string.keys_numbers));check("number row toggle",prefs.getBoolean("numbers",true)!=numbers);
+            click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));boolean learn=prefs.getBoolean("learn",true);click(s(R.string.pred_learn));check("learning switch",prefs.getBoolean("learn",true)!=learn);
+            click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.keys_umlauts));check("enable dedicated umlaut row",prefs.getBoolean("umlautKeys",false));
+            click(s(R.string.keys_hold_a));dialog("ä / Ä");check("change primary A alternate",prefs.getBoolean("aUmlaut",false));
+            click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));boolean correct=prefs.getBoolean("autocorrect",true);click(s(R.string.pred_autocorrect));check("automatic correction switch",prefs.getBoolean("autocorrect",true)!=correct);
+            click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));boolean hints=prefs.getBoolean("hints",true);click(s(R.string.keys_hints));check("hint toggle",prefs.getBoolean("hints",true)!=hints);
+            click(s(R.string.keys_hold));dialog(option(R.array.keys_holds,0));check("hold time",prefs.getInt("holdMs",0)==320);
+            click(s(R.string.keys_lift));dialog(option(R.array.keys_lifts,1));check("bottom lift",prefs.getInt("lift",0)==12);
+            click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));boolean copy=prefs.getBoolean("editorContext",true);click(s(R.string.pred_editor));check("editor retrieval toggle",prefs.getBoolean("editorContext",true)!=copy);
+            click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.toolbar_title));click(s(R.string.toolbar_move,s(R.string.tool_emoji)));check("toolbar reorder",prefs.getString("tools","").startsWith("Emoji"));
+            click(s(R.string.tool_clipboard));check("toolbar visibility",!prefs.getString("tools","").contains("Clipboard"));
+            // Back returns to where the page was opened from: Toolbar → Keys and appearance → home.
+            click(activity.getString(R.string.home_back_description));click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));click(s(R.string.pred_dictionary));click(s(R.string.pred_add_word));
+            boolean written=false;for(int tries=0;tries<25&&!written;tries++){
+                getUiAutomation().clearCache();AccessibilityNodeInfo entry=editable(getUiAutomation().getRootInActiveWindow());
+                if(entry==null){SystemClock.sleep(120);continue;}
+                Bundle arg=new Bundle();arg.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,"Satzdialogprobe");
+                written=entry.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,arg);SystemClock.sleep(120);
+            }
+            check("dictionary dialog editing",written);dialog(s(R.string.settings_save));click("Satzdialogprobe");dialog(s(R.string.settings_remove));
+            check("dictionary removal",Vault.get(activity).explicit("Satzdialogprobe").isEmpty());
+            out.putString("result",new JSONObject().put("passed",passed).toString());status=Activity.RESULT_OK;
+        }catch(Throwable failure){out.putString("error","After "+passed+" "+android.util.Log.getStackTraceString(failure));}
+        finally{
+            SharedPreferences.Editor restore=prefs.edit();
+            for(String key:new String[]{"setupSeen","height","layout","accent","hapticStyle","numbers","learn","tools","hints","holdMs","lift","editorContext","umlautKeys","aUmlaut","autocorrect"}){
+                Object v=original.get(key);if(v==null)restore.remove(key);else if(v instanceof Integer)restore.putInt(key,(Integer)v);else if(v instanceof Boolean)restore.putBoolean(key,(Boolean)v);else restore.putString(key,(String)v);
+            }
+            restore.commit();
+        }
+        finish(status,out);
+    }
+}

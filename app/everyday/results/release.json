@@ -1,0 +1,28 @@
+{
+  "signature": [
+    "Signer #1 certificate DN: CN=Satz Local Development",
+    "Signer #1 certificate SHA-256 digest: 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+    "Signer #1 certificate SHA-1 digest: 4b4c92dca514c658a2a31a53811b0e8ff9416af1",
+    "Signer #1 certificate MD5 digest: fd72a737096fdb553e607bd1faf2c793"
+  ],
+  "previous_cert_equal": true,
+  "gboard": "versionName=14.2.09.629370537-preload-x86_64",
+  "package": [
+    "package: name='ink.satz.keyboard' versionCode='4' versionName='0.3.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'",
+    "sdkVersion:'28'",
+    "targetSdkVersion:'35'",
+    "native-code: 'arm64-v8a' 'x86_64'"
+  ],
+  "apk_sha256": "0b25f3d3498a25c070dcd1a2063489a4a4cc93e36ddacc2f80d7751cfdd8771b",
+  "devices": [
+    "List of devices attached",
+    "emulator-5576          device product:sdk_gphone64_x86_64 model:sdk_gphone64_x86_64 device:emu64xa transport_id:6",
+    ""
+  ],
+  "installed_sha256": "0b25f3d3498a25c070dcd1a2063489a4a4cc93e36ddacc2f80d7751cfdd8771b",
+  "permissions": [
+    "package: ink.satz.keyboard"
+  ],
+  "android": "google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys",
+  "size_bytes": 49338056
+}

@@ -1,0 +1,32 @@
+{
+  "held_tasks": [
+    "task3",
+    "task4"
+  ],
+  "counts": {
+    "evaluated": 18624,
+    "border": 2258
+  },
+  "methods": {
+    "static": {
+      "correct": 17153,
+      "rescued": 0,
+      "spoiled": 0
+    },
+    "personal": {
+      "correct": 17470,
+      "rescued": 370,
+      "spoiled": 53
+    },
+    "context": {
+      "correct": 17377,
+      "rescued": 240,
+      "spoiled": 16
+    },
+    "combined": {
+      "correct": 17581,
+      "rescued": 456,
+      "spoiled": 28
+    }
+  }
+}

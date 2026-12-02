@@ -1,0 +1,47 @@
+{
+  "writers": 9,
+  "split": "dev",
+  "columns": "cases,general_top3,personal_first_top3,one_personal_slot_top3,personal_offered,gains,losses,guarded_top3",
+  "groups": {
+    "de0": [
+      209,
+      44,
+      44,
+      44,
+      5,
+      0,
+      0,
+      44
+    ],
+    "de2": [
+      209,
+      126,
+      121,
+      121,
+      112,
+      0,
+      5,
+      125
+    ],
+    "en0": [
+      333,
+      89,
+      89,
+      89,
+      13,
+      0,
+      0,
+      89
+    ],
+    "en2": [
+      333,
+      223,
+      222,
+      222,
+      112,
+      0,
+      1,
+      223
+    ]
+  }
+}

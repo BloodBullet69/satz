@@ -1,0 +1,15 @@
+{
+  "level": "E",
+  "date": "2026-12-01",
+  "commit": "dba5d73",
+  "build": "app/BUILD.ps1, local, versionName 0.7.9 / versionCode 41, APK SHA-256 d0816ed396284d789b2c5b0b480de7e3d2fbddbf88f4a2c35088bc23430b3182, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "device": "QA emulator, API 35 userdebug, 1080x2400 at 420 dpi, QWERTZ; Android font size 1.3 for the screenshots, system language English and then Deutsch",
+  "verify": "VERIFY.ps1 -Checks typing (English, font size 1.0): passed, 25 of 25 marks",
+  "font_scale_130": {
+    "action_key": "Search, Suchen, Senden complete, on one line, inside the key shape with room on both sides (drawn smaller than the short words). Go, Send, Next, Done, Los, Weiter, Fertig complete",
+    "dictation": "Verwerfen and Retry here complete, one line, with room to the edge of the button (drawn smaller); Discard, Keep, Behalten, Erneut, Gespeicherte Aufnahme complete"
+  },
+  "crashes": "logcat crash buffer: no FATAL EXCEPTION",
+  "after": "system language English (United States) only, font size 1.0, microphone permission revoked, 0.7.0 (920ac41) reinstalled, original preferences restored and synced, Gboard default, emulator shut down",
+  "not_checked": ["the owner's phone (level G)", "font size 1.0 not looked at again on this head (VERIFY typing only)", "font sizes above 1.3"]
+}

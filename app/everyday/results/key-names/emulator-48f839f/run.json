@@ -1,0 +1,29 @@
+{
+  "level": "E",
+  "date": "2026-12-02",
+  "commit": "48f839f",
+  "build": "app/BUILD.ps1, local, versionName 0.7.10 / versionCode 42, APK SHA-256 62e8eda9fcd2306c9f802a2695322c8f1307632e5cb45f1b982a9e174d8594f7, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "device": "QA emulator, API 35 userdebug, 1080x2400 at 420 dpi, QWERTZ, DE+EN; original QA preferences restored before each VERIFY run",
+  "english": {
+    "typing": "passed, 25 of 25 marks (en/result-typing.json)",
+    "everyday": "passed, 4 of 4 marks (en/result-everyday.json)",
+    "voice-gestures": "passed (en/result-voice-gestures.json)"
+  },
+  "german": {
+    "system_language": "Deutsch (Deutschland) set in Android settings",
+    "everyday": "passed, 4 of 4 marks (de/result-everyday.json)",
+    "voice-gestures": "passed (de/result-voice-gestures.json)",
+    "typing": "failed as expected after 17 marks at the next step: privateHint looks for the visible English text 'Private input' ('AssertionError: private mode not on'); the strip shows 'Private Eingabe'. The run stops there, so later steps did not run",
+    "typing_text_adjusted": "to cover the rest, a local, uncommitted copy of TypingTest with the two visible texts replaced ('Private input' -> 'Private Eingabe', 'Loading emoji…' -> 'Emoji werden geladen…') passed 25 of 25 marks in German (de-text-adjusted/result-typing.json); the change was reverted afterwards"
+  },
+  "accessibility_tree_german": {
+    "method": "uiautomator dump of the input method window (the names TalkBack reads); TalkBack itself was not run",
+    "keys": "Leertaste (text DE · EN), Löschen, Umschalttaste, Symbole, Komma, Punkt, Eingabe, Emoji; toolbar Werkzeuge, Zwischenablage, Emoji, Textkürzel, Layout wechseln, Cursor, Einstellungen, Private Eingabe, Diktat; letter keys keep their letter",
+    "suggestions": "after 'hal': Vorschlag Hallo, Vorschlag Half, Vorschlag Halten",
+    "dictation": "recording: Aufnahme läuft, Diktat abbrechen, Aufnahme beenden; transcribing: Wird offline erkannt, Diktat abbrechen; saved: text 'Gespeicherte Aufnahme', Diktat abbrechen, Diktat hier erneut erkennen (Erneut); discard prompt: Aufnahme behalten (Behalten), Aufnahme verwerfen (Verwerfen)",
+    "emoji_panel": "Zurück, Emoji suchen, tabs Zuletzt, Häufig, Smileys, Menschen, Natur, Essen, Reisen; single emoji keep English names (e.g. 'sunflower')"
+  },
+  "crashes": "logcat crash buffer: no FATAL EXCEPTION",
+  "after": "system language English (United States) only, microphone permission revoked, 0.7.0 (920ac41) reinstalled, original preferences restored and synced, Gboard default, emulator shut down",
+  "not_checked": ["the owner's phone (level G)", "TalkBack speech itself (only the accessibility tree)"]
+}

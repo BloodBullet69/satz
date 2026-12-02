@@ -1,0 +1,9 @@
+{
+  "mode": "audit-accepted",
+  "cue_days": [
+    2,
+    2
+  ],
+  "protected_word_excluded": true,
+  "shortcut_context_excluded": true
+}

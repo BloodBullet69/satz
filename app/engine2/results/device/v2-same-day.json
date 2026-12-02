@@ -1,0 +1,61 @@
+{
+  "rows": [
+    {
+      "first": "lumaveld",
+      "second": "opaldesk",
+      "training_edits_correct": 4,
+      "before": {
+        "context_valid": true,
+        "first": false,
+        "two_word": false,
+        "prefix3": false
+      },
+      "after": {
+        "context_valid": true,
+        "first": false,
+        "two_word": false,
+        "prefix3": false
+      },
+      "second_context_valid": true,
+      "second_offered": false
+    },
+    {
+      "first": "farnopal",
+      "second": "morvex",
+      "training_edits_correct": 4,
+      "before": {
+        "context_valid": true,
+        "first": false,
+        "two_word": false,
+        "prefix3": false
+      },
+      "after": {
+        "context_valid": true,
+        "first": false,
+        "two_word": false,
+        "prefix3": false
+      },
+      "second_context_valid": true,
+      "second_offered": false
+    },
+    {
+      "first": "zintaro",
+      "second": "cloudfarn",
+      "training_edits_correct": 4,
+      "before": {
+        "context_valid": true,
+        "first": false,
+        "two_word": false,
+        "prefix3": false
+      },
+      "after": {
+        "context_valid": true,
+        "first": false,
+        "two_word": false,
+        "prefix3": false
+      },
+      "second_context_valid": true,
+      "second_offered": false
+    }
+  ]
+}

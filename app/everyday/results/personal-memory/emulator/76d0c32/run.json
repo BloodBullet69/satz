@@ -1,0 +1,34 @@
+{
+  "level": "E",
+  "date": "2026-11-30",
+  "commit": "76d0c32",
+  "build": "app/BUILD.ps1, local, versionName 0.7.0 / versionCode 32, APK SHA-256 15d98f5a4cc0b3c2a9d1a1659d6dfc0970654abffd086d64aa7b90f6f9602a5b, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f, permissions: RECORD_AUDIO only",
+  "device": "emulator, API 35 userdebug, QWERTZ, DE+EN, UI language English",
+  "start": "original data of 0.7.0 (preferences layout=QWERTZ, clips=true, setupSeen=true, no memory or vault file), then install -r of this build",
+  "method": "As in ../53a998c/run.json. Each case types 'das ist <typo> so ' in a fresh field of the test app, moves the cursor into the typo, repairs it there and leaves the word in the way named. 'Learned corrections' (Settings > Prediction and learning) read after each case. The space correction was off for the cases after A so that the typos stay as typed; for A the typo had been made the writer's own word first (correction taken back and kept once, typed once more). Android's own spell checker (spell_checker_enabled, unset before) was set to 0 during the run: with it, a tap on the underlined typo opens the system suggestion popup and the keyboard closes. Later days were set with the emulator clock (auto_time 0, date as root) and set back afterwards.",
+  "cases": [
+    {"case": "A, day 1", "typo": "wahrscheinlcih", "enter": "arrow keys to the word's end", "edit": "Delete x3, 'ich'", "leave": "arrow keys", "field_after": "Das ist wahrscheinlich so ", "learned_corrections": "wahrscheinlcih → wahrscheinlich · 1 day", "result": "passed"},
+    {"case": "tap", "typo": "eigentlcih", "enter": "tap at the word's end", "edit": "Delete x3, 'ich'", "leave": "tap at the end of the text", "field_after": "Das ist eigentlich so ", "learned_corrections": "eigentlcih → eigentlich · 1 day", "result": "passed"},
+    {"case": "field change only", "typo": "sicherlcih", "enter": "arrow keys to the word's end", "edit": "Delete x3, 'ich'", "leave": "new field (test app restarted), cursor still in the word", "field_after": "Das ist sicherlich so ", "learned_corrections": "sicherlcih → sicherlich · 1 day", "result": "passed"},
+    {"case": "app switch", "typo": "wirklcih", "enter": "arrow keys", "edit": "Delete x3, 'ich'", "leave": "Home key, cursor still in the word", "field_after": "Das ist wirklich so ", "learned_corrections": "wirklcih → wirklich · 1 day", "result": "passed"},
+    {"case": "keyboard hidden", "typo": "endlcih and ehrlcih", "enter": "arrow keys", "edit": "Delete x3, 'ich'", "leave": "Back key (keyboard hidden, field and app stay). For ehrlcih the keyboard app was then force-stopped before Settings was opened, so only the hide can have recorded it", "field_after": "Das ist endlich so / Das ist ehrlich so ", "learned_corrections": "endlcih → endlich · 1 day, ehrlcih → ehrlich · 1 day", "result": "passed"},
+    {"case": "B, day 2", "typo": "wahrscheinlcih", "enter": "arrow keys into the word after 'c'", "edit": "Delete, arrow right, 'c'", "leave": "arrow keys", "field_after": "Das ist wahrscheinlich so ", "learned_corrections": "wahrscheinlcih → wahrscheinlich · 2 days", "result": "passed"},
+    {"case": "C, day 3", "typo": "wahrscheinlcih", "enter": "arrow keys to the word's end", "edit": "Delete x3, 'ich'", "leave": "swipe on the space bar", "field_after": "Das ist wahrscheinlich so ", "learned_corrections": "wahrscheinlcih → wahrscheinlich · 3 days", "result": "passed"}
+  ],
+  "strip": {
+    "before_A": "'wa' -> Was · Wants · Wahrscheinlcih, 'wah' -> Wahrscheinlcih · Wahr · Wahrscheinlich",
+    "after_A_day_1": "unchanged: 'wah' -> Wahrscheinlcih · Wahr · Wahrscheinlich",
+    "after_B_day_2": "unchanged: 'wah' -> Wahrscheinlcih · Wahr · Wahrscheinlich",
+    "after_C_day_3": "'wa' -> Was · Wants · Wa, 'wah' -> Wants · Wahr · Wahrscheinlich, 'wahrs' -> Wahrscheinlich · Wahrscheinlichkeit · Wahrscheinlichkeiten",
+    "reading": "The repair is recorded at once, but the old form leaves the strip only once the pair counts as a known mistake, which takes three days (Vault.practiced: seen on 3 days). The same holds on 9973264, checked once for case A."
+  },
+  "verify": "app/qa/VERIFY.ps1 -Checks personal-memory: passed, exit code 0, with revision_inside_word, revision_resumed_word and revision_field_left true (result-personal-memory.json)",
+  "crashes": "logcat crash buffer empty",
+  "after": "0.7.0 (920ac41) installed again, shared_prefs and no_backup restored from the backup of before the first check and synced, spell_checker_enabled unset again, auto_time 1 and clock set to the host time, Gboard default, enabled input methods as before, emulator shut down with reboot -p",
+  "not_checked": [
+    "the owner's phone (level G)",
+    "speed (not asked for this round)",
+    "days set by the emulator clock, not real days",
+    "the space correction left on for the cases after A"
+  ]
+}

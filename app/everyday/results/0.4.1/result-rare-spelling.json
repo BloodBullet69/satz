@@ -1,0 +1,43 @@
+{
+  "columns": "distinct_OOV_forms,changed_original_case,changed_all_lowercase",
+  "groups": {
+    "de-several": [
+      31,
+      0,
+      0
+    ],
+    "de-single": [
+      240,
+      1,
+      3
+    ],
+    "en-several": [
+      106,
+      2,
+      5
+    ],
+    "en-single": [
+      240,
+      16,
+      19
+    ]
+  },
+  "examples": [
+    "fafür → dafür",
+    "globl → global",
+    "youw → you",
+    "beyter → better",
+    "plataform → platform",
+    "pasper → paper",
+    "interesing → interesting",
+    "exepect → expect",
+    "solitions → solutions",
+    "decription → description",
+    "effectives → effective",
+    "likly → likely",
+    "lowcated → located",
+    "aplication → application",
+    "shuold → should",
+    "proccess → process"
+  ]
+}

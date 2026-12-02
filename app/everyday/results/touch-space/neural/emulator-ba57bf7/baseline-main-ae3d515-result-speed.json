@@ -1,0 +1,12 @@
+﻿{
+    "burst_correct":  true,
+    "characters":  35,
+    "burst_ms":  2846.1459,
+    "rendered_frames":  593,
+    "janky_frames":  36,
+    "frame_p95_ms":  44,
+    "touch_to_accessible_strip_samples":  24,
+    "p50_ms":  120.7644,
+    "p95_ms":  229.7639,
+    "max_ms":  268.9848
+}

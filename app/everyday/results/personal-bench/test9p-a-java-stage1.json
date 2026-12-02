@@ -1,0 +1,943 @@
+{
+ "commit": "a7478dd",
+ "context_sha256": "b99a7a425560b6a004999a10a28de82cefca027b540377c494e419ea7b7ee68b",
+ "corpus_sha256": "a18794962a57f46107fc391b906c03ea8d4a445927d7940a976e63efcc8bc1b4",
+ "java": "OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)",
+ "latency": {
+  "context_general": {
+   "n": 97703,
+   "p50_ms": 1.501,
+   "p95_ms": 2.825,
+   "p99_ms": 7.518
+  },
+  "context_personal": {
+   "n": 97703,
+   "p50_ms": 1.945,
+   "p95_ms": 10.301,
+   "p99_ms": 14.567
+  },
+  "suggest_general": {
+   "n": 534766,
+   "p50_ms": 1.931,
+   "p95_ms": 10.63,
+   "p99_ms": 16.617
+  },
+  "suggest_personal": {
+   "n": 534766,
+   "p50_ms": 1.852,
+   "p95_ms": 9.934,
+   "p99_ms": 14.298
+  }
+ },
+ "lex_sha256": "96ef083402c4bd3d634ce1f7324913680997d755601f2cd8433957be87cfea26",
+ "mode": "java",
+ "note": "Held out, measured once (stage 1). Run started on a7478dd and recorded the commit at its end (9ed442d, after merging main); Predictor, WordMemory and the harness are identical in both. Ref main = 1e0f195. Four jobs in parallel on four cores, so the latency here is under contention; see tune-java-latency-1job.json for one process.",
+ "part": "test9p",
+ "per_writer": [
+  {
+   "general": [
+    5698,
+    18940,
+    450,
+    3217
+   ],
+   "rule": [
+    5739,
+    18940,
+    457,
+    3217
+   ],
+   "stage1": [
+    6006,
+    18940,
+    472,
+    3217
+   ]
+  },
+  {
+   "general": [
+    8148,
+    25251,
+    657,
+    4270
+   ],
+   "rule": [
+    8595,
+    25251,
+    689,
+    4270
+   ],
+   "stage1": [
+    9392,
+    25251,
+    710,
+    4270
+   ]
+  },
+  {
+   "general": [
+    8194,
+    23888,
+    632,
+    4021
+   ],
+   "rule": [
+    8250,
+    23888,
+    635,
+    4021
+   ],
+   "stage1": [
+    8667,
+    23888,
+    633,
+    4021
+   ]
+  },
+  {
+   "general": [
+    9824,
+    28237,
+    734,
+    4459
+   ],
+   "rule": [
+    10351,
+    28237,
+    799,
+    4459
+   ],
+   "stage1": [
+    11093,
+    28237,
+    729,
+    4459
+   ]
+  },
+  {
+   "general": [
+    6415,
+    19519,
+    533,
+    3196
+   ],
+   "rule": [
+    6476,
+    19519,
+    532,
+    3196
+   ],
+   "stage1": [
+    7045,
+    19519,
+    555,
+    3196
+   ]
+  },
+  {
+   "general": [
+    10335,
+    28059,
+    867,
+    4729
+   ],
+   "rule": [
+    10311,
+    28059,
+    849,
+    4729
+   ],
+   "stage1": [
+    10897,
+    28059,
+    870,
+    4729
+   ]
+  },
+  {
+   "general": [
+    7903,
+    22513,
+    635,
+    3691
+   ],
+   "rule": [
+    7894,
+    22513,
+    634,
+    3691
+   ],
+   "stage1": [
+    8383,
+    22513,
+    644,
+    3691
+   ]
+  },
+  {
+   "general": [
+    7176,
+    21078,
+    543,
+    3564
+   ],
+   "rule": [
+    7279,
+    21078,
+    546,
+    3564
+   ],
+   "stage1": [
+    7709,
+    21078,
+    560,
+    3564
+   ]
+  },
+  {
+   "general": [
+    7736,
+    22706,
+    621,
+    3887
+   ],
+   "rule": [
+    7976,
+    22706,
+    644,
+    3887
+   ],
+   "stage1": [
+    8402,
+    22706,
+    636,
+    3887
+   ]
+  },
+  {
+   "general": [
+    7331,
+    24056,
+    586,
+    4075
+   ],
+   "rule": [
+    7397,
+    24056,
+    579,
+    4075
+   ],
+   "stage1": [
+    7758,
+    24056,
+    597,
+    4075
+   ]
+  },
+  {
+   "general": [
+    8242,
+    23944,
+    635,
+    3678
+   ],
+   "rule": [
+    8474,
+    23944,
+    643,
+    3678
+   ],
+   "stage1": [
+    8988,
+    23944,
+    660,
+    3678
+   ]
+  },
+  {
+   "general": [
+    7313,
+    19123,
+    627,
+    3326
+   ],
+   "rule": [
+    7421,
+    19123,
+    631,
+    3326
+   ],
+   "stage1": [
+    7928,
+    19123,
+    658,
+    3326
+   ]
+  },
+  {
+   "general": [
+    7737,
+    22120,
+    643,
+    3452
+   ],
+   "rule": [
+    7822,
+    22120,
+    646,
+    3452
+   ],
+   "stage1": [
+    8058,
+    22120,
+    613,
+    3452
+   ]
+  },
+  {
+   "general": [
+    8492,
+    24221,
+    781,
+    4483
+   ],
+   "rule": [
+    9104,
+    24221,
+    857,
+    4483
+   ],
+   "stage1": [
+    9622,
+    24221,
+    796,
+    4483
+   ]
+  },
+  {
+   "general": [
+    7703,
+    24028,
+    570,
+    3795
+   ],
+   "rule": [
+    7776,
+    24028,
+    562,
+    3795
+   ],
+   "stage1": [
+    8351,
+    24028,
+    584,
+    3795
+   ]
+  },
+  {
+   "general": [
+    8468,
+    24516,
+    667,
+    3960
+   ],
+   "rule": [
+    8525,
+    24516,
+    663,
+    3960
+   ],
+   "stage1": [
+    8855,
+    24516,
+    680,
+    3960
+   ]
+  },
+  {
+   "general": [
+    8017,
+    22701,
+    571,
+    3613
+   ],
+   "rule": [
+    8041,
+    22701,
+    579,
+    3613
+   ],
+   "stage1": [
+    8455,
+    22701,
+    575,
+    3613
+   ]
+  },
+  {
+   "general": [
+    5353,
+    15328,
+    456,
+    2597
+   ],
+   "rule": [
+    5359,
+    15328,
+    439,
+    2597
+   ],
+   "stage1": [
+    5594,
+    15328,
+    445,
+    2597
+   ]
+  },
+  {
+   "general": [
+    5808,
+    18914,
+    448,
+    3288
+   ],
+   "rule": [
+    5872,
+    18914,
+    446,
+    3288
+   ],
+   "stage1": [
+    6250,
+    18914,
+    458,
+    3288
+   ]
+  },
+  {
+   "general": [
+    5829,
+    19729,
+    505,
+    3432
+   ],
+   "rule": [
+    6002,
+    19729,
+    500,
+    3432
+   ],
+   "stage1": [
+    6394,
+    19729,
+    503,
+    3432
+   ]
+  },
+  {
+   "general": [
+    6636,
+    22317,
+    528,
+    3868
+   ],
+   "rule": [
+    6679,
+    22317,
+    534,
+    3868
+   ],
+   "stage1": [
+    7043,
+    22317,
+    545,
+    3868
+   ]
+  },
+  {
+   "general": [
+    7024,
+    20523,
+    558,
+    3423
+   ],
+   "rule": [
+    7123,
+    20523,
+    573,
+    3423
+   ],
+   "stage1": [
+    7322,
+    20523,
+    530,
+    3423
+   ]
+  },
+  {
+   "general": [
+    8190,
+    23117,
+    624,
+    3686
+   ],
+   "rule": [
+    8095,
+    23117,
+    612,
+    3686
+   ],
+   "stage1": [
+    8471,
+    23117,
+    600,
+    3686
+   ]
+  },
+  {
+   "general": [
+    6396,
+    19938,
+    531,
+    3243
+   ],
+   "rule": [
+    6448,
+    19938,
+    540,
+    3243
+   ],
+   "stage1": [
+    6765,
+    19938,
+    570,
+    3243
+   ]
+  }
+ ],
+ "ref": "main",
+ "ref_general_differs": {
+  "different": 0,
+  "strips": 632469
+ },
+ "results": {
+  "general": {
+   "1000": {
+    "after1": 5376,
+    "after1_lost": 0,
+    "after1_top3": 2004,
+    "after1_won": 0,
+    "after2": 4946,
+    "after2_lost": 0,
+    "after2_top3": 2771,
+    "after2_won": 0,
+    "after3": 3477,
+    "after3_lost": 0,
+    "after3_top3": 2081,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 28908,
+    "next": 4905,
+    "next_top3": 796,
+    "saved": 9532,
+    "shown_first": 4905,
+    "start": 497,
+    "start_top3": 0,
+    "unknown_letters": 2444,
+    "unknown_saved": 40,
+    "unknown_words": 219,
+    "words": 5402
+   },
+   "10000": {
+    "after1": 33329,
+    "after1_lost": 0,
+    "after1_top3": 12300,
+    "after1_won": 0,
+    "after2": 30628,
+    "after2_lost": 0,
+    "after2_top3": 17165,
+    "after2_won": 0,
+    "after3": 21843,
+    "after3_lost": 0,
+    "after3_top3": 13022,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 184400,
+    "next": 30613,
+    "next_top3": 4894,
+    "saved": 62028,
+    "shown_first": 30613,
+    "start": 2935,
+    "start_top3": 0,
+    "unknown_letters": 14926,
+    "unknown_saved": 111,
+    "unknown_words": 1276,
+    "words": 33548
+   },
+   "20000": {
+    "after1": 48106,
+    "after1_lost": 0,
+    "after1_top3": 17939,
+    "after1_won": 0,
+    "after2": 44186,
+    "after2_lost": 0,
+    "after2_top3": 24801,
+    "after2_won": 0,
+    "after3": 31555,
+    "after3_lost": 0,
+    "after3_top3": 18994,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 265450,
+    "next": 44065,
+    "next_top3": 7181,
+    "saved": 89934,
+    "shown_first": 44065,
+    "start": 4379,
+    "start_top3": 0,
+    "unknown_letters": 21118,
+    "unknown_saved": 275,
+    "unknown_words": 1775,
+    "words": 48444
+   },
+   "3000": {
+    "after1": 10230,
+    "after1_lost": 0,
+    "after1_top3": 3774,
+    "after1_won": 0,
+    "after2": 9358,
+    "after2_lost": 0,
+    "after2_top3": 5312,
+    "after2_won": 0,
+    "after3": 6671,
+    "after3_lost": 0,
+    "after3_top3": 3987,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 56008,
+    "next": 9370,
+    "next_top3": 1531,
+    "saved": 18474,
+    "shown_first": 9370,
+    "start": 939,
+    "start_top3": 0,
+    "unknown_letters": 4896,
+    "unknown_saved": 36,
+    "unknown_words": 418,
+    "words": 10309
+   },
+   "all": {
+    "after1": 97041,
+    "after1_lost": 0,
+    "after1_top3": 36017,
+    "after1_won": 0,
+    "after2": 89118,
+    "after2_lost": 0,
+    "after2_top3": 50049,
+    "after2_won": 0,
+    "after3": 63546,
+    "after3_lost": 0,
+    "after3_top3": 38084,
+    "after3_won": 0,
+    "first_lost": 0,
+    "first_won": 0,
+    "letters": 534766,
+    "next": 88953,
+    "next_top3": 14402,
+    "saved": 179968,
+    "shown_first": 88953,
+    "start": 8750,
+    "start_top3": 0,
+    "unknown_letters": 43384,
+    "unknown_saved": 462,
+    "unknown_words": 3688,
+    "words": 97703
+   }
+  },
+  "rule": {
+   "1000": {
+    "after1": 5376,
+    "after1_lost": 91,
+    "after1_top3": 1980,
+    "after1_won": 67,
+    "after2": 4946,
+    "after2_lost": 18,
+    "after2_top3": 2767,
+    "after2_won": 14,
+    "after3": 3477,
+    "after3_lost": 3,
+    "after3_top3": 2081,
+    "after3_won": 3,
+    "first_lost": 1,
+    "first_won": 2,
+    "letters": 28908,
+    "next": 4905,
+    "next_top3": 797,
+    "saved": 9554,
+    "shown_first": 4905,
+    "start": 497,
+    "start_top3": 0,
+    "unknown_letters": 2444,
+    "unknown_saved": 57,
+    "unknown_words": 219,
+    "words": 5402
+   },
+   "10000": {
+    "after1": 33329,
+    "after1_lost": 1213,
+    "after1_top3": 12236,
+    "after1_won": 1149,
+    "after2": 30628,
+    "after2_lost": 428,
+    "after2_top3": 17523,
+    "after2_won": 786,
+    "after3": 21843,
+    "after3_lost": 466,
+    "after3_top3": 13133,
+    "after3_won": 577,
+    "first_lost": 308,
+    "first_won": 407,
+    "letters": 184400,
+    "next": 30613,
+    "next_top3": 4993,
+    "saved": 63025,
+    "shown_first": 30613,
+    "start": 2935,
+    "start_top3": 0,
+    "unknown_letters": 14926,
+    "unknown_saved": 169,
+    "unknown_words": 1276,
+    "words": 33548
+   },
+   "20000": {
+    "after1": 48106,
+    "after1_lost": 1730,
+    "after1_top3": 17914,
+    "after1_won": 1705,
+    "after2": 44186,
+    "after2_lost": 599,
+    "after2_top3": 25539,
+    "after2_won": 1337,
+    "after3": 31555,
+    "after3_lost": 1009,
+    "after3_top3": 19228,
+    "after3_won": 1243,
+    "first_lost": 778,
+    "first_won": 853,
+    "letters": 265450,
+    "next": 44065,
+    "next_top3": 7256,
+    "saved": 91889,
+    "shown_first": 44065,
+    "start": 4379,
+    "start_top3": 0,
+    "unknown_letters": 21118,
+    "unknown_saved": 366,
+    "unknown_words": 1775,
+    "words": 48444
+   },
+   "3000": {
+    "after1": 10230,
+    "after1_lost": 382,
+    "after1_top3": 3704,
+    "after1_won": 312,
+    "after2": 9358,
+    "after2_lost": 94,
+    "after2_top3": 5362,
+    "after2_won": 144,
+    "after3": 6671,
+    "after3_lost": 75,
+    "after3_top3": 3969,
+    "after3_won": 57,
+    "first_lost": 23,
+    "first_won": 35,
+    "letters": 56008,
+    "next": 9370,
+    "next_top3": 1543,
+    "saved": 18541,
+    "shown_first": 9370,
+    "start": 939,
+    "start_top3": 0,
+    "unknown_letters": 4896,
+    "unknown_saved": 52,
+    "unknown_words": 418,
+    "words": 10309
+   },
+   "all": {
+    "after1": 97041,
+    "after1_lost": 3416,
+    "after1_top3": 35834,
+    "after1_won": 3233,
+    "after2": 89118,
+    "after2_lost": 1139,
+    "after2_top3": 51191,
+    "after2_won": 2281,
+    "after3": 63546,
+    "after3_lost": 1553,
+    "after3_top3": 38411,
+    "after3_won": 1880,
+    "first_lost": 1110,
+    "first_won": 1297,
+    "letters": 534766,
+    "next": 88953,
+    "next_top3": 14589,
+    "saved": 183009,
+    "shown_first": 88953,
+    "start": 8750,
+    "start_top3": 0,
+    "unknown_letters": 43384,
+    "unknown_saved": 644,
+    "unknown_words": 3688,
+    "words": 97703
+   }
+  },
+  "stage1": {
+   "1000": {
+    "after1": 5376,
+    "after1_lost": 208,
+    "after1_top3": 2076,
+    "after1_won": 280,
+    "after2": 4946,
+    "after2_lost": 126,
+    "after2_top3": 2838,
+    "after2_won": 193,
+    "after3": 3477,
+    "after3_lost": 61,
+    "after3_top3": 2140,
+    "after3_won": 120,
+    "first_lost": 173,
+    "first_won": 133,
+    "letters": 28908,
+    "next": 4905,
+    "next_top3": 756,
+    "saved": 9823,
+    "shown_first": 4905,
+    "start": 497,
+    "start_top3": 0,
+    "unknown_letters": 2444,
+    "unknown_saved": 140,
+    "unknown_words": 219,
+    "words": 5402
+   },
+   "10000": {
+    "after1": 33329,
+    "after1_lost": 820,
+    "after1_top3": 13798,
+    "after1_won": 2318,
+    "after2": 30628,
+    "after2_lost": 683,
+    "after2_top3": 18305,
+    "after2_won": 1823,
+    "after3": 21843,
+    "after3_lost": 566,
+    "after3_top3": 13752,
+    "after3_won": 1296,
+    "first_lost": 724,
+    "first_won": 841,
+    "letters": 184400,
+    "next": 30613,
+    "next_top3": 5011,
+    "saved": 66444,
+    "shown_first": 30613,
+    "start": 2935,
+    "start_top3": 0,
+    "unknown_letters": 14926,
+    "unknown_saved": 653,
+    "unknown_words": 1276,
+    "words": 33548
+   },
+   "20000": {
+    "after1": 48106,
+    "after1_lost": 1108,
+    "after1_top3": 20146,
+    "after1_won": 3315,
+    "after2": 44186,
+    "after2_lost": 825,
+    "after2_top3": 26878,
+    "after2_won": 2902,
+    "after3": 31555,
+    "after3_lost": 722,
+    "after3_top3": 20492,
+    "after3_won": 2220,
+    "first_lost": 1128,
+    "first_won": 1265,
+    "letters": 265450,
+    "next": 44065,
+    "next_top3": 7318,
+    "saved": 97787,
+    "shown_first": 44065,
+    "start": 4379,
+    "start_top3": 0,
+    "unknown_letters": 21118,
+    "unknown_saved": 1472,
+    "unknown_words": 1775,
+    "words": 48444
+   },
+   "3000": {
+    "after1": 10230,
+    "after1_lost": 308,
+    "after1_top3": 4108,
+    "after1_won": 642,
+    "after2": 9358,
+    "after2_lost": 233,
+    "after2_top3": 5521,
+    "after2_won": 442,
+    "after3": 6671,
+    "after3_lost": 179,
+    "after3_top3": 4159,
+    "after3_won": 351,
+    "first_lost": 248,
+    "first_won": 255,
+    "letters": 56008,
+    "next": 9370,
+    "next_top3": 1538,
+    "saved": 19394,
+    "shown_first": 9370,
+    "start": 939,
+    "start_top3": 0,
+    "unknown_letters": 4896,
+    "unknown_saved": 179,
+    "unknown_words": 418,
+    "words": 10309
+   },
+   "all": {
+    "after1": 97041,
+    "after1_lost": 2444,
+    "after1_top3": 40128,
+    "after1_won": 6555,
+    "after2": 89118,
+    "after2_lost": 1867,
+    "after2_top3": 53542,
+    "after2_won": 5360,
+    "after3": 63546,
+    "after3_lost": 1528,
+    "after3_top3": 40543,
+    "after3_won": 3987,
+    "first_lost": 2273,
+    "first_won": 2494,
+    "letters": 534766,
+    "next": 88953,
+    "next_top3": 14623,
+    "saved": 193448,
+    "shown_first": 88953,
+    "start": 8750,
+    "start_top3": 0,
+    "unknown_letters": 43384,
+    "unknown_saved": 2444,
+    "unknown_words": 3688,
+    "words": 97703
+   }
+  }
+ },
+ "sample": 5,
+ "seconds": 2663,
+ "split": "test9p-a",
+ "stream_words": 20000,
+ "taps": "key centres, German layout",
+ "working_tree_changed": false,
+ "writers": 24
+}

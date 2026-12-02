@@ -1,0 +1,234 @@
+{
+ "writers": 23,
+ "words": 460000,
+ "observe_ns_keyboard_thread": {
+  "p50": 486,
+  "p95": 10655,
+  "p99": 21791,
+  "max": 18183916,
+  "n": 200000
+ },
+ "observe_ns_memory_thread_all_writers": {
+  "p50": 606,
+  "p95": 1715,
+  "p99": 2880,
+  "max": 168614767,
+  "n": 200000
+ },
+ "save_ms_per_writer": {
+  "p50": 16.734147,
+  "p95": 33.560681
+ },
+ "per_writer_total_words_pairs_filebytes_plainbytes": [
+  [
+   20000,
+   4797,
+   13251,
+   204045,
+   204017
+  ],
+  [
+   20000,
+   4867,
+   12577,
+   197884,
+   197856
+  ],
+  [
+   20000,
+   4280,
+   12208,
+   185615,
+   185587
+  ],
+  [
+   20000,
+   4926,
+   12263,
+   202456,
+   202428
+  ],
+  [
+   20000,
+   5081,
+   13263,
+   210710,
+   210682
+  ],
+  [
+   20000,
+   4587,
+   13165,
+   197297,
+   197269
+  ],
+  [
+   20000,
+   4061,
+   12381,
+   177324,
+   177296
+  ],
+  [
+   20000,
+   5026,
+   12312,
+   201077,
+   201049
+  ],
+  [
+   20000,
+   4933,
+   12974,
+   204357,
+   204329
+  ],
+  [
+   20000,
+   5210,
+   13126,
+   208616,
+   208588
+  ],
+  [
+   20000,
+   4183,
+   12107,
+   177871,
+   177843
+  ],
+  [
+   20000,
+   4192,
+   13330,
+   184024,
+   183996
+  ],
+  [
+   20000,
+   4566,
+   12998,
+   196278,
+   196250
+  ],
+  [
+   20000,
+   4263,
+   13120,
+   188370,
+   188342
+  ],
+  [
+   20000,
+   4343,
+   12587,
+   186610,
+   186582
+  ],
+  [
+   20000,
+   5436,
+   12061,
+   212812,
+   212784
+  ],
+  [
+   20000,
+   4507,
+   12995,
+   190951,
+   190923
+  ],
+  [
+   20000,
+   3846,
+   11168,
+   164836,
+   164808
+  ],
+  [
+   20000,
+   5800,
+   12090,
+   222792,
+   222764
+  ],
+  [
+   20000,
+   4453,
+   12701,
+   188312,
+   188284
+  ],
+  [
+   20000,
+   4342,
+   13093,
+   187754,
+   187726
+  ],
+  [
+   20000,
+   5275,
+   12546,
+   210099,
+   210071
+  ],
+  [
+   20000,
+   4440,
+   13111,
+   189941,
+   189913
+  ]
+ ],
+ "all_writers_in_one_memory": {
+  "words": 460000,
+  "distinct_words": 31124,
+  "pairs": 119730,
+  "file_bytes": 1611667,
+  "save_ms": 84.337269,
+  "locked_part_of_save_ms_median_of_9": 55.725539,
+  "heap_bytes": 15265728,
+  "heap_parts_bytes": {
+   "view": 362552,
+   "lexicon_id_cache": 178288,
+   "pairs": 8735104,
+   "words_and_rest": 5989784
+  },
+  "growth": [
+   {
+    "words": 100000,
+    "distinct_words": 16464,
+    "pairs": 54412,
+    "snapshot_bytes": 767243
+   },
+   {
+    "words": 200000,
+    "distinct_words": 26511,
+    "pairs": 99741,
+    "snapshot_bytes": 1378488
+   },
+   {
+    "words": 300000,
+    "distinct_words": 33156,
+    "pairs": 140316,
+    "snapshot_bytes": 1871400
+   },
+   {
+    "words": 400000,
+    "distinct_words": 34763,
+    "pairs": 137386,
+    "snapshot_bytes": 1870414
+   }
+  ],
+  "view_ms_median_of_9": 4.184259,
+  "view_lexicon_words": 26867,
+  "view_own_words": 2685
+ },
+ "commit": "9ed442d",
+ "mode": "replay",
+ "part": "tune",
+ "java": "OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)",
+ "note": "Sources of the following commit (lexicon ids cached per word slot), run before it; recorded commit is its parent. Heap parts by dropping view, id cache and pairs one after another; GC noise about 1.5 MB between runs."
+}

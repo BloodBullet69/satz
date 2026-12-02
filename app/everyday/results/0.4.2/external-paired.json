@@ -1,0 +1,66 @@
+{
+  "0.4.1": {
+    "all": {
+      "cases": 4000,
+      "correct": 484,
+      "wrong": 39,
+      "clean_target_changed": 0
+    },
+    "multiple_edits": {
+      "cases": 656,
+      "correct": 0,
+      "wrong": 19,
+      "clean_target_changed": 0
+    },
+    "single_edit": {
+      "cases": 3031,
+      "correct": 484,
+      "wrong": 20,
+      "clean_target_changed": 0
+    },
+    "target_absent": {
+      "cases": 255,
+      "correct": 0,
+      "wrong": 0,
+      "clean_target_changed": 0
+    },
+    "typed_is_known": {
+      "cases": 58,
+      "correct": 0,
+      "wrong": 0,
+      "clean_target_changed": 0
+    }
+  },
+  "current": {
+    "all": {
+      "cases": 4000,
+      "correct": 1514,
+      "wrong": 81,
+      "clean_target_changed": 10
+    },
+    "multiple_edits": {
+      "cases": 656,
+      "correct": 0,
+      "wrong": 45,
+      "clean_target_changed": 0
+    },
+    "single_edit": {
+      "cases": 3031,
+      "correct": 1514,
+      "wrong": 35,
+      "clean_target_changed": 0
+    },
+    "target_absent": {
+      "cases": 255,
+      "correct": 0,
+      "wrong": 1,
+      "clean_target_changed": 10
+    },
+    "typed_is_known": {
+      "cases": 58,
+      "correct": 0,
+      "wrong": 0,
+      "clean_target_changed": 0
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "matches": 80,
+  "cases": 80,
+  "timed": 240,
+  "init_ms": 119.569,
+  "p50_ms": 0.714,
+  "p95_ms": 1.967,
+  "p99_ms": 4.013,
+  "cached_prefix_p95_ms": 0.05,
+  "pss_kib": 108465
+}

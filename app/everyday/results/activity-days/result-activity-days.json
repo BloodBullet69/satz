@@ -1,0 +1,14 @@
+{
+  "prepare": {
+    "passed": "activity-prepare"
+  },
+  "typing": {
+    "editor_actions": true
+  },
+  "audit": {
+    "passed": "activity-audit"
+  },
+  "restore": {
+    "passed": "activity-restore"
+  }
+}

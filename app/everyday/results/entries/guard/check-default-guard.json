@@ -1,0 +1,18 @@
+{
+ "part": "check",
+ "rule": {
+  "min": 4,
+  "mail_min": 6,
+  "mail_rule": "separator",
+  "set": "default",
+  "guard": true
+ },
+ "writers": 33,
+ "words": 661179,
+ "wrong_per_1000": 0.082,
+ "wrong_name_per_1000": 0.073,
+ "wrong_mail_per_1000": 0.009,
+ "writer_median_per_1000": 0.05,
+ "writer_max_per_1000": 0.549,
+ "commit": "1547b6e34822e8cf12b91cbb7e388b4825515781"
+}

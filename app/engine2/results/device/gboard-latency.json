@@ -1,0 +1,9 @@
+{
+  "attempts": 24,
+  "changed": 24,
+  "unchanged_or_timeout": 0,
+  "text_invalid": 0,
+  "visible_process_pss_kib": 203443,
+  "changed_p50_ms": 127.407,
+  "changed_p95_ms": 163.0739
+}

@@ -1,0 +1,12 @@
+{
+  "load_ms": 128.8811,
+  "neural_at_start": true,
+  "cases": 401,
+  "hits": 61,
+  "noisy_prefix": {
+    "p50_ms": 0.0246,
+    "p95_ms": 0.0492,
+    "p99_ms": 0.0847
+  },
+  "neural_at_end": true
+}

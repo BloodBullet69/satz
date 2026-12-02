@@ -1,0 +1,27 @@
+Satz Keyboard · offline language assets
+
+Prediction Engine 2.0 expands the training mix with public OpenAssistant OASST1 German and English messages (OpenAssistant contributors, Apache License 2.0) and an attributed selection from Tatoeba's German and English detailed exports. The local trainer segments and filters the text, deduplicates sentences, excludes held-out conversation trees, and trains a compact keyboard model. See engine2-tatoeba-credits.txt, the credits below and Apache-2.0.txt.
+https://huggingface.co/datasets/OpenAssistant/oasst1
+
+The shipped quantized attention model was trained locally. Training used soft word targets from Qwen3-0.6B-Base by the Qwen team (Apache License 2.0, revision da87bfb608c14b7cf20ba1ce41287e8de496c0cd). No private typing data was used. The teacher runs only during development. The lexical pack remains distributed under CC BY-SA 4.0 with the upstream attribution below.
+https://huggingface.co/Qwen/Qwen3-0.6B-Base
+
+The neural scorer and lexical context counts were trained locally from the Common Voice German Sentence Collector file (commit 3acf94e65c97ea1409a070ade72f379e7caea7da), the English CC0 sentence export from Tatoeba (November 2026 snapshot), and original short bilingual examples in app/data/everyday.txt. Public-domain dedications are described by the providers.
+https://github.com/common-voice/common-voice/blob/3acf94e65c97ea1409a070ade72f379e7caea7da/README.md
+https://tatoeba.org/en/downloads
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The expanded training pack also uses 35,000 attributed German sentences and 35,000 attributed English sentences from the Tatoeba detailed exports. See tatoeba-deu-credits.txt and tatoeba-eng-credits.txt for every sentence ID and contributor. Each original is available at https://tatoeba.org/sentences/show/ID. The Tatoeba default is Creative Commons Attribution 2.0 France. Tokenization, aggregation, bilingual mixing and GRU training were performed locally.
+https://creativecommons.org/licenses/by/2.0/fr/
+https://en.wiki.tatoeba.org/articles/show/using-the-tatoeba-corpus
+
+The expanded vocabulary and frequency priors in lex.pack adapt the English and German data from wordfreq 3.1.1 by Robyn Speer and contributors. The derived lex.pack is supplied under Creative Commons Attribution-ShareAlike 4.0. Modifications include filtering, merging languages, rescaling priors, case metadata and combination with context counts. The full upstream credits and source-specific notices are included in wordfreq-credits.txt.
+https://github.com/rspeer/wordfreq
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Emoji sequences and names come from Unicode Emoji 16.0 and CLDR 47 English and German annotations. Glyphs are rendered by Android. See UNICODE-LICENSE.txt.
+https://unicode.org/Public/emoji/16.0/emoji-test.txt
+https://github.com/unicode-org/cldr-json/tree/47.0.0
+
+ONNX Runtime Android 1.23.2, Microsoft and contributors. See ORT-LICENSE.txt and ORT-NOTICES.txt.
+https://onnxruntime.ai/

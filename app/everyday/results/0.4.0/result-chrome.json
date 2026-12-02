@@ -1,0 +1,6 @@
+{
+  "application": "Chrome address bar",
+  "toolbar_toggle": true,
+  "opt_in_dictionary_completion": "tomorrow",
+  "private_clipboard_hidden": true
+}

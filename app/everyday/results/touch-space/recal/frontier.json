@@ -1,0 +1,63 @@
+{
+  "split": "dev",
+  "panel_sha256": "3100aaf06e830adf28c61574d575e79e3ab559ba93f9a2fa47afbf7a826181f2",
+  "gate_rows": 116554,
+  "budget_without_agree": [
+    14,
+    28990,
+    209
+  ],
+  "results": {
+    "released 120 trees depth 3 at 0.98 / 0.95": {
+      "false_on_clean": 14,
+      "repaired": 28990,
+      "wrong_word_for_mistyped": 209
+    },
+    "300 trees depth 4": {
+      "false_on_clean": 13,
+      "repaired": 29048,
+      "wrong_word_for_mistyped": 190,
+      "thresholds": [
+        0.985,
+        0.97
+      ]
+    },
+    "300 trees depth 5": {
+      "false_on_clean": 14,
+      "repaired": 29001,
+      "wrong_word_for_mistyped": 190,
+      "thresholds": [
+        0.985,
+        0.975
+      ]
+    },
+    "class weight 3 on wrong candidates": {
+      "false_on_clean": 14,
+      "repaired": 29106,
+      "wrong_word_for_mistyped": 202,
+      "thresholds": [
+        0.9375,
+        0.8825
+      ]
+    },
+    "neural context of candidate and typed letters": {
+      "false_on_clean": 14,
+      "repaired": 29775,
+      "wrong_word_for_mistyped": 207,
+      "thresholds": [
+        0.9775,
+        0.9525
+      ]
+    },
+    "three thresholds: known from 4, up to 3, unknown from 4 letters": {
+      "false_on_clean": 14,
+      "repaired": 29152,
+      "wrong_word_for_mistyped": 208,
+      "thresholds": [
+        0.9875,
+        0.975,
+        0.9525
+      ]
+    }
+  }
+}

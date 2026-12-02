@@ -1,0 +1,108 @@
+{
+  "layout": "QWERTZ",
+  "panel_sha256": "39fcbf30fb73559ab62b118abd84f433aff02ca363ebca78f42d725c485d1865",
+  "groups": {
+    "libreoffice-de": {
+      "n": 206,
+      "top1": 136,
+      "top3": 170,
+      "host_p95_ms": 5.165
+    },
+    "libreoffice-de-multi": {
+      "n": 23,
+      "top1": 7,
+      "top3": 11,
+      "host_p95_ms": 20.184
+    },
+    "libreoffice-de-changed-prefix": {
+      "n": 55,
+      "top1": 39,
+      "top3": 44,
+      "host_p95_ms": 1.645
+    },
+    "libreoffice-en": {
+      "n": 765,
+      "top1": 602,
+      "top3": 720,
+      "host_p95_ms": 2.651
+    },
+    "libreoffice-en-changed-prefix": {
+      "n": 135,
+      "top1": 112,
+      "top3": 129,
+      "host_p95_ms": 1.669
+    },
+    "libreoffice-en-multi": {
+      "n": 39,
+      "top1": 17,
+      "top3": 29,
+      "host_p95_ms": 3.413
+    },
+    "crate-en": {
+      "n": 4000,
+      "top1": 2911,
+      "top3": 3475,
+      "host_p95_ms": 4.729
+    },
+    "crate-en-changed-prefix": {
+      "n": 364,
+      "top1": 213,
+      "top3": 274,
+      "host_p95_ms": 4.377
+    },
+    "crate-en-multi": {
+      "n": 714,
+      "top1": 343,
+      "top3": 517,
+      "host_p95_ms": 5.737
+    },
+    "synthetic-ud-de": {
+      "n": 250,
+      "top1": 159,
+      "top3": 176,
+      "host_p95_ms": 5.211
+    },
+    "synthetic-ud-de-multi": {
+      "n": 250,
+      "top1": 159,
+      "top3": 176,
+      "host_p95_ms": 5.211
+    },
+    "synthetic-ud-de-changed-prefix": {
+      "n": 250,
+      "top1": 159,
+      "top3": 176,
+      "host_p95_ms": 5.211
+    },
+    "synthetic-ud-en": {
+      "n": 250,
+      "top1": 150,
+      "top3": 169,
+      "host_p95_ms": 4.259
+    },
+    "synthetic-ud-en-multi": {
+      "n": 250,
+      "top1": 150,
+      "top3": 169,
+      "host_p95_ms": 4.259
+    },
+    "synthetic-ud-en-changed-prefix": {
+      "n": 250,
+      "top1": 150,
+      "top3": 169,
+      "host_p95_ms": 4.259
+    },
+    "owner-smoke-de": {
+      "n": 5,
+      "top1": 3,
+      "top3": 4,
+      "host_p95_ms": 4.232
+    },
+    "owner-smoke-de-multi": {
+      "n": 4,
+      "top1": 2,
+      "top3": 3,
+      "host_p95_ms": 4.232
+    }
+  }
+}

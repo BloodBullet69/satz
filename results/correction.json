@@ -1,0 +1,30 @@
+{
+  "de": {
+    "clean": 160,
+    "false_changes": 0,
+    "noisy": 114,
+    "corrected": 5,
+    "wrong_replacements": 0
+  },
+  "en": {
+    "clean": 160,
+    "false_changes": 0,
+    "noisy": 108,
+    "corrected": 25,
+    "wrong_replacements": 0
+  },
+  "de-en": {
+    "clean": 100,
+    "false_changes": 0,
+    "noisy": 83,
+    "corrected": 0,
+    "wrong_replacements": 0
+  },
+  "en-de": {
+    "clean": 100,
+    "false_changes": 0,
+    "noisy": 77,
+    "corrected": 1,
+    "wrong_replacements": 0
+  }
+}

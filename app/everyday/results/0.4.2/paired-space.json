@@ -1,0 +1,77 @@
+{
+  "columns": "total,excluded,paired,satz_correct,satz_wrong_change,gboard_correct,gboard_wrong_change",
+  "groups": {
+    "de damaged": [
+      8,
+      0,
+      8,
+      5,
+      0,
+      1,
+      2
+    ],
+    "de clean": [
+      4,
+      0,
+      4,
+      4,
+      0,
+      4,
+      0
+    ],
+    "de-en damaged": [
+      8,
+      0,
+      8,
+      3,
+      0,
+      7,
+      0
+    ],
+    "de-en clean": [
+      4,
+      0,
+      4,
+      4,
+      0,
+      4,
+      0
+    ],
+    "en damaged": [
+      8,
+      0,
+      8,
+      4,
+      0,
+      7,
+      0
+    ],
+    "en clean": [
+      4,
+      0,
+      4,
+      4,
+      0,
+      4,
+      0
+    ],
+    "en-de damaged": [
+      8,
+      0,
+      8,
+      3,
+      0,
+      1,
+      0
+    ],
+    "en-de clean": [
+      4,
+      0,
+      4,
+      4,
+      0,
+      4,
+      0
+    ]
+  }
+}

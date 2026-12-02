@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window motion of the dialog card (Kit.Ask). The system runs it and scales it with the user's animation setting. -->
+    <style name="Rise">
+        <item name="android:windowEnterAnimation">@anim/rise_in</item>
+        <item name="android:windowExitAnimation">@anim/rise_out</item>
+    </style>
+</resources>

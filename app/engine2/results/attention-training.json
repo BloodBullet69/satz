@@ -1,0 +1,28 @@
+{
+  "kind": "attention",
+  "examples": 5788196,
+  "dev_known_targets": 397,
+  "epochs": [
+    {
+      "epoch": 1,
+      "steps": 3200000,
+      "loss": 5.640897137778146,
+      "validation_nll": 5.8552327156066895,
+      "seconds": 19.178980099997716
+    },
+    {
+      "epoch": 2,
+      "steps": 3200000,
+      "loss": 4.908628736223493,
+      "validation_nll": 5.753387451171875,
+      "seconds": 19.018838800002413
+    },
+    {
+      "epoch": 3,
+      "steps": 3200000,
+      "loss": 4.664767015547979,
+      "validation_nll": 5.73848295211792,
+      "seconds": 20.140672599998652
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "prepare": {
+    "passed": "memory-prepare"
+  },
+  "typing": {
+    "typed": true
+  },
+  "audit": {
+    "typed": true,
+    "cursor_jump_not_counted": true,
+    "field_kind": true,
+    "pairs_and_sentence_start": true,
+    "chosen": true,
+    "corrected": true,
+    "restored": true,
+    "password_not_learned": true,
+    "no_personalized_learning_flag": true,
+    "shadow_words": 13,
+    "forget": true,
+    "persisted": true,
+    "passed": "memory-audit"
+  },
+  "restore": {
+    "passed": "memory-restore"
+  }
+}

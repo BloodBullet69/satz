@@ -1,0 +1,4 @@
+<input-method xmlns:android="http://schemas.android.com/apk/res/android" android:settingsActivity="ink.satz.Settings" android:supportsSwitchingToNextInputMethod="true" android:supportsInlineSuggestions="true">
+  <subtype android:imeSubtypeMode="keyboard" android:languageTag="en-US" android:imeSubtypeLocale="en_US" android:isAsciiCapable="true"/>
+  <subtype android:imeSubtypeMode="keyboard" android:languageTag="de-DE" android:imeSubtypeLocale="de_DE" android:isAsciiCapable="true"/>
+</input-method>

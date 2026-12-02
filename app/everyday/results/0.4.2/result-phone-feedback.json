@@ -1,0 +1,15 @@
+{
+  "passed": [
+    "held Space moves the cursor in both directions and keeps layout",
+    "revisited corrections preserve punctuation and suffix, resume after deleting back, and allow literal insertion",
+    "ordinary multiline prose with the no-suggestions hint retains correction",
+    "replacing selected text starts a new correctable word",
+    "short typo corrected and undone with personalization forbidden",
+    "automatic correction, single backspace undo and literal recommit",
+    "German and English correction and stale undo after cursor movement",
+    "preceding word resolves an otherwise ambiguous German and English misspelling",
+    "editor-local spelling and name-field protection",
+    "per-field generic suggestions and protected password",
+    "extra visible symbol row"
+  ]
+}

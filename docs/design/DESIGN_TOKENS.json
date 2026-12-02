@@ -1,0 +1,292 @@
+{
+  "$description": "Satz Design Tokens v1.0. Format based on the W3C Design Tokens Community Group draft ($value, $type, $description; references use {path.to.token}). Units: dp for sizes/spacing, sp for font sizes, ms for durations. Hex colors are sRGB; 8-digit hex is #RRGGBBAA. Values marked 'measured' were sampled pixel-exactly from references/; all others are derived design decisions. See DESIGN_SYSTEM.md for usage rules and THEMES_AND_MATRIX.md for the theme rationale.",
+
+  "meta": {
+    "version": { "$value": "1.0.0", "$type": "string" },
+    "defaultTheme": { "$value": "satz", "$type": "string" },
+    "themes": { "$value": ["satz", "matrix"], "$type": "string[]" }
+  },
+
+  "color": {
+    "core": {
+      "black":        { "$value": "#000000", "$type": "color", "$description": "AMOLED base. measured" },
+      "gray-950":     { "$value": "#151515", "$type": "color", "$description": "Card surface. measured" },
+      "gray-900":     { "$value": "#1E1E1E", "$type": "color", "$description": "Pressed card / skeleton. derived" },
+      "gray-875":     { "$value": "#222222", "$type": "color", "$description": "Raised element inside a card (key caps, nested panels). measured" },
+      "gray-850":     { "$value": "#292929", "$type": "color", "$description": "Dividers, chart grid, bar tracks, pills. measured" },
+      "gray-800":     { "$value": "#333333", "$type": "color", "$description": "Strong outline (key cap border, separators in dense cards). measured" },
+      "gray-700":     { "$value": "#444444", "$type": "color", "$description": "Emphasised outline (focused key in analysis view). measured" },
+      "gray-500":     { "$value": "#858585", "$type": "color", "$description": "Tertiary text satz theme (4.6:1 on gray-950). derived" },
+      "gray-300":     { "$value": "#AAAAAA", "$type": "color", "$description": "Secondary text satz theme. measured (unaffected SVG/pill text)" },
+      "gray-100":     { "$value": "#EEEEEE", "$type": "color", "$description": "Primary text satz theme. measured (unaffected SVG text)" },
+
+      "lavender-200": { "$value": "#C5B0F4", "$type": "color", "$description": "Accent highlight / pressed icon. measured" },
+      "lavender-300": { "$value": "#BCA9EF", "$type": "color", "$description": "Primary accent. measured" },
+      "lavender-350": { "$value": "#B4A1E4", "$type": "color", "$description": "Accent for dense marks (waveform bars, ranking bar #1). measured" },
+      "lavender-500": { "$value": "#9B83C9", "$type": "color", "$description": "Heat glow core. measured" },
+      "lavender-700": { "$value": "#65577F", "$type": "color", "$description": "Secondary data marks (lower-ranked bars). measured" },
+      "lavender-800": { "$value": "#3F3A4C", "$type": "color", "$description": "Inactive / not-yet-played data marks. measured" },
+      "lavender-850": { "$value": "#3A3049", "$type": "color", "$description": "Outline on accent surfaces, dashed connectors. measured" },
+      "lavender-900": { "$value": "#2B2438", "$type": "color", "$description": "Accent container (icon tiles, mic button). measured avg of #25212D/#2C253C/#30263F" },
+      "lavender-950": { "$value": "#1B1723", "$type": "color", "$description": "Accent-tinted hero card surface. measured" },
+      "lavender-mist":{ "$value": "#E4D5FA", "$type": "color", "$description": "Touch sample dots on heat glow. measured" },
+
+      "mint-300":     { "$value": "#8ED0AC", "$type": "color", "$description": "Positive. measured" },
+      "mint-250":     { "$value": "#A2D8B6", "$type": "color", "$description": "Positive large text (accepted/corrected word). measured" },
+      "blue-300":     { "$value": "#93B9E7", "$type": "color", "$description": "Info. measured" },
+      "amber-300":    { "$value": "#E0BB88", "$type": "color", "$description": "Warning / warm category (dictation, keystrokes). measured avg of #DDBB8C/#DFBA86" },
+      "coral-300":    { "$value": "#EC9D96", "$type": "color", "$description": "Negative / raw erroneous input. measured" },
+
+      "matrix-100":   { "$value": "#B8FFCA", "$type": "color", "$description": "Matrix primary text. measured (Matrix mode of the capture tool)" },
+      "matrix-300":   { "$value": "#7FAD8A", "$type": "color", "$description": "Matrix secondary text. measured" },
+      "matrix-500":   { "$value": "#5E8569", "$type": "color", "$description": "Matrix tertiary text (4.4:1 on gray-950). derived from measured #4B6A53, lightened for contrast" },
+      "matrix-850":   { "$value": "#1C2620", "$type": "color", "$description": "Matrix dividers/tracks (green-tinted gray-850). derived from measured #131C16/#223226" },
+      "matrix-900":   { "$value": "#121A14", "$type": "color", "$description": "Matrix chip / code background. measured" },
+      "matrix-page":  { "$value": "#040805", "$type": "color", "$description": "Matrix page background of the capture tool. measured. NOT used as app background (AMOLED stays #000000); documented for completeness" }
+    }
+  },
+
+  "theme": {
+    "satz": {
+      "$description": "Default theme. Reconstructs the original concept colors (neutral text, lavender accent) and adopts the Matrix monospace as the 'technical voice' for titles, metrics and data.",
+      "color": {
+        "background":        { "$value": "{color.core.black}", "$type": "color" },
+        "surface":           { "$value": "{color.core.gray-950}", "$type": "color" },
+        "surfacePressed":    { "$value": "{color.core.gray-900}", "$type": "color" },
+        "surfaceRaised":     { "$value": "{color.core.gray-875}", "$type": "color" },
+        "surfaceHigh":       { "$value": "{color.core.gray-850}", "$type": "color" },
+        "surfaceAccent":     { "$value": "{color.core.lavender-950}", "$type": "color" },
+        "outline":           { "$value": "{color.core.gray-850}", "$type": "color" },
+        "outlineStrong":     { "$value": "{color.core.gray-800}", "$type": "color" },
+        "outlineAccent":     { "$value": "{color.core.lavender-850}", "$type": "color" },
+        "outlineEmphasis":   { "$value": "{color.core.gray-700}", "$type": "color" },
+        "textPrimary":       { "$value": "{color.core.gray-100}", "$type": "color" },
+        "textSecondary":     { "$value": "{color.core.gray-300}", "$type": "color" },
+        "textTertiary":      { "$value": "{color.core.gray-500}", "$type": "color" },
+        "textOnAccent":      { "$value": "{color.core.black}", "$type": "color" },
+        "accent":            { "$value": "{color.core.lavender-300}", "$type": "color" },
+        "accentStrong":      { "$value": "{color.core.lavender-350}", "$type": "color" },
+        "accentHighlight":   { "$value": "{color.core.lavender-200}", "$type": "color" },
+        "accentMuted":       { "$value": "{color.core.lavender-700}", "$type": "color" },
+        "accentDim":         { "$value": "{color.core.lavender-800}", "$type": "color" },
+        "accentContainer":   { "$value": "{color.core.lavender-900}", "$type": "color" },
+        "positive":          { "$value": "{color.core.mint-300}", "$type": "color" },
+        "positiveText":      { "$value": "{color.core.mint-250}", "$type": "color" },
+        "info":              { "$value": "{color.core.blue-300}", "$type": "color" },
+        "warning":           { "$value": "{color.core.amber-300}", "$type": "color" },
+        "negative":          { "$value": "{color.core.coral-300}", "$type": "color" },
+        "track":             { "$value": "{color.core.gray-850}", "$type": "color" },
+        "chartGrid":         { "$value": "{color.core.gray-850}", "$type": "color" },
+        "chipBackground":    { "$value": "{color.core.gray-850}", "$type": "color" },
+        "heatGlow":          { "$value": "{color.core.lavender-500}", "$type": "color" },
+        "sampleDot":         { "$value": "{color.core.lavender-mist}", "$type": "color" },
+        "keyCenter":         { "$value": "{color.core.gray-100}", "$type": "color" }
+      },
+      "font": {
+        "display": { "$value": "JetBrains Mono", "$type": "fontFamily", "$description": "Screen titles, hero titles, metrics, scores, words under analysis, version strings" },
+        "text":    { "$value": "Inter",          "$type": "fontFamily", "$description": "Row titles, body, descriptions, labels. Inter 4.1 (OFL 1.1), bundled in app/assets/fonts (400/500/600/700) so every device renders the same sans" }
+      }
+    },
+    "matrix": {
+      "$description": "Optional alternative theme inspired by the Matrix mode in which the references were captured. Same surfaces, accents and components; only text colors, hairlines and fonts change.",
+      "color": {
+        "background":        { "$value": "{color.core.black}", "$type": "color" },
+        "surface":           { "$value": "{color.core.gray-950}", "$type": "color" },
+        "surfacePressed":    { "$value": "{color.core.gray-900}", "$type": "color" },
+        "surfaceRaised":     { "$value": "{color.core.gray-875}", "$type": "color" },
+        "surfaceHigh":       { "$value": "{color.core.gray-850}", "$type": "color" },
+        "surfaceAccent":     { "$value": "{color.core.lavender-950}", "$type": "color" },
+        "outline":           { "$value": "{color.core.matrix-850}", "$type": "color" },
+        "outlineStrong":     { "$value": "{color.core.gray-800}", "$type": "color" },
+        "outlineAccent":     { "$value": "{color.core.lavender-850}", "$type": "color" },
+        "outlineEmphasis":   { "$value": "{color.core.gray-700}", "$type": "color" },
+        "textPrimary":       { "$value": "{color.core.matrix-100}", "$type": "color" },
+        "textSecondary":     { "$value": "{color.core.matrix-300}", "$type": "color" },
+        "textTertiary":      { "$value": "{color.core.matrix-500}", "$type": "color" },
+        "textOnAccent":      { "$value": "{color.core.black}", "$type": "color" },
+        "accent":            { "$value": "{color.core.lavender-300}", "$type": "color" },
+        "accentStrong":      { "$value": "{color.core.lavender-350}", "$type": "color" },
+        "accentHighlight":   { "$value": "{color.core.lavender-200}", "$type": "color" },
+        "accentMuted":       { "$value": "{color.core.lavender-700}", "$type": "color" },
+        "accentDim":         { "$value": "{color.core.lavender-800}", "$type": "color" },
+        "accentContainer":   { "$value": "{color.core.lavender-900}", "$type": "color" },
+        "positive":          { "$value": "{color.core.mint-300}", "$type": "color" },
+        "positiveText":      { "$value": "{color.core.mint-250}", "$type": "color" },
+        "info":              { "$value": "{color.core.blue-300}", "$type": "color" },
+        "warning":           { "$value": "{color.core.amber-300}", "$type": "color" },
+        "negative":          { "$value": "{color.core.coral-300}", "$type": "color" },
+        "track":             { "$value": "{color.core.gray-850}", "$type": "color" },
+        "chartGrid":         { "$value": "{color.core.gray-850}", "$type": "color" },
+        "chipBackground":    { "$value": "{color.core.matrix-900}", "$type": "color" },
+        "heatGlow":          { "$value": "{color.core.lavender-500}", "$type": "color" },
+        "sampleDot":         { "$value": "{color.core.lavender-mist}", "$type": "color" },
+        "keyCenter":         { "$value": "{color.core.gray-100}", "$type": "color" }
+      },
+      "font": {
+        "display": { "$value": "JetBrains Mono", "$type": "fontFamily" },
+        "text":    { "$value": "JetBrains Mono", "$type": "fontFamily" }
+      }
+    }
+  },
+
+  "featureHue": {
+    "$description": "Fixed category -> color role (resolved against the active theme) for data/stat contexts (dashboards, stat tiles, legends). Navigation lists use accent for every icon instead.",
+    "engine":     { "$value": "accent", "$type": "colorRole", "$description": "Personal Engine, learning, intelligence" },
+    "touch":      { "$value": "accent", "$type": "colorRole" },
+    "correction": { "$value": "positive", "$type": "colorRole" },
+    "prediction": { "$value": "info", "$type": "colorRole", "$description": "Prediction, vocabulary, learned words" },
+    "dictation":  { "$value": "warning", "$type": "colorRole", "$description": "Voice, dictation" },
+    "keyboard":   { "$value": "warning", "$type": "colorRole", "$description": "Keystrokes, layout" }
+  },
+
+  "dataviz": {
+    "categoricalOrder": { "$value": ["accent", "info", "positive", "warning", "negative"], "$type": "string[]", "$description": "Series colors in this order. Max 5 series; beyond that, aggregate into 'Other'." },
+    "lineStroke":       { "$value": 2.5, "$type": "dimension" },
+    "sparklineStroke":  { "$value": 2, "$type": "dimension" },
+    "areaFillAlpha":    { "$value": 0.09, "$type": "number", "$description": "Accent fill under lines. measured (#242228 over #151515)" },
+    "gridStroke":       { "$value": 1, "$type": "dimension" },
+    "gridDash":         { "$value": [4, 6], "$type": "dimension[]" },
+    "gridLines":        { "$value": 4, "$type": "number" },
+    "barHeight":        { "$value": 6, "$type": "dimension", "$description": "Score/progress bars, full radius" },
+    "waveformBarWidth": { "$value": 4, "$type": "dimension" },
+    "waveformBarGap":   { "$value": 4, "$type": "dimension" },
+    "sampleDotRadius":  { "$value": 2, "$type": "dimension" },
+    "sampleDotAlpha":   { "$value": 0.75, "$type": "number" },
+    "keyCornerRatio":   { "$value": 0.22, "$type": "number", "$description": "Key cap corner radius in visualizations = ratio x key width" },
+    "heatGlowAlphaMin": { "$value": 0.3, "$type": "number", "$description": "Glow alpha for the key with the fewest (but >= minimum) samples" },
+    "heatGlowAlphaMax": { "$value": 0.9, "$type": "number", "$description": "Glow alpha for the key with the most samples; alpha = min + (max-min) * sqrt(n / nMax)" },
+    "heatGlowRadius": { "$value": "max(0.6 * keyWidth, 3 * sd), capped at 1.1 * keyWidth", "$type": "string" },
+    "minSamplesPerKey": { "$value": 30, "$type": "number", "$description": "Below this: show dots only, no glow, no insight text" },
+    "portraitWarm":     { "$value": 0.4, "$type": "number", "$description": "Typing portrait: share of the way from the key cap colour to accentMuted a cap has gone when the key reaches minSamplesPerKey; below that the cap warms in proportion to its touches" },
+    "densityLegendSteps": { "$value": 5, "$type": "number" }
+  },
+
+  "typography": {
+    "$description": "role -> size/lineHeight in sp, weight, font role (display|text). Numbers always tabular. letterSpacing in em.",
+    "screenTitle":  { "$value": { "size": 30, "lineHeight": 36, "weight": 700, "font": "display", "letterSpacing": -0.01 }, "$type": "typography" },
+    "barTitle":     { "$value": { "size": 16, "lineHeight": 20, "weight": 700, "font": "display", "letterSpacing": 0 }, "$type": "typography", "$description": "Title in the compact top bar once the screen title has scrolled away" },
+    "heroTitle":    { "$value": { "size": 24, "lineHeight": 30, "weight": 700, "font": "display", "letterSpacing": -0.01 }, "$type": "typography" },
+    "metricHero":   { "$value": { "size": 44, "lineHeight": 48, "weight": 700, "font": "display", "letterSpacing": -0.02 }, "$type": "typography", "$description": "The one leading count of a screen (words counted); falls back to metricLarge above 130 % font scale" },
+    "metricLarge":  { "$value": { "size": 32, "lineHeight": 36, "weight": 700, "font": "display", "letterSpacing": -0.01 }, "$type": "typography" },
+    "metricMedium": { "$value": { "size": 24, "lineHeight": 28, "weight": 700, "font": "display", "letterSpacing": 0 }, "$type": "typography" },
+    "wordLarge":    { "$value": { "size": 26, "lineHeight": 32, "weight": 700, "font": "display", "letterSpacing": 0 }, "$type": "typography", "$description": "Word under analysis (diagnostics)" },
+    "sentence":     { "$value": { "size": 20, "lineHeight": 28, "weight": 500, "font": "display", "letterSpacing": 0 }, "$type": "typography", "$description": "Sentence to copy and the typed line on the writing sheet (typing practice)" },
+    "word":         { "$value": { "size": 15, "lineHeight": 20, "weight": 500, "font": "display", "letterSpacing": 0 }, "$type": "typography", "$description": "A typed word as an object in a list: typo and target of a learned correction, a shortcut" },
+    "sectionTitle": { "$value": { "size": 15, "lineHeight": 20, "weight": 700, "font": "text", "letterSpacing": 0 }, "$type": "typography", "$description": "Card heading, 'Candidate ranking'" },
+    "rowTitle":     { "$value": { "size": 15, "lineHeight": 20, "weight": 600, "font": "text", "letterSpacing": 0 }, "$type": "typography" },
+    "body":         { "$value": { "size": 14, "lineHeight": 20, "weight": 400, "font": "text", "letterSpacing": 0 }, "$type": "typography" },
+    "bodySmall":    { "$value": { "size": 13, "lineHeight": 18, "weight": 400, "font": "text", "letterSpacing": 0 }, "$type": "typography" },
+    "label":        { "$value": { "size": 13, "lineHeight": 16, "weight": 500, "font": "text", "letterSpacing": 0 }, "$type": "typography", "$description": "Metric labels, captions under/over values" },
+    "dataSmall":    { "$value": { "size": 13, "lineHeight": 16, "weight": 500, "font": "display", "letterSpacing": 0 }, "$type": "typography", "$description": "Scores (0.78), percentages, version '0.6.0', timings" },
+    "axis":         { "$value": { "size": 12, "lineHeight": 16, "weight": 400, "font": "display", "letterSpacing": 0 }, "$type": "typography" },
+    "overline":     { "$value": { "size": 12, "lineHeight": 16, "weight": 500, "font": "display", "letterSpacing": 0.06, "transform": "uppercase" }, "$type": "typography", "$description": "Section labels 'PERSONAL EXPERIENCE', eyebrow 'YOUR KEYBOARD, EVOLVING'" }
+  },
+
+  "spacing": {
+    "$description": "4dp base grid; 10 is the deliberate exception for the card grid gap (measured ratio).",
+    "0": { "$value": 0, "$type": "dimension" },
+    "2": { "$value": 2, "$type": "dimension" },
+    "4": { "$value": 4, "$type": "dimension" },
+    "8": { "$value": 8, "$type": "dimension" },
+    "10": { "$value": 10, "$type": "dimension" },
+    "12": { "$value": 12, "$type": "dimension" },
+    "16": { "$value": 16, "$type": "dimension" },
+    "20": { "$value": 20, "$type": "dimension" },
+    "24": { "$value": 24, "$type": "dimension" },
+    "32": { "$value": 32, "$type": "dimension" },
+    "40": { "$value": 40, "$type": "dimension" },
+    "semantic": {
+      "screenHorizontal": { "$value": "{spacing.16}", "$type": "dimension" },
+      "screenTop":        { "$value": "{spacing.24}", "$type": "dimension" },
+      "titleToContent":   { "$value": "{spacing.16}", "$type": "dimension" },
+      "gridGap":          { "$value": "{spacing.10}", "$type": "dimension", "$description": "Between cards / tiles, vertical and horizontal" },
+      "sectionGap":       { "$value": "{spacing.24}", "$type": "dimension", "$description": "Above an overline section label" },
+      "overlineToCard":   { "$value": "{spacing.10}", "$type": "dimension", "$description": "Equals gridGap" },
+      "cardPadding":      { "$value": "{spacing.20}", "$type": "dimension" },
+      "tilePadding":      { "$value": "{spacing.16}", "$type": "dimension", "$description": "Half-width stat tiles" },
+      "rowPaddingVertical": { "$value": "{spacing.16}", "$type": "dimension" },
+      "iconToText":       { "$value": "{spacing.16}", "$type": "dimension", "$description": "Icon tile -> text column" },
+      "inlineGap":        { "$value": "{spacing.8}",  "$type": "dimension", "$description": "Icon + label, dot + label" },
+      "stackTight":       { "$value": "{spacing.4}",  "$type": "dimension", "$description": "Title -> subtitle" },
+      "footerTop":        { "$value": "{spacing.16}", "$type": "dimension" }
+    }
+  },
+
+  "radius": {
+    "card":   { "$value": 24, "$type": "dimension", "$description": "All cards and tiles" },
+    "inner":  { "$value": 14, "$type": "dimension", "$description": "Hero icon tile, nested panels, key caps in visualizations" },
+    "tile":   { "$value": 12, "$type": "dimension", "$description": "40dp icon tile" },
+    "small":  { "$value": 8,  "$type": "dimension", "$description": "Chips, small keys" },
+    "full":   { "$value": 999, "$type": "dimension", "$description": "Pills, bars, round buttons, dots" }
+  },
+
+  "size": {
+    "iconInline":     { "$value": 20, "$type": "dimension" },
+    "iconSmall":      { "$value": 16, "$type": "dimension", "$description": "Footer shield, inline status" },
+    "iconTileGlyph":  { "$value": 22, "$type": "dimension" },
+    "iconAction":     { "$value": 24, "$type": "dimension", "$description": "Top bar actions" },
+    "chevron":        { "$value": 18, "$type": "dimension" },
+    "iconTile":       { "$value": 40, "$type": "dimension" },
+    "iconTileHero":   { "$value": 48, "$type": "dimension" },
+    "iconTileHeroGlyph": { "$value": 26, "$type": "dimension" },
+    "roundButton":    { "$value": 56, "$type": "dimension", "$description": "Mic / primary round action" },
+    "statusDot":      { "$value": 6,  "$type": "dimension" },
+    "pillHeight":     { "$value": 28, "$type": "dimension" },
+    "buttonHeight":   { "$value": 48, "$type": "dimension" },
+    "buttonPadH":     { "$value": 20, "$type": "dimension" },
+    "buttonPadV":     { "$value": 8, "$type": "dimension" },
+    "listRowMin":     { "$value": 72, "$type": "dimension" },
+    "topBar":         { "$value": 56, "$type": "dimension", "$description": "Compact bar that fades in over the last 20dp of the scrolling screen title" },
+    "statusStrip":    { "$value": 52, "$type": "dimension" },
+    "stepMarker":     { "$value": 28, "$type": "dimension" },
+    "trendSparkWidth":  { "$value": 120, "$type": "dimension", "$description": "Sparkline of a trend row" },
+    "trendSparkHeight": { "$value": 44, "$type": "dimension" },
+    "shareColumn":    { "$value": 44, "$type": "dimension", "$description": "Column of one percentage next to an effect bar" },
+    "screenTitleSteps": { "$value": [30, 26, 24], "$type": "number[]", "$description": "Screen title sizes in sp: the largest that fits on one line is used" },
+    "dialogMaxWidth": { "$value": 480, "$type": "dimension", "$description": "Dialog card: widest it gets; narrower screens leave the 16dp screen margin" },
+    "dialogRow":      { "$value": 56, "$type": "dimension", "$description": "One option of a choice on a dialog card" },
+    "touchTargetMin": { "$value": 48, "$type": "dimension" },
+    "divider":        { "$value": 1,  "$type": "dimension" }
+  },
+
+  "icon": {
+    "library":      { "$value": "Lucide (lucide-static 1.66.0, ISC)", "$type": "string" },
+    "viewport":     { "$value": 24, "$type": "number" },
+    "strokeWidth":  { "$value": 2, "$type": "number", "$description": "At 24dp viewport; renders 1.67dp at 20dp" },
+    "lineCap":      { "$value": "round", "$type": "string" },
+    "lineJoin":     { "$value": "round", "$type": "string" }
+  },
+
+  "motion": {
+    "duration": {
+      "instant":  { "$value": 90,   "$type": "duration", "$description": "Press feedback" },
+      "short":    { "$value": 180,  "$type": "duration", "$description": "Toggles, chips, color changes" },
+      "medium":   { "$value": 300,  "$type": "duration", "$description": "Screen elements entering, expand/collapse" },
+      "long":     { "$value": 600,  "$type": "duration", "$description": "Chart draw-in, counter roll-up (first appearance only)" },
+      "ambient":  { "$value": 2000, "$type": "duration", "$description": "Loop period for 'learning' pulse; only while the process is actually running" }
+    },
+    "easing": {
+      "standard":   { "$value": [0.2, 0.0, 0.0, 1.0], "$type": "cubicBezier" },
+      "decelerate": { "$value": [0.0, 0.0, 0.0, 1.0], "$type": "cubicBezier" },
+      "accelerate": { "$value": [0.3, 0.0, 1.0, 1.0], "$type": "cubicBezier" },
+      "ambient":    { "$value": [0.4, 0.0, 0.6, 1.0], "$type": "cubicBezier" }
+    },
+    "stagger":       { "$value": 40, "$type": "duration", "$description": "Delay between sibling cards on screen entry, max 6 steps" },
+    "pressScale":    { "$value": 0.98, "$type": "number" },
+    "enterOffsetY":  { "$value": 8, "$type": "dimension" },
+    "dialogRise":    { "$value": "10%", "$type": "string", "$description": "A dialog card enters from a tenth of its own height below (duration medium, fade short) and leaves 6% down in duration short" },
+    "backOffsetX":   { "$value": 12, "$type": "dimension", "$description": "A page returning on Back settles from the left as a whole, duration short, no stagger" }
+  },
+
+  "opacity": {
+    "disabled":   { "$value": 0.38, "$type": "number", "$description": "Lead icon and trailing control of a row that cannot be used right now (Kit.disable); its title steps back to textTertiary instead" },
+    "barActive":  { "$value": 0.5, "$type": "number", "$description": "Opacity from which the compact top bar takes touches and accessibility focus; below it the page under it does" },
+    "pressedOverlay": { "$value": 0.06, "$type": "number", "$description": "White overlay on surfaces" },
+    "glowSoft":   { "$value": 0.18, "$type": "number" }
+  },
+
+  "elevation": {
+    "$description": "Flat design: no shadows anywhere. Hierarchy comes from surface color steps (black -> #151515 -> #222222/#292929) and the accent surface.",
+    "none": { "$value": 0, "$type": "dimension" }
+  }
+}

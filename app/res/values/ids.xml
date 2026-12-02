@@ -1,0 +1,6 @@
+<resources>
+    <!-- Kit: marks the role of a child (section label, title) so the next view gets the correct spacing. -->
+    <item name="kit_role" type="id"/>
+    <!-- Keyboard: fixed English name of a key for code and tests (KeyNames), apart from its spoken description. -->
+    <item name="key_id" type="id"/>
+</resources>

@@ -1,0 +1,78 @@
+{
+  "columns": "clean_cases,clean_changed,damaged_cases,fixed,wrong_replacement,prior_only_fixed,prior_only_wrong",
+  "groups": {
+    "de": [
+      202,
+      0,
+      795,
+      508,
+      12,
+      496,
+      13
+    ],
+    "de-en": [
+      239,
+      0,
+      940,
+      545,
+      23,
+      540,
+      19
+    ],
+    "en": [
+      239,
+      1,
+      949,
+      701,
+      10,
+      671,
+      11
+    ],
+    "en-de": [
+      240,
+      0,
+      952,
+      450,
+      6,
+      445,
+      6
+    ],
+    "repeat-de": [
+      119,
+      0,
+      468,
+      287,
+      9,
+      281,
+      10
+    ],
+    "repeat-en": [
+      237,
+      0,
+      944,
+      634,
+      13,
+      614,
+      13
+    ]
+  },
+  "decision_time": {
+    "p50_ms": 0.0641,
+    "p95_ms": 0.169,
+    "p99_ms": 1.0163
+  },
+  "examples": {
+    "meetign": "meeting",
+    "tomororw": "tomorrow",
+    "antoWrt": null,
+    "nachrihct": "Nachricht",
+    "bissschen": "bisschen",
+    "projeckt": null,
+    "thankks": "thanks",
+    "reoprt": "report",
+    "teh": "the",
+    "qwertz": null,
+    "Quarzsonde": null,
+    "silbenquarz": null
+  }
+}

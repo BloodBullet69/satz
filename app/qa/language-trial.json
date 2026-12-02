@@ -1,0 +1,70 @@
+{
+  "fresh": {
+    "de": {
+      "N": 160,
+      "P": 144,
+      "base_next": 23,
+      "prior_next": 23,
+      "base_prefix": 69,
+      "prior_prefix": 71
+    },
+    "en": {
+      "N": 160,
+      "P": 127,
+      "base_next": 26,
+      "prior_next": 27,
+      "base_prefix": 64,
+      "prior_prefix": 63
+    },
+    "de-en": {
+      "N": 73,
+      "P": 67,
+      "base_next": 0,
+      "prior_next": 0,
+      "base_prefix": 10,
+      "prior_prefix": 9
+    },
+    "en-de": {
+      "N": 28,
+      "P": 26,
+      "base_next": 0,
+      "prior_next": 0,
+      "base_prefix": 6,
+      "prior_prefix": 6
+    }
+  },
+  "main": {
+    "de": {
+      "N": 160,
+      "P": 152,
+      "base_next": 20,
+      "prior_next": 22,
+      "base_prefix": 66,
+      "prior_prefix": 66
+    },
+    "en": {
+      "N": 160,
+      "P": 129,
+      "base_next": 28,
+      "prior_next": 27,
+      "base_prefix": 58,
+      "prior_prefix": 60
+    },
+    "de-en": {
+      "N": 100,
+      "P": 90,
+      "base_next": 1,
+      "prior_next": 1,
+      "base_prefix": 11,
+      "prior_prefix": 9
+    },
+    "en-de": {
+      "N": 100,
+      "P": 98,
+      "base_next": 3,
+      "prior_next": 4,
+      "base_prefix": 23,
+      "prior_prefix": 23
+    }
+  }
+}

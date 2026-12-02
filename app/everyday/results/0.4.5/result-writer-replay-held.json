@@ -1,0 +1,47 @@
+{
+  "writers": 8,
+  "split": "held",
+  "columns": "cases,general_top3,personal_first_top3,one_personal_slot_top3,personal_offered,gains,losses,guarded_top3",
+  "groups": {
+    "de0": [
+      160,
+      36,
+      36,
+      36,
+      0,
+      0,
+      0,
+      36
+    ],
+    "de2": [
+      160,
+      98,
+      98,
+      98,
+      39,
+      0,
+      0,
+      98
+    ],
+    "en0": [
+      327,
+      88,
+      89,
+      89,
+      42,
+      2,
+      1,
+      89
+    ],
+    "en2": [
+      327,
+      246,
+      246,
+      246,
+      158,
+      0,
+      0,
+      246
+    ]
+  }
+}

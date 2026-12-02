@@ -1,0 +1,34 @@
+{
+  "level": "E",
+  "date": "2026-11-30",
+  "commit": "5334936 (code); ebf2100 changes only docs and app/everyday/touch_space.py",
+  "build": "app/BUILD.ps1, local, versionName 0.7.0 / versionCode 32, APK SHA-256 3635cea9b936f98fd70a91923dfd2badd3f39a06670eba4b53ce21a6e63a0766, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f, permissions: RECORD_AUDIO only. The branch does not contain main's merge of #56 (bc14854); built as it is.",
+  "verify": {
+    "device": "emulator, API 35 userdebug, QWERTZ, DE+EN; original QA data (preferences only)",
+    "run1": "VERIFY.ps1 -Checks typing,speed: both passed, exit code 0 (result-typing.json, result-speed-run1.json)",
+    "run2": "VERIFY.ps1 -Checks speed: passed (result-speed-run2.json)",
+    "baseline": "0.7.0 (920ac41) reinstalled on the same data, -Checks speed twice: passed",
+    "speed_ms": {"5334936": [{"p50": 116.0, "p95": 185.7}, {"p50": 107.9, "p95": 198.1}], "0.7.0": [{"p50": 108.4, "p95": 205.1}, {"p50": 122.9, "p95": 202.6}]},
+    "reading": "no difference beyond run-to-run spread"
+  },
+  "gbv1": {
+    "purpose": "comparison with 0.7.0 only, never for tuning (gbv1 is a Gboard comparison set)",
+    "setup": "the AVD and harness of docs/research/gboard-vergleich (API 35 ext15 google_apis, Pixel 6 geometry, Satz default layout, harness ink.satz.compare as installed by PR #57). Build installed over the 0.7.0 release with pm install -r, app data kept.",
+    "baseline": "the stored 0.7.0 release run results/raw/satz-0*.jsonl and satz-1*.jsonl of PR #57. Drift check first: 0.7.0 again on items 0-159 (results/raw/satz-070-r3-0000.jsonl): field after Space identical in 160 of 160 items, strip identical after 873 of 873 taps.",
+    "summary": "docs/research/gboard-vergleich/results/summary-pr63.json (analyze.py, satz070 = stored run, pr63 = this build)",
+    "groups": {
+      "tippfehler": {"n": 600, "0.7.0": 338, "5334936": 363, "only_5334936": 25, "only_0.7.0": 0},
+      "dreher": {"n": 100, "0.7.0": 48, "5334936": 49, "only_5334936": 1, "only_0.7.0": 0},
+      "korrekt": {"n": 400, "0.7.0": 385, "5334936": 386, "note": "one more umlaut completed (ostwarts -> ostwärts); valid words replaced: 0 in both"},
+      "englisch": {"n": 58, "0.7.0": 58, "5334936": 58},
+      "namen": {"n": 76, "0.7.0": 76, "5334936": 76},
+      "slang": {"n": 40, "0.7.0": 40, "5334936": 40}
+    },
+    "wrong_replacements": "falsch_ersetzt 0 in both runs over 574 correctly typed words (korrekt, englisch, namen, slang); falsches_wort 1 in both (the same item)",
+    "new_repairs_of_valid_words": "4 of the 25 new typo repairs replace letters that form a valid word: throughput -> throughout, bit -> but, day -> das, im -> in. Right here, because the set says what was meant; it is the mechanism by which the looser STRICT bar can also replace a word that was meant.",
+    "latency_ms": "Over the whole set 5334936 is slower than the stored 0.7.0 run (tap to strip p50 142 vs 127, p95 208 vs 178), but on items 0-159 in this session 0.7.0 (r3) and 5334936 are equal: tap to strip p50 145 vs 144, p95 216 vs 208; Space to field p50 76 vs 78. The difference to the stored run is session drift, not the build."
+  },
+  "crashes": "logcat crash buffers empty on both emulators",
+  "after": "QA emulator: 0.7.0 (920ac41), original preferences restored and synced, Gboard default, shut down with reboot -p. Comparison AVD: 0.7.0 release reinstalled, Satz data restored from a tar taken before the run and synced, Satz default input method as found, shut down with reboot -p.",
+  "not_checked": ["the owner's phone (level G)", "Gboard not run again (gbv1 Gboard numbers stay those of PR #57)", "the branch merged with current main"]
+}

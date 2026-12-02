@@ -1,0 +1,76 @@
+{
+  "level": "E",
+  "date": "2026-11-30",
+  "commit": "53a998c",
+  "baseline": "920ac41 (0.7.0 as on main, local build, APK SHA-256 412ad99fae9dcf1d53f0d2089a31d5a3b87e4cfef1ae4a8ba264deb8f1825d4a); earlier state of this PR: c484b1e (APK 265ff04b...c9)",
+  "build": "app/BUILD.ps1, local, versionName 0.7.0 / versionCode 32, APK SHA-256 fc06034bc255ff7f5ec3ffbb670f76a96e1af8497ffc9f27744d42f8cb3673e8, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f, permissions: RECORD_AUDIO only",
+  "device": "emulator, API 35 userdebug, QWERTZ, DE+EN, UI language English. A second emulator (Gboard comparison) ran on the same PC and was busy, host CPU about 46 % during the speed runs.",
+  "start": "0.7.0 (920ac41) installed, preferences layout=QWERTZ, clips=true, setupSeen=true, no memory or vault file",
+  "method": "As in ../c484b1e/run.json: free typing in the test app's plain text field by adb input tap on Satz keys, strip read from uiautomator dump --windows, every probe in a fresh field, letter by letter. A word counts only once the next word confirms it, so every test word is followed by another word. Cursor moves by adb keyevent DPAD_LEFT/RIGHT (an external selection change, like a tap into the text) and once by a swipe on the space bar.",
+  "steps": [
+    {
+      "step": "format 1 (0.7.0) read by 53a998c",
+      "action": "on 0.7.0 'moosquarz moosquarz ende ', then install -r of 53a998c",
+      "observed": "0.7.0: 'mo' -> More · Most · Motors. 53a998c without typing: 'mo' -> Moosquarz · More · Most, 'moo' -> Moosquarz · Moo · Moon",
+      "result": "passed"
+    },
+    {
+      "step": "format 2 (c484b1e) read by 53a998c",
+      "action": "data reset, install -r of c484b1e, 'torfkobold torfkobold ende ' and 'zirbelmnd ende ' (once; meant as zirbelmond, a tap was lost), then install -r of 53a998c",
+      "observed": "c484b1e: 'z' -> Zu · Zirbelmnd · Z (the word typed once shows after one letter), 'to' -> To · Torfkobold · Tom. 53a998c: 'to' -> To · Torfkobold · Tom; 'z' -> Zu · Z · Zum, 'zi' -> Ziri · Zu · Zieht, 'zir' -> Zirbelmnd · Ziri · Zur",
+      "result": "passed: counts and the recent count of format 2 are read; the word typed once now waits for three letters"
+    },
+    {
+      "step": "unknown word typed once shows at the earliest after 3 letters",
+      "action": "53a998c: 'quellgnom ende '",
+      "observed": "'q' -> Que · Q · Quickly, 'qu' -> Que · Quickly · Questions, 'que' -> Que · Quellgnom · Questions, 'quel' -> Quellgnom · Quel · Quelle",
+      "result": "passed"
+    },
+    {
+      "step": "'politker' typed again and again is not learned",
+      "action": "with the space correction on 'ein politker ' becomes 'Ein Politiker ' (corrected, nothing to learn). With 'Correct mistaps on space' off: 'ein politker hier ' in five fresh fields, text stayed as typed",
+      "observed": "after five: 'p' -> Plays · P · Per, 'po' -> Power · Points · Po, 'polit' -> Political · Politicians · Politics. Control in the same state: 'ein kiesgnom hier kiesgnom hier ' -> 'k' -> Kiesgnom · K · Kann",
+      "result": "passed"
+    },
+    {
+      "step": "'politker' is learned after the space correction is taken back and the word kept",
+      "action": "space correction on again, 'ein politker ' -> 'Ein Politiker ', Delete -> 'Ein politker', ' hier ' -> 'Ein politker hier '",
+      "observed": "'p' -> Politker · P · Plays, 'polit' -> Politker · Political · Politicians",
+      "result": "passed"
+    },
+    {
+      "step": "typo fixed in place with the cursor: old form leaves the strip and shows under 'Learned corrections'",
+      "action": "wahrscheinlcih made an own word first (space correction taken back and kept once, typed once more): 'wah' -> Wahrscheinlcih · Wahrscheinlich · Wahr. Then three variants in fresh fields, each 'das ist wahrscheinlcih so ': (A) DPAD left to the word's end, Delete x3, 'ich', DPAD right out of the word; (B) DPAD into the word after 'c', Delete, DPAD right 1, 'c', DPAD right out; (C) as A but leaving the word by a swipe on the space bar",
+      "observed": "field text afterwards 'Das ist wahrscheinlich so ' in all three. 'Learned corrections' stayed 0 and empty after each; 'w'/'wah'/'wahrsch' still show Wahrscheinlcih first",
+      "result": "FAILED: the change is never recorded. Cause (code read, level T): every external cursor move runs SatzIME.externalSelection, which calls invalidatePending() before syncEditor(); since 54cf13c invalidatePending() sets revisionStart=-1, so trackRevision() never sees the word being left. Leaving by a swipe on the space bar did not record it either (that path not traced in the code). Each probe typed the old form once more, which only adds to it."
+    },
+    {
+      "step": "survives a restart (format 3 file)",
+      "action": "adb reboot after memory.v1 was written by 53a998c (396 bytes)",
+      "observed": "'to' -> To · Tom · Torfkobold, 'zir' -> Zirbelmnd · Ziri · Ziri's, 'que' -> Que · Quellgnom · Questions, 'p' -> Politker · P · Plays, 'k' -> Kiesgnom · K · Kann. Moosquarz no longer, as expected: its data were reset before the c484b1e path",
+      "result": "passed"
+    }
+  ],
+  "verify": {
+    "run1": "VERIFY.ps1 -Checks speed,personal-memory on the data of the steps above: both passed, exit code 0",
+    "run2": "VERIFY.ps1 -Checks speed: passed",
+    "baseline": "0.7.0 installed again, original data, VERIFY -Checks speed twice: passed",
+    "run3": "53a998c installed again on the original data, VERIFY -Checks speed: passed",
+    "files": "result-personal-memory.json is the VERIFY result file. The speed files are the instrumentation results copied unchanged from the VERIFY logs, because a mistyped results directory let each run overwrite the one before."
+  },
+  "speed_ms": {
+    "order": "53a998c run1, run2 (learned data), 0.7.0 base1, base2 (original data), 53a998c run3 (original data)",
+    "53a998c": {"run1": {"p50": 192.5, "p95": 265.4}, "run2": {"p50": 187.8, "p95": 294.7}, "run3_original_data": {"p50": 146.8, "p95": 236.2}},
+    "0.7.0": {"run1": {"p50": 166.8, "p95": 284.8}, "run2": {"p50": 132.1, "p95": 263.9}},
+    "reading": "All runs much slower than in the first check this afternoon (p50 about 100-118 ms) and with many janky frames (75-132 instead of 10-17): the host was busy. On the same data (run3 vs base1/2) 53a998c lies within the baseline runs. The two runs with learned data were the first two and slower; that cannot be told apart from the host load, so it is no finding, but worth a look on the desktop if the Java latency numbers of the PR leave doubt."
+  },
+  "crashes": "logcat crash buffer empty at the end, no FATAL EXCEPTION",
+  "after": "0.7.0 (920ac41, APK 412ad99f...) installed again, shared_prefs and no_backup restored from the backup of before the first check and synced, Gboard default, enabled input methods as before; checked after a further boot, then the emulator was shut down. Note: after the first check (c484b1e) the restored preferences were lost because the emulator was killed without sync; this run started by restoring them.",
+  "not_checked": [
+    "the owner's phone (level G)",
+    "a tap into the text as the cursor move (same code path as the DPAD moves per the code, not tried by hand)",
+    "the variant with the space correction left on and a typo that was never kept before",
+    "learn=false, IME_FLAG_NO_PERSONALIZED_LEARNING at the strip",
+    "latency below the host load noise"
+  ]
+}
