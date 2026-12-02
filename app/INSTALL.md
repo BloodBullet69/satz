@@ -28,9 +28,9 @@ From the repository in PowerShell, with the prepared Windows SDK cache and JDK 1
 & .\app\qa\VERIFY.ps1
 ~~~
 
-The build uses Android 35, build-tools 35.0.0, the pinned Android ONNX Runtime AAR and the assets in Git. For a fresh cache, follow the root README and run scripts/setup.ps1 -Android. The default cache is the workspace work directory, two levels above the repository. Set KEYBOARD_CACHE to override it. The private key and password used for local updates are stored together under work/phase3/build/key outside Git. Keep a private backup of that directory for future updates.
+The build uses Android 35, build-tools 35.0.0, the pinned Android ONNX Runtime AAR and the assets in Git. For a fresh cache, follow the root README and run scripts/setup.ps1 -Android. The default cache is the workspace work directory, two levels above the repository. Set KEYBOARD_CACHE to override it. A self-built APK is signed with your own key, which the build keeps under work/phase3/build/key outside Git; keep a backup of it, because updates must be signed with the same key.
 
-Run the QA suite on the dedicated KeyboardLab35 emulator. It installs a separate QA package, seeds synthetic words, changes settings temporarily and captures a public writing sample. The QA package and replay text are excluded from the delivered APK. Numerical results are written under app/qa. If instrumentation is interrupted, restart the dedicated AVD and rerun the suite. Built-in Android settings require the device owner's interaction on the physical phone.
+Run the QA suite on the dedicated KeyboardLab35 emulator. It installs a separate QA package, seeds synthetic words, changes settings temporarily and captures a public writing sample. The QA package and replay text are excluded from the delivered APK. Numerical results are written under app/qa. If instrumentation is interrupted, restart the dedicated AVD and rerun the suite. Built-in Android settings require manual interaction on the physical phone.
 
 For the current word and neural packs follow the [0.2.0 reproduction notes](engine2/REPRODUCE.md). The commands below regenerate historical 0.1.0 assets and belong in a separate checkout of the `satz-0.1.0` tag.
 

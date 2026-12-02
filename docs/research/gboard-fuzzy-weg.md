@@ -104,6 +104,6 @@ Schritt 2 zuerst nur für die Vorschlagsleiste ist der sichere Einstieg: Er mach
 3. *Neural Search Space in Gboard Decoder* 2024, https://arxiv.org/html/2410.15575v1
 4. Fowler et al. 2015, *Effects of Language Modeling and its Personalization on Touchscreen Typing Performance*, https://research.google/pubs/pub43272
 5. Yin et al. 2013, *Making Touchscreen Keyboards Adaptive to Keys, Hand Postures, and Individuals*, https://research.google/pubs/pub41930/
-6. Satz intern: `PHASE-2.md` (Modellvergleiche, Lizenzen), `app/everyday/STATUS.md`, PR #34, Code `FuzzyRepair.java`, `SatzIME.resolveTap`, `Board.touchBin`
+6. Satz intern: `PHASE-2.md` (Modellvergleiche, Lizenzen), PR #34, Code `FuzzyRepair.java`, `SatzIME.resolveTap`, `Board.touchBin`
 
 Nachweisstufen: Aussagen über Gboard stammen aus den Veröffentlichungen, nicht aus eigener Messung. Aussagen über Satz-Code sind T (gelesen). Erwartete Gewinne sind T. Lizenzangaben stammen aus Modellkarten und sind vor jeder Nutzung an den exakten Dateien zu prüfen.

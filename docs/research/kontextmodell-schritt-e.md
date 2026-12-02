@@ -2,15 +2,15 @@
 
 Stand 30.11.2026. Auftrag: prüfen und, wenn messbar besser, ein kleines offline Kontextmodell einbauen (unter rund 30 MB APK-Zuwachs, freizügige Lizenz), das die Wortvorhersage und die Auswahl unter den Decoder-Kandidaten aus dem Satzkontext verbessert, auf Deutsch und Englisch. Mindestens zwei Ansätze vergleichen. Plan dazu: [gboard-fuzzy-weg.md](gboard-fuzzy-weg.md), Abschnitt E.
 
-Nachweisstufen wie in `AGENTS.md`: **G** Telefon · **E** Emulator · **R** Desktop-Replay · **K** kompiliert · **T** theoretisch · **U** ungeprüft.
+Nachweisstufen wie in [CONTRIBUTING.md](../../CONTRIBUTING.md): **G** Telefon · **E** Emulator · **R** Desktop-Replay · **K** kompiliert · **T** theoretisch · **U** ungeprüft.
 
 ## 1. Kurzfassung
 
 - Satz hat bereits ein neuronales Kontextmodell (`context.onnx`, 12 MB). Es wirkt aber nur auf die Fortsetzungen in der Vorschlagsleiste. **Der Touch-Decoder, die Mehrfachfehler-Reparatur und die Leertaste wählen ihre Kandidaten ohne Satzkontext** (die Leertaste nutzt nur die N-Gramm-Zähler). Der Harness der bisherigen Messungen nutzt das Modell seit PR #39 so wie die App; der Review-Befund dazu ist behoben (R, nachgerechnet).
 - **Ansatz A, umgesetzt in diesem PR:** Die Leiste bewertet die Kandidaten des Touch-Decoders und die gewohnten Fortsetzungen gemeinsam, mit dem Satzkontext an der Stelle des Lexikon-Priors. Kein neues Modell, 0 MB, keine neue Abhängigkeit. Ergebnis auf dem neuen Held-out test8e (R): gesparte Buchstaben **+8,8 %** (34.471 → 37.521 von 121.574), gemeintes Wort nach zwei Tipps in den ersten drei Plätzen 7.955 → 9.617 von 20.397 (1.806 gewonnen, 144 verloren), vertippte Wörter am Wortende in den ersten drei Plätzen 9.974 → 10.380 von 11.910 (604 gewonnen, 198 verloren), korrekt getippte 11.909 → 11.912 von 12.102 (21 gewonnen, 18 verloren). Das nächste Wort vor dem ersten Tipp bleibt gleich. Auf dem Desktop sinkt die Rechenzeit der Leiste je Tipp im p95 oder bleibt gleich, im Median steigt sie um 0,15 bis 0,42 ms.
-- **Ansatz B, nicht umgesetzt:** ein größeres Kontextmodell mit mehr deutschem Wortschatz. Das heutige Modell kennt nur 16.382 Wörter und deckt damit 70 % der deutschen laufenden Wörter ab (Englisch 92 %). In der Cloud lässt es sich nicht trainieren (Lehrermodell und Trainingsdaten sind dort nicht erreichbar, keine GPU). Es braucht den Windows-PC und als Austausch eines Kernmodells die Freigabe des Eigentümers.
+- **Ansatz B, nicht umgesetzt:** ein größeres Kontextmodell mit mehr deutschem Wortschatz. Das heutige Modell kennt nur 16.382 Wörter und deckt damit 70 % der deutschen laufenden Wörter ab (Englisch 92 %). In der Cloud lässt es sich nicht trainieren (Lehrermodell und Trainingsdaten sind dort nicht erreichbar, keine GPU). Es braucht den Windows-PC und als Austausch eines Kernmodells die Freigabe des Maintainers.
 - **Ansätze C und D, gemessen und verworfen:** das Gewicht des neuronalen Modells in der Mischung ändern (kein Gewinn) und schon am Satzanfang vorhersagen (3 Treffer bei 232 Satzanfängen).
-- **Empfehlung:** A mergen. B als eigenen Schritt auf dem PC nur dann, wenn der Eigentümer es will; die Messung dafür steht mit `context_bench.py` bereit.
+- **Empfehlung:** A mergen. B als eigenen Schritt auf dem PC nur dann, wenn der Maintainer es will; die Messung dafür steht mit `context_bench.py` bereit.
 
 ## 2. Was die App heute nutzt
 
@@ -97,7 +97,7 @@ Idee: dasselbe Verfahren wie `app/engine2` (kleines Attention-Modell, aus Qwen3-
 - **Warum nicht in diesem Schritt:** In der Cloud sind das Lehrermodell (Hugging Face), die Trainingsdaten (Tatoeba, OASST) und PyTorch-GPU-Pakete nicht erreichbar, und es gibt keine GPU. Der Cache mit Trainingsdaten und Lehrerverteilungen liegt auf dem Windows-PC.
 - **Aufwand:** mehrere Stunden GPU auf dem PC, einige GB Download, danach Messung mit `context_bench.py` (dev8, neues Held-out) und Emulatorprüfung. Latenz und Speicher auf dem Telefon wären neu zu prüfen; die Notbremse (`Predictor`, drei Aufrufe über 60 ms schalten das Modell ab) bleibt.
 - **Lizenzen (laut Modellkarte bzw. Quelle, vor Nutzung an den exakten Dateien zu prüfen):** Qwen3-0.6B Apache-2.0, Tatoeba CC BY 2.0 FR, OASST1 Apache-2.0. Die Gewichte wären eigene.
-- **Freigabe:** Austausch eines Kernmodells, also nur mit Karte an den Eigentümer.
+- **Freigabe:** Austausch eines Kernmodells, also nur mit Karte an den Maintainer.
 
 Ansatz A ist die Voraussetzung dafür, dass B überhaupt beim Tippen wirkt: Erst durch A erreicht der Kontext die Decoder-Kandidaten.
 

@@ -9,7 +9,7 @@ Stand 01.12.2026 · Messbericht und Entscheidungsvorlage zu Issue #58 · Baselin
 3. **dev (Shift-Prüfung, 43.330 Zeilen):** repariert 0 → 5.813 von 27.559 Vertippern (21 %), richtig getippte ersetzt 0 → 5 von 15.771 (0,32 je 1.000; vier davon sind Tippfehler im Korpus selbst), davon Namen 2 von 7.440, falsches Wort für Vertipper 0 → 21.
 4. **Held-out test13s, einmal gemessen:** repariert 0 → 2.608 von 11.945 (22 %), richtig getippte ersetzt 0 → 7 von 7.162 (davon 4 Tippfehler im Korpus, echt falsch 3), davon Namen 3, falsches Wort 0 → 18.
 5. Alles klein Getippte entscheidet die Leertaste bitgleich wie vorher (dev, 120.022 Zeilen, 0 Unterschiede).
-6. Weil eine neue Art automatischer Ersetzung entsteht und die Rohzahl falscher Ersetzungen von 0 steigt, entscheidet der Eigentümer. **Empfehlung: übernehmen (Schwelle 0,98).**
+6. Weil eine neue Art automatischer Ersetzung entsteht und die Rohzahl falscher Ersetzungen von 0 steigt, entscheidet der Maintainer. **Empfehlung: übernehmen (Schwelle 0,98).**
 
 ## Was sich ändert
 

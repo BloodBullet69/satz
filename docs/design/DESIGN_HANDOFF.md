@@ -4,7 +4,7 @@ Stand: 2026-11-26 · Basis: `main` 8a310c5 (Satz 0.6.0) · Branch `design/redesi
 
 > Seit 29.11.2026 liegen Design und Entwicklung in einer Hand. Wo unten „Engine-Seite“ steht, beschreibt das die damalige Aufgabenteilung zwischen Engine und Design. Die Aufgaben in §5 (Issues #1–#6) sind erledigt. Bedienung des Kits und Datenverträge gelten weiter.
 
-Diese Notiz richtet sich an alle Agenten. Sie beschreibt das native
+Diese Notiz richtet sich an alle, die an der App-Oberfläche arbeiten. Sie beschreibt das native
 **Java-Design-Kit**, mit dem Satz-Oberflächen ab jetzt gebaut werden. Neue Basis-UI ist damit
 automatisch im Satz-Look.
 
@@ -147,9 +147,21 @@ Settings-Seiten, leer und mit synthetischen Touch-Daten. Nach Meilenstein 2 weit
 
 ## 2. Regeln
 
-Die verbindlichen Arbeits- und Gestaltungsregeln stehen in den Projektregeln (`AGENTS.md`, privater Arbeitsstand)
-(Abschnitte „Rollen und Zusammenarbeit“ und „Gestaltung und Oberfläche“). Designentscheidungen
-werden in [`DECISIONS.md`](DECISIONS.md) festgehalten.
+Verbindlich für jede App-Oberfläche:
+
+- Neue Seiten entstehen mit `Kit` und `Charts` nach den Screen-Rezepten in `DESIGN_SYSTEM.md` §12.
+- Außerhalb von `Style.java` gibt es keine Hex-Farben, dp-Zahlen oder Schriftnamen, sondern Farbrollen
+  (`ui.t.textSecondary`), Größenkonstanten und Typo-Rollen (`Type.ROW_TITLE`).
+- Fehlt eine Komponente, wird die einfachste passende vorhandene genommen und die Stelle mit
+  `// DESIGN-TODO: <was fehlt und warum>` markiert. `Style`, `Kit` und `Charts` werden nicht nebenbei umgestylt.
+- Angezeigt werden nur echte, lokal erfasste Daten über `Insights.Source`; fehlt eine Quelle, zeigt `Kit.emptyState`
+  einen ehrlichen Leerzustand. Keine Demo- oder Platzhalterwerte, keine künstlichen Fortschrittsanimationen.
+- Icons stammen nur von Lucide (`app/res/drawable/ic_lucide_*.xml`, erzeugt mit `tools/lucide_to_vector.py`).
+- Klickbare Zeilen behalten ihren sichtbaren Titel als Text, denn die Instrumentation-Tests klicken über Beschriftungen.
+- Die Tastatur selbst (`Board`, Tasten, Vorschlagsleiste, `AlternateKeys`, Tastatur-Palette in `Style`) ist nicht
+  Teil des Designsystems und ändert sich nur nach eigener Entscheidung des Maintainers.
+
+Designentscheidungen werden in [`DECISIONS.md`](DECISIONS.md) festgehalten.
 
 ---
 
@@ -213,7 +225,7 @@ zwischen Karten, 24 vor Section-Labels, 16 nach dem Titel) und gibt es zurück.
 | `KeyOffsetMap(ctx, Layout, List<Vault.TouchKey>)` | Gelernter horizontaler Versatz je Taste (Vault) | **im Einsatz** auf „Touch accuracy“ |
 | `TouchHeatmap(ctx, Layout, Insights.TouchStats)` | Histogramm je Taste (Vertrag `TouchStats`); `setKeyListener` macht leuchtende Tasten auswählbar (Akzent-Umriss) | eingebaut, echte Daten seit P1 |
 | `KeyAnalysis(ctx, String[3], Insights.KeyStats)` | Mittelwert x/y und Histogramm einer Taste, Fokus per Tipp auf die Heatmap | eingebaut, echte Daten seit P1 |
-| `TypingPortrait(ctx, Layout, Insights.TouchStats, onAccent, animate)` | Zählfelder je Taste (9 × 7), je belegtem Feld ein Glow ∝ √Wert | **im Einsatz** unter Intelligenz (auf Start seit 2026-12-01 nicht mehr, Entscheidung des Eigentümers) |
+| `TypingPortrait(ctx, Layout, Insights.TouchStats, onAccent, animate)` | Zählfelder je Taste (9 × 7), je belegtem Feld ein Glow ∝ √Wert | **im Einsatz** unter Intelligenz (auf Start seit 2026-12-01 nicht mehr, Entscheidung des Maintainers) |
 | `EffectBar(ctx, without, with, surface, animate)` | Zwei Anteile 0..1 auf fester Skala | **im Einsatz** in „Was das Gelernte bringt“ |
 | `AreaChart(ctx, float[], String[])` | Zeitreihe (monotone Kurve, einmaliges Einzeichnen) | eingebaut auf „Learning activity“, Leerzustand bis zur ersten gezählten Eingabe |
 | `DayBars(ctx, int[], String[])` | Tageswerte als Balken (keine Linie) | bereit |
@@ -331,7 +343,7 @@ erfüllt ist.
   nichts. Nach dem Reset kehrt der Leerzustand zurück.
 - **Stand seit PR #42:** Im Alltag erfasst der Schalter `touchEverydayStats` (standardmäßig an),
   unabhängig von `touchPersonal`. Aus denselben Zählfeldern lernt der Touch-Decoder die persönlichen
-  Tastenmitten (`TouchModel`). Regel dazu: AGENTS.md, „Lokal erhobene Daten“.
+  Tastenmitten (`TouchModel`). Regel dazu: [docs/PRIVACY.md](../PRIVACY.md).
 
 ### P2 · Letzte Autokorrektur-Entscheidung (Diagnose-Screen, vom Nutzer ausdrücklich gewünscht) — Issue #2 (erledigt)
 - **Ziel:** Die Seite „Diagnostics“ (Ref. 10) zeigt Eingabe, Kandidaten, Entscheidung, Grund,

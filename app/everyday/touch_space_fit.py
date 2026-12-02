@@ -32,7 +32,7 @@ TREES, DEPTH, RATE = 120, 3, .1
 # its own frontier (touch_space_frontier.py: deeper trees, nine more inputs, class weights and the neural context score
 # gain at most about 3 % of repairs at equal false replacements), so more repairs cost false replacements. Variants chosen
 # on the dev cross-validation before test10s: 0.98 / 0.93, 0.96 / 0.94 and 0.93 / 0.90 (STRICT / THRESHOLD). The review
-# showed that 0.96 buys the short swaps with exactly the rare short words of the PR #43 review (amd, msn, yo, tim), so the
+# showed that 0.96 buys the short swaps with exactly the rare short words of the earlier touch review (amd, msn, yo, tim), so the
 # final choice, read off dev and the dev checks "chat" and "swap" and measured once on test11s, keeps 0.98 for a known
 # word the lexicon writes with a capital (CAPITALIZED: names, German nouns) and takes 0.97 for the other short and known
 # words. The sweep below does not model CAPITALIZED (the gate inputs do not carry the capital flag).

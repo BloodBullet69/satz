@@ -30,7 +30,7 @@ On a new Windows workspace, choose a cache path and run `scripts/setup.ps1 -Andr
 
 The scripts are under `src/` unless named otherwise. `replay.ps1` runs them in dependency order. Different CPU instruction sets and runtime builds can change near-ties or timings. The seeded training run in this workspace produced SHA-256 `aa716e804030ccca89b73387c52add28a1c4953facf91383c7f2b4c29af291b7` for context.onnx and `c9a4606687b4f3e88aadeca242621f8e2f808474c5a97323ad36978f34f122ca` for de33-int8.onnx.
 
-## Android replay and Galaxy S24 Ultra
+## Android replay and the reference phone
 
 The Java harness uses a standalone ART process and the official ONNX Runtime Android 1.23.2 AAR. It runs both neural graphs via the CPU provider. The host used ONNX Runtime 1.32.0. Java performs interpolation, lexical backoff and strip selection. History IDs, SentencePiece IDs and the routing weight arrive precomputed in the fixtures. IME rendering, tokenization and touch dispatch are outside the latency timer.
 
@@ -42,7 +42,7 @@ The Java harness uses a standalone ART process and the official ONNX Runtime And
 & .\scripts\run-android.ps1 -Serial emulator-5576 -Blend -Lean
 ~~~
 
-The S24 Ultra uses the same scripts with its authorized ADB serial. Run `work/phase2/sdk/platform-tools/adb.exe devices -l` from the workspace to identify it. The shell harness pushes research artifacts to `/data/local/tmp/keyboard-lab-phase2`. It changes no phone IME setting. Both arm64-v8a and x86_64 llama.cpp binaries were cross-built. The Android AAR contains both native ABIs. To rebuild and compare the general-model alternative:
+The reference phone uses the same scripts with its authorized ADB serial. Run `work/phase2/sdk/platform-tools/adb.exe devices -l` from the workspace to identify it. The shell harness pushes research artifacts to `/data/local/tmp/keyboard-lab-phase2`. It changes no phone IME setting. Both arm64-v8a and x86_64 llama.cpp binaries were cross-built. The Android AAR contains both native ABIs. To rebuild and compare the general-model alternative:
 
 ~~~powershell
 & .\scripts\build-gguf.ps1 -Abi arm64-v8a

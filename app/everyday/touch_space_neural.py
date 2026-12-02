@@ -54,8 +54,8 @@ CALL = """predictor.context(f[2]);float[] share=model.neuralShares(f[2]);
 GRID = np.round(np.arange(.85, .9951, .005), 4)
 RELEASED = dict(threshold=fit.THRESHOLD, strict=fit.STRICT, capitalized=fit.CAPITALIZED, agree=fit.AGREE)
 MONOTONE_A = fit.MONOTONE + [-1, 1]
-# Known words the lexicon writes with a capital (names, German nouns) keep the bar the owner chose for them with F (PR #63): the
-# dev panel holds too few correctly typed names to choose it, and the review of PR #63 found "tim" -> "tom" in the chat check.
+# Known words the lexicon writes with a capital (names, German nouns) keep the bar the maintainer chose for them with F: the
+# dev panel holds too few correctly typed names to choose it, and the review of the combined thresholds found "tim" -> "tom" in the chat check.
 CAPITALIZED_FLOOR = fit.CAPITALIZED
 
 

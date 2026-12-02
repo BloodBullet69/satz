@@ -8,7 +8,7 @@ import java.util.*;
  * autocomplete and type attributes, the input type and its words (hint text, view id, HTML name, id and label). Never from
  * what the field contains. Password, one-time code and card fields are SECRET and never filled; anything unclear stays empty.
  * A slot read from words alone is not sure: the service offers it only in the field that has the focus, never fills it as part
- * of the rest of the form (independent review of PR #75: words alone misread fields like "Firmenname" or "Name on card").
+ * of the rest of the form (independent review of the autofill service: words alone misread fields like "Firmenname" or "Name on card").
  */
 final class ProfileFields {
     enum Slot { GIVEN, FAMILY, NAME, COMPANY, STREET, HOUSE, EXTRA, POSTAL, CITY, POSTAL_CITY, FAMILY_GIVEN, COUNTRY, EMAIL, PHONE, SECRET }

@@ -39,15 +39,15 @@ final class MemoryBench {
         File f=new File(dir,"a.v1");f.delete();new File(dir,"a.v1.bak").delete();
         Memory m=open(f);
         check("ready_without_file",m.ready()&&!m.failed());
-        m.observe(S,"Hallo",T,F);m.observe("hallo","Louis",T,F);m.observe("louis","iPhone",WordMemory.Origin.CHOSEN,WordMemory.Field.MAIL);
+        m.observe(S,"Hallo",T,F);m.observe("hallo","Henrik",T,F);m.observe("henrik","iPhone",WordMemory.Origin.CHOSEN,WordMemory.Field.MAIL);
         m.observe(null,"Hallo",WordMemory.Origin.PREDICTED,F);m.observe("x1","morgen",WordMemory.Origin.CORRECTED,F);
         m.observe(S,"R2D2",T,F);m.observe(S,"",T,F);m.drain();
         check("counts_by_origin",m.count("hallo",T)==1&&m.count("hallo",WordMemory.Origin.PREDICTED)==1&&m.count("Hallo")==2);
         check("counts_by_field",m.count("iphone",WordMemory.Field.MAIL)==1&&m.count("hallo",F)==2);
-        check("capital_only_mid_sentence",m.capitalized("hallo")==0&&m.capitalized("louis")==1);
-        check("display_kept_for_inner_capitals","iPhone".equals(m.display("iphone"))&&m.display("louis")==null);
+        check("capital_only_mid_sentence",m.capitalized("hallo")==0&&m.capitalized("henrik")==1);
+        check("display_kept_for_inner_capitals","iPhone".equals(m.display("iphone"))&&m.display("henrik")==null);
         check("sentence_start_pair",m.pair(S,"hallo")[0]==1);
-        check("pair_manual_and_assisted",m.pair("hallo","louis")[0]==1&&m.pair("louis","iphone")[0]==1);
+        check("pair_manual_and_assisted",m.pair("hallo","henrik")[0]==1&&m.pair("henrik","iphone")[0]==1);
         check("unknown_or_invalid_cue_no_pair",m.pairs()==3&&m.pair("x1","morgen")[0]+m.pair("x1","morgen")[1]==0&&m.count("morgen",WordMemory.Origin.CORRECTED)==1);
         check("digits_and_empty_ignored",m.count("r2d2")==0&&m.total()==5);
         m.countShadow(100,new int[]{WordMemory.BOTH,WordMemory.PERSONAL,-1});m.countShadow(100,new int[]{WordMemory.NEITHER,-1,WordMemory.GENERAL});m.drain();
@@ -70,12 +70,12 @@ final class MemoryBench {
         boolean same=true;for(String[] x:text)same&=a.count(x[1])==b.count(x[1])&&Arrays.equals(a.pair(x[0],x[1]),b.pair(x[0],x[1]));
         check("order_leaves_no_trace_but_recency",same&&a.pairs()==b.pairs()&&a.words()==b.words()&&plain(a).length==plain(b).length);
 
-        r.forget("Louis");r.drain();
-        check("forget_word_and_pairs",r.count("louis")==0&&r.pair("hallo","louis")[0]==0&&r.pair("louis","iphone")[0]==0&&r.count("iphone")==1&&r.total()==4);
-        r.forgetPair("hallo louis","x");r.forgetPair(S,"hallo");r.drain();
+        r.forget("Henrik");r.drain();
+        check("forget_word_and_pairs",r.count("henrik")==0&&r.pair("hallo","henrik")[0]==0&&r.pair("henrik","iphone")[0]==0&&r.count("iphone")==1&&r.total()==4);
+        r.forgetPair("hallo henrik","x");r.forgetPair(S,"hallo");r.drain();
         check("forget_pair",r.pair(S,"hallo")[0]==0&&r.count("hallo")==2);
         r.drain();Memory r2=open(f);
-        check("forget_persisted",r2.count("louis")==0&&r2.pair(S,"hallo")[0]==0);
+        check("forget_persisted",r2.count("henrik")==0&&r2.pair(S,"hallo")[0]==0);
         r2.observe("hallo","welt",T,F);r2.observe("welt","hallo",T,F);r2.rename("welt","Weltall");r2.rename("hallo","Gruß");
         r2.observe(S,"tippfehler",T,F);r2.rename("tippfehler","x9");r2.observe(S,"ebay",T,F);r2.rename("ebay","eBay");r2.drain();
         check("rename_capitals_only","eBay".equals(r2.display("ebay"))&&r2.count("ebay")==1);

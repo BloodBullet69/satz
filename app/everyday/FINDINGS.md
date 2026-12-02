@@ -1,6 +1,6 @@
 # Satz Keyboard 0.3.0
 
-**The largest measured improvement is completing a word the user has already written in the current editor.** The APK keeps both languages active, preserves the existing encrypted user store, and adds gray hold-character hints, configurable umlaut keys, a scrollable emoji picker and navigation-aware spacing. [Install the signed APK](../../../Satz-Keyboard-0.3.0.apk) · [Install and enable](../INSTALL.md) · [Reproduce the measurements](REPRODUCE.md)
+**The largest measured improvement is completing a word the user has already written in the current editor.** The APK keeps both languages active, preserves the existing encrypted user store, and adds gray hold-character hints, configurable umlaut keys, a scrollable emoji picker and navigation-aware spacing. [Install and enable](../INSTALL.md) · [Reproduce the measurements](REPRODUCE.md)
 
 ## Typing quality
 
@@ -37,7 +37,7 @@ The released engine interpolates bounded editor-local evidence with its existing
 
 Encrypted persistent learning uses manual commits. Repeated taps or the acceptance of an offered name do not count as independent days of evidence. A familiar context can offer a completion after two recent distinct days and two matching letters. Broader promotion needs three distinct days. Evidence for recently changing usage decays with a ten-day half-life while established support remains. A learned two-word continuation requires consistent evidence across at least four days for both links. General sentence completion stays disabled. The user can disable editor-local use or learning, inspect words and their histories, forget individual associations, rename words and reset learned vocabulary.
 
-The 95-logical-day test covered a repeated same-day typo, provisional context and expiry, recall after months, a new habit outranking an older habit, and editing and forgetting. A separate ambiguity fixture rejected an unreliable continuation and a separate four-day test recalled 10/10 learned targets. Private, password and no-learning fields were exercised through the real keyboard. These are controlled observations. A multiweek trial with the owner's actual writing remains open. [Learning horizons](results/result-horizons.json) · Phrase and ambiguity · Persistence and privacy
+The 95-logical-day test covered a repeated same-day typo, provisional context and expiry, recall after months, a new habit outranking an older habit, and editing and forgetting. A separate ambiguity fixture rejected an unreliable continuation and a separate four-day test recalled 10/10 learned targets. Private, password and no-learning fields were exercised through the real keyboard. These are controlled observations. A multiweek trial with the maintainer's actual writing remains open. [Learning horizons](results/result-horizons.json) · Phrase and ambiguity · Persistence and privacy
 
 ### Challengers for first-word switching
 
@@ -63,5 +63,5 @@ At 1080 × 2400 and 420 dpi, the bottom edge of the spacebar moved down 11 px wi
 
 The 0.3.0 APK supports Android 9 and newer on arm64-v8a and x86_64. The signed update installs over the earlier release with the same certificate. The installed emulator payload matched the downloadable APK. Prediction, learning and emoji operate offline. The APK requests zero Android permissions. [Package verification](results/release.json)
 
-The next physical-device checks are edge-key and long-press comfort with Samsung gestures, sustained memory pressure, battery consumption over matched typing sessions and personal phrase acceptance over several weeks. Only the emulator was attached. Dictation has its own future milestone, with the supplied waveform and separate cancel/confirm controls saved as the primary visual reference. [Dictation reference and behavior](DICTATION.md)
+The next physical-device checks are edge-key and long-press comfort with the phone's gesture navigation, sustained memory pressure, battery consumption over matched typing sessions and personal phrase acceptance over several weeks. Only the emulator was attached. Dictation has its own future milestone, with the supplied waveform and separate cancel/confirm controls saved as the primary visual reference. [Dictation reference and behavior](DICTATION.md)
 

@@ -20,5 +20,5 @@
   "finding_font_scale_130": "with Android font size 1.3 (German): 'Verwerfen' breaks into two lines inside its button ('Verwerfe' / 'n'), the action key shows 'Suche' and 'Sende' with the last letter cut off. 'E-Mail-Feld', 'Ausblenden', 'Gespeicherte Aufnahme', 'Erneut', 'Behalten' fit. English at 1.3 was not checked; 'Search' is about as wide as 'Suchen' (level T)",
   "crashes": "logcat crash buffer: no FATAL EXCEPTION",
   "after": "system language back to English (United States) only, font scale 1.0, microphone permission revoked, 0.7.0 (920ac41) reinstalled, original preferences restored and synced, Gboard default, emulator shut down",
-  "not_checked": ["the owner's phone (level G)", "English at font scale 1.3", "font scales above 1.3", "dictation notices (toasts) in German"]
+  "not_checked": ["the maintainer's phone (level G)", "English at font scale 1.3", "font scales above 1.3", "dictation notices (toasts) in German"]
 }

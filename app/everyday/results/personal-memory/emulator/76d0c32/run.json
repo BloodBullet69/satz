@@ -26,7 +26,7 @@
   "crashes": "logcat crash buffer empty",
   "after": "0.7.0 (920ac41) installed again, shared_prefs and no_backup restored from the backup of before the first check and synced, spell_checker_enabled unset again, auto_time 1 and clock set to the host time, Gboard default, enabled input methods as before, emulator shut down with reboot -p",
   "not_checked": [
-    "the owner's phone (level G)",
+    "the maintainer's phone (level G)",
     "speed (not asked for this round)",
     "days set by the emulator clock, not real days",
     "the space correction left on for the cases after A"

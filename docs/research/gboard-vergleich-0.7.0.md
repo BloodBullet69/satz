@@ -85,7 +85,7 @@ Anteil der Wörter, deren Zielwort nach n Buchstaben exakt (mit Groß-/Kleinschr
 | Leertaste ändert das Feld (n = 1.274) | 67 / 87 / 116 | 68 / 76 / 89 |
 | Feld nach der Leertaste fertig | 81 / 103 / 159 | 85 / 99 / 120 |
 
-In allen Werten stecken 45 ms Kontaktdauer, beide Tastaturen schreiben beim Loslassen. Emulator auf einem x86-PC mit Software-Grafik; auf dem S24 Ultra sind andere Absolutwerte zu erwarten (U).
+In allen Werten stecken 45 ms Kontaktdauer, beide Tastaturen schreiben beim Loslassen. Emulator auf einem x86-PC mit Software-Grafik; auf dem Referenztelefon sind andere Absolutwerte zu erwarten (U).
 
 ### Wiederholbarkeit und Lernen
 
@@ -106,7 +106,7 @@ Direkt nach den Hauptläufen liefen die ersten 160 Wörter ein zweites Mal durch
 
 Nach erwartetem Gewinn geordnet. Alle betreffen automatische Ersetzungen und brauchen gepaarte Messung auf Dev-Daten; gbv1 dient nur dem Vergleich mit Gboard.
 
-1. **#58 Shift-Wörter beim Leerzeichen korrigieren** (0 von 114 gegen 94). Größter einzelner Hebel im Deutschen, enge Ausnahme in `Reason.CASING`, Gegenprobe Namen. Neue Ersetzungsart, braucht die Freigabe des Eigentümers.
+1. **#58 Shift-Wörter beim Leerzeichen korrigieren** (0 von 114 gegen 94). Größter einzelner Hebel im Deutschen, enge Ausnahme in `Reason.CASING`, Gegenprobe Namen. Neue Ersetzungsart, braucht die Freigabe des Maintainers.
 2. **#59 Leertasten-Gate nachkalibrieren**: 248 von 259 stehen gelassenen Vertippern standen schon in der Leiste. Ziel: mehr Treffer bei 0 zusätzlichen falschen Ersetzungen gültiger Wörter; Gboards 4,1 % sind kein Vorbild.
 3. **#60 Fehlende Umlaute ergänzen** (11 von 40 gegen 32), als eigene, sichere Klasse mit Gegenprobe gültiger Paare wie „stunden/stünden“.
 4. **#61 Buchstabendreher** (48 von 100 gegen 79) als eigener Übergang.

@@ -22,5 +22,5 @@
   },
   "crashes": "logcat crash buffer: no FATAL EXCEPTION",
   "after": "0.7.0 (920ac41) reinstalled, microphone permission revoked, original preferences restored and synced, animation scales as before, Gboard default, emulator shut down",
-  "not_checked": ["the owner's phone (level G)", "frame rate and battery", "real voice instead of the public samples", "landscape"]
+  "not_checked": ["the maintainer's phone (level G)", "frame rate and battery", "real voice instead of the public samples", "landscape"]
 }

@@ -16,5 +16,5 @@
   },
   "crashes": "logcat crash buffer: no FATAL EXCEPTION",
   "after": "0.7.0 (920ac41) reinstalled, original preferences restored and synced, Gboard default, emulator shut down",
-  "not_checked": ["the owner's phone (level G)", "pages with numbers from activity counting switched on (counting was off, the QA data has no learned words)", "a stationary touch during the return (it opens the row, as intended)"]
+  "not_checked": ["the maintainer's phone (level G)", "pages with numbers from activity counting switched on (counting was off, the QA data has no learned words)", "a stationary touch during the return (it opens the row, as intended)"]
 }

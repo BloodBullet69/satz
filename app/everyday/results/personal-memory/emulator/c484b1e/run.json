@@ -70,7 +70,7 @@
   "crashes": "logcat crash buffer empty after the manual steps and after the runs, no FATAL EXCEPTION",
   "after": "0.7.0 (920ac41, APK 412ad99f...) installed again, app data restored from a tar of before the check (preferences byte-equal, no memory or vault file), Gboard default input method, enabled input methods as before, emulator shut down as before the check",
   "not_checked": [
-    "the owner's phone (level G); learning behaviour over days and the short horizon over thousands of words",
+    "the maintainer's phone (level G); learning behaviour over days and the short horizon over thousands of words",
     "the input flag IME_FLAG_NO_PERSONALIZED_LEARNING by hand (covered by personal-memory at the memory level, not at the strip)",
     "learn=false",
     "a format 1 file that already held own words from several days or many words; only a small file of one session was taken over",

@@ -11,5 +11,5 @@
   },
   "crashes": "logcat crash buffer: no FATAL EXCEPTION",
   "after": "0.7.0 (920ac41) reinstalled, original preferences restored and synced, Gboard default, emulator shut down",
-  "not_checked": ["the owner's phone (level G)", "more than two runs; two passes do not prove the flake is gone, only that it did not show"]
+  "not_checked": ["the maintainer's phone (level G)", "more than two runs; two passes do not prove the flake is gone, only that it did not show"]
 }

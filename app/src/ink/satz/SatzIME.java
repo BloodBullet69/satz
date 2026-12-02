@@ -408,7 +408,7 @@ public final class SatzIME extends InputMethodService {
         return inlineAutofill()?Board.autofillRequest(this):null;
     }
     // Once Android shows a form's suggestions inline, it reuses that for the next field (username, then password) without
-    // asking again and without its menu. Satz still shows nothing in a password field (owner's rule: never suggest there): the
+    // asking again and without its menu. Satz still shows nothing in a password field (project rule: never suggest there): the
     // response is dropped and chips already held are hidden. Saved passwords stay reachable through the field's own
     // Autofill menu item; Satz sees none of them either way.
     // Autofill counts reach the log only after `adb shell setprop log.tag.SatzAutofill DEBUG` (emulator checks), never by default.
@@ -549,7 +549,7 @@ public final class SatzIME extends InputMethodService {
         if(privateMode||!entriesOn())return offers;
         InputConnection ic=getCurrentInputConnection();if(ic==null)return offers;
         if(entryKind!=null){
-            // A postal field shows ordinary word suggestions only (owner's decision, 30.11.): its entries wait for filling a whole form.
+            // A postal field shows ordinary word suggestions only (maintainer's decision): its entries wait for filling a whole form.
             if(!entryLearning||entryKind==EntryMemory.Kind.POSTAL||secret()&&!addressSuggestions)return offers;
             CharSequence before=ic.getTextBeforeCursor(EntryMemory.MAX_LENGTH+1,0);if(before==null||before.length()>EntryMemory.MAX_LENGTH)return offers;
             offers.addAll(vault.entries.complete(entryKind,before.toString(),2));
@@ -558,7 +558,7 @@ public final class SatzIME extends InputMethodService {
             if(gap==null||gap.length()>composing.length()&&!Character.isWhitespace(gap.charAt(0)))return offers;
             EntryMemory.Kind kind=Character.isUpperCase(composing.codePointAt(0))?EntryMemory.Kind.NAME:EntryMemory.Kind.EMAIL;
             // An address whose start is an ordinary word (schatz@, info@) would show while that word is written: six letters (tune).
-            // Before that only one whose first part is the whole word and ends at a dot, hyphen or underscore (louis.beispiel@),
+            // Before that only one whose first part is the whole word and ends at a dot, hyphen or underscore (henrik.beispiel@),
             // since that sign would end the word; not when that word is an ordinary lowercase word (will.smith@, ernst.x@).
             if(kind==EntryMemory.Kind.EMAIL&&composing.length()<6){
                 SpaceCorrection model=spelling;
@@ -581,7 +581,7 @@ public final class SatzIME extends InputMethodService {
         // In ordinary text the entry replaces the word being composed like a suggestion and confirms the word before it.
         // The entry itself is not counted as a word; choosing it is one more use of it.
         // Like a chosen suggestion: a space already after the cursor is taken instead of adding a second one.
-        // Before punctuation (Louis Beispiel, …) no space is added, as for a chosen suggestion.
+        // Before punctuation (Henrik Beispiel, …) no space is added, as for a chosen suggestion.
         CharSequence after=ic.getTextAfterCursor(1,0);boolean existingSpace=after!=null&&after.length()>0&&after.charAt(0)==' ';
         String end=existingSpace||after==null||after.length()==0||Character.isLetterOrDigit(after.charAt(0))?" ":"";
         int old=composing.length();ic.beginBatchEdit();

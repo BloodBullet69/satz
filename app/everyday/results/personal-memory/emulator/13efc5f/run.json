@@ -9,5 +9,5 @@
   "hand_check": "Case A of ../76d0c32/run.json on day 1: wahrscheinlcih made an own word ('wah' -> Wahrscheinlcih · Wahr · Wahrscheinlich), repaired in place (arrows to the word's end, Delete x3, 'ich', arrows out). Right after: 'wa' -> Was · Wants · Wa, 'wah' -> Wants · Wahr · Wahrscheinlich, 'wahrs' -> Wahrscheinlich · Wahrscheinlichkeit · Wahrscheinlichkeiten. The old form leaves the strip at once.",
   "crashes": "logcat crash buffer empty",
   "after": "0.7.0 (920ac41) installed again, shared_prefs and no_backup restored from the backup of before the first check and synced, Gboard default, emulator shut down with reboot -p",
-  "not_checked": ["the owner's phone (level G)", "speed and the other hand cases of 76d0c32 (not repeated)"]
+  "not_checked": ["the maintainer's phone (level G)", "speed and the other hand cases of 76d0c32 (not repeated)"]
 }

@@ -5,17 +5,17 @@
   "build": "app/BUILD.ps1, local, versionName 0.7.0 / versionCode 32, APK SHA-256 04547c8ddda9aeb552878d9a536d30dfcdb01626064e9fd77b8e1878cbbf36bf, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f, permissions: RECORD_AUDIO only",
   "device": "emulator, API 35 userdebug, QWERTZ, DE+EN; original QA data, install -r over 0.7.0",
   "method": "As in ../emulator-6559fa3/run.json: Chrome login form from a data: URL (email -> password -> Login), plain text in the test app's field, days set with the emulator clock and set back afterwards. Addresses synthetic (example.org).",
-  "uses": "will.smith@example.org: day 1 and day 2. louis.beispiel@example.org: day 2 and day 3 (its day-1 login was lost: the adb server was restarted by another process on the PC during that step, so the taps did not arrive)",
+  "uses": "will.smith@example.org: day 1 and day 2. henrik.beispiel@example.org: day 2 and day 3 (its day-1 login was lost: the adb server was restarted by another process on the PC during that step, so the taps did not arrive)",
   "cases": [
-    {"case": "Chrome login, offered from day 2", "observed": "day 2 email field: empty -> will.smith@example.org · is · and, 'w' -> will.smith@example.org · was · wants. Day 3: empty -> louis.beispiel@example.org · will.smith@example.org · is, 'l', 'lo' -> louis.beispiel@example.org first", "result": "passed"},
-    {"case": "first part 'louis' offers louis.beispiel@ in plain text", "observed": "'louis' -> Louis · louis.beispiel@example.org · Louisiana", "result": "passed"},
-    {"case": "nothing after 'loui'", "observed": "'loui' -> Louis · Louisiana · louise", "result": "passed"},
+    {"case": "Chrome login, offered from day 2", "observed": "day 2 email field: empty -> will.smith@example.org · is · and, 'w' -> will.smith@example.org · was · wants. Day 3: empty -> henrik.beispiel@example.org · will.smith@example.org · is, 'l', 'lo' -> henrik.beispiel@example.org first", "result": "passed"},
+    {"case": "first part 'henrik' offers henrik.beispiel@ in plain text", "observed": "'henrik' -> Henrik · henrik.beispiel@example.org · Louisiana", "result": "passed"},
+    {"case": "nothing after 'henr'", "observed": "'henr' -> Henrik · Louisiana · louise", "result": "passed"},
     {"case": "'will' (ordinary lowercase word) does not offer will.smith@", "observed": "'wil' -> will · willst · Wilhelm, 'will' -> will · willst · William", "result": "passed"},
-    {"case": "upper case 'Louis' does not offer the address", "observed": "'Louis' -> Louis · Louisiana · Louise", "result": "passed"},
+    {"case": "upper case 'Henrik' does not offer the address", "observed": "'Henrik' -> Henrik · Louisiana · Louise", "result": "passed"},
     {"case": "password not learned", "observed": "'geheim' typed in the password field on three days; email field 'g', 'ge' -> goes · gets · got / gets · get · geht", "result": "passed"}
   ],
-  "earlier_head": "On 1547b6e (run stopped early, not pushed separately): 'louis' offered louis.beispiel@example.org, 'loui' and 'Louis' did not; Chrome login offered from day 2; password not learned.",
+  "earlier_head": "On 1547b6e (run stopped early, not pushed separately): 'henrik' offered henrik.beispiel@example.org, 'henr' and 'Henrik' did not; Chrome login offered from day 2; password not learned.",
   "crashes": "logcat crash buffer empty",
   "after": "0.7.0 (920ac41) installed again, shared_prefs and no_backup restored and synced, auto_time 1 and host time, Gboard default, emulator shut down with reboot -p",
-  "not_checked": ["the owner's phone (level G)", "VERIFY (not asked for this round)", "the other cases of 6559fa3 (autofill, hidden keyboard, forget) not repeated"]
+  "not_checked": ["the maintainer's phone (level G)", "VERIFY (not asked for this round)", "the other cases of 6559fa3 (autofill, hidden keyboard, forget) not repeated"]
 }

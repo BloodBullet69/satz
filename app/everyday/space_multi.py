@@ -2,10 +2,10 @@
 
 Compares SpaceCorrection.correct() of a baseline commit with the working tree on identical inputs.
   dev:  UD German-GSD and English-EWT dev treebanks (thresholds were chosen here).
-  test2: UD German-HDT and English-GUM test, crate-ci pairs 6000-8000 (after the PR #34 review).
-  test3: UD German-LIT and English-LinES test, crate-ci pairs 8000-10000 (Issue #35).
-  test4: UD German-HDT dev and English-Atis test, crate-ci pairs 10000-12000 (after the PR #36 review).
-  test: UD German-PUD and English-PUD, held-out crate-ci typo pairs and the owner's five brief examples.
+  test2: UD German-HDT and English-GUM test, crate-ci pairs 6000-8000 (after the first review).
+  test3: UD German-LIT and English-LinES test, crate-ci pairs 8000-10000 (inflection-aware margin).
+  test4: UD German-HDT dev and English-Atis test, crate-ci pairs 10000-12000 (after the second review).
+  test: UD German-PUD and English-PUD, held-out crate-ci typo pairs and the maintainer's five brief examples.
 Clean controls are every distinct word type of 5-24 letters, lowercased, and separately the capitalized
 types as typed at a sentence start (automatic capital, the least protected case). Damaged inputs use
 QWERTZ/QWERTY neighbor substitutions, omissions, neighbor insertions and swaps on held-out types.
@@ -33,15 +33,15 @@ SOURCES = {
     # https://github.com/UniversalDependencies/UD_German-PUD/tree/r2.17 and UD_English-PUD/tree/r2.17
     "test": {"de": ("de-pud.conllu", "a530bdb50349bbd7c13706b6a759a9d73e8f514fff41fbf27149e914b0c3e723"),
              "en": ("en-pud.conllu", "d6dfadd37e944baad72cec02020c177a5b8f13f0451a16137cb1885e8813aa1f")},
-    # Fresh held-out set after the review of PR #34 (test is used up):
+    # Fresh held-out set after the first review (test is used up):
     # https://github.com/UniversalDependencies/UD_German-HDT/tree/r2.17 (test) and UD_English-GUM/tree/r2.17 (test)
     "test2": {"de": ("de-hdt.conllu", "059ba443b6d3a857e6c95ef097a0bb2f6baaac250c0313c2aa7a500034a241ac"),
               "en": ("en-gum.conllu", "b878a09cd66bac2a714cd15bc3d5eb81bfcb6f2f35c414168b161b029d31435b")},
-    # Fresh held-out set for the inflection-aware margin (Issue #35):
+    # Fresh held-out set for the inflection-aware margin:
     # https://github.com/UniversalDependencies/UD_German-LIT/tree/r2.17 (test) and UD_English-LinES/tree/r2.17 (test)
     "test3": {"de": ("de-lit.conllu", "b28e14cb80b64b2ebfa04b478a245af14523cb71c41fd68bf8e5cf6310f42256"),
               "en": ("en-lines.conllu", "14c56b50da6d8876ce1fdaa9b19c2845dfff73ff57766ddc2f812d88612ce3a8")},
-    # Fresh held-out set for the budget-only variant after the review of PR #36. HDT dev shares
+    # Fresh held-out set for the budget-only variant after the second review. HDT dev shares
     # vocabulary with HDT test (test2), which only matters for the 6000-8000 crate pairs being disjoint.
     # https://github.com/UniversalDependencies/UD_German-HDT/tree/r2.17 (dev) and UD_English-Atis/tree/r2.17 (test)
     "test4": {"de": ("de-hdt-dev.conllu", "49ab7625258e208dcd7881602d38215c68eec1b79bb99de74330a0027029b077"),

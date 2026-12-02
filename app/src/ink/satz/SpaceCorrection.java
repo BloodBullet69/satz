@@ -360,7 +360,7 @@ final class SpaceCorrection {
         return ids[best];
     }
     boolean known(String typed){return Arrays.binarySearch(words,Predictor.norm(typed))>=0;}
-    /** A lexicon word usually written in lowercase (will, ernst), not a name or a noun (louis, paul). */
+    /** A lexicon word usually written in lowercase (will, ernst), not a name or a noun (paul, lena). */
     boolean lowercaseWord(String typed){int id=Arrays.binarySearch(words,Predictor.norm(typed));return id>=0&&!capital[id];}
     private static boolean horizontal(char a,char b,String[] rows){
         for(String row:rows){
@@ -453,7 +453,7 @@ final class SpaceCorrection {
                    List<float[]> taps,boolean umlautKeys,TouchModel personal){
         if(taps==null||taps.size()!=typed.length()||!touchReady()||!located(typed,taps,german,umlautKeys))return correct(typed,german,autoCapital,patterns,history,trace);
         String p=typed.toLowerCase(Locale.ROOT);
-        // Issue #58: a word begun with Shift by hand (a German noun or a name in mid-sentence) was never judged. Now the gate
+        // A word begun with Shift by hand (a German noun or a name in mid-sentence) was never judged. Now the gate
         // judges it like an automatically capitalized word, but it may only become a word the lexicon itself capitalizes, the
         // typed form must not be a known word, no letter rule replaces it on its own, and a final s is never dropped
         // (a genitive the lexicon lacks: Feierabends, Wolfgangs).

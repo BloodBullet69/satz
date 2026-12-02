@@ -16,5 +16,5 @@
     "history_rendering": "same four entries as the before image, address pinned (docs/design/review/clipboard-110/vergleich.png, keyboard panel only); empty state with the hint (nachher-leer.png)"
   },
   "crashes": "logcat crash buffer: no FATAL EXCEPTION",
-  "not_checked": ["the owner's phone (level G)", "apps other than Chrome", "other VERIFY checks"]
+  "not_checked": ["the maintainer's phone (level G)", "apps other than Chrome", "other VERIFY checks"]
 }

@@ -2,9 +2,11 @@
 
 **An offline keyboard for Android that writes German and English at the same time.**
 
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/BloodBullet69/satz-keyboard?label=release)](https://github.com/BloodBullet69/satz/releases/latest) ![Android 9+](https://img.shields.io/badge/Android-9%2B-3ddc84) ![No network permission](https://img.shields.io/badge/network%20permission-none-black)
+
 Satz predicts, corrects and learns on the device. It has no network permission, sends nothing anywhere and keeps what it learns encrypted on the phone. Type English on a German QWERTZ layout without switching languages, or dictate into the current text field with offline speech recognition.
 
-[Download the latest signed APK](https://github.com/BloodBullet69/satz/releases/latest) · [Install and enable Satz](app/INSTALL.md) · [Changelog](CHANGELOG.md) · [Benchmarks](app/everyday/FINDINGS.md)
+**[Download](https://github.com/BloodBullet69/satz/releases/latest)** · [Install](app/INSTALL.md) · [Changelog](CHANGELOG.md) · [Privacy](docs/PRIVACY.md) · [Build](docs/DEVELOPMENT.md) · [Benchmarks](app/everyday/FINDINGS.md)
 
 <p>
 <img src="app/everyday/results/keyboard.png" width="390" alt="Satz keyboard in its black theme with the toolbar, number row and German QWERTZ layout">
@@ -17,7 +19,7 @@ Satz predicts, corrects and learns on the device. It has no network permission, 
 <img src="docs/screenshots/learning-activity.png" width="200" alt="Learning activity page with daily totals">
 </p>
 
-<sub>App screens rendered from the real settings code with synthetic sample data. The interface follows the phone's language; German is shown.</sub>
+<sub>App screens rendered from the real settings code with synthetic sample data. The app follows the phone's language, English or German; the keyboard above shows the German QWERTZ layout.</sub>
 
 ## What it does
 
@@ -43,7 +45,7 @@ Satz predicts, corrects and learns on the device. It has no network permission, 
 - **Protected fields stay protected.** Password fields, incognito fields and private mode are never learned from and show no personal suggestions.
 - **You stay in control.** Each kind of learning has its own switch, and everything can be deleted per item or at once.
 
-What exactly is stored, and when, is listed in [docs/research](docs/research) for each feature.
+What exactly is stored, and for how long, is listed in [docs/PRIVACY.md](docs/PRIVACY.md); the design papers in [docs/research](docs/research) explain each feature.
 
 ## Install
 
@@ -61,12 +63,16 @@ The app is plain Java with programmatic views: no Gradle, no AndroidX and no Kot
 | [`docs/research`](docs/research) | Design papers and measurements behind each feature |
 | [`docs/design`](docs/design) | The design system of the app |
 | [`docs/releases`](docs/releases) | Release notes with evidence levels |
+| [`scripts`](scripts), [`assets.lock.json`](assets.lock.json) | Setup, asset download with pinned checksums, and build helpers |
+| [`PHASE-2.md`](PHASE-2.md), [`src`](src), [`android`](android), [`results`](results) | The earlier research phase that selected the prediction engine: Python prototypes, the first Android harness and their measurements |
 
-Claims about quality in this repository name how they were checked: on a phone, on the emulator, in a desktop replay, compiled only, or theoretical. Measurements are paired against a named baseline on held-out test sets. How the prediction engine was chosen is described in [research and reproduction](docs/RESEARCH.md). Pull request and issue numbers mentioned in the documents refer to the development history, which is not public.
+Claims about quality in this repository name how they were checked: on a phone, on the emulator, in a desktop replay, compiled only, or theoretical. Measurements are paired against a named baseline on held-out test sets. How the prediction engine was chosen is described in [research and reproduction](docs/RESEARCH.md).
+
+**Language of the documents.** This README, the changelog, the install guide and the code are in English. Many design papers, release notes and the design system are written in German, because Satz was developed for German and English typing. Numbers like #63 in them refer to the earlier development history.
 
 ## How Satz is made
 
-Satz is developed with AI coding assistants, mainly Claude by Anthropic. The AI writes most of the code, measurements and documents; the maintainer sets the goals, tests on the phone and decides what ships. Every change goes through review, and every claim about quality names how it was checked (see above).
+Satz is built with AI coding assistants, mainly Claude by Anthropic, which write most of the code, measurements and documents. The maintainer sets the goals, tests every release on a phone and decides what ships; every change gets an independent review before it is merged.
 
 ## Contributing
 
@@ -84,3 +90,5 @@ Bundled third-party components keep their own licenses, listed in [app/assets/SO
 - Parakeet TDT 0.6B v3 speech model (CC BY 4.0) through sherpa-onnx and the Kotlin standard library (both Apache-2.0)
 - Unicode emoji and CLDR annotations (Unicode License)
 - Inter and JetBrains Mono fonts (SIL OFL 1.1), Lucide icons (ISC)
+
+Test data in this repository that is not part of the app keeps its source's license, for example the Wikinews sentences of the [Gboard comparison set](docs/research/gboard-vergleich/README.md) (CC BY 2.5). Gboard is a trademark of Google LLC; Satz is not affiliated with Google, and the comparisons use it only as a reference.

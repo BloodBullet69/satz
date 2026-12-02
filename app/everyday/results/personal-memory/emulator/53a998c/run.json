@@ -67,7 +67,7 @@
   "crashes": "logcat crash buffer empty at the end, no FATAL EXCEPTION",
   "after": "0.7.0 (920ac41, APK 412ad99f...) installed again, shared_prefs and no_backup restored from the backup of before the first check and synced, Gboard default, enabled input methods as before; checked after a further boot, then the emulator was shut down. Note: after the first check (c484b1e) the restored preferences were lost because the emulator was killed without sync; this run started by restoring them.",
   "not_checked": [
-    "the owner's phone (level G)",
+    "the maintainer's phone (level G)",
     "a tap into the text as the cursor move (same code path as the DPAD moves per the code, not tried by hand)",
     "the variant with the space correction left on and a typo that was never kept before",
     "learn=false, IME_FLAG_NO_PERSONALIZED_LEARNING at the strip",
