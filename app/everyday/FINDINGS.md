@@ -63,5 +63,5 @@ At 1080 × 2400 and 420 dpi, the bottom edge of the spacebar moved down 11 px wi
 
 The 0.3.0 APK supports Android 9 and newer on arm64-v8a and x86_64. The signed update installs over the earlier release with the same certificate. The installed emulator payload matched the downloadable APK. Prediction, learning and emoji operate offline. The APK requests zero Android permissions. [Package verification](results/release.json)
 
-The next physical-device checks are edge-key and long-press comfort with the phone's gesture navigation, sustained memory pressure, battery consumption over matched typing sessions and personal phrase acceptance over several weeks. Only the emulator was attached. Dictation has its own future milestone, with the supplied waveform and separate cancel/confirm controls saved as the primary visual reference. [Dictation reference and behavior](DICTATION.md)
+The next physical-device checks are edge-key and long-press comfort with the phone's gesture navigation, sustained memory pressure, battery consumption over matched typing sessions and personal phrase acceptance over several weeks. Only the emulator was attached. Dictation has its own future milestone, with the supplied waveform and separate cancel/confirm controls saved as the primary visual reference.
 

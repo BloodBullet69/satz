@@ -202,7 +202,14 @@ public final class SatzIME extends InputMethodService {
     String touchProfile(int width){
         int widthDp=Math.round(width/getResources().getDisplayMetrics().density);
         return (de()?"DE":"EN")+(de()&&prefs.getBoolean("umlautKeys",false)?"+":"")+"/"+
-            prefs.getInt("height",46)+"/"+getResources().getConfiguration().orientation+"/"+Math.round(widthDp/4f);
+            profileHeight()+"/"+getResources().getConfiguration().orientation+"/"+Math.round(widthDp/4f);
+    }
+    /** Height in a touch profile: the portrait setting, as profiles have always been named, so learned landscape profiles keep
+     *  their name at the 35 dp landscape had before its setting existed. Any other landscape height is "L" plus its dp, a name no
+     *  earlier profile has, so taps on other key sizes never join a calibration learned at 35 dp. */
+    private String profileHeight(){
+        int land=prefs.getInt("heightLand",35);
+        return getResources().getConfiguration().orientation==2&&land!=35?"L"+land:String.valueOf(prefs.getInt("height",46));
     }
     private boolean touchLearning(){
         return active&&!privateMode&&!prefs.getBoolean("private",false)&&prefs.getBoolean("learn",true);
@@ -1054,6 +1061,11 @@ public final class SatzIME extends InputMethodService {
         addressSuggestions=optionalFieldSuggestions&&!privateMode;prefs.edit().putBoolean("private",privateMode).apply();InputConnection ic=getCurrentInputConnection();if(ic!=null)ic.finishComposingText();
         invalidatePending();board.reset();syncEditor();listen();
     }
+    /** Vibration strength 0–4. Levels 1–3 are the three earlier styles (tick, click, heavy click), which a stored hapticStyle 0–2 becomes. */
+    static int hapticLevel(android.content.SharedPreferences prefs){
+        return Math.max(0,Math.min(4,prefs.contains("hapticLevel")?prefs.getInt("hapticLevel",2):Math.max(0,Math.min(2,prefs.getInt("hapticStyle",1)))+1));
+    }
+    private boolean amplitude;
     private Vibrator vibrator;private Boolean motor;
     /**
      * Key feedback through the vibration motor (VIBRATE permission), like the system keyboards: Android's
@@ -1061,20 +1073,23 @@ public final class SatzIME extends InputMethodService {
      * motor (or the permission) it falls back to the view's haptic feedback.
      */
     void feedback(View v){if(prefs.getBoolean("haptic",true)){
-        int style=prefs.getInt("hapticStyle",1);
+        int level=hapticLevel(prefs);
         // Looked up once: a permission check and the motor query are calls into the system, too slow for every key.
-        if(motor==null){vibrator=getSystemService(Vibrator.class);motor=vibrator!=null&&vibrator.hasVibrator()&&checkSelfPermission(android.Manifest.permission.VIBRATE)==android.content.pm.PackageManager.PERMISSION_GRANTED;}
+        if(motor==null){vibrator=getSystemService(Vibrator.class);motor=vibrator!=null&&vibrator.hasVibrator()&&checkSelfPermission(android.Manifest.permission.VIBRATE)==android.content.pm.PackageManager.PERMISSION_GRANTED;
+            amplitude=motor&&vibrator.hasAmplitudeControl();}
         if(motor){
             try{
-                VibrationEffect effect=Build.VERSION.SDK_INT>=29?VibrationEffect.createPredefined(style==0?VibrationEffect.EFFECT_TICK:style==2?VibrationEffect.EFFECT_HEAVY_CLICK:VibrationEffect.EFFECT_CLICK)
-                    :VibrationEffect.createOneShot(style==0?8:style==2?25:15,VibrationEffect.DEFAULT_AMPLITUDE);
+                // The outer levels need a motor that can set its strength; without one they fall back to the nearest style.
+                VibrationEffect effect=level==0&&amplitude?VibrationEffect.createOneShot(8,48):level==4&&amplitude?VibrationEffect.createOneShot(22,255)
+                    :Build.VERSION.SDK_INT>=29?VibrationEffect.createPredefined(level<=1?VibrationEffect.EFFECT_TICK:level>=3?VibrationEffect.EFFECT_HEAVY_CLICK:VibrationEffect.EFFECT_CLICK)
+                    :VibrationEffect.createOneShot(level<=1?8:level>=3?25:15,VibrationEffect.DEFAULT_AMPLITUDE);
                 // Usage stated, not derived from the effect: a click left unclassified may be filed as touch feedback again. Its strength
                 // then follows the media vibration setting (T).
                 if(Build.VERSION.SDK_INT>=33)vibrator.vibrate(effect,VibrationAttributes.createForUsage(VibrationAttributes.USAGE_UNKNOWN));else vibrator.vibrate(effect);
                 return;
             }catch(RuntimeException refused){motor=false;}
         }
-        v.performHapticFeedback(style==0?HapticFeedbackConstants.CLOCK_TICK:style==2?HapticFeedbackConstants.VIRTUAL_KEY:HapticFeedbackConstants.KEYBOARD_TAP);
+        v.performHapticFeedback(level<=1?HapticFeedbackConstants.CLOCK_TICK:level>=3?HapticFeedbackConstants.VIRTUAL_KEY:HapticFeedbackConstants.KEYBOARD_TAP);
     }}
     void settings(){startActivity(new Intent(this,Settings.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));}
     void predict(){

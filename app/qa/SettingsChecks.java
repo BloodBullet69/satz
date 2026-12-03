@@ -68,18 +68,21 @@ public class SettingsChecks extends Instrumentation {
             // Since 0.8.0 the model may be missing: then the page offers its two steps instead of the try field.
             if(ink.satz.VoiceModel.available(activity))click(s(R.string.voice_clear));
             else{View[] step={null};runOnMainSync(()->step[0]=item(activity.getWindow().getDecorView(),s(R.string.voice_model_step_download)));check("dictation without model offers the download",step[0]!=null);}
-            click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.keys_height));dialog(option(R.array.keys_heights,2));check("height dialog",prefs.getInt("height",46)==54);
+            click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.keys_height));dialog(option(R.array.keys_heights,4));check("height dialog",prefs.getInt("height",46)==54);
+            click(s(R.string.keys_height_landscape));dialog(option(R.array.keys_heights_landscape,2));check("landscape height dialog",prefs.getInt("heightLand",35)==40);
             click(s(R.string.keys_layout));dialog("QWERTY");check("layout dialog",prefs.getString("layout","").equals("QWERTY"));
             click(s(R.string.keys_accent));dialog(option(R.array.keys_accents,1));check("accent selection",prefs.getInt("accent",0)==0xffadd9ef);
-            click(s(R.string.keys_haptic_style));dialog(option(R.array.keys_haptic_styles,0));check("haptic selection",prefs.getInt("hapticStyle",1)==0);
+            click(s(R.string.keys_haptic_style));dialog(option(R.array.keys_haptic_levels,0));check("haptic selection",prefs.getInt("hapticLevel",2)==0);
             boolean numbers=prefs.getBoolean("numbers",true);click(s(R.string.keys_numbers));check("number row toggle",prefs.getBoolean("numbers",true)!=numbers);
             click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));boolean learn=prefs.getBoolean("learn",true);click(s(R.string.pred_learn));check("learning switch",prefs.getBoolean("learn",true)!=learn);
             click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.keys_umlauts));check("enable dedicated umlaut row",prefs.getBoolean("umlautKeys",false));
             click(s(R.string.keys_hold_a));dialog("ä / Ä");check("change primary A alternate",prefs.getBoolean("aUmlaut",false));
             click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));boolean correct=prefs.getBoolean("autocorrect",true);click(s(R.string.pred_autocorrect));check("automatic correction switch",prefs.getBoolean("autocorrect",true)!=correct);
             click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));boolean hints=prefs.getBoolean("hints",true);click(s(R.string.keys_hints));check("hint toggle",prefs.getBoolean("hints",true)!=hints);
-            click(s(R.string.keys_hold));dialog(option(R.array.keys_holds,0));check("hold time",prefs.getInt("holdMs",0)==320);
-            click(s(R.string.keys_lift));dialog(option(R.array.keys_lifts,1));check("bottom lift",prefs.getInt("lift",0)==12);
+            click(s(R.string.keys_hold));dialog(option(R.array.keys_holds,0));check("hold time",prefs.getInt("holdMs",0)==150);
+            click(s(R.string.keys_cursor_speed));dialog(option(R.array.keys_cursor_speeds,3));check("cursor speed",prefs.getInt("cursorStride",14)==10);
+            boolean preview=prefs.getBoolean("keyPreview",false);click(s(R.string.keys_preview));check("key preview toggle",prefs.getBoolean("keyPreview",false)!=preview);
+            click(s(R.string.keys_lift));dialog(option(R.array.keys_lifts,2));check("bottom lift",prefs.getInt("lift",0)==12);
             click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));boolean copy=prefs.getBoolean("editorContext",true);click(s(R.string.pred_editor));check("editor retrieval toggle",prefs.getBoolean("editorContext",true)!=copy);boolean starts=prefs.getBoolean("sentenceStarts",true);click(s(R.string.pred_sentence_starts));check("sentence start toggle",prefs.getBoolean("sentenceStarts",true)!=starts);
             click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.toolbar_title));click(s(R.string.toolbar_move,s(R.string.tool_emoji)));check("toolbar reorder",prefs.getString("tools","").startsWith("Emoji"));
             click(s(R.string.tool_clipboard));check("toolbar visibility",!prefs.getString("tools","").contains("Clipboard"));
@@ -97,7 +100,7 @@ public class SettingsChecks extends Instrumentation {
         }catch(Throwable failure){out.putString("error","After "+passed+" "+android.util.Log.getStackTraceString(failure));}
         finally{
             SharedPreferences.Editor restore=prefs.edit();
-            for(String key:new String[]{"setupSeen","height","layout","accent","hapticStyle","numbers","learn","tools","hints","holdMs","lift","editorContext","sentenceStarts","umlautKeys","aUmlaut","autocorrect"}){
+            for(String key:new String[]{"setupSeen","height","heightLand","layout","accent","hapticStyle","hapticLevel","cursorStride","keyPreview","numbers","learn","tools","hints","holdMs","lift","editorContext","sentenceStarts","umlautKeys","aUmlaut","autocorrect"}){
                 Object v=original.get(key);if(v==null)restore.remove(key);else if(v instanceof Integer)restore.putInt(key,(Integer)v);else if(v instanceof Boolean)restore.putBoolean(key,(Boolean)v);else restore.putString(key,(String)v);
             }
             restore.commit();

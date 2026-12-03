@@ -439,23 +439,31 @@ public final class Settings extends Activity {
         LinearLayout keys=ui.settingsGroup(body);
         String layoutName=getString(R.string.keys_layout),heightName=getString(R.string.keys_height),holdAName=getString(R.string.keys_hold_a);
         ui.valueRow(keys,0,layoutName,prefs.getString("layout","QWERTZ"),()->pick(layoutName,new String[]{"QWERTZ","QWERTY"},prefs.getString("layout","QWERTZ").equals("QWERTZ")?0:1,i->{prefs.edit().putString("layout",i==0?"QWERTZ":"QWERTY").apply();draw();}));
-        ui.valueRow(keys,0,heightName,prefs.getInt("height",46)+"\u00A0dp",()->pick(heightName,getResources().getStringArray(R.array.keys_heights),index(prefs.getInt("height",46),new int[]{40,46,54}),i->{prefs.edit().putInt("height",new int[]{40,46,54}[i]).apply();draw();}));
+        // Each list keeps the values of the earlier, shorter lists, so a stored choice stays as it was.
+        int[] heights={36,40,46,50,54},landHeights={30,35,40,46};
+        ui.valueRow(keys,0,heightName,prefs.getInt("height",46)+"\u00A0dp",()->pick(heightName,getResources().getStringArray(R.array.keys_heights),index(prefs.getInt("height",46),heights),i->{prefs.edit().putInt("height",heights[i]).apply();draw();}));
+        String landName=getString(R.string.keys_height_landscape);
+        ui.valueRow(keys,0,landName,prefs.getInt("heightLand",35)+"\u00A0dp",()->pick(landName,getResources().getStringArray(R.array.keys_heights_landscape),index(prefs.getInt("heightLand",35),landHeights),i->{prefs.edit().putInt("heightLand",landHeights[i]).apply();draw();}));
         toggle(keys,getString(R.string.keys_numbers),null,"numbers",true);
         toggle(keys,getString(R.string.keys_umlauts),null,"umlautKeys",false);
         ui.valueRow(keys,0,holdAName,prefs.getBoolean("aUmlaut",false)?"ä":"@",()->pick(holdAName,new String[]{"@","ä / Ä"},prefs.getBoolean("aUmlaut",false)?1:0,i->{prefs.edit().putBoolean("aUmlaut",i==1).apply();draw();}));
         toggle(keys,getString(R.string.keys_hints),null,"hints",true);
+        toggle(keys,getString(R.string.keys_preview),null,"keyPreview",false);
         toggle(keys,getString(R.string.keys_capital),null,"capital",true);
 
         ui.sectionLabel(body,getString(R.string.keys_section_feel));
         LinearLayout feel=ui.settingsGroup(body);
         toggle(feel,getString(R.string.keys_haptics),null,"haptic",true);
         String hapticName=getString(R.string.keys_haptic_style),holdName=getString(R.string.keys_hold);
-        String[] haptics=getResources().getStringArray(R.array.keys_haptic_styles);
-        ui.valueRow(feel,0,hapticName,haptics[Math.max(0,Math.min(2,prefs.getInt("hapticStyle",1)))],()->pick(hapticName,haptics,prefs.getInt("hapticStyle",1),i->{prefs.edit().putInt("hapticStyle",i).apply();draw();}));
-        int systemHold=ViewConfiguration.getLongPressTimeout();
+        String[] haptics=getResources().getStringArray(R.array.keys_haptic_levels);
+        ui.valueRow(feel,0,hapticName,haptics[SatzIME.hapticLevel(prefs)],()->pick(hapticName,haptics,SatzIME.hapticLevel(prefs),i->{prefs.edit().putInt("hapticLevel",i).apply();draw();}));
+        int systemHold=ViewConfiguration.getLongPressTimeout();int[] holdValues={150,220,320,systemHold,650};
         String[] holds=getResources().getStringArray(R.array.keys_holds);
-        ui.valueRow(feel,0,holdName,option(prefs.getInt("holdMs",systemHold),new int[]{320,systemHold,650},holds,prefs.getInt("holdMs",systemHold)+" ms"),
-            ()->pick(holdName,holds,index(prefs.getInt("holdMs",systemHold),new int[]{320,systemHold,650}),i->{prefs.edit().putInt("holdMs",new int[]{320,systemHold,650}[i]).apply();draw();}));
+        ui.valueRow(feel,0,holdName,option(prefs.getInt("holdMs",systemHold),holdValues,holds,prefs.getInt("holdMs",systemHold)+" ms"),
+            ()->pick(holdName,holds,index(prefs.getInt("holdMs",systemHold),holdValues),i->{prefs.edit().putInt("holdMs",holdValues[i]).apply();draw();}));
+        // Finger travel per cursor step while Space is held and slid; 14 dp is the stride before this setting existed.
+        String cursorName=getString(R.string.keys_cursor_speed);String[] cursorSpeeds=getResources().getStringArray(R.array.keys_cursor_speeds);int[] strides={24,18,14,10,7};
+        ui.valueRow(feel,0,cursorName,option(prefs.getInt("cursorStride",14),strides,cursorSpeeds,cursorSpeeds[2]),()->pick(cursorName,cursorSpeeds,index(prefs.getInt("cursorStride",14),strides),i->{prefs.edit().putInt("cursorStride",strides[i]).apply();draw();}));
 
         ui.sectionLabel(body,getString(R.string.keys_section_look));
         LinearLayout look=ui.settingsGroup(body);
@@ -465,7 +473,8 @@ public final class Settings extends Activity {
         LinearLayout accentValue=ui.line();accentValue.addView(dot(prefs.getInt("accent",ACCENT)));accentValue.addView(ui.space(8));accentValue.addView(ui.statusWord(option(prefs.getInt("accent",ACCENT),accentValues,accents,accents[0])));
         ui.valueRow(look,0,accentName,accentValue,()->pick(accentName,accents,index(prefs.getInt("accent",ACCENT),accentValues),i->dot(accentValues[i]),i->{prefs.edit().putInt("accent",accentValues[i]).apply();draw();}));
         String[] lifts=getResources().getStringArray(R.array.keys_lifts);
-        ui.valueRow(look,0,liftName,brief(option(prefs.getInt("lift",0),new int[]{0,12,28},lifts,prefs.getInt("lift",0)+"\u00A0dp")),()->pick(liftName,lifts,index(prefs.getInt("lift",0),new int[]{0,12,28}),i->{prefs.edit().putInt("lift",new int[]{0,12,28}[i]).apply();draw();}));
+        int[] liftValues={0,6,12,20,28};
+        ui.valueRow(look,0,liftName,brief(option(prefs.getInt("lift",0),liftValues,lifts,prefs.getInt("lift",0)+"\u00A0dp")),()->pick(liftName,lifts,index(prefs.getInt("lift",0),liftValues),i->{prefs.edit().putInt("lift",liftValues[i]).apply();draw();}));
 
         ui.sectionLabel(body,getString(R.string.keys_section_tools));
         LinearLayout tools=ui.settingsGroup(body);
@@ -481,7 +490,7 @@ public final class Settings extends Activity {
         String layout=p[0].startsWith("DE")?(p[0].endsWith("+")?"QWERTZ + ÄÖÜ":"QWERTZ"):"QWERTY";
         String orientation=getString("2".equals(p[2])?R.string.touch_landscape:R.string.touch_portrait);
         int width;try{width=Integer.parseInt(p[3])*4;}catch(NumberFormatException e){width=0;}
-        return layout+" · "+p[1]+"\u00A0dp · "+orientation+(width>0?" · ≈"+width+"\u00A0dp":"");
+        return layout+" · "+(p[1].startsWith("L")?p[1].substring(1):p[1])+"\u00A0dp · "+orientation+(width>0?" · ≈"+width+"\u00A0dp":"");
     }
     /** Short name of a touch profile for captions: layout and orientation ("QWERTZ, Hochformat"). */
     private String profileName(String profile){
@@ -1354,7 +1363,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.8.1";
+        String version="0.8.2";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

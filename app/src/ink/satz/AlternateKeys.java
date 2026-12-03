@@ -18,6 +18,9 @@ final class AlternateKeys {
     private float startX,startY,localX,localY;
     private int preferredIndex;
     private final Runnable show=()->{if(down&&anchor!=null&&anchor.isAttachedToWindow()){open(false);opened=popup!=null;}};
+    /** Key preview above the finger (setting "keyPreview", off by default): one window, moved from key to key, never touchable. */
+    private PopupWindow bubble;
+    private TextView bubbleText;
 
     AlternateKeys(Board board){this.board=board;}
     static String symbol(String key,boolean german){
@@ -65,7 +68,7 @@ final class AlternateKeys {
         key.setOnTouchListener((v,e)->{
             switch(e.getActionMasked()){
                 case MotionEvent.ACTION_DOWN:
-                    cancel();anchor=v;choices=options.split("(?!^)");down=true;startX=e.getRawX();startY=e.getRawY();localX=e.getX();localY=e.getY();v.setPressed(true);board.pressed(v,e);
+                    cancel();anchor=v;choices=options.split("(?!^)");down=true;startX=e.getRawX();startY=e.getRawY();localX=e.getX();localY=e.getY();v.setPressed(true);board.pressed(v,e);preview(v);
                     if(!options.isEmpty())v.postDelayed(show,board.s.prefs.getInt("holdMs",ViewConfiguration.getLongPressTimeout()));return true;
                 case MotionEvent.ACTION_MOVE:
                     if(!down)return true;
@@ -89,7 +92,24 @@ final class AlternateKeys {
         int x=(int)e.getRawX()-left;
         return x<0||x>=cellWidth*choices.length?-1:x/cellWidth;
     }
+    /** Shows the pressed key's letter above it. Not in password fields or private mode, where the letter would be readable from aside. */
+    private void preview(View key){
+        if(!(key instanceof KeyFace)||!board.s.prefs.getBoolean("keyPreview",false)||board.s.secret()||key.getWindowToken()==null||key.getWidth()<=0)return;
+        if(bubble==null){
+            bubbleText=label(board.s,"",26,INK);
+            bubble=new PopupWindow(bubbleText,1,1,false);bubble.setTouchable(false);bubble.setFocusable(false);
+            bubble.setBackgroundDrawable(bg(CTRL,10,board.s));bubble.setElevation(dp(board.s,4));bubble.setAnimationStyle(0);
+        }
+        bubbleText.setText(((KeyFace)key).letter);
+        int w=Math.max(key.getWidth(),dp(board.s,40)),h=dp(board.s,52),x=(key.getWidth()-w)/2,y=-key.getHeight()-h+dp(board.s,4);
+        // A showing window only moves: no window is added to or removed from the system while typing.
+        if(bubble.isShowing()){bubble.update(key,x,y,w,h);return;}
+        bubble.setWidth(w);bubble.setHeight(h);
+        try{bubble.showAsDropDown(key,x,y,Gravity.LEFT);}catch(RuntimeException closed){bubble=null;bubbleText=null;}
+    }
+    private void hidePreview(){if(bubble!=null&&bubble.isShowing())bubble.dismiss();}
     private void open(boolean accessible){
+        hidePreview();
         if(anchor==null||anchor.getWindowToken()==null)return;
         board.s.feedback(anchor);int[] pos=new int[2];anchor.getLocationOnScreen(pos);
         int[] root=new int[2];board.root.getLocationOnScreen(root);
@@ -116,6 +136,7 @@ final class AlternateKeys {
             v.setBackground(bg(i==selected?board.s.prefs.getInt("accent",ACCENT):CTRL,10,board.s));v.setTextColor(i==selected?DARK:INK);}
     }
     void cancel(){
+        hidePreview();
         if(anchor!=null){anchor.removeCallbacks(show);anchor.setPressed(false);}
         if(popup!=null)popup.dismiss();popup=null;cells=null;anchor=null;down=false;opened=false;
     }

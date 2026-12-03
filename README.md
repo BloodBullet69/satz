@@ -30,7 +30,7 @@ Satz predicts, corrects and learns on the device. It has no network permission, 
 | **Personal learning** | Satz learns the words you use, the words you tend to put after each other and how you start sentences, your own spellings, recurring corrections and where you hit each key, and ranks suggestions accordingly. Every learned word, correction and entry can be reviewed and forgotten in the app. |
 | **Remembered entries and forms** | Names, e-mail and web addresses you type yourself again and again are offered in matching fields. Optionally Satz acts as Android's autofill service for your own details entered in the app. |
 | **Dictation** | Speak German or English. Recognition runs offline with NVIDIA Parakeet, and the keys stay visible while you record. The speech model is a one-time separate download that Satz checks when you import it. |
-| **Everyday tools** | Clipboard history (off by default), emoji search, text shortcuts, cursor keys, a personal dictionary and a short daily typing practice that aims at your own frequent slips and least accurate keys and also calibrates touch. |
+| **Everyday tools** | Clipboard history (off by default), emoji search, text shortcuts, cursor keys and cursor sliding on the space bar, adjustable key height (portrait and landscape), long-press delay, vibration strength and bottom spacing, a personal dictionary and a short daily typing practice that aims at your own frequent slips and least accurate keys and also calibrates touch. |
 
 <p>
 <img src="docs/screenshots/learned-words.png" width="200" alt="Learned words list grouped by learning state">

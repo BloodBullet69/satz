@@ -45,8 +45,8 @@ final class Board {
     }
     void reset(){panel="";searching=false;query="";family="";tools=false;moreSymbols=false;candidates=Collections.emptyList();render();}
     void end(){autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.cancel();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
-    int height(){int base=s.prefs.getInt("height",46);
-        if(s.getResources().getConfiguration().orientation==2)base=Math.min(base,35);return base;}
+    /** Key height: in landscape its own setting (35 dp before it existed, when landscape took at most 35 dp). */
+    int height(){return s.getResources().getConfiguration().orientation==2?s.prefs.getInt("heightLand",35):s.prefs.getInt("height",46);}
     void render(){
         alternates.cancel();timer.removeCallbacksAndMessages(null);accent=s.prefs.getInt("accent",ACCENT);
         if(s.dictation.showing()){panel="";searching=false;microphone=null;}
@@ -101,7 +101,7 @@ final class Board {
                     case MotionEvent.ACTION_DOWN:pressed(v,event);origin=event.getRawX();position=0;held=false;lastTick=0;break;
                     case MotionEvent.ACTION_MOVE:
                         if(held){
-                            int stride=dp(s,14);
+                            int stride=dp(s,Math.max(4,s.prefs.getInt("cursorStride",14)));
                             int next=(int)((event.getRawX()-origin)/stride);
                             int steps=next-position;
                             for(int i=0;i<Math.min(50,Math.abs(steps));i++)s.cursor(steps<0?KeyEvent.KEYCODE_DPAD_LEFT:KeyEvent.KEYCODE_DPAD_RIGHT);
