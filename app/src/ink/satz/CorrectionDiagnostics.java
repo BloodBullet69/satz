@@ -35,7 +35,7 @@ final class CorrectionDiagnostics {
         if(learned||trace.first!=null&&trace.first.practiceBoost)signals.put("personal-errors","evaluated");
         if(trace.first!=null&&trace.first.contextMass!=null)signals.put("context","evaluated");
         if(trace.first!=null&&trace.first.editLikelihood!=null)signals.put("fuzzy","evaluated");
-        if(trace.reason==SpaceCorrection.Reason.TOUCH_ACCEPTED||trace.reason==SpaceCorrection.Reason.TOUCH_DECLINED)signals.put("touch","evaluated");
+        if(trace.reason==SpaceCorrection.Reason.TOUCH_ACCEPTED||trace.reason==SpaceCorrection.Reason.TOUCH_DECLINED||trace.reason==SpaceCorrection.Reason.UMLAUT_ACCEPTED)signals.put("touch","evaluated");
         if(outcome==null){
             if(trace.reason==SpaceCorrection.Reason.NO_CANDIDATE)outcome="no-candidate";
             else if(trace.reason==SpaceCorrection.Reason.SCORE_DECLINED||trace.reason==SpaceCorrection.Reason.SHORT_CONTEXT_DECLINED

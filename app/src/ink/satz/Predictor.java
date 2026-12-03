@@ -268,6 +268,97 @@ final class Predictor implements AutoCloseable {
         for(int i=0;i<extraKeys.length;i++)if(own.contains(extraKeys[i])){k2[m]=extraKeys[i];d2[m]=extraDisplay[i];w2[m]=extraWeights[i];p2[m]=0;m++;}
         extraKeys=k2;extraDisplay=d2;extraWeights=w2;minimumPrefix=p2;
     }
+    /** Multi-word phrases (roadmap M1, docs/research/mehrwort-wendungen.md): a word is carried on to the next one only
+     *  where that follows it with at least this share, and a phrase has at most PHRASE_WORDS words. Chosen on the tune
+     *  half of dev9p (app/everyday/personal_bench.py --java --phrase-min/--phrase-mu/--phrase-words). Only ever offered in the strip, never inserted. */
+    static double PHRASE_MIN=.45,PHRASE_MU=3;static int PHRASE_WORDS=2;static boolean PHRASE_NEURAL=true; // not final only so that the desktop harness can try other values
+    private boolean phrases=true;private double baseTotal=-1;
+    private static final java.util.regex.Pattern LETTERS=java.util.regex.Pattern.compile("[\\p{L}\\p{M}]+(?:['’][\\p{L}\\p{M}]+)*");
+    /** The switch "Suggest phrases" (pref phrases, off by default). */
+    void phrases(boolean on){phrases=on;}
+    /** The strip's first word carried on by the words that follow it almost always, after the history of the last
+     *  context(): "Vielen" → "Vielen Dank". Null for none. The share of a next word mixes the n-gram counts of lex.pack
+     *  after the cue and the word with one more run of the neural model on the history and the word (cached per text; it
+     *  runs when the strip's first word changes and that word is sure enough for a phrase at all), as context() mixes them; the writer's own word pairs come in as in
+     *  applyPersonal (step 3), but with the smaller trust PHRASE_MU in the general model: a pair the writer has used
+     *  a dozen times with nothing else after the word is enough. Only words of letters, never a known typo. */
+    String phrase(List<String> strip,String prefix){
+        if(!phrases||strip.isEmpty()||PHRASE_WORDS<2)return null;
+        String first=strip.get(0),key=norm(first);
+        if(key.indexOf(' ')>=0||!key.startsWith(norm(prefix))||key.length()>24)return null;
+        // The phrase must be likely as a whole: the first word's share among the words that begin with the letters typed
+        // (the strip's own scores) times the share of every next word.
+        int id=Arrays.binarySearch(words,key);double whole=firstShare(id,key,norm(prefix));
+        if(PHRASE_MIN/Math.max(whole,1e-12)>1)return null; // the first word alone is too unsure: no run of the model (review #158)
+        StringBuilder out=new StringBuilder(first);
+        String before=cue;int a=cueId,b=Arrays.binarySearch(words,key);String word=key;String text=(cache==null?"":cache)+" "+key;
+        for(int n=1;n<PHRASE_WORDS;n++){
+            int next=next(WordMemory.START.equals(before)?-1:a,b,word,text,PHRASE_MIN/Math.max(whole,1e-12));if(next==Integer.MIN_VALUE)break;whole*=nextShare;
+            String w=next>=0?words[next]:view.own[-next-1],shown=next>=0?(capitalize[next]?upper(w):w):view.ownDisplay[-next-1];
+            out.append(' ').append(shown);before=word;a=b;b=next>=0?next:-1;word=w;text=text+" "+w;
+        }
+        return out.indexOf(" ")<0?null:out.toString();
+    }
+    private String neuralText;private float[] neuralShare;
+    /** The neural model's share of every surface word after text (cached for the last text); null without the model. */
+    private float[] neuralNext(String text){
+        if(session==null)return null;if(text.equals(neuralText))return neuralShare;
+        try(OnnxTensor input=OnnxTensor.createTensor(env,LongBuffer.wrap(sequence(text,words,neuralId)),new long[]{1,WINDOW});
+            OrtSession.Result r=session.run(Collections.singletonMap("history",input))){
+            float[] logits=((float[][])r.get(0).getValue())[0];float max=-Float.MAX_VALUE;double sum=0;
+            for(int i=2;i<logits.length;i++)max=Math.max(max,logits[i]);
+            for(int i=2;i<logits.length;i++){logits[i]=(float)Math.exp(logits[i]-max);sum+=logits[i];}
+            float[] share=new float[surface.length];for(int i=0;i<surface.length;i++)share[i]=(float)(logits[i+2]/sum);
+            neuralText=text;neuralShare=share;return share;
+        }catch(OrtException failure){return null;}
+    }
+    private double nextShare;
+    /** The word that follows (a, b) with a share of at least need (left in nextShare): a lexicon id, an own word as -index-1, or MIN_VALUE. */
+    private int next(int a,int b,String bWord,String text,double need){
+        if(baseTotal<0){double s=0;for(float x:base)s+=x;baseTotal=Math.max(s,1e-12);}
+        if(priorTotal<0){double s=0;for(float p:prior)s+=p;priorTotal=Math.max(s,1e-12);}
+        int bi=b<0?-1:Arrays.binarySearch(keys,(long)b),tri=a<0||b<0?-1:Arrays.binarySearch(keys,((long)(a+1)<<32)|b);
+        if(bi<0)bi=-1;if(tri<0)tri=-1;
+        double d1=bi<0?1:decay[bi],d2=tri<0?1:decay[tri];
+        double total=.82*d1*d2*baseTotal+.18*priorTotal;
+        HashMap<Integer,Double> share=new HashMap<>();
+        for(int k:new int[]{bi,tri})if(k>=0){double w=k==bi?.82*d2:.82;
+            for(int i=offsets[k];i<offsets[k+1];i++){share.merge(successors[i],w*mass[i],Double::sum);total+=w*mass[i];}}
+        for(Map.Entry<Integer,Double> e:share.entrySet()){int s=e.getKey();e.setValue((e.getValue()+.82*d1*d2*base[s]+.18*prior[s])/total);}
+        // With the neural model the share is that of the strip's scores: n-grams plus 1.2 times the model, over 2.2.
+        float[] nn=PHRASE_NEURAL?neuralNext(text):null;
+        if(nn!=null){
+            for(Map.Entry<Integer,Double> e:share.entrySet())e.setValue(e.getValue()/2.2);
+            for(int i=0;i<nn.length;i++)if(nn[i]>.05f)share.merge(surface[i],1.2*nn[i]/2.2+(share.containsKey(surface[i])?0:(.82*d1*d2*base[surface[i]]+.18*prior[surface[i]])/total/2.2),Double::sum);
+        }
+        WordMemory.View v=view;int row=v==null?-1:v.row(b,bWord);
+        HashMap<Integer,Double> own=new HashMap<>();
+        if(row>=0){
+            double c=v.rowTotal[row],back=(PHRASE_MU+PAIR_D*v.rowKinds[row])/(c+PHRASE_MU);
+            for(Map.Entry<Integer,Double> e:share.entrySet())e.setValue(e.getValue()*back);
+            for(int k=v.rowStart[row];k<v.rowStart[row+1];k++){
+                double p=Math.max(v.rowCount[k]-PAIR_D,0)/(c+PHRASE_MU);if(p<=0)continue;int t=v.rowTarget[k];
+                if(t>=0)share.merge(t,p,Double::sum);else if(!blocked.contains(v.own[-t-1]))own.merge(t,p,Double::sum);
+            }
+        }
+        int best=Integer.MIN_VALUE;double top=need;if(top>1)return best;
+        for(Map<Integer,Double> m:Arrays.asList(share,own))for(Map.Entry<Integer,Double> e:m.entrySet()){
+            int t=e.getKey();if(e.getValue()<top)continue;
+            String w=t>=0?words[t]:v.own[-t-1];if(!LETTERS.matcher(w).matches()||blocked.contains(w))continue;
+            best=t;top=e.getValue();
+        }
+        nextShare=top;return best;
+    }
+    /** The share of word id (or of the text field's or own word key) among all words that begin with p, in the scores of the strip. */
+    private double firstShare(int id,String key,String p){
+        double all=0,word=0;
+        int i=Arrays.binarySearch(words,p);if(i<0)i=-i-1;
+        for(;i<words.length&&words[i].startsWith(p);i++)all+=scores[i];
+        if(id>=0)word=scores[id];
+        i=Arrays.binarySearch(extraKeys,p);if(i<0)i=-i-1;
+        for(;i<extraKeys.length&&extraKeys[i].startsWith(p);i++){if(p.length()<minimumPrefix[i])continue;all+=extraWeights[i];if(id<0&&extraKeys[i].equals(key))word=extraWeights[i];}
+        return all<=0?0:word/all;
+    }
     private static final class Best{
         int[] ids={-1,-1,-1};double[] weights=new double[3];
         void put(int id,double w){

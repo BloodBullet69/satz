@@ -24,6 +24,8 @@ Splits are frozen by file hash. Writers and texts are disjoint between them:
          the combined thresholds chosen after the review of the combined thresholds; no part-of-speech tags, so no name counts).
   test12s: the odd half of the Denglisch Reddit corpus and the user turns of the Schema-Guided Dialogue test part, TSI
          writers 09-16 again (held out for the neural context at Space, touch_space_neural.py; measured once with --neural).
+  test15s: GermEval-2014 NER train and the user turns of Taskmaster-3 data_00 (each sentence once), TSI writers 09-16 again
+         (held out for swaps in the tap decoder, TouchDecoder.swapped, issue #61; measured once with the tables refitted on dev).
   test14s: GermEval-2014 NER dev (Wikipedia and news) and the WNUT-17 dev and train parts (social media), TSI writers
          09-16 again (held out for the second question of the Space decision, touch_space_clean.py; measured once with the
          three pairs of costs fixed on dev before the run, one --clean per pair; entity tokens count as names).
@@ -97,10 +99,16 @@ SOURCES = {
     "test14s": {"de": [("t14/germeval14-dev.tsv", "2ffe8405acc6bb6111b62a88623aa1e1f2e6db16b77fc005c54163541807aa05")],
                 "en": [("t14/wnut17-dev.conll", "e053b752b8155113ca66e7db08af5f2f5f43ab993694e4774f1ec5bad42312d8"),
                        ("t14/wnut17-train.conll", "731820e13f71af324c6b55a1575ec2ce59fbaa2a0806f8f0400b98d56cd6a7a5")]},
+    # For swaps in the tap decoder (issue #61, TouchDecoder.swapped): the train part of GermEval-2014 NER (same repository and
+    # licence as test13s, NER-de-train.tsv) and the user turns of the first Taskmaster-3 file (google-research-datasets/Taskmaster,
+    # TM-3-2020/data/data_00.json, CC BY 4.0), each sentence once. Typed as running words like dev. New to every Satz panel.
+    "test15s": {"de": [("t15/germeval14-train.tsv", "98682c21700e5bd7959ac361150679929e4af5d91e4dd7c379cc89133a810994")],
+                "en": [("t15/tm3-00.json", "4edf97557e1aa7f654bf97994b5eae42653ef6d4f5e50136f7664d7e5cdff7b6")]},
 }
 WRITERS = {"dev": bench.WRITERS["dev"], "test6": bench.WRITERS["test5"], "test7": bench.WRITERS["test5"], "test10s": bench.WRITERS["test5"], "test11s": bench.WRITERS["test5"],
-           "test12s": bench.WRITERS["test5"], "test13s": bench.WRITERS["test5"], "test14s": bench.WRITERS["test5"]}
-WORDS_PER_LANG = {"dev": 30000, "test6": 15000, "test7": 15000, "test10s": 15000, "test11s": 15000, "test12s": 15000, "test13s": 15000, "test14s": 15000}
+           "test12s": bench.WRITERS["test5"], "test13s": bench.WRITERS["test5"], "test14s": bench.WRITERS["test5"],
+           "test15s": bench.WRITERS["test5"]}
+WORDS_PER_LANG = {"dev": 30000, "test6": 15000, "test7": 15000, "test10s": 15000, "test11s": 15000, "test12s": 15000, "test13s": 15000, "test14s": 15000, "test15s": 15000}
 SWAP = .002
 SALT = "satz-touch-space-2026-11-30:"
 FEATURES = ("spatial", "missing", "extra", "swap", "edits", "prior", "context", "margin", "known", "literal_margin",
@@ -142,24 +150,25 @@ INPUTS = """double[] v=new double[SpaceCorrection.FEATURES];String w=model.gateI
                 if(w!=null){StringBuilder b=new StringBuilder(w);for(double x:v)b.append(' ').append(x);out=b.toString();}"""
 
 
-def plain(name, digest):
+def plain(name, digest, unique=False):
     """Sentences of a JSON source without treebank annotation: XQuAD contexts or Taskmaster-2 user turns.
 
     Split at sentence punctuation, tokens are runs of letters (with inner apostrophes) or single other characters.
     Without part-of-speech tags no token counts as a name or a foreign word, and none is marked as a typo.
-    Repeated sentences are kept, because test11s is frozen with them (a sixth of its English rows are copies); a new set
-    built this way should drop them.
+    Repeated sentences are kept for test11s, which is frozen with them (a sixth of its English rows are copies); test15s
+    (Taskmaster-3, speaker "user") drops them (unique).
     """
     data = json.loads(bench.read(name, digest).read_text(encoding="utf-8"))
     if isinstance(data, dict):  # XQuAD
         texts = [p["context"] for article in data["data"] for p in article["paragraphs"]]
     else:  # Taskmaster-2
-        texts = [u["text"] for conversation in data for u in conversation["utterances"] if u["speaker"] == "USER"]
-    out = []
+        texts = [u["text"] for conversation in data for u in conversation["utterances"] if u["speaker"].upper() == "USER"]
+    out, seen = [], set()
     for text in texts:
         for part in re.split(r"(?<=[.!?])\s+|\n", text):
             tokens = re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)*|\S", part)
-            if tokens:
+            if tokens and not (unique and " ".join(tokens) in seen):
+                seen.add(" ".join(tokens))
                 out.append([(t, "_", False, False) for t in tokens])
     return out
 
@@ -223,9 +232,9 @@ def sentences(split, lang):
             out.extend(dialogues(name, digest))
             continue
         if name.endswith(".json"):
-            out.extend(plain(name, digest))
+            out.extend(plain(name, digest, unique=name.startswith("t15/")))
             continue
-        if name.startswith(("t13/", "t14/")):
+        if name.startswith(("t13/", "t14/")) or name.endswith(".tsv"):
             out.extend(tagged(name, digest))
             continue
         words = []
@@ -338,18 +347,18 @@ def chat(pools=None, draws=60, context=False):
     return rows
 
 
-def swaps(pools=None, per_lang=4000):
+def swaps(pools=None, per_lang=4000, split="dev"):
     """Swap check: words of dev sentences with one adjacent pair of letters swapped and every tap on its aimed key.
 
     A dev-type check like the Gboard comparison's group "dreher": every seventh dev sentence, one random swap per word of
     two or more letters (lower case a-z only), tapped by the dev writer of the sentence under the "normal" noise and
     redrawn up to 20 times until every tap hits its aimed letter. Not a held-out set.
     """
-    pools = pools or bench.offsets(WRITERS["dev"])
+    pools = pools or bench.offsets(WRITERS[split])
     rows = []
     for lang in ("de", "en"):
         geo, count = bench.Geometry(lang), 0
-        for sentence in sentences("dev", lang)[::7]:
+        for sentence in sentences(split, lang)[::7]:
             if count >= per_lang:
                 break
             seed = SALT + "swap" + lang + " ".join(w[0] for w in sentence)
@@ -368,6 +377,102 @@ def swaps(pools=None, per_lang=4000):
                             rows.append(dict(lang=lang, condition="swap-short" if len(word) <= 3 else "swap-long", target=word, typed=typed, taps=taps,
                                              name=upos == "PROPN", foreign=foreign, block=0, history=bench.context_of(" ".join(history))))
                             count += 1
+                            break
+                history.append(token)
+    return rows
+
+
+def swap_slips(pools=None, per_lang=3000, split="dev"):
+    """Swap-and-slip check (issue #61): words of dev sentences with one adjacent pair of letters swapped and exactly one
+    other letter landing on a wrong key, every other tap on its aimed key.
+
+    A dev-type check for the case the swap check leaves out: every seventh dev sentence from the sixth on (the swap check
+    reads [::7], touch_multi.py forced [3::7]), one random swap per word of three or more letters (lower case a-z only),
+    then one random other position whose tap is redrawn from the writer's own offsets under the "normal" noise until it lands
+    on another letter key; all other taps are redrawn until they hit. Not a held-out set, except as "test15s-swapslip":
+    the same draw on the sentences and writers of test15s (with "test15s-swap" for swaps()), measured once with it.
+    """
+    pools = pools or bench.offsets(WRITERS[split])
+    rows = []
+    for lang in ("de", "en"):
+        geo, count = bench.Geometry(lang), 0
+        for sentence in sentences(split, lang)[5::7]:
+            if count >= per_lang:
+                break
+            seed = SALT + "swapslip" + lang + " ".join(w[0] for w in sentence)
+            writer = sorted(pools)[int(hashlib.sha256(seed.encode()).hexdigest(), 16) % len(pools)]
+            history = []
+            for token, upos, typo, foreign in sentence:
+                word = token.lower()
+                pairs = [i for i in range(len(word) - 1) if word[i] != word[i + 1]]
+                if not typo and re.fullmatch(r"[a-z]{3,24}", word) and pairs:
+                    rng = random.Random(seed + str(len(history)))
+                    i = rng.choice(pairs)
+                    aimed = word[:i] + word[i + 1] + word[i] + word[i + 2:]
+                    slip = rng.choice([j for j in range(len(word)) if j not in (i, i + 1)] or [None])
+                    typed, taps = [], []
+                    for j, c in enumerate(aimed):
+                        cx, cy = geo.centre[c]
+                        unit = geo.unit[[r for r, row in enumerate(geo.rows) if c in row][0]]
+                        for _ in range(400):
+                            dx, dy = rng.choice(pools[writer])
+                            x, y = cx + dx * unit, cy + dy
+                            letter = geo.hit(x, y)
+                            if letter and (letter != c) == (j == slip):
+                                typed.append(letter); taps.append((x, y)); break
+                        else:
+                            typed = None
+                            break
+                    if typed and slip is not None:
+                        rows.append(dict(lang=lang, condition="swapslip-short" if len(word) <= 4 else "swapslip-long", target=word, typed="".join(typed),
+                                         taps=taps, name=upos == "PROPN", foreign=foreign, block=0, history=bench.context_of(" ".join(history))))
+                        count += 1
+                history.append(token)
+    return rows
+
+
+def umlauts(pools=None, split="dev"):
+    """Umlaut check (issue #60): words typed without the umlaut on the standard layout (fur for für), and words that are
+    meant without one although an umlaut form exists (schon, waren, wurde; fur, under in English).
+
+    Every seventh dev sentence from the third on ([2::7]; the swap check reads [::7], forced [3::7], swap-slip [5::7]).
+    German words with ä, ö or ü are typed with the plain vowel ("umlaut-plain", target the umlaut word); German and
+    English words without umlaut whose umlaut form (a to ä, o to ö, u to ü) is a lexicon word are typed as they stand
+    ("umlaut-meant", target the word itself). Every tap on its aimed key, redrawn up to 20 times under the "normal" noise,
+    so the check measures the umlaut decision alone. Tokens the treebank marks as typos are context only. Not a held-out set.
+    """
+    import struct
+    with (ROOT / "app/assets/lex.pack").open("rb") as f:
+        n, = struct.unpack(">I", f.read(4))
+        lexicon = set()
+        for _ in range(n):
+            size, _ = struct.unpack(">H?", f.read(3))
+            lexicon.add(f.read(size).decode("utf-8"))
+    plain = str.maketrans("äöü", "aou")
+    forms = {}
+    for w in lexicon:
+        if re.search("[äöü]", w):
+            forms.setdefault(w.translate(plain), w)
+    pools = pools or bench.offsets(WRITERS[split])
+    rows = []
+    for lang in ("de", "en"):
+        geo = bench.Geometry(lang)
+        for sentence in sentences(split, lang)[2::7]:
+            seed = SALT + "umlaut" + lang + " ".join(w[0] for w in sentence)
+            writer = sorted(pools)[int(hashlib.sha256(seed.encode()).hexdigest(), 16) % len(pools)]
+            history = []
+            for token, upos, typo, foreign in sentence:
+                word = token.lower()
+                aimed = word.translate(plain)
+                kind = ("umlaut-plain" if lang == "de" and aimed != word and re.fullmatch(r"[a-zß]{3,24}", aimed) and "ß" not in aimed
+                        else "umlaut-meant" if aimed == word and re.fullmatch(r"[a-z]{3,24}", word) and word in forms else None)
+                if not typo and kind:
+                    rng = random.Random(seed + str(len(history)))
+                    for _ in range(20):
+                        typed, taps = bench.type_word(aimed, geo, pools[writer], 1.0, rng)
+                        if typed == aimed:
+                            rows.append(dict(lang=lang, condition=kind, target=word, typed=typed, taps=taps, name=upos == "PROPN",
+                                             foreign=foreign, block=0, history=bench.context_of(" ".join(history))))
                             break
                 history.append(token)
     return rows
@@ -499,7 +604,7 @@ def panel_hash(rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=[*SOURCES, "crate", "chat", "chat-context", "swap", "shift"], required=True)
+    parser.add_argument("--split", choices=[*SOURCES, "crate", "chat", "chat-context", "swap", "swap-slip", "test15s-swap", "test15s-swapslip", "umlaut", "test15s-umlaut", "shift"], required=True)
     parser.add_argument("--baseline", required=True)
     parser.add_argument("--taps-baseline", action="store_true", help="replay the baseline with tap positions too")
     parser.add_argument("--gate", help="STRICT,THRESHOLD[,CAPITALIZED] for the candidate side instead of SpaceGate's own")
@@ -510,7 +615,7 @@ def main():
     args = parser.parse_args()
     gate = tuple(float(v) for v in args.gate.split(",")) if args.gate else None
     clean = ("Double.POSITIVE_INFINITY", 0.) if args.clean == "off" else tuple(float(v) for v in args.clean.split(",")) if args.clean else None
-    rows = misspelled() if args.split == "crate" else chat() if args.split == "chat" else chat(context=True) if args.split == "chat-context" else swaps() if args.split == "swap" else shifted() if args.split == "shift" else shifted(args.split) if args.split == "test13s" else panel(args.split)
+    rows = misspelled() if args.split == "crate" else chat() if args.split == "chat" else chat(context=True) if args.split == "chat-context" else swaps() if args.split == "swap" else swap_slips() if args.split == "swap-slip" else swaps(split="test15s") if args.split == "test15s-swap" else swap_slips(split="test15s") if args.split == "test15s-swapslip" else umlauts() if args.split == "umlaut" else umlauts(split="test15s") if args.split == "test15s-umlaut" else shifted() if args.split == "shift" else shifted(args.split) if args.split == "test13s" else panel(args.split)
     before = replay(rows, args.baseline, TAPS if args.taps_baseline else LETTERS, None, args.neural and args.neural_baseline)
     after = replay(rows, None, TAPS, gate, args.neural, clean)
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
@@ -519,7 +624,7 @@ def main():
     args.output.write_text(json.dumps(dict(
         split=args.split, baseline=args.baseline, baseline_side=("taps" if args.taps_baseline else "letters") + (" + neural" if args.neural and args.neural_baseline else ""),
         candidate_gate=dict(zip(("strict", "threshold", "capitalized"), gate)) if gate else "as in SpaceGate.java",
-        candidate_clean=("off" if args.clean == "off" else dict(zip(("false_cost", "wrong_cost"), clean))) if clean else "as in SpaceGateClean.java", candidate_parent=head, worktree_dirty=dirty, writers=WRITERS.get(args.split, WRITERS["dev"]),
+        candidate_clean=("off" if args.clean == "off" else dict(zip(("false_cost", "wrong_cost"), clean))) if clean else "as in SpaceGateClean.java", candidate_parent=head, worktree_dirty=dirty, writers=WRITERS.get(args.split.split("-")[0], WRITERS["dev"]),
         words_per_language=WORDS_PER_LANG.get(args.split), swap_rate=SWAP if args.split in SOURCES or args.split == "shift" else 0, context="candidate: n-gram share and the neural context model's shares for the same history" if args.neural else "n-gram share only (as SpaceCorrection uses it), no neural scorer",
         layout="Satz LetterGeometry, QWERTZ (de, no umlaut keys) / QWERTY (en), typed in lower case" + (" (Shift check: first letter upper case, autoCapital false)" if args.split in ("shift", "test13s") else ""),
         panel_sha256=panel_hash(rows), groups=aggregate(rows, before, after)), indent=2) + "\n", encoding="utf-8")

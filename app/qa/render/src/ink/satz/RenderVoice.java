@@ -21,7 +21,8 @@ import org.robolectric.annotation.GraphicsMode;
  * six seconds of recording, then the transcribing state. Evidence level R. The strip around the display is put
  * together here the way Dictation.draw does it (same colour, height, padding, and Dictation's own controls), because
  * Dictation.draw itself needs the running keyboard service.
- * Run: SATZ_RENDER_CLASS=ink.satz.RenderVoice render.sh empty x <out-dir> [-Drender.motion=0] [-Drender.fps=50]
+ * Run: SATZ_RENDER_CLASS=ink.satz.RenderVoice render.sh empty x <out-dir> [-Drender.motion=0] [-Drender.fps=50] [-Drender.loud=1.4]
+ * render.loud scales the made-up speech (1.4: loud speech that stays near the top of the level range).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=35)
@@ -39,7 +40,7 @@ public class RenderVoice {
         Context app=RuntimeEnvironment.getApplication();
         boolean motion=!"0".equals(System.getProperty("render.motion","1"));
         android.animation.ValueAnimator.setDurationScale(motion?1:0);
-        int fps=Integer.getInteger("render.fps",50),step=1000/fps;
+        int fps=Integer.getInteger("render.fps",50),step=1000/fps;float loud=Float.parseFloat(System.getProperty("render.loud","1"));
         File out=new File(System.getProperty("render.out","out/voice"));out.mkdirs();
         VoiceTrace.Tape tape=new VoiceTrace.Tape();
         long started=android.os.SystemClock.elapsedRealtime();
@@ -49,7 +50,7 @@ public class RenderVoice {
             if(ms==6000)strip=strip(app,tape,false,started);
             // One audio block every 40 ms, smoothed the way Dictation.capture smooths it.
             while(ms<6000&&fed*40<=ms){
-                float desired=spoken(fed*.04f);envelope+=(desired-envelope)*(desired>envelope?.63f:.20f);tape.push(envelope);fed++;
+                float desired=Math.min(1,loud*spoken(fed*.04f));envelope+=(desired-envelope)*(desired>envelope?.63f:.20f);tape.push(envelope);fed++;
             }
             Bitmap b=Bitmap.createBitmap(strip.getWidth(),strip.getHeight(),Bitmap.Config.ARGB_8888);
             Canvas c=new Canvas(b);c.drawColor(Color.BLACK);strip.draw(c);

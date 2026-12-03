@@ -818,7 +818,7 @@ def replay(job):
 
 # ---------------------------------------------------------------- Java mode
 
-JAVA_CLASSES = ("Predictor", "EditorMemory", "SpaceCorrection", "SpaceGate", "SpaceGateContext", "FuzzyRepair", "TouchDecoder", "TouchModel",
+JAVA_CLASSES = ("Predictor", "EditorMemory", "SpaceCorrection", "SpaceGate", "SpaceGateContext", "SpaceGateClean", "SpaceGateCleanContext", "FuzzyRepair", "TouchDecoder", "TouchModel",
                 "LetterGeometry", "WordMemory", "PracticeSet")
 JAVA_STUBS = {
     "Vault.java": """package ink.satz;
@@ -877,7 +877,9 @@ def centre_taps(word):
 
 class Harness:
     def __init__(self, classpath, folder):
-        self.proc = subprocess.Popen(["java", "-Xmx1g", "-cp", classpath, "ink.satz.PersonalReplay", folder], cwd=ROOT,
+        # Phrase constants to try (--phrase-min, --phrase-words), handed on through the environment to the workers.
+        props = os.environ.get("SATZ_PHRASE_PROPS", "").split()
+        self.proc = subprocess.Popen(["java", "-Xmx1g", *props, "-cp", classpath, "ink.satz.PersonalReplay", folder], cwd=ROOT,
                                      stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
 
     def send(self, *fields):
@@ -913,7 +915,11 @@ def replay_java(job):
         return None
     harness = JAVA["harness"]
     work = harness["work"]
-    names = ["general", "rule", "personal"] + (["ref"] if "ref" in harness else [])
+    names = ["general", "rule", "personal", "general+ph", "personal+ph"] + (["ref"] if "ref" in harness else [])
+    # Multi-word phrases (docs/research/mehrwort-wendungen.md): the variants +ph show Predictor.phrase in the third slot
+    # (as SatzIME.predict does), and the writer, who knows what comes next, takes a phrase whenever it is exactly the
+    # word and the words after it in the same sentence (only spaces between) at the latest letter where the plain word
+    # would have been taken. Words a taken phrase wrote are counted as saved in full and not typed.
     rule = Rule(3000)
     out = {name: collections.defaultdict(collections.Counter) for name in names}
     timing = collections.defaultdict(list)
@@ -923,7 +929,14 @@ def replay_java(job):
     learned = 0
     for day, post, text, tokens in posts:
         measured = hashlib.sha256(f"{SALT}{post}".encode()).digest()[0] % sample == 0
-        for start, word, history, cue in tokens if measured else ():
+        covered = {"general+ph": 0, "personal+ph": 0}
+        for index, (start, word, history, cue) in enumerate(tokens if measured else ()):
+            following = []
+            for later in tokens[index + 1:index + 4]:
+                end = (tokens[index + len(following)][0] + len(tokens[index + len(following)][1]))
+                if text[end:later[0]] != " ":
+                    break
+                following.append(norm(later[1]))
             target = norm(word)
             if len(target) > 24:
                 continue
@@ -936,6 +949,8 @@ def replay_java(job):
                 side, ns = item.split(":")
                 timing["suggest_general" if side == "0" else "suggest_personal"].append(int(ns))
             general, personal = parse_strips(answer[1]), parse_strips(answer[2])
+            phrase_general = answer[4].split(";") if len(answer) > 4 else [""] * len(general)
+            phrase_personal = answer[5].split(";") if len(answer) > 5 else [""] * len(general)
             ref_personal = None
             if "ref" in harness:
                 ref_answer = harness["ref"].ask(*line).split("\t")
@@ -943,11 +958,18 @@ def replay_java(job):
                 ref_diff["strips"] += len(ref)
                 ref_diff["different"] += sum(a != b for a, b in zip(ref, general))
             first = not history
-            strips = {"general": [], "rule": [], "personal": [], "ref": []}
+            strips = {"general": [], "rule": [], "personal": [], "ref": [], "general+ph": [], "personal+ph": []}
+            offered = {"general+ph": [], "personal+ph": []}
             for k in range(len(target) + 1):
                 prefix = target[:k]
                 base = general[k] or []
                 strips["general"].append(None if first and k == 0 else base)
+                shown = None if first and k == 0 else list(base)
+                late_ph = phrase_general[k] if k < len(phrase_general) else ""
+                if shown is not None and late_ph and late_ph not in shown:
+                    shown.insert(min(2, len(shown)), late_ph)
+                strips["general+ph"].append(None if shown is None else shown[:3])
+                offered["general+ph"].append(late_ph if shown is not None and late_ph in shown[:3] else "")
                 own, late = rule.personal(history, prefix, day)
                 if first and k == 0 and not own:
                     strips["rule"].append(None)
@@ -969,8 +991,23 @@ def replay_java(job):
                         if phrase and phrase not in shown:
                             shown.insert(min(2, len(shown)), phrase)
                         strips[name].append(shown[:3])
+                        if name == "personal":
+                            # SatzIME.predict: the new phrase only where no learned phrase (Vault) takes the slot.
+                            new_ph = "" if phrase else (phrase_personal[k] if k < len(phrase_personal) else "")
+                            shown = list(side[k] or [])
+                            if phrase and phrase not in shown:
+                                shown.insert(min(2, len(shown)), phrase)
+                            if new_ph and new_ph not in shown:
+                                shown.insert(min(2, len(shown)), new_ph)
+                            strips["personal+ph"].append(shown[:3])
+                            offered["personal+ph"].append(new_ph if new_ph in shown[:3] else "")
+                if first and k == 0 and len(strips["personal+ph"]) == k:
+                    strips["personal+ph"].append(None)
+                    offered["personal+ph"].append("")
             bucket = next(b for b in BUCKETS if learned < b or b == BUCKETS[-1])
             count(out, names, bucket, target, strips, history)
+            for name in covered:
+                take_phrases(out[name][bucket], name, target, strips, offered[name], following, covered)
         for start, word, history, cue in tokens:
             rule.observe(cue, word, day)
             c = cue.split(" ")[-1] if cue else ("^" if not history else "")
@@ -981,6 +1018,37 @@ def replay_java(job):
         learned += len(tokens)
     return {name: {str(b): dict(c) for b, c in buckets.items()} for name, buckets in out.items()}, \
         {"timing": {k: v for k, v in timing.items()}, "ref": dict(ref_diff)}
+
+
+def take_phrases(c, name, target, strips, offered, following, covered):
+    """Corrects the saved letters of a +ph variant for phrases taken (see replay_java) and counts what phrases cost."""
+    s, plain = strips[name], strips[name.replace("+ph", "")]
+    normal = saved_letters(target, s)
+    shown = [k for k, p in enumerate(offered) if p]
+    c["ph_strips"] += sum(1 for x in s if x is not None)
+    c["ph_shown"] += len(shown)
+    c["ph_words_shown"] += bool(shown)
+    if covered[name]:
+        covered[name] -= 1
+        c["saved"] += len(target) - normal
+        c["ph_covered_words"] += 1
+        c["ph_covered_letters"] += len(target)
+        return
+    # A phrase that displaced the word itself from a strip where the plain variant had it.
+    c["ph_displaced"] += saved_letters(target, plain) > normal
+    c["ph_displaced_letters"] += max(0, saved_letters(target, plain) - normal)
+    single = next((k for k, x in enumerate(s) if x is not None and target in x), len(target) + 1)
+    for k in shown:
+        if k > single:
+            break
+        words = offered[k].split(" ")
+        if words[0] == target and words[1:] == following[:len(words) - 1]:
+            c["ph_taken"] += 1
+            c["saved"] += max(0, len(target) - k - 1) - normal
+            covered[name] = len(words) - 1
+            return
+    # The first word was right but what followed was not: a phrase a hurried writer might take by mistake.
+    c["ph_first_right_rest_wrong"] += any(offered[k].split(" ")[0] == target for k in shown)
 
 
 def one_edit(a, b):
@@ -1149,11 +1217,16 @@ def main():
     parser.add_argument("--ref", help="Java mode: also compile the general model of this commit and count differing strips")
     parser.add_argument("--sample", type=int, default=SAMPLE, help="measure one post in SAMPLE")
     parser.add_argument("--checks", action="store_true", help="only the desktop checks of stage 1 (PersonalChecks.java)")
+    parser.add_argument("--phrase-min", type=float, help="Java mode: Predictor.PHRASE_MIN to try (multi-word phrases)")
+    parser.add_argument("--phrase-mu", type=float, help="Java mode: Predictor.PHRASE_MU to try")
+    parser.add_argument("--phrase-words", type=int, help="Java mode: Predictor.PHRASE_WORDS to try (1: no phrases)")
     args = parser.parse_args()
     if args.checks:
         return main_checks(args)
     users = writers(args.part, args.words, args.allow_heldout, None if args.third is None else "abc".index(args.third))
     if args.java:
+        props = [f"-Dsatz.phraseMin={args.phrase_min}"] * (args.phrase_min is not None) + [f"-Dsatz.phraseWords={args.phrase_words}"] * (args.phrase_words is not None) + [f"-Dsatz.phraseMu={args.phrase_mu}"] * (args.phrase_mu is not None)
+        os.environ["SATZ_PHRASE_PROPS"] = " ".join(props)
         return main_java(args, users)
     grid = GRIDS[args.grid]
     started = time.time()
@@ -1175,7 +1248,7 @@ def main():
                   lex_sha256=hashlib.sha256((ASSETS / "lex.pack").read_bytes()).hexdigest(),
                   context_sha256=hashlib.sha256((ASSETS / "context.onnx").read_bytes()).hexdigest(),
                   parameters={name: {"kind": kind, **p} for name, kind, p in grid},
-                  seconds=round(time.time() - started), results=summary,
+                  seconds=round(time.time() - started), results=summary, phrase_min=args.phrase_min, phrase_words=args.phrase_words, phrase_mu=args.phrase_mu,
                   # one row per writer in replay order, without the corpus' user ids
                   per_writer=[{name: [sum(c.get(k, 0) for c in buckets.values()) for k in ("saved", "letters", "next_top3", "next")]
                                for name, buckets in result.items()} for result, _ in results])
@@ -1243,7 +1316,7 @@ def main_java(args, users):
                   ref_general_differs=dict(ref) if args.ref else None, taps="key centres, German layout",
                   lex_sha256=hashlib.sha256((ASSETS / "lex.pack").read_bytes()).hexdigest(),
                   context_sha256=hashlib.sha256((ASSETS / "context.onnx").read_bytes()).hexdigest(),
-                  seconds=round(time.time() - started), results=summary,
+                  seconds=round(time.time() - started), results=summary, phrase_min=args.phrase_min, phrase_words=args.phrase_words, phrase_mu=args.phrase_mu,
                   latency={k: percentiles(v) for k, v in sorted(timing.items())},
                   java=subprocess.run(["java", "-version"], capture_output=True, text=True).stderr.splitlines()[-1],
                   per_writer=[{name: [sum(c.get(k, 0) for c in buckets.values()) for k in ("saved", "letters", "next_top3", "next")]
@@ -1251,7 +1324,23 @@ def main_java(args, users):
     Path(args.out).write_text(json.dumps(report, indent=1, sort_keys=True), encoding="utf-8")
     print(len(results), "writers", round(time.time() - started), "s")
     print(table(summary))
+    print(phrase_table(summary))
     print(json.dumps(report["latency"], indent=1), report["ref_general_differs"])
+
+
+def phrase_table(summary):
+    """Multi-word phrases: what the +ph variants gain and cost against the same strip without phrases."""
+    lines = [f"{'variant':14} saved%  gain   shown/100strips  taken  precision%  words-covered  displaced  displaced-letters  first-right-rest-wrong/1000w"]
+    for name in ("general+ph", "personal+ph"):
+        c, b = summary.get(name, {}).get("all"), summary.get(name.replace("+ph", ""), {}).get("all")
+        if not c or not b:
+            continue
+        saved, base = 100.0 * c["saved"] / max(1, c["letters"]), 100.0 * b["saved"] / max(1, b["letters"])
+        lines.append(f"{name:14} {saved:5.2f}  {saved - base:+5.2f}  {100.0 * c.get('ph_shown', 0) / max(1, c.get('ph_strips', 0)):10.2f}  "
+                     f"{c.get('ph_taken', 0):9}  {100.0 * c.get('ph_taken', 0) / max(1, c.get('ph_words_shown', 0)):8.1f}  "
+                     f"{c.get('ph_covered_words', 0):12}  {c.get('ph_displaced', 0):9}  {c.get('ph_displaced_letters', 0):12}  "
+                     f"{1000.0 * c.get('ph_first_right_rest_wrong', 0) / max(1, c['words']):10.2f}")
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":

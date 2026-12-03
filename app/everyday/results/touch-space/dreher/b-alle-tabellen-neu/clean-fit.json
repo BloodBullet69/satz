@@ -1,0 +1,948 @@
+{
+  "split": "dev",
+  "panel_sha256": "3100aaf06e830adf28c61574d575e79e3ab559ba93f9a2fa47afbf7a826181f2",
+  "source_commit": "b6d114f490b398971c6a43e9958233fbbc6bc4de",
+  "features": [
+    "spatial",
+    "missing",
+    "extra",
+    "swap",
+    "edits",
+    "prior",
+    "context",
+    "margin",
+    "known",
+    "literal_margin",
+    "literal_context",
+    "wordlike",
+    "compound",
+    "length",
+    "tail",
+    "head",
+    "first",
+    "literal_spatial"
+  ],
+  "monotone_clean": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    0,
+    0,
+    -1,
+    -1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -1
+  ],
+  "monotone_sure": [
+    -1,
+    0,
+    0,
+    0,
+    0,
+    -1,
+    -1,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "model": {
+    "trees": 120,
+    "depth": 3,
+    "learning_rate": 0.1,
+    "min_samples_leaf": 50,
+    "l2": 1.0
+  },
+  "bars_today": {
+    "plain": [
+      0.93,
+      0.97,
+      0.98
+    ],
+    "context": [
+      0.935,
+      0.97,
+      0.98
+    ]
+  },
+  "costs": {
+    "false_cost": 30,
+    "wrong_cost": 1
+  },
+  "steps": {
+    "careful": [
+      100,
+      4
+    ],
+    "middle": [
+      50,
+      2
+    ],
+    "bold": [
+      30,
+      1
+    ]
+  },
+  "plain": {
+    "mistyped": 61657,
+    "clean": 55954,
+    "gate_rows": 116554,
+    "candidate_right_on_mistyped": 48447,
+    "unknown_from_4_letters": {
+      "mistyped": 41029,
+      "clean": 1271,
+      "clean_names": 645,
+      "candidate_right_on_mistyped": 32916,
+      "today": {
+        "false_on_clean": 21,
+        "repaired": 26210,
+        "wrong_word_for_mistyped": 342
+      }
+    },
+    "today": {
+      "false_on_clean": 28,
+      "repaired": 33164,
+      "wrong_word_for_mistyped": 400,
+      "repaired_share": 0.5379,
+      "false_on_clean_names": 8
+    },
+    "one_score": {
+      "0.9/0.95": {
+        "false_on_clean": 40,
+        "repaired": 35684,
+        "wrong_word_for_mistyped": 524,
+        "repaired_share": 0.5788,
+        "false_on_clean_names": 14
+      },
+      "0.85/0.93": {
+        "false_on_clean": 71,
+        "repaired": 37791,
+        "wrong_word_for_mistyped": 710,
+        "repaired_share": 0.6129,
+        "false_on_clean_names": 27
+      },
+      "0.8/0.9": {
+        "false_on_clean": 107,
+        "repaired": 39471,
+        "wrong_word_for_mistyped": 937,
+        "repaired_share": 0.6402,
+        "false_on_clean_names": 33
+      },
+      "0.7/0.85": {
+        "false_on_clean": 178,
+        "repaired": 41904,
+        "wrong_word_for_mistyped": 1420,
+        "repaired_share": 0.6796,
+        "false_on_clean_names": 64
+      },
+      "0.6/0.8": {
+        "false_on_clean": 235,
+        "repaired": 43513,
+        "wrong_word_for_mistyped": 1952,
+        "repaired_share": 0.7057,
+        "false_on_clean_names": 87
+      },
+      "0.5/0.7": {
+        "false_on_clean": 359,
+        "repaired": 44946,
+        "wrong_word_for_mistyped": 2633,
+        "repaired_share": 0.729,
+        "false_on_clean_names": 128
+      }
+    },
+    "two_questions": {
+      "200/4": {
+        "false_on_clean": 29,
+        "repaired": 34299,
+        "wrong_word_for_mistyped": 492,
+        "repaired_share": 0.5563,
+        "false_on_clean_names": 9,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 0,
+            "repaired": 182,
+            "wrong_word_for_mistyped": 12
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 1,
+            "repaired": 534,
+            "wrong_word_for_mistyped": 41
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 0,
+            "repaired": 419,
+            "wrong_word_for_mistyped": 39
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 0,
+            "repaired": 529,
+            "wrong_word_for_mistyped": 42
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 1,
+            "repaired": 386,
+            "wrong_word_for_mistyped": 36
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 0,
+            "repaired": 220,
+            "wrong_word_for_mistyped": 14
+          }
+        }
+      },
+      "100/4": {
+        "false_on_clean": 29,
+        "repaired": 34878,
+        "wrong_word_for_mistyped": 559,
+        "repaired_share": 0.5657,
+        "false_on_clean_names": 9,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 0,
+            "repaired": 324,
+            "wrong_word_for_mistyped": 24
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 1,
+            "repaired": 769,
+            "wrong_word_for_mistyped": 71
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 0,
+            "repaired": 621,
+            "wrong_word_for_mistyped": 64
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 0,
+            "repaired": 753,
+            "wrong_word_for_mistyped": 68
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 1,
+            "repaired": 606,
+            "wrong_word_for_mistyped": 57
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 0,
+            "repaired": 355,
+            "wrong_word_for_mistyped": 34
+          }
+        }
+      },
+      "100/2": {
+        "false_on_clean": 32,
+        "repaired": 35902,
+        "wrong_word_for_mistyped": 760,
+        "repaired_share": 0.5823,
+        "false_on_clean_names": 10,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 3,
+            "repaired": 567,
+            "wrong_word_for_mistyped": 75
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 1,
+            "repaired": 1146,
+            "wrong_word_for_mistyped": 149
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 0,
+            "repaired": 1025,
+            "wrong_word_for_mistyped": 136
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 3,
+            "repaired": 1161,
+            "wrong_word_for_mistyped": 175
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 1,
+            "repaired": 1017,
+            "wrong_word_for_mistyped": 123
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 0,
+            "repaired": 560,
+            "wrong_word_for_mistyped": 62
+          }
+        }
+      },
+      "50/4": {
+        "false_on_clean": 34,
+        "repaired": 35420,
+        "wrong_word_for_mistyped": 627,
+        "repaired_share": 0.5745,
+        "false_on_clean_names": 10,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 3,
+            "repaired": 506,
+            "wrong_word_for_mistyped": 43
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 3,
+            "repaired": 962,
+            "wrong_word_for_mistyped": 97
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 0,
+            "repaired": 788,
+            "wrong_word_for_mistyped": 87
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 4,
+            "repaired": 911,
+            "wrong_word_for_mistyped": 95
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 1,
+            "repaired": 838,
+            "wrong_word_for_mistyped": 87
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 1,
+            "repaired": 507,
+            "wrong_word_for_mistyped": 45
+          }
+        }
+      },
+      "50/2": {
+        "false_on_clean": 36,
+        "repaired": 36679,
+        "wrong_word_for_mistyped": 912,
+        "repaired_share": 0.5949,
+        "false_on_clean_names": 11,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 5,
+            "repaired": 872,
+            "wrong_word_for_mistyped": 126
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 3,
+            "repaired": 1408,
+            "wrong_word_for_mistyped": 208
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 0,
+            "repaired": 1235,
+            "wrong_word_for_mistyped": 178
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 5,
+            "repaired": 1438,
+            "wrong_word_for_mistyped": 253
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 1,
+            "repaired": 1319,
+            "wrong_word_for_mistyped": 172
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 2,
+            "repaired": 758,
+            "wrong_word_for_mistyped": 87
+          }
+        }
+      },
+      "30/2": {
+        "false_on_clean": 40,
+        "repaired": 37127,
+        "wrong_word_for_mistyped": 1005,
+        "repaired_share": 0.6022,
+        "false_on_clean_names": 13,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 9,
+            "repaired": 1076,
+            "wrong_word_for_mistyped": 162
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 3,
+            "repaired": 1553,
+            "wrong_word_for_mistyped": 236
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 0,
+            "repaired": 1334,
+            "wrong_word_for_mistyped": 207
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 7,
+            "repaired": 1568,
+            "wrong_word_for_mistyped": 299
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 3,
+            "repaired": 1518,
+            "wrong_word_for_mistyped": 203
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 2,
+            "repaired": 877,
+            "wrong_word_for_mistyped": 103
+          }
+        }
+      },
+      "30/1": {
+        "false_on_clean": 48,
+        "repaired": 37933,
+        "wrong_word_for_mistyped": 1334,
+        "repaired_share": 0.6152,
+        "false_on_clean_names": 18,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 14,
+            "repaired": 1362,
+            "wrong_word_for_mistyped": 271
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 4,
+            "repaired": 1824,
+            "wrong_word_for_mistyped": 360
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 2,
+            "repaired": 1583,
+            "wrong_word_for_mistyped": 303
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 14,
+            "repaired": 1941,
+            "wrong_word_for_mistyped": 481
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 4,
+            "repaired": 1760,
+            "wrong_word_for_mistyped": 313
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 2,
+            "repaired": 1068,
+            "wrong_word_for_mistyped": 140
+          }
+        }
+      },
+      "20/1": {
+        "false_on_clean": 58,
+        "repaired": 38235,
+        "wrong_word_for_mistyped": 1462,
+        "repaired_share": 0.6201,
+        "false_on_clean_names": 26,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 22,
+            "repaired": 1533,
+            "wrong_word_for_mistyped": 317
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 4,
+            "repaired": 1898,
+            "wrong_word_for_mistyped": 403
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 4,
+            "repaired": 1640,
+            "wrong_word_for_mistyped": 342
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 15,
+            "repaired": 2053,
+            "wrong_word_for_mistyped": 533
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 11,
+            "repaired": 1882,
+            "wrong_word_for_mistyped": 373
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 4,
+            "repaired": 1136,
+            "wrong_word_for_mistyped": 156
+          }
+        }
+      },
+      "10/1": {
+        "false_on_clean": 76,
+        "repaired": 38650,
+        "wrong_word_for_mistyped": 1640,
+        "repaired_share": 0.6269,
+        "false_on_clean_names": 37,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 31,
+            "repaired": 1766,
+            "wrong_word_for_mistyped": 378
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 11,
+            "repaired": 2010,
+            "wrong_word_for_mistyped": 473
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 6,
+            "repaired": 1710,
+            "wrong_word_for_mistyped": 389
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 22,
+            "repaired": 2178,
+            "wrong_word_for_mistyped": 619
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 17,
+            "repaired": 2067,
+            "wrong_word_for_mistyped": 435
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 9,
+            "repaired": 1241,
+            "wrong_word_for_mistyped": 186
+          }
+        }
+      }
+    },
+    "table_max_drift": 1.8624745135031873e-08,
+    "java_python_max_difference": 2.220446049250313e-16
+  },
+  "context": {
+    "mistyped": 57765,
+    "clean": 51855,
+    "gate_rows": 108693,
+    "candidate_right_on_mistyped": 46160,
+    "unknown_from_4_letters": {
+      "mistyped": 38864,
+      "clean": 1196,
+      "clean_names": 579,
+      "candidate_right_on_mistyped": 31434,
+      "today": {
+        "false_on_clean": 18,
+        "repaired": 25343,
+        "wrong_word_for_mistyped": 296
+      }
+    },
+    "today": {
+      "false_on_clean": 24,
+      "repaired": 32870,
+      "wrong_word_for_mistyped": 348,
+      "repaired_share": 0.569,
+      "false_on_clean_names": 5
+    },
+    "one_score": {
+      "0.9/0.95": {
+        "false_on_clean": 44,
+        "repaired": 35342,
+        "wrong_word_for_mistyped": 487,
+        "repaired_share": 0.6118,
+        "false_on_clean_names": 14
+      },
+      "0.85/0.93": {
+        "false_on_clean": 74,
+        "repaired": 37125,
+        "wrong_word_for_mistyped": 646,
+        "repaired_share": 0.6427,
+        "false_on_clean_names": 27
+      },
+      "0.8/0.9": {
+        "false_on_clean": 91,
+        "repaired": 38654,
+        "wrong_word_for_mistyped": 827,
+        "repaired_share": 0.6692,
+        "false_on_clean_names": 32
+      },
+      "0.7/0.85": {
+        "false_on_clean": 155,
+        "repaired": 40855,
+        "wrong_word_for_mistyped": 1282,
+        "repaired_share": 0.7073,
+        "false_on_clean_names": 57
+      },
+      "0.6/0.8": {
+        "false_on_clean": 224,
+        "repaired": 42196,
+        "wrong_word_for_mistyped": 1723,
+        "repaired_share": 0.7305,
+        "false_on_clean_names": 81
+      },
+      "0.5/0.7": {
+        "false_on_clean": 317,
+        "repaired": 43388,
+        "wrong_word_for_mistyped": 2317,
+        "repaired_share": 0.7511,
+        "false_on_clean_names": 126
+      }
+    },
+    "two_questions": {
+      "200/4": {
+        "false_on_clean": 26,
+        "repaired": 33949,
+        "wrong_word_for_mistyped": 435,
+        "repaired_share": 0.5877,
+        "false_on_clean_names": 7,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 0,
+            "repaired": 150,
+            "wrong_word_for_mistyped": 14
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 2,
+            "repaired": 470,
+            "wrong_word_for_mistyped": 37
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 0,
+            "repaired": 459,
+            "wrong_word_for_mistyped": 36
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 1,
+            "repaired": 449,
+            "wrong_word_for_mistyped": 42
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 1,
+            "repaired": 380,
+            "wrong_word_for_mistyped": 31
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 0,
+            "repaired": 250,
+            "wrong_word_for_mistyped": 14
+          }
+        }
+      },
+      "100/4": {
+        "false_on_clean": 28,
+        "repaired": 34492,
+        "wrong_word_for_mistyped": 497,
+        "repaired_share": 0.5971,
+        "false_on_clean_names": 8,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 2,
+            "repaired": 295,
+            "wrong_word_for_mistyped": 29
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 2,
+            "repaired": 682,
+            "wrong_word_for_mistyped": 59
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 0,
+            "repaired": 645,
+            "wrong_word_for_mistyped": 61
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 3,
+            "repaired": 640,
+            "wrong_word_for_mistyped": 64
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 1,
+            "repaired": 584,
+            "wrong_word_for_mistyped": 53
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 0,
+            "repaired": 398,
+            "wrong_word_for_mistyped": 32
+          }
+        }
+      },
+      "100/2": {
+        "false_on_clean": 30,
+        "repaired": 35389,
+        "wrong_word_for_mistyped": 650,
+        "repaired_share": 0.6126,
+        "false_on_clean_names": 8,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 3,
+            "repaired": 503,
+            "wrong_word_for_mistyped": 61
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 3,
+            "repaired": 1037,
+            "wrong_word_for_mistyped": 116
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 0,
+            "repaired": 979,
+            "wrong_word_for_mistyped": 125
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 5,
+            "repaired": 1013,
+            "wrong_word_for_mistyped": 133
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 1,
+            "repaired": 926,
+            "wrong_word_for_mistyped": 116
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 0,
+            "repaired": 580,
+            "wrong_word_for_mistyped": 53
+          }
+        }
+      },
+      "50/4": {
+        "false_on_clean": 32,
+        "repaired": 34988,
+        "wrong_word_for_mistyped": 559,
+        "repaired_share": 0.6057,
+        "false_on_clean_names": 8,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 4,
+            "repaired": 457,
+            "wrong_word_for_mistyped": 40
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 4,
+            "repaired": 876,
+            "wrong_word_for_mistyped": 83
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 0,
+            "repaired": 785,
+            "wrong_word_for_mistyped": 88
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 5,
+            "repaired": 802,
+            "wrong_word_for_mistyped": 88
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 1,
+            "repaired": 777,
+            "wrong_word_for_mistyped": 80
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 2,
+            "repaired": 539,
+            "wrong_word_for_mistyped": 43
+          }
+        }
+      },
+      "50/2": {
+        "false_on_clean": 34,
+        "repaired": 36097,
+        "wrong_word_for_mistyped": 780,
+        "repaired_share": 0.6249,
+        "false_on_clean_names": 9,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 5,
+            "repaired": 752,
+            "wrong_word_for_mistyped": 90
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 5,
+            "repaired": 1289,
+            "wrong_word_for_mistyped": 168
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 0,
+            "repaired": 1186,
+            "wrong_word_for_mistyped": 174
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 7,
+            "repaired": 1245,
+            "wrong_word_for_mistyped": 186
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 1,
+            "repaired": 1197,
+            "wrong_word_for_mistyped": 163
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 2,
+            "repaired": 785,
+            "wrong_word_for_mistyped": 83
+          }
+        }
+      },
+      "30/2": {
+        "false_on_clean": 36,
+        "repaired": 36514,
+        "wrong_word_for_mistyped": 891,
+        "repaired_share": 0.6321,
+        "false_on_clean_names": 10,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 6,
+            "repaired": 959,
+            "wrong_word_for_mistyped": 128
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 6,
+            "repaired": 1411,
+            "wrong_word_for_mistyped": 210
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 0,
+            "repaired": 1274,
+            "wrong_word_for_mistyped": 205
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 9,
+            "repaired": 1374,
+            "wrong_word_for_mistyped": 245
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 1,
+            "repaired": 1362,
+            "wrong_word_for_mistyped": 198
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 2,
+            "repaired": 908,
+            "wrong_word_for_mistyped": 100
+          }
+        }
+      },
+      "30/1": {
+        "false_on_clean": 42,
+        "repaired": 37263,
+        "wrong_word_for_mistyped": 1225,
+        "repaired_share": 0.6451,
+        "false_on_clean_names": 13,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 10,
+            "repaired": 1228,
+            "wrong_word_for_mistyped": 229
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 6,
+            "repaired": 1653,
+            "wrong_word_for_mistyped": 330
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 2,
+            "repaired": 1512,
+            "wrong_word_for_mistyped": 318
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 12,
+            "repaired": 1692,
+            "wrong_word_for_mistyped": 431
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 3,
+            "repaired": 1626,
+            "wrong_word_for_mistyped": 306
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 3,
+            "repaired": 1075,
+            "wrong_word_for_mistyped": 140
+          }
+        }
+      },
+      "20/1": {
+        "false_on_clean": 51,
+        "repaired": 37585,
+        "wrong_word_for_mistyped": 1320,
+        "repaired_share": 0.6507,
+        "false_on_clean_names": 20,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 18,
+            "repaired": 1389,
+            "wrong_word_for_mistyped": 266
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 7,
+            "repaired": 1740,
+            "wrong_word_for_mistyped": 363
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 2,
+            "repaired": 1586,
+            "wrong_word_for_mistyped": 343
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 15,
+            "repaired": 1786,
+            "wrong_word_for_mistyped": 474
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 9,
+            "repaired": 1764,
+            "wrong_word_for_mistyped": 343
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 3,
+            "repaired": 1165,
+            "wrong_word_for_mistyped": 155
+          }
+        }
+      },
+      "10/1": {
+        "false_on_clean": 66,
+        "repaired": 37926,
+        "wrong_word_for_mistyped": 1461,
+        "repaired_share": 0.6566,
+        "false_on_clean_names": 30,
+        "added": {
+          "candidate_1_edit": {
+            "false_on_clean": 30,
+            "repaired": 1578,
+            "wrong_word_for_mistyped": 323
+          },
+          "candidate_2_edits": {
+            "false_on_clean": 8,
+            "repaired": 1838,
+            "wrong_word_for_mistyped": 413
+          },
+          "candidate_3_or_more_edits": {
+            "false_on_clean": 4,
+            "repaired": 1640,
+            "wrong_word_for_mistyped": 377
+          },
+          "typed_4_to_5_letters": {
+            "false_on_clean": 21,
+            "repaired": 1907,
+            "wrong_word_for_mistyped": 543
+          },
+          "typed_6_to_8_letters": {
+            "false_on_clean": 15,
+            "repaired": 1908,
+            "wrong_word_for_mistyped": 386
+          },
+          "typed_from_9_letters": {
+            "false_on_clean": 6,
+            "repaired": 1241,
+            "wrong_word_for_mistyped": 184
+          }
+        }
+      }
+    },
+    "table_max_drift": 4.0441454185469183e-08,
+    "java_python_max_difference": 2.220446049250313e-16
+  }
+}

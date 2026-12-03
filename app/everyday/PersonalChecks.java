@@ -43,6 +43,36 @@ public class PersonalChecks {
         check("no_starts_after_clear",!p.knowsSentenceStarts());
         file.delete();
     }
+    /** Multi-word phrases (mehrwort-wendungen.md): a word pair the writer always uses carries the first word on, the
+     *  general n-grams alone do so only where they are sure, the switch turns it off, and a known typo never follows. */
+    static void phrases(Predictor p)throws Exception{
+        java.io.File file=java.io.File.createTempFile("phrases",".v1");file.delete();
+        PersonalReplay.Memory m=new PersonalReplay.Memory(file);m.lexicon(p::lexiconId);
+        for(int i=0;i<20;i++){
+            m.observe("mit","liebe",WordMemory.Origin.TYPED,WordMemory.Field.CHAT);
+            m.observe("liebe","grüße",WordMemory.Origin.TYPED,WordMemory.Field.CHAT);
+            m.observe("bis","xandrovic",WordMemory.Origin.TYPED,WordMemory.Field.CHAT);
+        }
+        m.drain();WordMemory.View v=m.view();
+        p.personal(null,null,false);p.context("danke und","");
+        String plain=p.phrase(p.suggest("lie",true,false,false),"lie");
+        p.personal(v,Collections.emptySet(),false);p.context("danke und","");
+        List<String> strip=p.suggest("lie",true,false,false);String learned=p.phrase(strip,"lie");
+        check("phrase_from_learned_pair",strip.size()>0&&Predictor.norm(strip.get(0)).equals("liebe")&&"liebe grüße".equals(learned==null?null:Predictor.norm(learned))&&!"liebe grüße".equals(plain==null?null:Predictor.norm(plain)));
+        check("phrase_keeps_first_word_as_shown",learned!=null&&learned.startsWith(strip.get(0)+" "));
+        p.phrases(false);check("phrase_switch_off",p.phrase(strip,"lie")==null);p.phrases(true);
+        check("phrase_needs_matching_first_word",p.phrase(Arrays.asList("Hallo"),"lie")==null);
+        p.context("danke","");String own=p.phrase(Arrays.asList("bis"),"bis");
+        check("phrase_own_word_follows",own!=null&&Predictor.norm(own).equals("bis xandrovic"));
+        p.personal(v,Collections.singleton("xandrovic"),false);p.context("danke","");
+        String typo=p.phrase(Arrays.asList("bis"),"bis");
+        check("phrase_never_a_known_typo",typo==null||!Predictor.norm(typo).contains("xandrovic"));
+        // The general n-grams alone: after "auf", "jeden" is almost always followed by "Fall".
+        p.personal(null,null,false);p.context("das ist auf","");String general=p.phrase(Arrays.asList("jeden"),"je");
+        check("phrase_general_ngram",general!=null&&Predictor.norm(general).equals("jeden fall"));
+        p.context("ich","");check("no_phrase_for_open_word",p.phrase(Arrays.asList("habe"),"ha")==null);
+        file.delete();
+    }
     public static void main(String[] args)throws Exception{
         try(Predictor p=new Predictor(new android.content.Context())){
             p.enableNeural(new android.content.Context());
@@ -79,7 +109,7 @@ public class PersonalChecks {
             p.personal(view,Collections.emptySet(),false);p.context(history,"Xandrovic kommt morgen. Xandrovic und ich");
             List<String> both=p.suggest("xan",true,false,false);
             check("own_and_editor_word_once",both.stream().filter(w->w.equalsIgnoreCase("xandrovic")).count()==1);
-            stage2(p);
+            stage2(p);phrases(p);
         }
         StringBuilder out=new StringBuilder("{\"checks\":{");
         int i=0;for(Map.Entry<String,Boolean> e:checks.entrySet())out.append(i++==0?"":",").append('"').append(e.getKey()).append("\":").append(e.getValue());

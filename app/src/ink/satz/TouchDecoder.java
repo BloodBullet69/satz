@@ -148,13 +148,35 @@ final class TouchDecoder {
                 double bound = score[keep - 1] - prior[w];
                 if (bound <= 0) continue;
                 int at = w * l; double s;
-                if (l == n) { s = 0; for (int t = 0; t < n && s < bound; t++) s += cost[t][code[at + t]]; }
+                if (l == n) {
+                    s = 0; for (int t = 0; t < n && s < bound; t++) s += cost[t][code[at + t]];
+                    double v = swapped(cost, code, at, n, Math.min(s, bound)); if (v < s) s = v;
+                }
                 else s = l > n ? missing(cost, code, at, l, bound) : extra(cost, code, at, l, bound);
                 if (s < bound) insert(best, score, words[ids[l][w]], s + prior[w]);
             }
         }
         for (int i = 0; i < keep && best[i] != null; i++) { out.add(best[i]); scores.add(score[i]); }
         return out;
+    }
+
+    /**
+     * Two neighbouring taps in the wrong order (dei for die), each scored on the key of the other letter, so a swap
+     * together with a slip onto a neighbouring key is found too (issue #61). Costs one edit like a missing tap.
+     */
+    private static double swapped(double[][] cost, byte[] code, int at, int n, double bound) {
+        double best = Double.MAX_VALUE, head = 0;
+        for (int j = 0; j + 1 < n; j++) {
+            if (head + EDIT >= bound) break;
+            int a = code[at + j], b = code[at + j + 1];
+            if (a != b) {
+                double s = head + EDIT + cost[j][b] + cost[j + 1][a];
+                for (int t = j + 2; t < n && s < bound; t++) s += cost[t][code[at + t]];
+                best = Math.min(best, s);
+            }
+            head += cost[j][a];
+        }
+        return best;
     }
 
     /** The word has one letter without a tap (an omitted tap). */

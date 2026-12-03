@@ -50,6 +50,8 @@
     <string name="pred_editor_detail">Bei eingeschaltetem Lernen können Wörter aus dem aktuellen Textfeld früher in den Vorschlägen erscheinen.</string>
     <string name="pred_sentence_starts">Vorschläge am Satzanfang</string>
     <string name="pred_sentence_starts_detail">Bei eingeschaltetem Lernen zeigt die Leiste vor dem ersten Buchstaben Wörter, mit denen du Sätze oft beginnst. Aus: Sie bleibt dort leer.</string>
+    <string name="pred_phrases">Wendungen vorschlagen</string>
+    <string name="pred_phrases_detail">Zeigt in der Leiste auch die nächsten Wörter, wo sie fast immer folgen, etwa „Liebe Grüße“. Nur beim Antippen, nie von selbst.</string>
     <string name="pred_words_shortcuts">Wörter und Kürzel</string>
     <string name="pred_dictionary">Persönliches Wörterbuch</string>
     <string name="pred_shortcuts">Textkürzel</string>

@@ -83,7 +83,7 @@ public class SettingsChecks extends Instrumentation {
             click(s(R.string.keys_cursor_speed));dialog(option(R.array.keys_cursor_speeds,3));check("cursor speed",prefs.getInt("cursorStride",14)==10);
             boolean preview=prefs.getBoolean("keyPreview",false);click(s(R.string.keys_preview));check("key preview toggle",prefs.getBoolean("keyPreview",false)!=preview);
             click(s(R.string.keys_lift));dialog(option(R.array.keys_lifts,2));check("bottom lift",prefs.getInt("lift",0)==12);
-            click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));boolean copy=prefs.getBoolean("editorContext",true);click(s(R.string.pred_editor));check("editor retrieval toggle",prefs.getBoolean("editorContext",true)!=copy);boolean starts=prefs.getBoolean("sentenceStarts",true);click(s(R.string.pred_sentence_starts));check("sentence start toggle",prefs.getBoolean("sentenceStarts",true)!=starts);
+            click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));boolean copy=prefs.getBoolean("editorContext",true);click(s(R.string.pred_editor));check("editor retrieval toggle",prefs.getBoolean("editorContext",true)!=copy);boolean starts=prefs.getBoolean("sentenceStarts",true);click(s(R.string.pred_sentence_starts));check("sentence start toggle",prefs.getBoolean("sentenceStarts",true)!=starts);boolean phrases=prefs.getBoolean("phrases",false);click(s(R.string.pred_phrases));check("phrase toggle",prefs.getBoolean("phrases",false)!=phrases);
             click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.toolbar_title));click(s(R.string.toolbar_move,s(R.string.tool_emoji)));check("toolbar reorder",prefs.getString("tools","").startsWith("Emoji"));
             click(s(R.string.tool_clipboard));check("toolbar visibility",!prefs.getString("tools","").contains("Clipboard"));
             // Back returns to where the page was opened from: Toolbar → Keys and appearance → home.
@@ -100,7 +100,7 @@ public class SettingsChecks extends Instrumentation {
         }catch(Throwable failure){out.putString("error","After "+passed+" "+android.util.Log.getStackTraceString(failure));}
         finally{
             SharedPreferences.Editor restore=prefs.edit();
-            for(String key:new String[]{"setupSeen","height","heightLand","layout","accent","hapticStyle","hapticLevel","cursorStride","keyPreview","numbers","learn","tools","hints","holdMs","lift","editorContext","sentenceStarts","umlautKeys","aUmlaut","autocorrect"}){
+            for(String key:new String[]{"setupSeen","height","heightLand","layout","accent","hapticStyle","hapticLevel","cursorStride","keyPreview","numbers","learn","tools","hints","holdMs","lift","editorContext","sentenceStarts","phrases","umlautKeys","aUmlaut","autocorrect"}){
                 Object v=original.get(key);if(v==null)restore.remove(key);else if(v instanceof Integer)restore.putInt(key,(Integer)v);else if(v instanceof Boolean)restore.putBoolean(key,(Boolean)v);else restore.putString(key,(String)v);
             }
             restore.commit();

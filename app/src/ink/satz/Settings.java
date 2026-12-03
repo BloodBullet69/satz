@@ -912,6 +912,7 @@ public final class Settings extends Activity {
         toggle(typing,getString(R.string.pred_autocorrect),getString(R.string.pred_autocorrect_detail),"autocorrect",true);
         toggle(typing,getString(R.string.pred_editor),getString(R.string.pred_editor_detail),"editorContext",true);
         toggle(typing,getString(R.string.pred_sentence_starts),getString(R.string.pred_sentence_starts_detail),"sentenceStarts",true);
+        toggle(typing,getString(R.string.pred_phrases),getString(R.string.pred_phrases_detail),"phrases",false);
         if(Build.VERSION.SDK_INT>=30)toggle(typing,getString(R.string.pred_autofill),getString(R.string.pred_autofill_detail),"inlineAutofill",true);
         ui.bareRow(typing,R.drawable.ic_lucide_square_activity,getString(R.string.diag_header),null,()->go("Diagnostics"));
         ui.sectionLabel(body,getString(R.string.pred_words_shortcuts));
@@ -1363,17 +1364,18 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.8.3";
+        String version="0.8.4";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));
         LinearLayout setupGroup=ui.settingsGroup(body);
         ui.bareRow(setupGroup,R.drawable.ic_lucide_keyboard,getString(R.string.setup_title),null,()->go(SETUP));
         // A voluntary donation, plain and quiet below the setup row (maintainer's wish of 2026-12-03: higher up, with a small
-        // sign, still unobtrusive): the heart in secondary ink, not accent. It only hands the address to the browser, the
-        // app itself stays without Internet permission.
-        ui.tintLead(ui.row(setupGroup,R.drawable.ic_lucide_heart,true,getString(R.string.about_support),getString(R.string.about_support_detail),
-            ui.icon(R.drawable.ic_lucide_arrow_up_right,ICON_SMALL,t.textTertiary),this::openSupport),t.textSecondary);
+        // sign, still unobtrusive). The heart is drawn like every other row sign (Issue #147); the quiet lies in the plain
+        // wording and the place, not in a colour of its own. It only hands the address to the browser, the app itself stays
+        // without Internet permission.
+        ui.row(setupGroup,R.drawable.ic_lucide_heart,true,getString(R.string.about_support),getString(R.string.about_support_detail),
+            ui.icon(R.drawable.ic_lucide_arrow_up_right,ICON_SMALL,t.textTertiary),this::openSupport);
         // What Satz is built from, by kind. Each row says in a line what the text is about and opens it as a page.
         String[] titles=getResources().getStringArray(R.array.about_notices),details=getResources().getStringArray(R.array.about_notice_details);
         int[] labels={R.string.about_group_data,R.string.about_group_software,R.string.about_group_type};int[][] parts={{0,4,2,5,6,1},{7,8,9,3},{10,11,12}};

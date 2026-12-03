@@ -13,7 +13,7 @@ final class SpaceCorrection {
         LENGTH, CASING, COMMON_TYPO, UNSUPPORTED_CHARACTERS, KNOWN_WORD,
         SHORT_CONTEXT_RULE, SHORT_CONTEXT_ACCEPTED, SHORT_CONTEXT_DECLINED,
         NO_CANDIDATE, SCORE_ACCEPTED, SCORE_DECLINED, MULTI_ACCEPTED,
-        TOUCH_ACCEPTED, TOUCH_DECLINED
+        TOUCH_ACCEPTED, TOUCH_DECLINED, UMLAUT_ACCEPTED
     }
 
     static final class Candidate {
@@ -317,7 +317,9 @@ final class SpaceCorrection {
         Ngram context=new Ngram(history,share);
         int literal=Arrays.binarySearch(words,p),count=0;
         int[] ids=new int[found.size()+n],kinds=new int[ids.length];
-        double[] ranks=new double[ids.length],spatials=new double[ids.length];
+        // olds: each word's rank read straight, without the decoder's swapped taps. The gate was fitted on margins between
+        // straight readings, so a competitor that only a swap plus a slip makes cheap does not narrow the margin (issue #61).
+        double[] ranks=new double[ids.length],spatials=new double[ids.length],olds=new double[ids.length];
         double literalSpatial=0;
         for(int t=0;t<n;t++)literalSpatial+=cost[t][TouchDecoder.SYMBOLS.indexOf(p.charAt(t))];
         for(int i=0;i<found.size();i++){
@@ -325,8 +327,10 @@ final class SpaceCorrection {
             // Taps cannot tell a long press from a tap, so a known word never competes with its own umlaut form (hatte, hätte).
             if(id==literal||literal>=0&&plain(w).equals(plain(p)))continue;
             double taken=totals.get(i)-(float)-Math.log(frequency[id]);   // taps plus the cost of a missing or extra tap
-            ids[count]=id;kinds[count]=w.length()>n?1:w.length()<n?2:0;
-            spatials[count]=taken-(kinds[count]==0?0:TouchDecoder.EDIT);ranks[count++]=taken+context.cost(id);
+            // A word of the tapped length that costs less than its straight sum was read as two taps in the wrong order.
+            kinds[count]=w.length()>n?1:w.length()<n?2:taken<TouchDecoder.tapCost(cost,w)-1e-6?3:0;ids[count]=id;
+            spatials[count]=taken-(kinds[count]==0?0:TouchDecoder.EDIT);ranks[count]=taken+context.cost(id);
+            olds[count]=kinds[count]==3?TouchDecoder.tapCost(cost,w)+context.cost(id):ranks[count];count++;
         }
         // Two taps in the wrong order hit the keys of the typed letters, so a swap costs what the typed letters cost.
         for(int i=0;i+1<n;i++){
@@ -336,16 +340,15 @@ final class SpaceCorrection {
             if(id<0||frequency[id]<=0)continue;
             double rank=literalSpatial+TouchDecoder.EDIT+context.cost(id);
             int at=0;while(at<count&&ids[at]!=id)at++;
+            if(at<count)olds[at]=Math.min(olds[at],rank);
             if(at<count&&ranks[at]<=rank)continue;
-            if(at==count)count++;
+            if(at==count){olds[at]=rank;count++;}
             ids[at]=id;kinds[at]=3;spatials[at]=literalSpatial;ranks[at]=rank;
         }
         int best=-1;double second=Double.MAX_VALUE;
-        for(int i=0;i<count;i++){
-            if(best<0||ranks[i]<ranks[best]){if(best>=0)second=ranks[best];best=i;}
-            else if(ranks[i]<second)second=ranks[i];
-        }
+        for(int i=0;i<count;i++)if(best<0||ranks[i]<ranks[best])best=i;
         if(best<0)return -1;
+        for(int i=0;i<count;i++)if(i!=best&&olds[i]<second)second=olds[i];
         String w=words[ids[best]];
         int first=0;while(first<n&&first<w.length()&&p.charAt(first)==w.charAt(first))first++;
         double literalCost=literal<0?0:context.cost(literal);
@@ -489,8 +492,42 @@ final class SpaceCorrection {
         // Only for letters that are no word of the lexicon, from four letters, and never for a word begun with Shift.
         boolean pays=id>=0&&!agreed&&sure<bar&&!shifted&&!strict
                 &&SpaceGateClean.pays(sure,neural?SpaceGateCleanContext.probability(f):SpaceGateClean.probability(f));
-        if(id<0||!agreed&&!pays&&sure<bar||shifted&&(!capital[id]||p.equals(words[id]+"s")))return finish(rules,Reason.TOUCH_DECLINED,null);
+        if(id<0||!agreed&&!pays&&sure<bar||shifted&&(!capital[id]||p.equals(words[id]+"s"))){
+            // Missing umlauts (issue #60): the letters were tapped as meant but without the long press (fur for für).
+            int u=umlautKeys?-1:umlaut(p,shifted,history,share);
+            if(u>=0){rules.first=new Candidate(words[u],null,(double)frequency[u],null,null,null,false);
+                return finish(rules,Reason.UMLAUT_ACCEPTED,capital[u]||!p.equals(typed)?Predictor.upper(words[u]):words[u]);}
+            return finish(rules,Reason.TOUCH_DECLINED,null);
+        }
         return finish(rules,Reason.TOUCH_ACCEPTED,capital[id]||!p.equals(typed)?Predictor.upper(words[id]):words[id]);
+    }
+    /** How much likelier, in log units, the umlaut form must be than the letters as typed, given the history (issue #60). */
+    static final double UMLAUT_MARGIN=6;
+    /**
+     * The lexicon word that differs from the typed letters only by umlauts (a to ä, o to ö, u to ü) and is the most likely
+     * one in this history, when it beats the letters as typed by UMLAUT_MARGIN; -1 otherwise. A typed word the lexicon does
+     * not know counts as unseen. A word begun with Shift may only become a word the lexicon capitalizes.
+     */
+    private int umlaut(String p,boolean shifted,String history,float[] share){
+        int n=p.length(),slots=0;
+        if(n<3)return -1;
+        int[] at=new int[4];
+        for(int i=0;i<n;i++){char c=p.charAt(i);if(c=='a'||c=='o'||c=='u'){if(slots==at.length)return -1;at[slots++]=i;}}
+        if(slots==0)return -1;
+        Ngram context=new Ngram(history,share);
+        int literal=Arrays.binarySearch(words,p),best=-1;double bestCost=Double.MAX_VALUE;
+        char[] w=new char[n];
+        for(int mask=1;mask<1<<slots;mask++){
+            p.getChars(0,n,w,0);
+            for(int k=0;k<slots;k++)if((mask>>k&1)!=0){char c=w[at[k]];w[at[k]]=c=='a'?'ä':c=='o'?'ö':'ü';}
+            int id=Arrays.binarySearch(words,new String(w));
+            if(id<0||frequency[id]<=0||shifted&&!capital[id])continue;
+            double c=context.cost(id);
+            if(c<bestCost){bestCost=c;best=id;}
+        }
+        if(best<0)return -1;
+        double literalCost=literal<0?-Math.log(UNSEEN):context.cost(literal);
+        return literalCost-bestCost>=UMLAUT_MARGIN?best:-1;
     }
     private static boolean located(String typed,List<float[]> taps,boolean german,boolean umlautKeys){
         LetterGeometry g=LetterGeometry.of(german,umlautKeys);String keys=g.top.letters+g.middle.letters+g.bottom.letters;

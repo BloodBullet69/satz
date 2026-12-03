@@ -893,9 +893,13 @@ public final class SatzIME extends InputMethodService {
         try{if(existingSpace)ic.deleteSurroundingText(0,1);if(!ic.commitText(lead+value,1))return;ic.finishComposingText();}finally{ic.endBatchEdit();}
         if(!end.isEmpty())ic.commitText(end,1); // the space on its own, as Space writes it (see SPACE_APART)
         confirmTouchWord();
+        // A phrase of several words (Predictor.phrase or the learned one of the Vault); its first word is what was typed toward.
+        String[] parts=value.indexOf(' ')>0&&!vault.isShortcutExpansion(composing,value)?value.split(" "):null;
+        if(parts!=null)for(String w:parts)if(!WORD.matcher(w).matches()){parts=null;break;}
+        String head=parts==null?value:parts[0];
         if(vault.isShortcutExpansion(composing,value))wordTaps.clear();
         else{
-            stageTouchWord(composing,value);
+            stageTouchWord(composing,head);
             confirmTouchWord();
         }
         countActivity(Vault.ActivityCount.ACCEPTED);
@@ -903,14 +907,26 @@ public final class SatzIME extends InputMethodService {
         // rule (Vault.observe), but the counting memory notes it as chosen or predicted.
         commitPending();
         boolean cue=!secret()&&!resumed&&!selectionRange&&prefs.getBoolean("learn",true)
-            &&end.equals(" ")&&value.length()<=40&&WORD.matcher(value).matches()
+            &&end.equals(" ")&&value.length()<=40&&(parts!=null||WORD.matcher(value).matches())
             &&!vault.isShortcutExpansion(composing,value);
-        stageObservation(cue?value:"",memoryCue(learningContext),old==0?WordMemory.Origin.PREDICTED:WordMemory.Origin.CHOSEN);restoredWord="";
-        learningContext=cue?appendLearningCue(learningContext,value):"";
+        if(cue&&parts!=null){
+            // Every word of a phrase is noted in order: the first as chosen (or predicted before a letter), the rest as
+            // predicted, each after the word before it; the last stays staged like a single word. No shadow counters for them.
+            String before=memoryCue(learningContext);
+            for(int i=0;i<parts.length-1;i++){
+                if(memoryLearning()&&!vault.knownMistake(parts[i]))vault.memory.observe(before,parts[i],i==0&&old>0?WordMemory.Origin.CHOSEN:WordMemory.Origin.PREDICTED,field);
+                before=Predictor.norm(parts[i]);learningContext=appendLearningCue(learningContext,parts[i]);
+            }
+            stageObservation(parts[parts.length-1],before,WordMemory.Origin.PREDICTED);observedShadow=null;restoredWord="";
+            learningContext=appendLearningCue(learningContext,parts[parts.length-1]);
+        }else{
+            stageObservation(cue?value:"",memoryCue(learningContext),old==0?WordMemory.Origin.PREDICTED:WordMemory.Origin.CHOSEN);restoredWord="";
+            learningContext=cue?appendLearningCue(learningContext,value):"";
+        }
         if(!secret()&&!resumed&&prefs.getBoolean("learn",true)&&spelling!=null&&!spelling.known(composing)
-            &&composing.length()>=4&&!Predictor.norm(value).startsWith(Predictor.norm(composing))
-            &&vault.selectableRepair(composing,value)){
-            confirmedWrong=composing;confirmedRight=value;
+            &&composing.length()>=4&&!Predictor.norm(head).startsWith(Predictor.norm(composing))
+            &&vault.selectableRepair(composing,head)){
+            confirmedWrong=composing;confirmedRight=head;
         }
         moved(lead.length()+value.length()+end.length()-old);if(end.equals(" ")&&expected>=0){autoSpaceEnd=expected;halfway=expected-1;if(!existingSpace)ownSpaceEnd=expected;}composing="";resumed=false;midword=false;history=contextOf(history+" "+value+" ");shift=locked;clearDecoder();
         refreshEditor(ic);
@@ -1106,6 +1122,9 @@ public final class SatzIME extends InputMethodService {
         List<float[]> taps=!generic&&target==null&&!reviewing&&!secret()&&decoderWord.equals(p)&&decoderTaps.size()==p.length()?new ArrayList<>(decoderTaps):null;
         TouchModel keys=taps==null?null:touchModel;
         List<String> personal=generic?Collections.emptyList():prefs.getBoolean("learn",true)?vault.personal(h,p):explicitOnly(p);
+        // The switch "Suggest phrases" (off by default, maintainer's decision of 03.12.2026) covers the phrases of Predictor.phrase.
+        // The learned phrase of the Vault stays as before, independent of it: switching it on adds, off removes nothing old.
+        boolean phraseSlot=!generic&&!secret()&&!resumed&&!midword&&!selectionRange&&target==null&&!reviewing&&prefs.getBoolean("phrases",false);
         String phrase=!secret()&&!resumed&&!midword&&!selectionRange&&prefs.getBoolean("learn",true)
             ?vault.prefixedPhrase(h,p,personal):null;
         String repair=!generic&&personal.isEmpty()?vault.repair(p,prefs.getBoolean("learn",true)):null;
@@ -1131,7 +1150,7 @@ public final class SatzIME extends InputMethodService {
         queued=()->{
             if(ticket!=revision)return;List<String> base=Collections.emptyList(),general=null;
             if(predictor!=null){
-                predictor.personal(engine?vault.memory.view():null,mistakes,keepGeneral);predictor.sentenceStarts(prefs.getBoolean("sentenceStarts",true));
+                predictor.personal(engine?vault.memory.view():null,mistakes,keepGeneral);predictor.sentenceStarts(prefs.getBoolean("sentenceStarts",true));predictor.phrases(phraseSlot);
                 predictor.context(h,document);updatePredictionHealth();base=predictor.suggest(p,german,umlautKeys,false,taps,keys);
                 // Without the memory the strip is empty at a sentence start, so that is the general strip there.
                 if(keepGeneral)general=sentenceStart?Collections.emptyList():predictor.withGeneral(()->predictor.suggest(p,german,umlautKeys,false,taps,keys));
@@ -1174,6 +1193,12 @@ public final class SatzIME extends InputMethodService {
             }
             List<String> result=new ArrayList<>(words.values());
             if(learnedPhrase!=null&&!result.contains(learnedPhrase))result.add(Math.min(2,result.size()),learnedPhrase);
+            // Multi-word phrase (docs/research/mehrwort-wendungen.md): the first word carried on where the next words almost
+            // always follow it, in the slot of the learned phrase, which keeps it where it has one. Only offered, never inserted.
+            else if(learnedPhrase==null&&phraseSlot&&predictor!=null){
+                String carried=predictor.phrase(result,p);
+                if(carried!=null&&!result.contains(carried))result.add(Math.min(2,result.size()),carried);
+            }
             List<String> generalStrip=general!=null?general:base;
             if(entryField){result.removeAll(offers);result.addAll(0,offers);}
             else for(String e:offers)if(!result.contains(e))result.add(Math.min(1,result.size()),e);

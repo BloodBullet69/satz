@@ -50,6 +50,8 @@
     <string name="pred_editor_detail">When learning is on, words already in the field can appear earlier in suggestions.</string>
     <string name="pred_sentence_starts">Suggestions at sentence start</string>
     <string name="pred_sentence_starts_detail">When learning is on, the strip offers words you often begin sentences with before you type. Off: it stays empty there.</string>
+    <string name="pred_phrases">Suggest phrases</string>
+    <string name="pred_phrases_detail">Offers the next words too in the strip where they almost always follow, as in “Kind regards”. Only on a tap, never on its own.</string>
     <string name="pred_words_shortcuts">Words and shortcuts</string>
     <string name="pred_dictionary">Personal dictionary</string>
     <string name="pred_shortcuts">Text shortcuts</string>
