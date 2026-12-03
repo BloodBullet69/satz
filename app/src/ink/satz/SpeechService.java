@@ -15,10 +15,14 @@ public final class SpeechService extends Service {
         OfflineRecognizerConfig config=new OfflineRecognizerConfig();
         OfflineModelConfig model=config.getModelConfig();
         OfflineTransducerModelConfig net=model.getTransducer();
-        net.setEncoder("voice/encoder.int8.onnx");net.setDecoder("voice/decoder.int8.onnx");
-        net.setJoiner("voice/joiner.int8.onnx");model.setTokens("voice/tokens.txt");
+        // An APK that still carries the model reads it from its assets; otherwise the verified import in private storage.
+        boolean assets=VoiceModel.bundled(this);
+        if(!assets&&!VoiceModel.installed(this))throw new IllegalStateException("no dictation model");
+        String at=assets?"voice/":VoiceModel.dir(this).getPath()+"/";
+        net.setEncoder(at+"encoder.int8.onnx");net.setDecoder(at+"decoder.int8.onnx");
+        net.setJoiner(at+"joiner.int8.onnx");model.setTokens(at+"tokens.txt");
         model.setModelType("nemo_transducer");model.setNumThreads(2);
-        return new OfflineRecognizer(getAssets(),config);
+        return new OfflineRecognizer(assets?getAssets():null,config);
     }
     private String recognize(short[] pcm){
         if(recognizer==null)recognizer=createRecognizer();

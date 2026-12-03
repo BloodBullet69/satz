@@ -3,7 +3,7 @@ $ErrorActionPreference="Stop"
 $repo=Split-Path $PSScriptRoot
 $cache=if($env:KEYBOARD_CACHE){$env:KEYBOARD_CACHE}else{Join-Path (Split-Path (Split-Path $repo)) work}
 $lab="$cache/phase2";$build="$cache/phase3/build";$bt="$lab/sdk/build-tools/35.0.0";$platform="$lab/sdk/platforms/android-35/android.jar"
-$apk=Join-Path (Split-Path $repo) 'Satz-Keyboard-0.7.17.apk'
+$apk=Join-Path (Split-Path $repo) 'Satz-Keyboard-0.8.0.apk'
 & "$PSScriptRoot/tools/VOICE-ASSETS.ps1" -Cache $cache
 $voice="$cache/047"
 New-Item -ItemType Directory -Force "$build/classes","$build/dex","$build/key" | Out-Null
@@ -45,8 +45,9 @@ try{
         Copy-Item "$abi/libsherpa-onnx-jni.so" "$voice/model/lib/$abi/" -Force
     }
 }finally{Pop-Location}
-& jar uf0 "$build/unsigned.apk" -C "$voice/model" assets -C "$voice/model" lib
-if($LASTEXITCODE){throw "Speech model packaging failed"}
+# The speech model is not in the APK (since 0.8.0): it is imported on the dictation page. Only the native library goes in, uncompressed.
+& jar uf0 "$build/unsigned.apk" -C "$voice/model" lib
+if($LASTEXITCODE){throw "Speech library packaging failed"}
 & "$bt/zipalign.exe" -f -P 16 4 "$build/unsigned.apk" "$build/aligned.apk"
 if($LASTEXITCODE){throw "zipalign failed"}
 $key="$build/key/satz.p12";$pw="$build/key/password"

@@ -32,6 +32,14 @@ if("external-spelling" -in $Checks -or "repair-strip" -in $Checks){
 if("writer-replay-dev" -in $Checks -or "writer-replay-held" -in $Checks){
     & "$lab/venv/Scripts/python" "$repo/app/everyday/writer_replay.py" "$qa/assets/writers.tsv";check "Chronological writer replay"
 }
+# Since 0.8.0 the APK carries no speech model: checks that recognize speech first import an archive built from the local cache, with the same files as the published one (VoiceChecks.importModel).
+if(($Checks | Where-Object {$_ -in "speech","voice-gestures","voice-retry"}) -and "voice-model" -notin $Checks){$Checks=@("voice-model")+$Checks}
+if("voice-model" -in $Checks){
+    $zip="$cache/voice-archive/satz-voice-parakeet-v3.zip"
+    if(!(Test-Path $zip)){New-Item -ItemType Directory -Force (Split-Path $zip) | Out-Null;& "$lab/venv/Scripts/python" -I "$repo/scripts/voice/archive.py" --voice "$cache/046/voice" --out $zip;check "Speech model archive"}
+    & $adb -s $Serial push $zip /data/local/tmp/satz-voice-parakeet-v3.zip | Out-Null;check "Push speech model archive"
+    & $adb -s $Serial shell chmod 644 /data/local/tmp/satz-voice-parakeet-v3.zip;check "Speech model archive readable"
+}
 if("speech" -in $Checks -or "seed-public-voice" -in $Checks){
     & "$lab/venv/Scripts/python" "$PSScriptRoot/voice_fixtures.py" "$cache/046/voice" "$qa/assets";check "Public speech fixtures"
 }

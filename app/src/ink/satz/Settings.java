@@ -47,7 +47,8 @@ public final class Settings extends Activity {
     @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);
         page=prefs.getBoolean("setupSeen",false)?"Keyboard":SETUP;
         // The profile chip of the autofill service opens its page; no other page can be opened from outside.
-        if(b==null&&prefs.getBoolean("setupSeen",false)&&"Personal details".equals(getIntent().getStringExtra("page")))page="Personal details";
+        // The dictation key opens its page when the speech model is missing.
+        String asked=asked(getIntent());if(b==null&&asked!=null)page=asked;VoiceModel.recover(this);
         if(b!=null){page=b.getString("page",page);if(page.startsWith(NOTICE)&&notice(page)<0)page="About";ArrayList<String> saved=b.getStringArrayList("trail");if(saved!=null)trail.addAll(saved);}
         vault.listeners.add(changed);Insights.engineListeners.add(engineChanged);getWindow().setStatusBarColor(BLACK);getWindow().setNavigationBarColor(BLACK);}
     private final Runnable forgetVisibleDecision=()->{if(page.equals("Diagnostics"))draw();};
@@ -59,8 +60,17 @@ public final class Settings extends Activity {
         if(CorrectionDiagnostics.onClear==forgetVisibleDecision)CorrectionDiagnostics.onClear=null;
         getContentResolver().unregisterContentObserver(inputMethodChanged);super.onStop();
     }
-    @Override public void onResume(){super.onResume();draw();}
-    @Override public void onDestroy(){Kit.closeCards(this);closeNotice();vault.listeners.remove(changed);Insights.engineListeners.remove(engineChanged);vault.entries.changed=null;Profile.get(this).changed=null;vault.flush();super.onDestroy();}
+    @Override public void onResume(){super.onResume();VoiceModel.changed=modelChanged;draw();}
+    /** The only pages another part of Satz may open directly (after setup). */
+    private String asked(Intent intent){
+        String p=intent==null?null:intent.getStringExtra("page");
+        return prefs.getBoolean("setupSeen",false)&&("Personal details".equals(p)||"Dictation".equals(p))?p:null;
+    }
+    /** Satz was already open in the background: show the asked page instead of the last one. */
+    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);String p=asked(intent);if(p!=null&&!page.equals(SETUP))go(p);}
+    /** An import of the speech model advanced or finished. */
+    private final Runnable modelChanged=()->{if(!isFinishing()&&(page.equals("Dictation")||page.equals("Keyboard")))redrawInFront();};
+    @Override public void onDestroy(){Kit.closeCards(this);closeNotice();vault.listeners.remove(changed);Insights.engineListeners.remove(engineChanged);vault.entries.changed=null;Profile.get(this).changed=null;if(VoiceModel.changed==modelChanged)VoiceModel.changed=null;vault.flush();super.onDestroy();}
     @Override public void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putString("page",page);b.putStringArrayList("trail",trail);}
     @Override public void onBackPressed(){if(page.equals(SETUP))finishSetup();else if(!page.equals("Keyboard"))back();else super.onBackPressed();}
 
@@ -73,7 +83,7 @@ public final class Settings extends Activity {
         learningState=null;wordsValue=null;correctionsValue=null;touchStatus=null;wordList=null;wordSearch=null;wordsBehind=false;stale=false;
         // A page redrawn in place keeps its scroll position and does not enter again; Back returns to where the parent was left.
         boolean same=page.equals(drawn),back=returning;returning=false;
-        if(!same){wordQuery="";Arrays.fill(wordsShown,LIST_CAP);}
+        if(!same){wordQuery="";Arrays.fill(wordsShown,LIST_CAP);lastImport=null;}
         noticeText=null;
         long now=SystemClock.uptimeMillis();boolean continuing=same&&enteredForward&&now-enteredAt<Kit.ENTER_WINDOW;
         if(ui!=null&&ui.scroll!=null&&drawn!=null)scrolled.put(drawn,ui.scrollY());
@@ -249,7 +259,7 @@ public final class Settings extends Activity {
 
         boolean mic=checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED;
         LinearLayout quick=ui.grid(body);
-        ui.featureTile(quick,R.drawable.ic_lucide_mic,t.dictation(),getString(R.string.home_dictation),getString(mic?R.string.home_mic_on:R.string.home_mic_off),()->go("Dictation"));
+        ui.featureTile(quick,R.drawable.ic_lucide_mic,t.dictation(),getString(R.string.home_dictation),getString(!VoiceModel.available(this)?R.string.home_model_missing:mic?R.string.home_mic_on:R.string.home_mic_off),()->go("Dictation"));
         ui.featureTile(quick,R.drawable.ic_lucide_graduation_cap,t.engine(),getString(R.string.home_practice),getString(R.string.home_practice_detail),()->startActivity(new Intent(this,PracticeActivity.class)));
 
         ui.sectionLabel(body,getString(R.string.home_typing));
@@ -295,10 +305,19 @@ public final class Settings extends Activity {
      */
     private void voicePage(){
         boolean allowed=checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED;
+        boolean model=VoiceModel.available(this);VoiceModel.Job job=VoiceModel.running;
+        if(VoiceModel.finished!=null){lastImport=VoiceModel.finished;VoiceModel.finished=null;}
         LinearLayout status=ui.card(body);
-        ui.cardHeader(status,R.drawable.ic_lucide_audio_lines,getString(R.string.voice_recognition),getString(allowed?R.string.voice_mic_on:R.string.voice_mic_off),
-            allowed?t.positive:t.warning,ui.statusWord(getString(allowed?R.string.voice_ready:R.string.voice_needs_mic)));
-        if(!allowed){
+        if(!model){
+            ui.cardHeader(status,R.drawable.ic_lucide_audio_lines,getString(R.string.voice_recognition),getString(job!=null?R.string.voice_model_importing:R.string.voice_model_missing),
+                t.warning,ui.statusWord(getString(R.string.voice_needs_model)));
+            modelSteps(status,job);
+        }else{
+            ui.cardHeader(status,R.drawable.ic_lucide_audio_lines,getString(R.string.voice_recognition),getString(allowed?R.string.voice_mic_on:R.string.voice_mic_off),
+                allowed?t.positive:t.warning,ui.statusWord(getString(allowed?R.string.voice_ready:R.string.voice_needs_mic)));
+            if(lastImport!=null)importOutcome(status,lastImport);
+        }
+        if(model&&!allowed){
             boolean openPermissions=prefs.getBoolean("micRequested",false)&&!shouldShowRequestPermissionRationale(android.Manifest.permission.RECORD_AUDIO);
             LinearLayout actions=ui.column();ui.add(status,actions,ROW_PAD_V);
             ui.primaryButton(actions,getString(openPermissions?R.string.setup_app_settings:R.string.setup_allow),()->{
@@ -307,21 +326,23 @@ public final class Settings extends Activity {
             });
         }
 
-        LinearLayout tryIt=ui.card(body);
-        tryIt.addView(ui.text(getString(R.string.voice_try),Type.SECTION_TITLE,t.textPrimary));
-        // The key to look for, drawn as the keyboard draws it.
-        LinearLayout where=ui.line();View key=toolIcon("Microphone",VOICE_INK,0);key.setBackground(voiceKey(this));
-        where.addView(key,new LinearLayout.LayoutParams(ui.d(ICON_TILE_HERO),ui.d(STRIP_H)));where.addView(ui.space(ICON_TO_TEXT));
-        where.addView(ui.text(getString(R.string.voice_try_lead),Type.BODY,t.textSecondary),new LinearLayout.LayoutParams(0,-2,1));ui.add(tryIt,where,GRID_GAP);
-        EditText field=ui.field(getString(R.string.voice_field_hint));field.setSaveEnabled(false);
-        field.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
-        field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        field.setPrivateImeOptions("ink.satz.voicePreview");
-        field.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
-        field.setMinLines(2);field.setGravity(Gravity.TOP|Gravity.START);
-        body.setFocusableInTouchMode(true);body.requestFocus();ui.add(tryIt,field,ROW_PAD_V);
-        LinearLayout actions=ui.column();ui.add(tryIt,actions,GRID_GAP);
-        ui.tonalButton(actions,getString(R.string.voice_clear),()->field.setText(""));
+        if(model){
+            LinearLayout tryIt=ui.card(body);
+            tryIt.addView(ui.text(getString(R.string.voice_try),Type.SECTION_TITLE,t.textPrimary));
+            // The key to look for, drawn as the keyboard draws it.
+            LinearLayout where=ui.line();View key=toolIcon("Microphone",VOICE_INK,0);key.setBackground(voiceKey(this));
+            where.addView(key,new LinearLayout.LayoutParams(ui.d(ICON_TILE_HERO),ui.d(STRIP_H)));where.addView(ui.space(ICON_TO_TEXT));
+            where.addView(ui.text(getString(R.string.voice_try_lead),Type.BODY,t.textSecondary),new LinearLayout.LayoutParams(0,-2,1));ui.add(tryIt,where,GRID_GAP);
+            EditText field=ui.field(getString(R.string.voice_field_hint));field.setSaveEnabled(false);
+            field.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+            field.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+            field.setPrivateImeOptions("ink.satz.voicePreview");
+            field.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+            field.setMinLines(2);field.setGravity(Gravity.TOP|Gravity.START);
+            body.setFocusableInTouchMode(true);body.requestFocus();ui.add(tryIt,field,ROW_PAD_V);
+            LinearLayout actions=ui.column();ui.add(tryIt,actions,GRID_GAP);
+            ui.tonalButton(actions,getString(R.string.voice_clear),()->field.setText(""));
+        }
 
         ui.sectionLabel(body,getString(R.string.voice_ways));
         LinearLayout ways=ui.settingsGroup(body);
@@ -329,10 +350,76 @@ public final class Settings extends Activity {
         for(int[] w:way)ui.row(ways,0,true,getString(w[0]),getString(w[1]),null,null);
 
         ui.sectionLabel(body,getString(R.string.voice_device));
-        LinearLayout model=ui.settingsGroup(body);
-        ui.statusRow(model,R.drawable.ic_lucide_cpu,"NVIDIA Parakeet",getString(R.string.voice_model_detail),getString(R.string.voice_local));
-        ui.row(model,R.drawable.ic_lucide_rotate_ccw,true,getString(R.string.voice_recovery),getString(R.string.voice_recovery_detail),null,null);
+        LinearLayout device=ui.settingsGroup(body);
+        // The imported model can be removed; one inside the APK cannot, and a missing one is offered in the card above.
+        boolean imported=!VoiceModel.bundled(this)&&VoiceModel.installed(this);long mb=Math.round(VoiceModel.bytes(this)/1e6);
+        if(model)ui.statusRow(device,R.drawable.ic_lucide_cpu,"NVIDIA Parakeet",imported?getString(R.string.voice_model_size,mb):getString(R.string.voice_model_detail),getString(R.string.voice_local));
+        ui.row(device,R.drawable.ic_lucide_rotate_ccw,true,getString(R.string.voice_recovery),getString(R.string.voice_recovery_detail),null,null);
+        if(imported)ui.destructiveRow(device,getString(R.string.voice_model_remove),()->ui.confirm(getString(R.string.voice_model_remove_confirm),
+            getString(R.string.voice_model_remove_detail,mb),getString(R.string.settings_remove),true,()->{
+                if(!VoiceModel.remove(this))Toast.makeText(this,getString(R.string.voice_model_remove_busy),Toast.LENGTH_LONG).show();
+                prefs.edit().remove("voiceModelLinkOpened").apply();lastImport=null;draw();
+            },getString(android.R.string.cancel)));
         ui.privacyFooter(body,getString(R.string.voice_footer));
+    }
+    private static final int PICK_MODEL=41;
+    /** The import shown on the dictation page until it is left: success under the header, failure above the steps. */
+    private VoiceModel.Job lastImport;
+    /**
+     * Without the model: two real steps, download in the browser and choose the file. Satz itself never goes online;
+     * once the link was opened the first step counts as done and choosing the file becomes the current one. While an
+     * import runs, its progress is the share of the picked file actually read and checked.
+     */
+    private void modelSteps(LinearLayout card,VoiceModel.Job job){
+        if(job!=null){
+            float f=job.fraction();
+            ui.add(card,ui.scoreBar(f,t.accent),ROW_PAD_V);
+            ui.caption(card,getString(R.string.voice_model_progress,Math.round(f*100)));
+            return;
+        }
+        if(lastImport!=null)importOutcome(card,lastImport);
+        boolean opened=prefs.getBoolean("voiceModelLinkOpened",false);
+        int download=(int)Math.round(VoiceModel.DOWNLOAD/1e6),size=(int)Math.round(VoiceModel.SIZE/1e6);
+        LinearLayout first=ui.step(card,1,opened?Kit.STEP_DONE:Kit.STEP_NOW,getString(R.string.voice_model_step_download),getString(R.string.voice_model_step_download_detail,download));
+        if(opened)ui.textButton(first,getString(R.string.voice_model_download_again),this::openModelDownload);
+        else ui.primaryButton(first,getString(R.string.voice_model_download),this::openModelDownload);
+        LinearLayout second=ui.step(card,2,opened?Kit.STEP_NOW:Kit.STEP_LATER,getString(R.string.voice_model_step_pick),getString(R.string.voice_model_step_pick_detail));
+        if(opened)ui.primaryButton(second,getString(R.string.voice_model_pick),this::pickModel);
+        else ui.textButton(second,getString(R.string.voice_model_pick),this::pickModel);
+    }
+    private void importOutcome(LinearLayout card,VoiceModel.Job job){
+        VoiceModel.Result r=job.result;
+        if(r==VoiceModel.Result.READY_DELETED){ui.statusLine(card,t.positive,getString(R.string.voice_model_ready_deleted),false);return;}
+        if(r==VoiceModel.Result.READY_KEPT){ui.statusLine(card,t.positive,getString(R.string.voice_model_ready_kept,job.name!=null?job.name:getString(R.string.voice_model_the_file)),false);return;}
+        int title,detail;String arg=null;
+        if(r==VoiceModel.Result.NO_SPACE){title=R.string.voice_model_no_space;detail=R.string.voice_model_no_space_detail;arg=String.valueOf(Math.round(VoiceModel.NEED/1e6));}
+        else if(r==VoiceModel.Result.NOT_MODEL){title=R.string.voice_model_not_model;detail=R.string.voice_model_not_model_detail;}
+        else if(r==VoiceModel.Result.DAMAGED){title=R.string.voice_model_damaged;detail=R.string.voice_model_damaged_detail;}
+        else{title=R.string.voice_model_unreadable;detail=R.string.voice_model_unreadable_detail;}
+        ui.inlineNotice(card,t.negative,getString(title),arg==null?getString(detail):getString(detail,Long.parseLong(arg)));
+    }
+    private void openModelDownload(){
+        prefs.edit().putBoolean("voiceModelLinkOpened",true).apply();
+        try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(VoiceModel.URL)));}
+        catch(ActivityNotFoundException e){Toast.makeText(this,getString(R.string.about_support_no_browser,VoiceModel.URL),Toast.LENGTH_LONG).show();}
+        draw();
+    }
+    private void pickModel(){
+        Intent pick=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+            .putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/zip","application/x-zip-compressed","application/octet-stream"})
+            // A hint only: pickers that do not know the Downloads root open where they like.
+            .putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI,android.provider.DocumentsContract.buildDocumentUri("com.android.providers.downloads.documents","downloads"));
+        try{startActivityForResult(pick,PICK_MODEL);}
+        catch(ActivityNotFoundException e){Toast.makeText(this,getString(R.string.voice_model_no_picker),Toast.LENGTH_LONG).show();}
+    }
+    @Override protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);
+        if(request!=PICK_MODEL||result!=RESULT_OK||data==null||data.getData()==null)return;
+        android.net.Uri uri=data.getData();
+        // Held until the import ends (VoiceModel releases it), so the copy survives this window being closed.
+        try{getContentResolver().takePersistableUriPermission(uri,data.getFlags()&(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION));}
+        catch(RuntimeException ignored){}
+        lastImport=null;VoiceModel.begin(this,uri);draw();
     }
 
     // ---- keys ----------------------------------------------------------------------------------
@@ -1263,7 +1350,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.7.17";
+        String version="0.8.0";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

@@ -111,4 +111,5 @@
     <string name="kb_a11y_finish_recording">Finish recording</string>
     <string name="kb_a11y_recording">Recording audio</string>
     <string name="kb_a11y_transcribing">Transcribing offline</string>
+    <string name="kb_voice_no_model">Dictation needs the speech model first. You load it in Satz under Dictation.</string>
 </resources>
