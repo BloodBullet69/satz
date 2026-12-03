@@ -466,4 +466,34 @@
         <item quantity="other">Kalibrierung von %1$d Tasten: %2$d mit aktivem Versatz, %3$d noch in Kalibrierung.</item>
     </plurals>
     <string name="activity_chart_description">Angenommene Vorschläge pro Tag in den letzten %1$d Tagen: zusammen %2$s, höchstens %3$s an einem Tag, %4$s am letzten Tag.</string>
+    <string name="voice_needs_model">Kein Modell</string>
+    <string name="voice_model_missing">Das Sprachmodell ist noch nicht auf diesem Gerät. Satz hat keinen Internetzugriff, deshalb lädst du es einmal im Browser herunter.</string>
+    <string name="voice_model_importing">Modell wird geprüft und übernommen</string>
+    <string name="voice_model_step_download">Im Browser herunterladen</string>
+    <string name="voice_model_step_download_detail">Eine Datei, rund %1$d MB, von der öffentlichen GitHub-Seite von Satz. Am besten im WLAN.</string>
+    <string name="voice_model_download">Download öffnen</string>
+    <string name="voice_model_download_again">Download erneut öffnen</string>
+    <string name="voice_model_step_pick">Heruntergeladene Datei auswählen</string>
+    <string name="voice_model_step_pick_detail">Satz prüft jeden Teil des Modells, übernimmt es in seinen privaten Speicher und löscht danach die Download-Datei.</string>
+    <string name="voice_model_pick">Datei auswählen</string>
+    <string name="voice_model_progress">%1$d %% geprüft</string>
+    <string name="voice_model_ready_deleted">Modell bereit. Die Download-Datei wurde gelöscht.</string>
+    <string name="voice_model_ready_kept">Modell bereit. Satz konnte %1$s nicht löschen. Du kannst die Datei in Downloads löschen.</string>
+    <string name="voice_model_the_file">die Download-Datei</string>
+    <string name="voice_model_no_space">Nicht genug Speicher</string>
+    <string name="voice_model_no_space_detail">Das Modell braucht rund %1$d MB freien Speicher. Gib Platz frei und wähle die Datei erneut.</string>
+    <string name="voice_model_not_model">Nicht das Sprachmodell von Satz</string>
+    <string name="voice_model_not_model_detail">Wähle die Datei satz-voice-parakeet-v3.zip aus dem Download.</string>
+    <string name="voice_model_damaged">Die Datei ist beschädigt</string>
+    <string name="voice_model_damaged_detail">Sie stimmt nicht mit dem veröffentlichten Modell überein. Nichts wurde geändert. Lade sie erneut herunter und wähle die neue Datei.</string>
+    <string name="voice_model_unreadable">Datei nicht lesbar</string>
+    <string name="voice_model_unreadable_detail">Nichts wurde geändert. Versuche es erneut oder lade die Datei neu herunter.</string>
+    <string name="voice_model_no_picker">Keine Dateiauswahl gefunden.</string>
+    <string name="voice_model_remove">Sprachmodell entfernen</string>
+    <string name="voice_model_remove_confirm">Sprachmodell entfernen?</string>
+    <string name="voice_model_remove_detail">Gibt %1$d MB frei. Zum Diktieren lädst du es danach erneut herunter.</string>
+    <string name="voice_model_remove_busy">Das Modell wird gerade übernommen. Versuche es danach erneut.</string>
+    <string name="voice_model_size">Spracherkennungsmodell · TDT 0.6B v3 · %1$d MB</string>
+    <string name="home_model_missing">Modell nicht geladen</string>
+    <string name="module_voice_model">Sprachmodell nicht geladen</string>
 </resources>

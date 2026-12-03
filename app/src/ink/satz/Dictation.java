@@ -7,6 +7,7 @@ import android.media.*;
 import android.os.*;
 import android.system.OsConstants;
 import android.view.*;
+import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.widget.*;
 import java.io.*;
@@ -63,6 +64,7 @@ final class Dictation {
             state=State.RECOVERY;discardArmed=false;retryArmed=false;render();return;
         }
         File stale=attempted();if(stale.exists()&&!stale.delete())notice(str(R.string.kb_voice_check_stuck));
+        if(missingModel())return;
         if(ime.checkSelfPermission(Manifest.permission.RECORD_AUDIO)!=PackageManager.PERMISSION_GRANTED){
             ime.startActivity(new Intent(ime,MicrophonePermission.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));return;
         }
@@ -116,6 +118,18 @@ final class Dictation {
             }else beginDecode();
         });
     }
+    /** Without the model there is nothing to recognize with: say so and open the page that loads it. */
+    private boolean missingModel(){
+        if(VoiceModel.available(ime))return false;
+        notice(str(R.string.kb_voice_no_model));
+        EditorInfo field=ime.getCurrentInputEditorInfo();
+        if(field==null||!ime.getPackageName().equals(field.packageName))
+            ime.startActivity(new Intent(ime,Settings.class).putExtra("page","Dictation")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP));
+        return true;
+    }
+    /** Recognize the saved recording again, here; it stays saved when the model is missing. */
+    private void retrySaved(){if(missingModel()){render();return;}if(anchor())beginDecode();else render();}
     private void finishRecording(){
         if(state!=State.RECORDING)return;
         ime.feedback(ime.board.root);stop=true;state=State.SAVING;discardArmed=false;render();
@@ -232,14 +246,14 @@ final class Dictation {
         if(retryArmed){
             message(strip,str(R.string.kb_voice_insert_ask));
             control(strip,"Cancel retry",str(R.string.kb_voice_back),false,()->{retryArmed=false;render();});
-            control(strip,"Confirm retry",str(R.string.kb_voice_insert_again),false,()->{retryArmed=false;if(anchor())beginDecode();else render();});return;
+            control(strip,"Confirm retry",str(R.string.kb_voice_insert_again),false,()->{retryArmed=false;retrySaved();});return;
         }
         if(state==State.RECOVERY){
             boolean uncertain=mayBeInserted();
             message(strip,str(uncertain?R.string.kb_voice_check_field:R.string.kb_voice_saved));
             control(strip,"Cancel dictation","×",false,this::requestDiscard);
             control(strip,"Retry dictation here",str(R.string.kb_voice_retry),false,()->{
-                if(mayBeInserted()){retryArmed=true;render();}else if(anchor())beginDecode();
+                if(mayBeInserted()){retryArmed=true;render();}else retrySaved();
             });return;
         }
         trace=new VoiceTrace(ime,tape,state==State.RECORDING,started);

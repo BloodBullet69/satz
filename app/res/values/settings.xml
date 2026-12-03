@@ -466,4 +466,34 @@
         <item quantity="other">Calibration of %1$d keys: %2$d with an applied offset, %3$d still calibrating.</item>
     </plurals>
     <string name="activity_chart_description">Accepted suggestions per day over the last %1$d days: %2$s in total, at most %3$s on one day, %4$s on the last day.</string>
+    <string name="voice_needs_model">No model</string>
+    <string name="voice_model_missing">The speech model is not on this device yet. Satz has no internet access, so you download it once in your browser.</string>
+    <string name="voice_model_importing">Checking and copying the model</string>
+    <string name="voice_model_step_download">Download in your browser</string>
+    <string name="voice_model_step_download_detail">One file, about %1$d MB, from Satz\'s public GitHub page. Use Wi-Fi if you can.</string>
+    <string name="voice_model_download">Open download</string>
+    <string name="voice_model_download_again">Open download again</string>
+    <string name="voice_model_step_pick">Choose the downloaded file</string>
+    <string name="voice_model_step_pick_detail">Satz checks every part of the model, copies it into its private storage and then deletes the download.</string>
+    <string name="voice_model_pick">Choose file</string>
+    <string name="voice_model_progress">%1$d %% checked</string>
+    <string name="voice_model_ready_deleted">Model ready. The downloaded file was deleted.</string>
+    <string name="voice_model_ready_kept">Model ready. Satz could not delete %1$s. You can delete it in Downloads.</string>
+    <string name="voice_model_the_file">the downloaded file</string>
+    <string name="voice_model_no_space">Not enough storage</string>
+    <string name="voice_model_no_space_detail">The model needs about %1$d MB of free storage. Free up space and choose the file again.</string>
+    <string name="voice_model_not_model">Not the Satz speech model</string>
+    <string name="voice_model_not_model_detail">Choose the file satz-voice-parakeet-v3.zip from the download.</string>
+    <string name="voice_model_damaged">The file is damaged</string>
+    <string name="voice_model_damaged_detail">It does not match the published model. Nothing was changed. Download it again and choose the new file.</string>
+    <string name="voice_model_unreadable">Could not read the file</string>
+    <string name="voice_model_unreadable_detail">Nothing was changed. Try again, or download the file again.</string>
+    <string name="voice_model_no_picker">No file picker found.</string>
+    <string name="voice_model_remove">Remove speech model</string>
+    <string name="voice_model_remove_confirm">Remove the speech model?</string>
+    <string name="voice_model_remove_detail">Frees %1$d MB. To dictate again, you download it once more.</string>
+    <string name="voice_model_remove_busy">The model is being copied. Try again when it is done.</string>
+    <string name="voice_model_size">Speech recognition model · TDT 0.6B v3 · %1$d MB</string>
+    <string name="home_model_missing">Model not loaded</string>
+    <string name="module_voice_model">Speech model not loaded</string>
 </resources>

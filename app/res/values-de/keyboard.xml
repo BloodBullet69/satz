@@ -109,4 +109,5 @@
     <string name="kb_a11y_finish_recording">Aufnahme beenden</string>
     <string name="kb_a11y_recording">Aufnahme läuft</string>
     <string name="kb_a11y_transcribing">Wird offline erkannt</string>
+    <string name="kb_voice_no_model">Für das Diktat fehlt noch das Sprachmodell. Du lädst es in Satz unter Diktat.</string>
 </resources>

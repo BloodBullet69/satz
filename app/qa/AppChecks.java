@@ -264,6 +264,9 @@ public class AppChecks extends Instrumentation {
                 }finally{Insights.current=previous;}
                 finish(Activity.RESULT_OK,out);return;
             }
+            if(mode.equals("voice-model")){
+                out.putString("result",VoiceChecks.importModel(c).toString());finish(Activity.RESULT_OK,out);return;
+            }
             if(mode.equals("speech")){
                 out.putString("result",VoiceChecks.run(getContext(),c).toString());finish(Activity.RESULT_OK,out);return;
             }

@@ -9,6 +9,36 @@ import org.json.*;
 
 /** Public speech fixtures only. Uses the same private Messenger service as the keyboard. */
 final class VoiceChecks {
+    /** Pushed by VERIFY.ps1 (built with scripts/voice/archive.py from the pinned files). */
+    static final File ARCHIVE=new File("/data/local/tmp/satz-voice-parakeet-v3.zip");
+    /**
+     * Imports the published archive the way the dictation page does, after a copy of it with one byte flipped in the
+     * middle, which must be refused without leaving a model behind. Afterwards the speech checks use the imported model.
+     */
+    static JSONObject importModel(Context app)throws Exception{
+        if(!ARCHIVE.canRead())throw new AssertionError("archive missing: "+ARCHIVE);
+        if(VoiceModel.bundled(app))throw new AssertionError("this APK still carries the model");
+        if(!VoiceModel.remove(app)||VoiceModel.installed(app))throw new AssertionError("could not start without a model");
+        File broken=new File(app.getCacheDir(),"broken-voice.zip");
+        try(InputStream in=new FileInputStream(ARCHIVE);OutputStream out=new FileOutputStream(broken)){
+            long flip=ARCHIVE.length()/2,at=0;byte[] buf=new byte[1<<16];int n;
+            while((n=in.read(buf))>0){if(flip>=at&&flip<at+n)buf[(int)(flip-at)]^=0x5a;at+=n;out.write(buf,0,n);}
+        }
+        VoiceModel.Result bad=importFrom(app,android.net.Uri.fromFile(broken));broken.delete();
+        if(bad!=VoiceModel.Result.DAMAGED||VoiceModel.installed(app))throw new AssertionError("damaged archive: "+bad);
+        long start=SystemClock.elapsedRealtime();
+        VoiceModel.Result ok=importFrom(app,android.net.Uri.fromFile(ARCHIVE));long ms=SystemClock.elapsedRealtime()-start;
+        // A file:// source has no document provider, so the archive itself stays.
+        if(ok!=VoiceModel.Result.READY_KEPT||!VoiceModel.installed(app)||!VoiceModel.available(app)||!ARCHIVE.exists())throw new AssertionError("import: "+ok);
+        return new JSONObject().put("damaged",bad.name()).put("import",ok.name()).put("import_ms",ms).put("model_bytes",VoiceModel.bytes(app));
+    }
+    private static VoiceModel.Result importFrom(Context app,android.net.Uri uri)throws InterruptedException{
+        VoiceModel.finished=null;
+        if(!VoiceModel.begin(app,uri))throw new AssertionError("another import runs");
+        for(int i=0;i<6000&&VoiceModel.finished==null;i++)Thread.sleep(100);
+        VoiceModel.Job job=VoiceModel.finished;if(job==null)throw new AssertionError("import timed out");
+        return job.result;
+    }
     static JSONObject run(Context fixture,Context app)throws Exception{
         ArrayBlockingQueue<Messenger> connected=new ArrayBlockingQueue<>(1);
         ArrayBlockingQueue<Message> responses=new ArrayBlockingQueue<>(1);

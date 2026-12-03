@@ -29,7 +29,7 @@ Satz predicts, corrects and learns on the device. It has no network permission, 
 | **Correction on Space** | A touch decoder reads every tap against the nearby keys. Space replaces a word only when a calibrated check is confident, and Backspace right after restores what you typed. A correction you take back twice is never applied again. |
 | **Personal learning** | Satz learns the words you use, the words you tend to put after each other and how you start sentences, your own spellings, recurring corrections and where you hit each key, and ranks suggestions accordingly. Every learned word, correction and entry can be reviewed and forgotten in the app. |
 | **Remembered entries and forms** | Names, e-mail and web addresses you type yourself again and again are offered in matching fields. Optionally Satz acts as Android's autofill service for your own details entered in the app. |
-| **Dictation** | Speak German or English. Recognition runs offline with NVIDIA Parakeet, and the keys stay visible while you record. |
+| **Dictation** | Speak German or English. Recognition runs offline with NVIDIA Parakeet, and the keys stay visible while you record. The speech model is a one-time separate download that Satz checks when you import it. |
 | **Everyday tools** | Clipboard history (off by default), emoji search, text shortcuts, cursor keys, a personal dictionary and a short daily typing practice that aims at your own frequent slips and least accurate keys and also calibrates touch. |
 
 <p>
@@ -39,7 +39,7 @@ Satz predicts, corrects and learns on the device. It has no network permission, 
 
 ## Privacy
 
-- **No network.** The app declares no internet permission. The only permission it asks you for is the microphone, and only when you use dictation; vibration for key feedback is granted at install.
+- **No network.** The app declares no internet permission. Even the optional speech model is downloaded by your browser, not by Satz. The only permission it asks you for is the microphone, and only when you use dictation; vibration for key feedback is granted at install.
 - **Encrypted on the device.** Learned words, corrections, touch statistics and remembered entries are stored with AES-GCM under a key in the Android Keystore, outside Android's backup.
 - **No raw text.** Satz keeps counts and summaries, not what you typed. Typed text, key sequences, clipboard contents and dictation transcripts are never logged.
 - **Protected fields stay protected.** Password fields, incognito fields and private mode are never learned from and show no personal suggestions.

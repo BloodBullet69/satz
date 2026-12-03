@@ -64,7 +64,11 @@ public class SettingsChecks extends Instrumentation {
         try{
             activity=(Settings)startActivitySync(new Intent(getTargetContext(),Settings.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
             if(!prefs.getBoolean("setupSeen",false))runOnMainSync(activity::onBackPressed);
-            SystemClock.sleep(700);click(s(R.string.home_dictation));click(s(R.string.voice_clear));click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.keys_height));dialog(option(R.array.keys_heights,2));check("height dialog",prefs.getInt("height",46)==54);
+            SystemClock.sleep(700);click(s(R.string.home_dictation));
+            // Since 0.8.0 the model may be missing: then the page offers its two steps instead of the try field.
+            if(ink.satz.VoiceModel.available(activity))click(s(R.string.voice_clear));
+            else{View[] step={null};runOnMainSync(()->step[0]=item(activity.getWindow().getDecorView(),s(R.string.voice_model_step_download)));check("dictation without model offers the download",step[0]!=null);}
+            click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.keys_height));dialog(option(R.array.keys_heights,2));check("height dialog",prefs.getInt("height",46)==54);
             click(s(R.string.keys_layout));dialog("QWERTY");check("layout dialog",prefs.getString("layout","").equals("QWERTY"));
             click(s(R.string.keys_accent));dialog(option(R.array.keys_accents,1));check("accent selection",prefs.getInt("accent",0)==0xffadd9ef);
             click(s(R.string.keys_haptic_style));dialog(option(R.array.keys_haptic_styles,0));check("haptic selection",prefs.getInt("hapticStyle",1)==0);
