@@ -24,6 +24,9 @@ Splits are frozen by file hash. Writers and texts are disjoint between them:
          the combined thresholds chosen after the review of the combined thresholds; no part-of-speech tags, so no name counts).
   test12s: the odd half of the Denglisch Reddit corpus and the user turns of the Schema-Guided Dialogue test part, TSI
          writers 09-16 again (held out for the neural context at Space, touch_space_neural.py; measured once with --neural).
+  test14s: GermEval-2014 NER dev (Wikipedia and news) and the WNUT-17 dev and train parts (social media), TSI writers
+         09-16 again (held out for the second question of the Space decision, touch_space_clean.py; measured once with the
+         three pairs of costs fixed on dev before the run, one --clean per pair; entity tokens count as names).
 
 The baseline replays SpaceCorrection.correct() of a named commit on the resolved letters. The candidate replays
 the working tree's correct(..., taps) with the tap positions SatzIME passes on. Both see the true previous words.
@@ -34,7 +37,8 @@ Usage: python touch_space.py --split dev|test6|test7|test10s|crate|chat|swap --b
 cleanly tapped words with two letters swapped, see misspelled(), chat() and swaps().
 --taps-baseline replays the baseline commit with tap positions too (a gate against a gate instead of against the
 letter rules of 0.6.6). --gate replaces the two thresholds of SpaceGate on the candidate side only, so threshold
-variants are measured without editing the generated file.
+variants are measured without editing the generated file. --clean does the same for the two costs of SpaceGateClean
+(FALSE_COST,WRONG_COST; "off" switches the second question off).
 """
 import argparse
 import collections
@@ -87,10 +91,16 @@ SOURCES = {
     # The entity tags mark names. New to every Satz panel.
     "test13s": {"de": [("t13/germeval14-test.tsv", "ec6e6adce5ed71cee119ae758e569ea4be54c6be5319b3b49dfcdcb05e51301b")],
                 "en": [("t13/wnut17-test.conll", "2aa79b764e56ec9264a1b30fdd9b70195bd00ff400b62edd8f399d5f13c178f0")]},
+    # For the second question of the Space decision (touch_space_clean.py): the dev part of GermEval-2014 NER and the dev and
+    # train parts of WNUT-17, same repositories and licences as test13s (NER-de-dev.tsv, emerging.dev.conll, wnut17train.conll).
+    # Typed as running words like dev, not as Shift words. New to every Satz panel.
+    "test14s": {"de": [("t14/germeval14-dev.tsv", "2ffe8405acc6bb6111b62a88623aa1e1f2e6db16b77fc005c54163541807aa05")],
+                "en": [("t14/wnut17-dev.conll", "e053b752b8155113ca66e7db08af5f2f5f43ab993694e4774f1ec5bad42312d8"),
+                       ("t14/wnut17-train.conll", "731820e13f71af324c6b55a1575ec2ce59fbaa2a0806f8f0400b98d56cd6a7a5")]},
 }
 WRITERS = {"dev": bench.WRITERS["dev"], "test6": bench.WRITERS["test5"], "test7": bench.WRITERS["test5"], "test10s": bench.WRITERS["test5"], "test11s": bench.WRITERS["test5"],
-           "test12s": bench.WRITERS["test5"], "test13s": bench.WRITERS["test5"]}
-WORDS_PER_LANG = {"dev": 30000, "test6": 15000, "test7": 15000, "test10s": 15000, "test11s": 15000, "test12s": 15000, "test13s": 15000}
+           "test12s": bench.WRITERS["test5"], "test13s": bench.WRITERS["test5"], "test14s": bench.WRITERS["test5"]}
+WORDS_PER_LANG = {"dev": 30000, "test6": 15000, "test7": 15000, "test10s": 15000, "test11s": 15000, "test12s": 15000, "test13s": 15000, "test14s": 15000}
 SWAP = .002
 SALT = "satz-touch-space-2026-11-30:"
 FEATURES = ("spatial", "missing", "extra", "swap", "edits", "prior", "context", "margin", "known", "literal_margin",
@@ -215,7 +225,7 @@ def sentences(split, lang):
         if name.endswith(".json"):
             out.extend(plain(name, digest))
             continue
-        if name.startswith("t13/"):
+        if name.startswith(("t13/", "t14/")):
             out.extend(tagged(name, digest))
             continue
         words = []
@@ -411,14 +421,15 @@ def serialize(row):
     return ";".join(parts)
 
 
-def replay(rows, ref, call, gate=None, neural=False):
+def replay(rows, ref, call, gate=None, neural=False, clean=None):
     """One output line per row: the call's result and its host time in nanoseconds. gate = (strict, threshold) or None.
-    neural runs the neural context model for each row's history first (outside the timed part)."""
+    neural runs the neural context model for each row's history first (outside the timed part).
+    clean = (FALSE_COST, WRONG_COST) for SpaceGateClean instead of its own, or None."""
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
         path = tmp / "panel.tsv"
         path.write_text("".join(f"{r['lang']}\t{r['typed']}\t{r['history']}\t{serialize(r)}\n" for r in rows), encoding="utf-8")
-        for name in ("TouchDecoder", "LetterGeometry", "SpaceGate", "SpaceGateContext", "TouchModel"):
+        for name in ("TouchDecoder", "LetterGeometry", "SpaceGate", "SpaceGateContext", "SpaceGateClean", "SpaceGateCleanContext", "TouchModel"):
             source = ROOT / base.SRC / (name + ".java")
             if ref:
                 code = subprocess.run(["git", "show", f"{ref}:{(base.SRC / (name + '.java')).as_posix()}"], cwd=ROOT, capture_output=True).stdout
@@ -431,6 +442,11 @@ def replay(rows, ref, call, gate=None, neural=False):
                                          + (f",CAPITALIZED={gate[2] if len(gate) > 2 else gate[0]}" if capital else "") + ";").encode(), code)
                 if changed != 1:
                     raise ValueError("SpaceGate thresholds not found")
+            if code and clean and name == "SpaceGateClean":
+                code, changed = re.subn(rb"static final double FALSE_COST=[0-9.]+,WRONG_COST=[0-9.]+;",
+                                        f"static final double FALSE_COST={clean[0]},WRONG_COST={clean[1]};".encode(), code)
+                if changed != 1:
+                    raise ValueError("SpaceGateClean costs not found")
             if code:
                 (tmp / source.name).write_bytes(code)
         return [line.split("\t") for line in base.run_panel(tmp, path, (NEURAL_HARNESS if neural else HARNESS).replace("CALL", call), ref)]
@@ -487,20 +503,23 @@ def main():
     parser.add_argument("--baseline", required=True)
     parser.add_argument("--taps-baseline", action="store_true", help="replay the baseline with tap positions too")
     parser.add_argument("--gate", help="STRICT,THRESHOLD[,CAPITALIZED] for the candidate side instead of SpaceGate's own")
+    parser.add_argument("--clean", help="FALSE_COST,WRONG_COST for the candidate side instead of SpaceGateClean's own, or off")
     parser.add_argument("--neural", action="store_true", help="run the neural context model before each word on the candidate side")
     parser.add_argument("--neural-baseline", action="store_true", help="with --neural: on the baseline side too (a baseline that has the neural Space context)")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     gate = tuple(float(v) for v in args.gate.split(",")) if args.gate else None
+    clean = ("Double.POSITIVE_INFINITY", 0.) if args.clean == "off" else tuple(float(v) for v in args.clean.split(",")) if args.clean else None
     rows = misspelled() if args.split == "crate" else chat() if args.split == "chat" else chat(context=True) if args.split == "chat-context" else swaps() if args.split == "swap" else shifted() if args.split == "shift" else shifted(args.split) if args.split == "test13s" else panel(args.split)
     before = replay(rows, args.baseline, TAPS if args.taps_baseline else LETTERS, None, args.neural and args.neural_baseline)
-    after = replay(rows, None, TAPS, gate, args.neural)
+    after = replay(rows, None, TAPS, gate, args.neural, clean)
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain", "app/src"], cwd=ROOT, text=True).strip())
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(dict(
         split=args.split, baseline=args.baseline, baseline_side=("taps" if args.taps_baseline else "letters") + (" + neural" if args.neural and args.neural_baseline else ""),
-        candidate_gate=dict(zip(("strict", "threshold", "capitalized"), gate)) if gate else "as in SpaceGate.java", candidate_parent=head, worktree_dirty=dirty, writers=WRITERS.get(args.split, WRITERS["dev"]),
+        candidate_gate=dict(zip(("strict", "threshold", "capitalized"), gate)) if gate else "as in SpaceGate.java",
+        candidate_clean=("off" if args.clean == "off" else dict(zip(("false_cost", "wrong_cost"), clean))) if clean else "as in SpaceGateClean.java", candidate_parent=head, worktree_dirty=dirty, writers=WRITERS.get(args.split, WRITERS["dev"]),
         words_per_language=WORDS_PER_LANG.get(args.split), swap_rate=SWAP if args.split in SOURCES or args.split == "shift" else 0, context="candidate: n-gram share and the neural context model's shares for the same history" if args.neural else "n-gram share only (as SpaceCorrection uses it), no neural scorer",
         layout="Satz LetterGeometry, QWERTZ (de, no umlaut keys) / QWERTY (en), typed in lower case" + (" (Shift check: first letter upper case, autoCapital false)" if args.split in ("shift", "test13s") else ""),
         panel_sha256=panel_hash(rows), groups=aggregate(rows, before, after)), indent=2) + "\n", encoding="utf-8")

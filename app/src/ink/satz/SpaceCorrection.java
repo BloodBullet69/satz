@@ -443,6 +443,9 @@ final class SpaceCorrection {
      * a known or very short word, CAPITALIZED for a known word the lexicon writes with a capital). The letter rules above
      * no longer replace on their own; when they name the same word as the decoder, AGREE is enough,
      * which keeps their repairs of misspellings that were tapped exactly as spelled.
+     * Below the bar a second estimate decides for letters of four or more that are no known word (SpaceGateClean): how
+     * likely the typed letters are what the writer meant. When that is unlikely enough against how sure the candidate
+     * is, the word is replaced as well.
      */
     String correct(String typed,boolean german,boolean autoCapital,java.util.Set<String> patterns,String history,Trace trace,
                    List<float[]> taps,boolean umlautKeys){
@@ -481,7 +484,12 @@ final class SpaceCorrection {
         // A known word the lexicon writes with a capital (a name, a German noun) keeps the stricter bar of 0.6.8.
         int own=strict?Arrays.binarySearch(words,p):-1;
         double bar=shifted?(neural?SpaceGateContext.CAPITALIZED:SpaceGate.CAPITALIZED):!strict?threshold:own>=0&&capital[own]?(neural?SpaceGateContext.CAPITALIZED:SpaceGate.CAPITALIZED):neural?SpaceGateContext.STRICT:SpaceGate.STRICT;
-        if(id<0||!agreed&&sure<bar||shifted&&(!capital[id]||p.equals(words[id]+"s")))return finish(rules,Reason.TOUCH_DECLINED,null);
+        // The second question (docs/research/starke-vertipper.md): below the bar the word is still replaced when the typed letters
+        // are hardly what the writer meant, so that a miss puts a wrong word where a slip stood, not where a meant word stood.
+        // Only for letters that are no word of the lexicon, from four letters, and never for a word begun with Shift.
+        boolean pays=id>=0&&!agreed&&sure<bar&&!shifted&&!strict
+                &&SpaceGateClean.pays(sure,neural?SpaceGateCleanContext.probability(f):SpaceGateClean.probability(f));
+        if(id<0||!agreed&&!pays&&sure<bar||shifted&&(!capital[id]||p.equals(words[id]+"s")))return finish(rules,Reason.TOUCH_DECLINED,null);
         return finish(rules,Reason.TOUCH_ACCEPTED,capital[id]||!p.equals(typed)?Predictor.upper(words[id]):words[id]);
     }
     private static boolean located(String typed,List<float[]> taps,boolean german,boolean umlautKeys){

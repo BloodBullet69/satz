@@ -26,7 +26,7 @@ Satz predicts, corrects and learns on the device. It has no network permission, 
 | | |
 | --- | --- |
 | **Bilingual prediction** | One model for German and English together, including mixed sentences. Suggestions weigh the sentence so far, the word frequency and where your fingers actually landed. QWERTZ and QWERTY layouts. |
-| **Correction on Space** | A touch decoder reads every tap against the nearby keys. Space replaces a word only when a calibrated check is confident, and Backspace right after restores what you typed. A correction you take back twice is never applied again. |
+| **Correction on Space** | A touch decoder reads every tap against the nearby keys. Space replaces a word when a calibrated check is confident, or, for letters that are no word of the dictionary, when they are clearly not what you meant (so heavy slips with several wrong keys get repaired too). Backspace right after restores what you typed. A correction you take back twice is never applied again. |
 | **Personal learning** | Satz learns the words you use, the words you tend to put after each other and how you start sentences, your own spellings, recurring corrections and where you hit each key, and ranks suggestions accordingly. Every learned word, correction and entry can be reviewed and forgotten in the app. |
 | **Remembered entries and forms** | Names, e-mail and web addresses you type yourself again and again are offered in matching fields. Optionally Satz acts as Android's autofill service for your own details entered in the app. |
 | **Dictation** | Speak German or English. Recognition runs offline with NVIDIA Parakeet, and the keys stay visible while you record. The speech model is a one-time separate download that Satz checks when you import it. |
