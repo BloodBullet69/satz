@@ -1,0 +1,9 @@
+﻿{
+    "after_comma":  "dass",
+    "after_delete":  "uns",
+    "revisited_last_word":  "unsere",
+    "after_period":  "no suggestion shown",
+    "space_not_doubled":  true,
+    "selected_word_no_space":  true,
+    "punctuation_replaces_own_space":  true
+}

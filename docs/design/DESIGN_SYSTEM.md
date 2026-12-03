@@ -219,6 +219,7 @@ Listenzeile min. 72 · Touch-Target min. 48.
 | Mehr | `ellipsis` | Suche | `search` |
 | Zurücksetzen | `rotate-ccw` | Löschen | `trash-2` |
 | Trend | `trending-up` | Pfeil zwischen Input→Kandidat | `arrow-down` |
+| Unterstützen (Spende) | `heart` | | |
 
 ---
 

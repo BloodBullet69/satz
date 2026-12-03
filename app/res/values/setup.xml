@@ -7,6 +7,7 @@
     <string name="setup_choose_help">Select Satz Keyboard in the Android keyboard picker to use it in your apps.</string>
     <string name="setup_mic">Voice dictation</string>
     <string name="setup_mic_help">Your keyboard is ready. Allow microphone access if you want to dictate. Speech is processed on this device.</string>
+    <string name="setup_mic_optional">Your keyboard is ready. Dictation is optional: if you want it later, load the speech model under Dictation in this app.</string>
     <string name="setup_mic_granted">Your keyboard is ready and microphone access is enabled for offline dictation.</string>
     <string name="setup_allow">Allow microphone access</string>
     <string name="setup_app_settings">Open app permissions</string>

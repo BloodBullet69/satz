@@ -45,6 +45,7 @@ Maven Central. Der Cache liegt außerhalb des Repos (`$SATZ_RENDER_CACHE`, Stand
 | `setup.sh`, `pom.xml` | Abhängigkeiten in den Cache kopieren, Ersatzklassen übersetzen |
 | `render.sh` | Ressourcen packen, App und Werkzeug übersetzen, Seiten rendern |
 | `src/ink/satz/RenderVoice.java` | Einzelbilder der Diktat-Aufnahmeanzeige (`VoiceTrace`) zu einem synthetischen Pegelverlauf: `SATZ_RENDER_CLASS=ink.satz.RenderVoice render.sh empty x <Ordner> [-Drender.motion=0] [-Drender.fps=50]`. Die Leiste darum ist nachgebaut. |
+| `src/ink/satz/RenderSymbols.java` | Buchstaben- und Symbolebene der Tastatur als Bild; gibt die Mitten von m und „?“ (und x, „!“) aus, damit die Ausrichtung prüfbar bleibt: `SATZ_RENDER_CLASS=ink.satz.RenderSymbols render.sh x x <Ordner>`. |
 | `src/ink/satz/RenderScreens.java` | Startet jede Seite über ihren gespeicherten Zustand und schneidet das Bild auf den Inhalt |
 | `src/ink/satz/Fixtures.java` | **Synthetische** Füllstände für `filled` und `few`: erfundene Wörter, Zähler und Berührungen, über die echten Speicherpfade geschrieben |
 | `src/ink/satz/FakeKeyStore.java` | „AndroidKeyStore“ im Arbeitsspeicher, damit `Vault` und `WordMemory` öffnen |

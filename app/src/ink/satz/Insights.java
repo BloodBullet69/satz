@@ -259,7 +259,9 @@ final class Insights {
         int prediction=missing?R.string.module_dictionary_failed:
             engine==RuntimeHealth.Prediction.LEXICAL?R.string.module_lexical:learning;
         m.add(module(c,"prediction",true,prediction));
-        int voice=!VoiceModel.available(c)?R.string.module_voice_model:!mic?R.string.module_microphone:health!=null&&health.recognitionFailed?R.string.module_voice_failed:0;
+        // Without the speech model dictation is simply not set up: optional, shown as off, not as a fault to fix.
+        if(!VoiceModel.available(c)){m.add(new Module("dictation",ModuleState.OFF,c.getString(R.string.module_voice_model)));return m;}
+        int voice=!mic?R.string.module_microphone:health!=null&&health.recognitionFailed?R.string.module_voice_failed:0;
         m.add(module(c,"dictation",true,voice));
         return m;
     }

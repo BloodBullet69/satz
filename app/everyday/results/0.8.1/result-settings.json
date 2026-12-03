@@ -1,0 +1,22 @@
+﻿{
+    "passed":  [
+                   "height dialog",
+                   "layout dialog",
+                   "accent selection",
+                   "haptic selection",
+                   "number row toggle",
+                   "learning switch",
+                   "enable dedicated umlaut row",
+                   "change primary A alternate",
+                   "automatic correction switch",
+                   "hint toggle",
+                   "hold time",
+                   "bottom lift",
+                   "editor retrieval toggle",
+                   "sentence start toggle",
+                   "toolbar reorder",
+                   "toolbar visibility",
+                   "dictionary dialog editing",
+                   "dictionary removal"
+               ]
+}

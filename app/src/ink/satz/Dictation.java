@@ -238,7 +238,7 @@ final class Dictation {
     }
     void draw(LinearLayout strip){
         trace=null;strip.setBackgroundColor(BLACK);
-        strip.setGravity(Gravity.CENTER_VERTICAL);strip.setPadding(dp(ime,5),0,dp(ime,4),0);
+        strip.setGravity(Gravity.CENTER_VERTICAL);strip.setPadding(dp(ime,7),0,dp(ime,6),0); // 5 and 4 dp inside the keys' 2 dp side margin, which the strip now spans
         if(discardArmed){
             message(strip,str(R.string.kb_voice_discard_ask));control(strip,"Keep audio",str(R.string.kb_voice_keep),false,()->{discardArmed=false;render();});
             control(strip,"Discard recording",str(R.string.kb_voice_discard),true,this::discard);return;

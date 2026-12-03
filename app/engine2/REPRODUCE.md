@@ -1,6 +1,6 @@
 # Reproducing the 0.2.0 release
 
-Use the local tag `satz-0.2.0` for the APK measured in this comparison. The current [0.2.1 release](AMOLED.md) includes the borderless typing surface.
+Use the local tag `satz-0.2.0` for the APK measured in this comparison.
 
 Run commands in PowerShell from the keyboard-lab repository. The production assets are tracked. Building or installing the keyboard requires no training data, GPU or model download once the Android SDK and pinned ORT dependency are present. Keep the existing private signing key in the local cache to install over earlier versions.
 

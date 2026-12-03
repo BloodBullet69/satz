@@ -69,7 +69,10 @@ final class VoiceTrace extends View {
             float level=animate&&recording?.55f*current+.45f*tape.at((1-t)*BACK):current;
             float phase=seconds*2.6f+shift;
             float y=reach*rows*Math.min(1,1.4f*level)*bow*(float)Math.sqrt(bow)*(float)(.66*Math.sin(t*8.2*stretch-phase)+.26*Math.sin(t*17*stretch+phase*1.7)+.08*Math.sin(t*29*stretch-phase*2.3));
-            y=Math.max(-rows,Math.min(rows,y));
+            // Soft limit instead of a hard clamp: loud speech bends the swing towards the edge but never reaches it, so the
+            // line keeps its shape instead of lying flat along the top (maintainer's report of 2026-12-03). Quiet swings stay as they were.
+            float limit=Math.max(1,rows-1.5f),knee=.6f*limit,swing=Math.abs(y);
+            if(swing>knee)y=Math.signum(y)*(knee+(limit-knee)*(float)Math.tanh((swing-knee)/(limit-knee)));
             float bright=strength*ends;
             if(glintAt>-2){float near=(t-glintAt)/.12f;bright*=.42f+.58f*(float)Math.exp(-near*near);}
             int row=(int)Math.floor(y);

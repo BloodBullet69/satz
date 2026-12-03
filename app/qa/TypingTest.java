@@ -347,11 +347,20 @@ public class TypingTest extends Instrumentation {
                 for(String key:keys().keySet())if(key.startsWith("Suggest ")){sentence=key;break;}
                 if(!sentence.isEmpty()){tap(sentence);String lead="Das war der satz. "+sentence.substring(8)+" ";equal(lead);tap("Space");equal(lead);}
                 type("x");tap("Space");tap("Space");if(!value().endsWith("  "))throw new AssertionError("Typed spaces must not be swallowed: "+value());
+                // Punctuation takes the place of a space Satz wrote itself (chosen suggestion, automatic correction), never of a typed one.
+                // Space out of habit after a suggestion writes nothing and changes nothing; Backspace and Space make the space a typed one.
+                // Colon and semicolon never take its place: they begin emoticons.
+                field("Wir sehen ",TEXT,0);type("un");String glued=find("Suggest ",true);tap(glued);tap("Period");equal("Wir sehen "+glued.substring(8)+".");
+                field("Wir sehen ",TEXT,0);type("un");String habit=find("Suggest ",true);tap(habit);tap("Space");tap("Period");equal("Wir sehen "+habit.substring(8)+".");
+                field("Wir sehen ",TEXT,0);type("un");String kept=find("Suggest ",true);tap(kept);tap("Delete");tap("Space");tap("Period");equal("Wir sehen "+kept.substring(8)+" .");
+                field("Das ",TEXT,0);type("isz ");equal("Das ist ");tap("Comma");equal("Das ist,");
+                field("Das ",TEXT,0);type("ist ");tap("Period");equal("Das ist .");
+                field("Wir sehen ",TEXT,0);type("un");String smiley=find("Suggest ",true);tap(smiley);tap("Symbols");tap(":");tap("Symbols");equal("Wir sehen "+smiley.substring(8)+" :");
                 field("Wir sehen uns",TEXT,0);runOnMainSync(()->host.editor.setSelection(10,13));SystemClock.sleep(400);
                 String marked=find("Suggest ",true);tap(marked);equal("Wir sehen "+marked.substring(8));
                 out.putString("result",new JSONObject().put("after_comma",next.substring(8)).put("after_delete",other.substring(8))
                     .put("revisited_last_word",revisit.substring(8)).put("after_period",sentence.isEmpty()?"no suggestion shown":sentence.substring(8)).put("space_not_doubled",true)
-                    .put("selected_word_no_space",true).toString());finish(Activity.RESULT_OK,out);return;
+                    .put("selected_word_no_space",true).put("punctuation_replaces_own_space",true).toString());finish(Activity.RESULT_OK,out);return;
             }
             if(study.equals("review-060")){
                 field("Das kontingent reicht.",TEXT,0);

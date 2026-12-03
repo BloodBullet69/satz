@@ -112,6 +112,14 @@ public final class SatzIME extends InputMethodService {
     private int editedWordStart=-1;
     /** Cursor right after a space that an accepted suggestion added; Space there is not doubled. */
     private int autoSpaceEnd=-1;
+    /**
+     * Cursor right after a space Satz wrote itself: behind a chosen suggestion or entry, or at the end of an automatic
+     * correction. Punctuation typed right there takes that space's place ("Satz ." becomes "Satz."); a space typed by
+     * hand never does, and neither does this one once the cursor has moved or anything else was typed.
+     */
+    private int ownSpaceEnd=-1;
+    /** Cursor between a replaced word and its space while the two commits reach the editor (SPACE_APART); that report is Satz's own. */
+    private int halfway=-1;
     private boolean reusedUndoSpace;
     private org.json.JSONObject countedCorrectionDay;
     boolean addressField,optionalFieldSuggestions,addressSuggestions;
@@ -128,7 +136,7 @@ public final class SatzIME extends InputMethodService {
     private volatile boolean destroyed;
     private String undoLiteral="",undoWritten="",confirmedWrong="",confirmedRight="";
     private int undoEnd=-1;
-    private void clearUndo(){autoSpaceEnd=-1;countedCorrectionDay=null;undoLiteral="";undoWritten="";undoEnd=-1;}
+    private void clearUndo(){autoSpaceEnd=-1;ownSpaceEnd=-1;countedCorrectionDay=null;undoLiteral="";undoWritten="";undoEnd=-1;}
     private String editorText="";
     private int selectionStart=-1,selection=-1,expected=-1;private volatile int revision;
     private boolean listening;private boolean clipProtected;private long seenClip,started=System.currentTimeMillis();private Runnable queued;
@@ -431,7 +439,7 @@ public final class SatzIME extends InputMethodService {
     }
     private void invalidatePending(){
         clearTouchDraft();clearDecoder();
-        revisited=null;editedFrom="";editedWordStart=-1;revisionStart=-1;
+        revisited=null;editedFrom="";editedWordStart=-1;revisionStart=-1;halfway=-1;
         restoredSpelling=false;
         clearUndo();confirmedWrong="";confirmedRight="";autoCapital=false;revision++;ui.removeCallbacks(sync);ui.removeCallbacks(externalSelection);composing="";history="";pending="";pendingCtx="";learningContext="";midword=false;resumed=false;
         dropObservation();clearShadow();restoredWord="";
@@ -585,11 +593,12 @@ public final class SatzIME extends InputMethodService {
         CharSequence after=ic.getTextAfterCursor(1,0);boolean existingSpace=after!=null&&after.length()>0&&after.charAt(0)==' ';
         String end=existingSpace||after==null||after.length()==0||Character.isLetterOrDigit(after.charAt(0))?" ":"";
         int old=composing.length();ic.beginBatchEdit();
-        try{if(existingSpace)ic.deleteSurroundingText(0,1);if(!ic.commitText(value+end,1))return;ic.finishComposingText();}finally{ic.endBatchEdit();}
+        try{if(existingSpace)ic.deleteSurroundingText(0,1);if(!ic.commitText(value,1))return;ic.finishComposingText();}finally{ic.endBatchEdit();}
+        if(!end.isEmpty())ic.commitText(end,1); // the space on its own, as Space writes it (see SPACE_APART)
         countActivity(Vault.ActivityCount.ACCEPTED);
         commitPending();learningContext="";restoredWord="";
         if(memoryLearning()&&entriesOn())vault.entries.observe(value.indexOf('@')>=0?EntryMemory.Kind.EMAIL:EntryMemory.Kind.NAME,value);
-        moved(value.length()+end.length()-old);if(end.equals(" ")&&expected>=0)autoSpaceEnd=expected;
+        moved(value.length()+end.length()-old);if(end.equals(" ")&&expected>=0){autoSpaceEnd=expected;halfway=expected-1;if(!existingSpace)ownSpaceEnd=expected;}
         composing="";resumed=false;midword=false;history=contextOf(history+" "+value+" ");shift=locked;clearDecoder();entryOffers.clear();
         refreshEditor(ic);board.render();predict();
     }
@@ -609,7 +618,8 @@ public final class SatzIME extends InputMethodService {
         if(entryLearning)readEntry(SystemClock.uptimeMillis()-ownEditAt<OWN_EDIT_MS); // also while the keyboard is hidden (a hardware keyboard edits on)
         if(!active||os==ns&&oe==ne)return;
         if(dictation.showing()&&!dictation.verifying())dictation.leave(true);
-        if(ns==ne&&(ne==expected||(!composing.isEmpty()&&ce==ne)))return;
+        if(ns==ne&&halfway>=0&&ne==halfway&&expected==halfway+1){halfway=-1;return;}
+        if(ns==ne&&(ne==expected||(!composing.isEmpty()&&ce==ne))){halfway=-1;return;}
         if(ns!=ne||ce<0||ce!=ne){
             ui.removeCallbacks(externalSelection);
             // Coalesced callbacks can refer to an older local key. Recheck the live cursor before discarding composition.
@@ -668,7 +678,10 @@ public final class SatzIME extends InputMethodService {
     }
     void separator(String text){
         if(board.searching){board.search(text);return;}InputConnection ic=getCurrentInputConnection();if(ic==null)return;
+        // A Space pressed out of habit after a chosen suggestion writes nothing and leaves the space Satz's own: punctuation still
+        // takes its place. A space wanted before punctuation is typed by hand (Backspace, Space), as the maintainer described.
         if(" ".equals(text)&&spaceAlreadyAdded(ic)){autoSpaceEnd=-1;return;}
+        boolean glue=gluesToOwnSpace(ic,text);
         clearUndo();commitPending();
         boolean edited=!editedFrom.isEmpty();
         if(edited&&!secret()&&prefs.getBoolean("learn",true)&&!composing.isEmpty()&&
@@ -696,7 +709,13 @@ public final class SatzIME extends InputMethodService {
         restoredSpelling=false;
         boolean written=reuseSpace&&ic.setSelection(target.cursor+1,target.cursor+1);
         if(written)expected=target.cursor+1;
-        else{
+        else if(glue){
+            // The punctuation takes the place of the space Satz wrote; one edit, so the app sees no step in between.
+            ic.beginBatchEdit();
+            try{if(ic.deleteSurroundingText(1,0))moved(-1);written=ic.commitText(text,1);}
+            finally{ic.endBatchEdit();}
+            moved(text.length());
+        }else{
             if(raw)legacyText(ic,text);else written=ic.commitText(text,1);
             moved(text.length());
         }
@@ -741,6 +760,12 @@ public final class SatzIME extends InputMethodService {
         if(trace!=null)CorrectionDiagnostics.record(literal,fixed,learned,trace,started,outcome);
         return "applied".equals(outcome);
     }
+    /**
+     * SPACE_APART: a replaced word and the space behind it go to the editor as two commits, the word first (in its batch),
+     * then the space on its own, exactly as a typed word and a typed Space do. Sent as one "word " commit, the space was
+     * missing afterwards in WhatsApp, after corrections and chosen suggestions alike, while a typed Space never was
+     * (maintainer's report of 2026-12-03; the editor's handling of the joint commit is presumed, not observed).
+     */
     private boolean commitCorrection(InputConnection ic,RevisitedWord target,String literal,String fixed){
         CharSequence after=ic.getTextAfterCursor(1,0);
         if(after==null||after.length()>0&&!Character.isWhitespace(after.charAt(0)))return false;
@@ -752,8 +777,9 @@ public final class SatzIME extends InputMethodService {
             if(target!=null){
                 if(!target.same(wordAtCursor(ic))||!ic.setComposingRegion(target.start,target.cursor+(reuse?1:0)))return false;
             }
-            if(!ic.commitText(fixed+" ",1)){ic.finishComposingText();return false;}
+            if(!ic.commitText(fixed,1)){ic.finishComposingText();return false;}
         }finally{ic.endBatchEdit();}
+        boolean spaced=ic.commitText(" ",1); // the space on its own, as Space writes it (see SPACE_APART)
         confirmTouchWord();
         if(target==null)stageTouchWord(literal,fixed);
         else wordTaps.clear();
@@ -761,6 +787,9 @@ public final class SatzIME extends InputMethodService {
         countedCorrectionDay=countActivity(Vault.ActivityCount.APPLIED);
         reusedUndoSpace=reuse;revisited=null;
         undoLiteral=literal;undoWritten=fixed+" ";undoEnd=expected;
+        // The space of a correction is Satz's own unless it was already in the text (a word repaired mid-sentence).
+        if(!reuse)ownSpaceEnd=expected;
+        if(spaced)halfway=expected-1;
         if(target==null)stageObservation(fixed,memoryCue(learningContext),WordMemory.Origin.CORRECTED);else dropObservation();
         composing="";pending="";learningContext="";resumed=false;midword=false;history=contextOf(history+" "+fixed+" ");clearDecoder();
         refreshEditor(ic);predict();return true;
@@ -829,13 +858,12 @@ public final class SatzIME extends InputMethodService {
                     ||target.cursor!=target.start+target.word.length()))){syncEditor();return;}
             // A replaced last word gets the same trailing space as a freshly accepted suggestion, so the next word does not stick to it.
             boolean closes=!target.selected&&atFieldEnd(ic,target);
-            ic.beginBatchEdit();
+            ic.beginBatchEdit();boolean replaced=false;
             try{
                 if((target.selected||resumed||ic.setComposingRegion(target.start,target.start+target.word.length()))&&ic.commitText(value,1)){
-                    countActivity(Vault.ActivityCount.ACCEPTED);
+                    replaced=true;countActivity(Vault.ActivityCount.ACCEPTED);
                     expected=target.start+value.length();
                     editedWordStart=target.start;composing="";resumed=false;restoredSpelling=true;
-                    if(closes&&ic.commitText(" ",1)){expected++;editedWordStart=-1;autoSpaceEnd=expected;}
                     if(target.selected){selectionRange=false;selectionStart=selection=expected;}
                     if(!secret()&&prefs.getBoolean("learn",true)&&spelling!=null&&!spelling.known(target.word)
                         &&vault.selectableRepair(target.word,value)){
@@ -844,6 +872,8 @@ public final class SatzIME extends InputMethodService {
                 }
                 ic.finishComposingText();
             }finally{ic.endBatchEdit();}
+            // The space on its own after the batch, as Space writes it (see SPACE_APART).
+            if(replaced&&closes&&ic.commitText(" ",1)){expected++;halfway=expected-1;editedWordStart=-1;autoSpaceEnd=expected;ownSpaceEnd=expected;}
             syncEditor();return;
         }
         restoredSpelling=false;
@@ -853,7 +883,8 @@ public final class SatzIME extends InputMethodService {
         // A next-word suggestion right after "Hallo," or "Satz." needs its own leading space.
         String lead=composing.isEmpty()?gapBefore(ic.getTextBeforeCursor(1,0)):"";
         int old=composing.length();ic.beginBatchEdit();
-        try{if(existingSpace)ic.deleteSurroundingText(0,1);if(!ic.commitText(lead+value+end,1))return;ic.finishComposingText();}finally{ic.endBatchEdit();}
+        try{if(existingSpace)ic.deleteSurroundingText(0,1);if(!ic.commitText(lead+value,1))return;ic.finishComposingText();}finally{ic.endBatchEdit();}
+        if(!end.isEmpty())ic.commitText(end,1); // the space on its own, as Space writes it (see SPACE_APART)
         confirmTouchWord();
         if(vault.isShortcutExpansion(composing,value))wordTaps.clear();
         else{
@@ -874,7 +905,7 @@ public final class SatzIME extends InputMethodService {
             &&vault.selectableRepair(composing,value)){
             confirmedWrong=composing;confirmedRight=value;
         }
-        moved(lead.length()+value.length()+end.length()-old);if(end.equals(" ")&&expected>=0)autoSpaceEnd=expected;composing="";resumed=false;midword=false;history=contextOf(history+" "+value+" ");shift=locked;clearDecoder();
+        moved(lead.length()+value.length()+end.length()-old);if(end.equals(" ")&&expected>=0){autoSpaceEnd=expected;halfway=expected-1;if(!existingSpace)ownSpaceEnd=expected;}composing="";resumed=false;midword=false;history=contextOf(history+" "+value+" ");shift=locked;clearDecoder();
         refreshEditor(ic);
         board.render();predict();
     }
@@ -890,6 +921,20 @@ public final class SatzIME extends InputMethodService {
         if(autoSpaceEnd!=(expected>=0?expected:selection))return false;
         CharSequence before=ic.getTextBeforeCursor(1,0);
         return before!=null&&before.length()==1&&before.charAt(0)==' ';
+    }
+    /** Punctuation that sits directly on the word before it and may take the place of Satz's own space (review #143: no colon or semicolon). */
+    static final String GLUES=".,!?\u2026"; // not ":" and ";", which begin emoticons (":)", ";-)")
+    /**
+     * True when text is one such punctuation mark and the cursor still stands right after a space Satz wrote itself
+     * (ownSpaceEnd), with a word end before that space and nothing but whitespace or the field's end after the cursor.
+     */
+    private boolean gluesToOwnSpace(InputConnection ic,String text){
+        if(ownSpaceEnd<0||text.length()!=1||GLUES.indexOf(text.charAt(0))<0||raw||secret())return false;
+        if(!composing.isEmpty()||selectionRange||midword||resumed)return false;
+        if(ownSpaceEnd!=(expected>=0?expected:selection))return false;
+        CharSequence before=ic.getTextBeforeCursor(2,0),after=ic.getTextAfterCursor(1,0);
+        if(before==null||before.length()!=2||before.charAt(1)!=' '||Character.isWhitespace(before.charAt(0)))return false;
+        return after!=null&&(after.length()==0||Character.isWhitespace(after.charAt(0)));
     }
     /** True when nothing follows the word under the cursor, i.e. it is the last word of the field. */
     private static boolean atFieldEnd(InputConnection ic,RevisitedWord target){
@@ -920,7 +965,7 @@ public final class SatzIME extends InputMethodService {
         restoredSpelling=false;
         if(board.searching){board.searchBack();return;}
         InputConnection ic=getCurrentInputConnection();if(ic==null)return;pending="";learningContext="";dropObservation();
-        confirmedWrong="";confirmedRight="";autoSpaceEnd=-1;
+        confirmedWrong="";confirmedRight="";autoSpaceEnd=-1;ownSpaceEnd=-1;
         touchDraftIsCurrent();
         List<WordTap> previousTouch=pendingWordTaps;pendingWordTaps=null;
         if(undoCorrection(ic)){

@@ -495,5 +495,5 @@
     <string name="voice_model_remove_busy">Das Modell wird gerade übernommen. Versuche es danach erneut.</string>
     <string name="voice_model_size">Spracherkennungsmodell · TDT 0.6B v3 · %1$d MB</string>
     <string name="home_model_missing">Modell nicht geladen</string>
-    <string name="module_voice_model">Sprachmodell nicht geladen</string>
+    <string name="module_voice_model">Optional · Sprachmodell nicht geladen</string>
 </resources>

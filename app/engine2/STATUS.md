@@ -1,6 +1,6 @@
 # Satz Keyboard 0.2.0 · Prediction Engine 2.0
 
-The current [0.2.1 AMOLED build](AMOLED.md) uses the same prediction model, dictionary and learning rules. This page records the 0.2.0 benchmark.
+This page records the 0.2.0 benchmark of the prediction engine.
 
 **The signed update improves English next-word prediction and recovery from damaged prefixes. Switching languages before the first letter remains the weakest case.** Install over 0.1.0 to retain the encrypted personal store. Tests used the actual offline Android IME on an Android 15 x86_64 emulator. The reference phone was unavailable. [Install and enable](../INSTALL.md) · [Live keyboard comparison](LIVE-RESULTS.md) · [Reproduce](REPRODUCE.md)
 

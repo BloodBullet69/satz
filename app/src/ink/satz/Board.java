@@ -18,9 +18,18 @@ final class Board {
     private boolean tools,moreSymbols;private List<String> candidates=Collections.emptyList();
     private String category=EmojiCatalog.GROUPS[0],family="";private int tabOffset;private final Handler timer=new Handler(Looper.getMainLooper());
     private long lastShift;private int accent;
-    Board(SatzIME service){s=service;root=new LinearLayout(s);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BLACK);root.setPadding(dp(s,2),0,dp(s,2),dp(s,3));
+    Board(SatzIME service){s=service;root=new LinearLayout(s);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BLACK);root.setPadding(dp(s,2),0,dp(s,2),dp(s,3));root.setClipToPadding(false);
         root.getViewTreeObserver().addOnGlobalLayoutListener(this::fitNavigation);render();}
     private View microphone;
+    /**
+     * The toolbar reaches both edges of the screen: it takes back the side padding that keeps the keys off the edge, so no
+     * thin black seam remains left and right of it (maintainer's wish of 2026-12-03). The root draws into its padding for it.
+     */
+    private void addStrip(){
+        strip=row(s);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(s,42));
+        lp.leftMargin=-root.getPaddingLeft();lp.rightMargin=-root.getPaddingRight();
+        strip.setPadding(root.getPaddingLeft(),0,root.getPaddingRight(),0);root.addView(strip,lp); // contents stay where they were
+    }
     private void fitNavigation(){
         WindowInsets insets=root.getRootWindowInsets();if(insets==null||root.getDisplay()==null)return;
         android.util.DisplayMetrics display=new android.util.DisplayMetrics();root.getDisplay().getRealMetrics(display);
@@ -42,7 +51,8 @@ final class Board {
         alternates.cancel();timer.removeCallbacksAndMessages(null);accent=s.prefs.getInt("accent",ACCENT);
         if(s.dictation.showing()){panel="";searching=false;microphone=null;}
         if(panel.equals("Cursor")){cursorPanel();return;}
-        root.removeAllViews();strip=row(s);root.addView(strip,-1,dp(s,42));
+        voiceReady=VoiceModel.available(s)||VoiceDraft.file(s).exists();
+        root.removeAllViews();addStrip();
         if(s.dictation.showing())s.dictation.draw(strip);else paintStrip();
         if(panel.equals("Clipboard")||panel.equals("Snippets")){listPanel();return;}
         if(panel.equals("Emoji")&&!searching){emojiGrid();return;}
@@ -52,9 +62,11 @@ final class Board {
         if(s.symbols&&!searching){
             letters(moreSymbols?"~\u0060|•√π÷×¶∆":"1234567890",height(),true);
             letters(moreSymbols?"£¢€¥°^©®™":"@#$%&-+()",height(),false);
-            letters(moreSymbols?"§±≠≈∞µ†…‰":"_=[]{}<>?",height(),false);
-            LinearLayout r=keyRow(height());key(r,moreSymbols?"123":"=\\<","More symbols",1.3f,CTRL,()->{moreSymbols=!moreSymbols;render();});
-            for(char ch:(moreSymbols?"{}[]<>":"!\"':;/").toCharArray())character(r,String.valueOf(ch),LetterGeometry.LETTER_WEIGHT,false);
+            letters(moreSymbols?"§±≠≈∞µ†…‰":"_=[]{}<>/",height(),false);
+            // "?" stands where the letter layer has m, whose long press gives "?" too; "/" took its old place (maintainer's wish of 2026-12-03).
+            // The switch key takes Shift's width plus one letter, so the six keys after it line up with x to m.
+            LinearLayout r=keyRow(height());key(r,moreSymbols?"123":"=\\<","More symbols",LetterGeometry.CONTROL_WEIGHT+LetterGeometry.LETTER_WEIGHT,CTRL,()->{moreSymbols=!moreSymbols;render();});
+            for(char ch:(moreSymbols?"{}[]<>":"!\"':;?").toCharArray())character(r,String.valueOf(ch),LetterGeometry.LETTER_WEIGHT,false);
             deleteKey(r);
         }else{
             LetterGeometry layout=LetterGeometry.of(s.de(),s.prefs.getBoolean("umlautKeys",false));
@@ -302,10 +314,14 @@ final class Board {
         }
     }
     private void tool(LinearLayout r,String name,Runnable action){Icon v=KeyNames.name(new Icon(s,name,MUTED),name);fit(r,v,1,BLACK,10,action);}
+    /** Whether the microphone key is offered: the speech model is in place, or a saved recording waits. Read on each full render. */
+    private boolean voiceReady;
     private void paintStrip(){
         if(strip==null||s.dictation.showing())return;
         paintContents();
-        microphone=!s.dictationAllowed()?null:icon(strip,"Microphone",.95f,CTRL,0xffe6e3ff,s.dictation::start);
+        // Without the speech model there is no dictation, so no key for it (maintainer's wish of 2026-12-03); a recording
+        // saved before the model was removed keeps the key, so it can still be reached.
+        microphone=!s.dictationAllowed()||!voiceReady?null:icon(strip,"Microphone",.95f,CTRL,0xffe6e3ff,s.dictation::start);
         if(microphone!=null){
             android.graphics.drawable.GradientDrawable surface=new android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{0xff625d90,0xff363956,0xff29494d});
@@ -407,7 +423,7 @@ final class Board {
         if(name.equals("Emoji")){category=s.prefs.getBoolean("learn",true)&&s.vault().list("emoji").length()>0?"Recent":EmojiCatalog.GROUPS[0];tabOffset=0;s.loadEmojis();}panel=name;searching=false;query="";family="";if(name.equals("Clipboard"))s.vault().expire();render();
     }
     private void cursorPanel(){
-        root.removeAllViews();strip=row(s);root.addView(strip,-1,dp(s,42));paintStrip();
+        root.removeAllViews();addStrip();paintStrip();
         LinearLayout r=keyRow(height()*2);String[] labels={"←","↑","↓","→"};int[] keys={21,19,20,22};
         for(int i=0;i<keys.length;i++){final int k=keys[i];key(r,labels[i],"Move "+new String[]{"left","up","down","right"}[i],1,KEY,()->s.cursor(k));}
         r=keyRow(height()*2);key(r,str(R.string.kb_return_to_keys),"Return to keys",1,CTRL,()->{reset();s.predict();});

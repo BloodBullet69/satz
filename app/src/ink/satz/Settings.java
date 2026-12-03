@@ -212,13 +212,15 @@ public final class Settings extends Activity {
     private void setup(){
         int step=setupStep();displayedStep=step;
         boolean granted=checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED;
+        // Without the speech model the last step asks for nothing: dictation is optional and set up later on its page.
+        boolean voice=VoiceModel.available(this);
         ui.subtitle(body,getString(R.string.setup_progress,step));
         // All three steps stay visible: what is done, what is next, what follows. Only the current one explains itself and carries the buttons.
         LinearLayout card=ui.card(body);
         int[] titles={R.string.setup_enable,R.string.setup_choose,R.string.setup_mic};
-        int[] help={R.string.setup_enable_help,R.string.setup_choose_help,granted?R.string.setup_mic_granted:R.string.setup_mic_help};
+        int[] help={R.string.setup_enable_help,R.string.setup_choose_help,!voice?R.string.setup_mic_optional:granted?R.string.setup_mic_granted:R.string.setup_mic_help};
         boolean systemPermissions=step==3&&!granted&&prefs.getBoolean("micRequested",false)&&!shouldShowRequestPermissionRationale(android.Manifest.permission.RECORD_AUDIO);
-        int primary=step<3?titles[step-1]:granted?R.string.setup_finish:systemPermissions?R.string.setup_app_settings:R.string.setup_allow;
+        int primary=step<3?titles[step-1]:granted||!voice?R.string.setup_finish:systemPermissions?R.string.setup_app_settings:R.string.setup_allow;
         for(int i=1;i<=3;i++){
             LinearLayout slot=ui.step(card,i,i<step?Kit.STEP_DONE:i==step?Kit.STEP_NOW:Kit.STEP_LATER,getString(titles[i-1]),getString(help[i-1]));
             if(i!=step)continue;
@@ -227,12 +229,12 @@ public final class Settings extends Activity {
                 if(step!=setupStep()){draw();return;}
                 if(step==1)startActivity(new Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS));
                 else if(step==2)((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).showInputMethodPicker();
-                else if(granted)finishSetup();
+                else if(granted||!voice)finishSetup();
                 else if(systemPermissions)startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:"+getPackageName())));
                 else startActivity(new Intent(this,MicrophonePermission.class));
             });
         }
-        if(step<3||!granted){LinearLayout later=ui.column();ui.add(body,later,GRID_GAP);ui.textButton(later,getString(step==3?R.string.setup_typing:R.string.setup_later),this::finishSetup);}
+        if(step<3||!granted&&voice){LinearLayout later=ui.column();ui.add(body,later,GRID_GAP);ui.textButton(later,getString(step==3?R.string.setup_typing:R.string.setup_later),this::finishSetup);}
         ui.privacyFooter(body,getString(R.string.home_footer));
     }
 
@@ -310,7 +312,7 @@ public final class Settings extends Activity {
         LinearLayout status=ui.card(body);
         if(!model){
             ui.cardHeader(status,R.drawable.ic_lucide_audio_lines,getString(R.string.voice_recognition),getString(job!=null?R.string.voice_model_importing:R.string.voice_model_missing),
-                t.warning,ui.statusWord(getString(R.string.voice_needs_model)));
+                job!=null?t.warning:t.textTertiary,ui.statusWord(getString(R.string.voice_needs_model)));
             modelSteps(status,job);
         }else{
             ui.cardHeader(status,R.drawable.ic_lucide_audio_lines,getString(R.string.voice_recognition),getString(allowed?R.string.voice_mic_on:R.string.voice_mic_off),
@@ -373,7 +375,9 @@ public final class Settings extends Activity {
     private void modelSteps(LinearLayout card,VoiceModel.Job job){
         if(job!=null){
             float f=job.fraction();
-            ui.add(card,ui.scoreBar(f,t.accent),ROW_PAD_V);
+            // The bar keeps its own height: Kit.add would give it WRAP_CONTENT, and a bare View then fills the whole
+            // card, drawn as one huge half-round bar (the glitch after picking the file, 0.8.0).
+            LinearLayout.LayoutParams bar=new LinearLayout.LayoutParams(-1,ui.d(BAR_H));bar.topMargin=ui.d(ROW_PAD_V);card.addView(ui.scoreBar(f,t.accent),bar);
             ui.caption(card,getString(R.string.voice_model_progress,Math.round(f*100)));
             return;
         }
@@ -1350,12 +1354,17 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.8.0";
+        String version="0.8.1";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));
         LinearLayout setupGroup=ui.settingsGroup(body);
         ui.bareRow(setupGroup,R.drawable.ic_lucide_keyboard,getString(R.string.setup_title),null,()->go(SETUP));
+        // A voluntary donation, plain and quiet below the setup row (maintainer's wish of 2026-12-03: higher up, with a small
+        // sign, still unobtrusive): the heart in secondary ink, not accent. It only hands the address to the browser, the
+        // app itself stays without Internet permission.
+        ui.tintLead(ui.row(setupGroup,R.drawable.ic_lucide_heart,true,getString(R.string.about_support),getString(R.string.about_support_detail),
+            ui.icon(R.drawable.ic_lucide_arrow_up_right,ICON_SMALL,t.textTertiary),this::openSupport),t.textSecondary);
         // What Satz is built from, by kind. Each row says in a line what the text is about and opens it as a page.
         String[] titles=getResources().getStringArray(R.array.about_notices),details=getResources().getStringArray(R.array.about_notice_details);
         int[] labels={R.string.about_group_data,R.string.about_group_software,R.string.about_group_type};int[][] parts={{0,4,2,5,6,1},{7,8,9,3},{10,11,12}};
@@ -1363,9 +1372,6 @@ public final class Settings extends Activity {
             ui.sectionLabel(body,getString(labels[part]));LinearLayout group=ui.settingsGroup(body);
             for(int i:parts[part]){String file=NOTICE_FILES[i];ui.row(group,0,true,titles[i],details[i],ui.chevron(),()->go(NOTICE+file));}
         }
-        // A voluntary donation, deliberately last and as plain as a licence row: it only hands the address to the browser,
-        // the app itself stays without Internet permission.
-        ui.row(ui.settingsGroup(body),0,true,getString(R.string.about_support),getString(R.string.about_support_detail),ui.icon(R.drawable.ic_lucide_arrow_up_right,ICON_SMALL,t.textTertiary),this::openSupport);
     }
     static final String SUPPORT_URL="https://ko-fi.com/satzkeyboard";
     private void openSupport(){

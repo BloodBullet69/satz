@@ -495,5 +495,5 @@
     <string name="voice_model_remove_busy">The model is being copied. Try again when it is done.</string>
     <string name="voice_model_size">Speech recognition model · TDT 0.6B v3 · %1$d MB</string>
     <string name="home_model_missing">Model not loaded</string>
-    <string name="module_voice_model">Speech model not loaded</string>
+    <string name="module_voice_model">Optional · speech model not loaded</string>
 </resources>
