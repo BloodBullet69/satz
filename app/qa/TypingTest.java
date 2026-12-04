@@ -222,6 +222,61 @@ public class TypingTest extends Instrumentation {
         SystemClock.sleep(500);
         return new JSONObject().put("passed",passed);
     }
+    /** True if most pixels of the area above a key are not background: the preview fills it, letters of the row above alone do not. */
+    private boolean bubbleAbove(Rect key){
+        android.graphics.Bitmap shot=ui.takeScreenshot();
+        try{
+            int lit=0,all=0,h=key.height();
+            for(int y=key.top-h*9/10;y<key.top-h/10;y+=3)for(int x=key.left+key.width()/8;x<key.right-key.width()/8;x+=3){
+                int c=shot.getPixel(x,y);all++;if(android.graphics.Color.red(c)+android.graphics.Color.green(c)+android.graphics.Color.blue(c)>75)lit++;
+            }
+            return lit>all*8/10;
+        }finally{shot.recycle();}
+    }
+    private boolean bubbleSoon(Rect key){
+        for(int i=0;i<8;i++){if(bubbleAbove(key))return true;SystemClock.sleep(40);}return false;
+    }
+    private boolean bubbleGone(Rect key){
+        for(int i=0;i<8;i++){if(!bubbleAbove(key))return true;SystemClock.sleep(40);}return false;
+    }
+    /** The letter's shape above this key (bright pixels), read once the preview has settled. Its window is not in the accessibility tree. */
+    private String letterAbove(Rect key){
+        SystemClock.sleep(250);android.graphics.Bitmap shot=ui.takeScreenshot();StringBuilder mask=new StringBuilder();
+        try{
+            for(int y=key.top-key.height();y<key.top;y+=2)for(int x=key.left+key.width()/8;x<key.right-key.width()/8;x+=2)
+                mask.append(android.graphics.Color.green(shot.getPixel(x,y))>150?'1':'0');
+        }finally{shot.recycle();}
+        return mask.toString();
+    }
+    private int popups()throws Exception{
+        String report=shell("dumpsys window windows");int n=0;
+        java.util.regex.Matcher m=java.util.regex.Pattern.compile("Window #\\d+ Window\\{\\S+ u\\d+ PopupWindow:").matcher(report);while(m.find())n++;return n;
+    }
+    /** Key preview (setting keyPreview): press, release, press the next key. On: the letter stands above each pressed key, a release hides it,
+     *  and its window stays until a pause (a window added for each press came too late for a quick tap, 0.8.4). Off: nothing appears. */
+    JSONObject keyPreview(boolean shown)throws Exception{
+        field("Test ",TEXT,0);EverydayChecks gesture=new EverydayChecks(this);
+        Rect s=bounds("s"),g=bounds("g");JSONObject seen=new JSONObject();
+        int before=popups();
+        long down=SystemClock.uptimeMillis();gesture.event(down,MotionEvent.ACTION_DOWN,s.centerX(),s.centerY());
+        boolean first=bubbleSoon(s);String firstLetter=letterAbove(s);
+        gesture.event(down,MotionEvent.ACTION_UP,s.centerX(),s.centerY());
+        boolean cleared=bubbleGone(s);int kept=popups()-before;
+        down=SystemClock.uptimeMillis();gesture.event(down,MotionEvent.ACTION_DOWN,g.centerX(),g.centerY());
+        boolean second=bubbleSoon(g),moved=!bubbleAbove(s);String secondLetter=letterAbove(g);
+        gesture.event(down,MotionEvent.ACTION_UP,g.centerX(),g.centerY());
+        boolean empty=bubbleGone(g);
+        down=SystemClock.uptimeMillis();gesture.event(down,MotionEvent.ACTION_DOWN,s.centerX(),s.centerY());
+        boolean third=bubbleSoon(s);String thirdLetter=letterAbove(s);
+        gesture.event(down,MotionEvent.ACTION_UP,s.centerX(),s.centerY());SystemClock.sleep(2800);int left=popups()-before;
+        equal("Test sgs");
+        // Same key, same letter shape; other key, other shape: a preview that kept an old letter would fail here.
+        boolean letters=!shown||firstLetter.equals(thirdLetter)&&!firstLetter.equals(secondLetter);
+        seen.put("expected",shown).put("first",first).put("cleared_on_release",cleared).put("popups_after_release",kept)
+            .put("second",second).put("only_above_second",moved).put("cleared_again",empty).put("third",third).put("letter_follows_key",letters).put("popups_after_pause",left);
+        if(first!=shown||second!=shown||third!=shown||!letters||!cleared||!moved||!empty||kept!=(shown?1:0)||left!=0)throw new AssertionError("Key preview "+seen);
+        return seen;
+    }
     private AccessibilityNodeInfo settingsText(String label){
         for(int i=0;i<30;i++){
             AccessibilityNodeInfo root=ui.getRootInActiveWindow();
@@ -393,6 +448,9 @@ public class TypingTest extends Instrumentation {
                 out.putString("result",new JSONObject().put("prefix","mo").put("accepted","Morgenprobe Nordanker")
                     .put("single_word_also_visible",true).put("one_letter_other_context_and_private_excluded",true).toString());
                 finish(Activity.RESULT_OK,out);return;
+            }
+            if(study.equals("key-preview-shown")||study.equals("key-preview-hidden")){
+                out.putString("result",keyPreview(study.endsWith("-shown")).toString());finish(Activity.RESULT_OK,out);return;
             }
             if(study.equals("selected-word")){
                 for(boolean relative:new boolean[]{false,true}){

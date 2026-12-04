@@ -35,7 +35,7 @@ the working tree's correct(..., taps) with the tap positions SatzIME passes on. 
 Only aggregate counts are written; no typed or target text is recorded.
 Usage: python touch_space.py --split dev|test6|test7|test10s|crate|chat|swap --baseline <commit> [--taps-baseline]
        [--gate STRICT,THRESHOLD] results/touch-space/<name>.json
-"crate", "chat" and "swap" are dev-type checks on real misspellings, on correctly tapped rare short words and on
+"capitals" (capitalized words at the start of a sentence and with Shift, with planted mistakes, see capitals()), "crate", "chat" and "swap" are dev-type checks on real misspellings, on correctly tapped rare short words and on
 cleanly tapped words with two letters swapped, see misspelled(), chat() and swaps().
 --taps-baseline replays the baseline commit with tap positions too (a gate against a gate instead of against the
 letter rules of 0.6.6). --gate replaces the two thresholds of SpaceGate on the candidate side only, so threshold
@@ -123,7 +123,7 @@ public class RepairReplay {
             SpaceCorrection model=predictor.spellModel();
             for(String row:Files.readAllLines(Path.of(args[0]))){
                 String[] f=row.split("\\t",-1);
-                boolean german=f[0].equals("de");
+                boolean german=f[0].equals("de"),auto=f.length>4&&f[4].equals("1");
                 List<float[]> taps=new ArrayList<>();
                 if(!f[3].isEmpty())for(String q:f[3].split(";")){
                     if(q.equals("-")){taps.add(null);continue;}
@@ -137,8 +137,8 @@ public class RepairReplay {
     }
 }
 """
-LETTERS = 'String fixed=model.correct(f[1],german,false,Collections.emptySet(),f[2]);String out=fixed==null?"-":fixed;'
-TAPS = 'String fixed=model.correct(f[1],german,false,Collections.emptySet(),f[2],null,taps,false);String out=fixed==null?"-":fixed;'
+LETTERS = 'String fixed=model.correct(f[1],german,auto,Collections.emptySet(),f[2]);String out=fixed==null?"-":fixed;'
+TAPS = 'String fixed=model.correct(f[1],german,auto,Collections.emptySet(),f[2],null,taps,false);String out=fixed==null?"-":fixed;'
 # --neural: the neural context model runs for each history before the word is timed, as on the prediction worker in the app
 # (it runs when the previous word is finished); the Space decision then finds its word shares (touch_space_neural.py).
 NEURAL_HARNESS = HARNESS.replace("SpaceCorrection model=predictor.spellModel();", """SpaceCorrection model=predictor.spellModel();
@@ -512,6 +512,99 @@ def shifted(split="dev", pools=None):
     return rows
 
 
+CAPITAL_KINDS = ("clean", "strong", "swap", "swapslip", "umlaut", "umlaut-meant")
+
+
+def capitals(split="dev", per_group=2500):
+    """Capital checks (gap to Gboard on capitalized words, gbv2 in docs/research/gboard-vergleich-0.8.4.md): words written with a
+    capital, typed with a planted mistake of the kinds the Gboard comparison counts, on the odd dev sentences (the Shift check
+    reads the even ones).
+
+    Two places: "shift-*" for a capitalized word after the first of a sentence (German nouns, names), typed with Shift
+    (first letter upper case, autoCapital false); "start-*" for the first word of a sentence, typed after the automatic
+    capital (first letter upper case, autoCapital true). Kinds, every other tap on its aimed key under the "normal" noise:
+      clean         the word as it stands (a replacement is a false one; PROPN counts as a name)
+      strong        five letters or more, letters 1, 2 and 4 on another letter key
+      swap          two neighbouring letters swapped
+      swapslip      swapped as above and exactly one other letter on another key
+      umlaut        German word with a/o/u for its umlaut (Schulgebaude for Schulgebäude)
+      umlaut-meant  a word without umlaut whose umlaut form is a lexicon word too (Mutter, Mütter), typed as it stands
+    Taps are redrawn from the writer's own offsets (as touch_multi.py forced) until each lands where it should.
+    A dev-type check, not a held-out set; at most per_group words per kind, place and language.
+    """
+    import struct
+    with (ROOT / "app/assets/lex.pack").open("rb") as f:
+        n, = struct.unpack(">I", f.read(4))
+        lexicon = set()
+        for _ in range(n):
+            size, _ = struct.unpack(">H?", f.read(3))
+            lexicon.add(f.read(size).decode("utf-8"))
+    plain = str.maketrans("äöü", "aou")
+    twins = {w.translate(plain) for w in lexicon if re.search("[äöü]", w)}
+    pools = bench.offsets(WRITERS[split])
+    rows, counts = [], collections.Counter()
+
+    def tapped(word, wrong, geo, pool, rng):
+        typed, taps = [], []
+        for i, c in enumerate(word):
+            cx, cy = geo.centre[c]
+            unit = geo.unit[[r for r, row in enumerate(geo.rows) if c in row][0]]
+            for _ in range(400):
+                dx, dy = rng.choice(pool)
+                x, y = cx + dx * unit, cy + dy
+                letter = geo.hit(x, y)
+                if letter and (letter != c) == (i in wrong):
+                    typed.append(letter); taps.append((x, y)); break
+            else:
+                return None, None
+        return "".join(typed), taps
+
+    for lang in ("de", "en"):
+        geo = bench.Geometry(lang)
+        for sentence in sentences(split, lang)[1::2]:
+            seed = SALT + "capitals" + lang + " ".join(w[0] for w in sentence)
+            writer = sorted(pools)[int(hashlib.sha256(seed.encode()).hexdigest(), 16) % len(pools)]
+            history = []
+            for token, upos, typo, foreign in sentence:
+                place = "shift" if history else "start"
+                word = token.lower()
+                if not typo and re.fullmatch(r"[A-ZÄÖÜ][a-zäöü]+", token) and len(word) <= 24 and (lang == "de" or not bench.LITERAL & set(word)):
+                    for kind in CAPITAL_KINDS:
+                        if counts[place, kind, lang] >= per_group:
+                            continue
+                        rng = random.Random(seed + kind + str(len(history)))
+                        umlaut = bool(re.search("[äöü]", word))
+                        aimed, wrong = word, ()
+                        if kind == "umlaut":
+                            if lang != "de" or not umlaut or len(word) < 3:
+                                continue
+                            aimed = word.translate(plain)
+                        elif umlaut:
+                            continue
+                        elif kind == "umlaut-meant":
+                            if word not in twins or len(word) < 3:
+                                continue
+                        elif kind == "strong":
+                            if len(word) < 5:
+                                continue
+                            wrong = (0, 1, 3)
+                        elif kind in ("swap", "swapslip"):
+                            pairs = [i for i in range(len(word) - 1) if word[i] != word[i + 1]]
+                            if not pairs or len(word) < (3 if kind == "swapslip" else 2):
+                                continue
+                            i = rng.choice(pairs)
+                            aimed = word[:i] + word[i + 1] + word[i] + word[i + 2:]
+                            if kind == "swapslip":
+                                wrong = (rng.choice([j for j in range(len(word)) if j not in (i, i + 1)]),)
+                        typed, taps = tapped(aimed, wrong, geo, pools[writer], rng)
+                        if typed:
+                            counts[place, kind, lang] += 1
+                            rows.append(dict(lang=lang, condition=f"{place}-{kind}", target=word, typed=typed[0].upper() + typed[1:], taps=taps,
+                                             name=upos == "PROPN", foreign=foreign, block=0, history=bench.context_of(" ".join(history)), auto=place == "start"))
+                history.append(token)
+    return rows
+
+
 def serialize(row):
     geo = bench.Geometry(row["lang"])
     width = len(geo.rows[0])
@@ -533,7 +626,7 @@ def replay(rows, ref, call, gate=None, neural=False, clean=None):
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
         path = tmp / "panel.tsv"
-        path.write_text("".join(f"{r['lang']}\t{r['typed']}\t{r['history']}\t{serialize(r)}\n" for r in rows), encoding="utf-8")
+        path.write_text("".join(f"{r['lang']}\t{r['typed']}\t{r['history']}\t{serialize(r)}" + ("\t1" if r.get("auto") else "") + "\n" for r in rows), encoding="utf-8")
         for name in ("TouchDecoder", "LetterGeometry", "SpaceGate", "SpaceGateContext", "SpaceGateClean", "SpaceGateCleanContext", "TouchModel"):
             source = ROOT / base.SRC / (name + ".java")
             if ref:
@@ -604,7 +697,7 @@ def panel_hash(rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=[*SOURCES, "crate", "chat", "chat-context", "swap", "swap-slip", "test15s-swap", "test15s-swapslip", "umlaut", "test15s-umlaut", "shift"], required=True)
+    parser.add_argument("--split", choices=[*SOURCES, "crate", "chat", "chat-context", "swap", "swap-slip", "test15s-swap", "test15s-swapslip", "umlaut", "test15s-umlaut", "shift", "capitals"], required=True)
     parser.add_argument("--baseline", required=True)
     parser.add_argument("--taps-baseline", action="store_true", help="replay the baseline with tap positions too")
     parser.add_argument("--gate", help="STRICT,THRESHOLD[,CAPITALIZED] for the candidate side instead of SpaceGate's own")
@@ -615,7 +708,7 @@ def main():
     args = parser.parse_args()
     gate = tuple(float(v) for v in args.gate.split(",")) if args.gate else None
     clean = ("Double.POSITIVE_INFINITY", 0.) if args.clean == "off" else tuple(float(v) for v in args.clean.split(",")) if args.clean else None
-    rows = misspelled() if args.split == "crate" else chat() if args.split == "chat" else chat(context=True) if args.split == "chat-context" else swaps() if args.split == "swap" else swap_slips() if args.split == "swap-slip" else swaps(split="test15s") if args.split == "test15s-swap" else swap_slips(split="test15s") if args.split == "test15s-swapslip" else umlauts() if args.split == "umlaut" else umlauts(split="test15s") if args.split == "test15s-umlaut" else shifted() if args.split == "shift" else shifted(args.split) if args.split == "test13s" else panel(args.split)
+    rows = misspelled() if args.split == "crate" else chat() if args.split == "chat" else chat(context=True) if args.split == "chat-context" else swaps() if args.split == "swap" else swap_slips() if args.split == "swap-slip" else swaps(split="test15s") if args.split == "test15s-swap" else swap_slips(split="test15s") if args.split == "test15s-swapslip" else umlauts() if args.split == "umlaut" else umlauts(split="test15s") if args.split == "test15s-umlaut" else shifted() if args.split == "shift" else capitals() if args.split == "capitals" else shifted(args.split) if args.split == "test13s" else panel(args.split)
     before = replay(rows, args.baseline, TAPS if args.taps_baseline else LETTERS, None, args.neural and args.neural_baseline)
     after = replay(rows, None, TAPS, gate, args.neural, clean)
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()

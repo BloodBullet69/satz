@@ -209,6 +209,25 @@ public class AppChecks extends Instrumentation {
                 }
                 out.putString("result",new JSONObject().put("mode",mode).put("ok",true).toString());finish(Activity.RESULT_OK,out);return;
             }
+            if(mode.startsWith("key-preview-")){
+                // Preview switch for the key-preview check; the fixed hold time keeps the accent picker away while a screenshot is taken.
+                android.content.SharedPreferences prefs=c.getSharedPreferences("preferences",0),saved=c.getSharedPreferences("qa-preview-snapshot",0);
+                if(!mode.equals("key-preview-restore")){
+                    if(!saved.contains("active")){
+                        android.content.SharedPreferences.Editor capture=saved.edit().putBoolean("active",true);
+                        if(prefs.contains("keyPreview"))capture.putBoolean("keyPreview",prefs.getBoolean("keyPreview",false));
+                        if(prefs.contains("holdMs"))capture.putInt("holdMs",prefs.getInt("holdMs",0));
+                        require(capture.commit(),"save preview state");
+                    }
+                    require(prefs.edit().putBoolean("keyPreview",mode.equals("key-preview-on")).putInt("holdMs",5000).commit(),"apply preview state");
+                }else if(saved.contains("active")){
+                    android.content.SharedPreferences.Editor restore=prefs.edit();
+                    if(saved.contains("keyPreview"))restore.putBoolean("keyPreview",saved.getBoolean("keyPreview",false));else restore.remove("keyPreview");
+                    if(saved.contains("holdMs"))restore.putInt("holdMs",saved.getInt("holdMs",0));else restore.remove("holdMs");
+                    require(restore.commit()&&saved.edit().clear().commit(),"restore preview state");
+                }
+                out.putString("result",new JSONObject().put("mode",mode).put("ok",true).toString());finish(Activity.RESULT_OK,out);return;
+            }
             if(mode.startsWith("writer-replay-")){
                 out.putString("result",WriterReplay.run(this,mode.substring("writer-replay-".length())).toString());
                 finish(Activity.RESULT_OK,out);return;

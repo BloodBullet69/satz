@@ -44,7 +44,7 @@ final class Board {
         if(root.getPaddingBottom()!=bottom)root.setPadding(dp(s,2),0,dp(s,2),bottom);
     }
     void reset(){panel="";searching=false;query="";family="";tools=false;moreSymbols=false;candidates=Collections.emptyList();render();}
-    void end(){autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.cancel();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
+    void end(){autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.close();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
     /** Key height: in landscape its own setting (35 dp before it existed, when landscape took at most 35 dp). */
     int height(){return s.getResources().getConfiguration().orientation==2?s.prefs.getInt("heightLand",35):s.prefs.getInt("height",46);}
     void render(){

@@ -18,9 +18,15 @@ final class AlternateKeys {
     private float startX,startY,localX,localY;
     private int preferredIndex;
     private final Runnable show=()->{if(down&&anchor!=null&&anchor.isAttachedToWindow()){open(false);opened=popup!=null;}};
-    /** Key preview above the finger (setting "keyPreview", off by default): one window, moved from key to key, never touchable. */
+    /** Key preview above the finger (setting "keyPreview", off by default): one window, moved from key to key, never touchable.
+     *  A release only hides its content; the window itself stays until the keyboard closes or no key was touched for a while.
+     *  Adding a window takes the system several frames, longer than a quick tap lasts, so a window added on each press and
+     *  removed on each release was never seen (the setting looked like it did nothing). */
     private PopupWindow bubble;
     private TextView bubbleText;
+    private static final long BUBBLE_IDLE_MS=2000;
+    private final android.os.Handler bubbleTimer=new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable retire=this::dismissPreview;
 
     AlternateKeys(Board board){this.board=board;}
     static String symbol(String key,boolean german){
@@ -100,14 +106,23 @@ final class AlternateKeys {
             bubble=new PopupWindow(bubbleText,1,1,false);bubble.setTouchable(false);bubble.setFocusable(false);
             bubble.setBackgroundDrawable(bg(CTRL,10,board.s));bubble.setElevation(dp(board.s,4));bubble.setAnimationStyle(0);
         }
+        bubbleTimer.removeCallbacks(retire);
         bubbleText.setText(((KeyFace)key).letter);
         int w=Math.max(key.getWidth(),dp(board.s,40)),h=dp(board.s,52),x=(key.getWidth()-w)/2,y=-key.getHeight()-h+dp(board.s,4);
-        // A showing window only moves: no window is added to or removed from the system while typing.
-        if(bubble.isShowing()){bubble.update(key,x,y,w,h);return;}
+        // A showing window only moves and shows its content again: no window is added to or removed from the system while typing.
+        if(bubble.isShowing()){bubble.update(key,x,y,w,h);bubbleText.getRootView().setAlpha(1);return;}
         bubble.setWidth(w);bubble.setHeight(h);
-        try{bubble.showAsDropDown(key,x,y,Gravity.LEFT);}catch(RuntimeException closed){bubble=null;bubbleText=null;}
+        try{bubble.showAsDropDown(key,x,y,Gravity.LEFT);bubbleText.getRootView().setAlpha(1);}catch(RuntimeException closed){bubble=null;bubbleText=null;}
     }
-    private void hidePreview(){if(bubble!=null&&bubble.isShowing())bubble.dismiss();}
+    /** Hides the letter at once (release, slide-off, accent picker); the empty, untouchable window goes after a pause in typing. */
+    private void hidePreview(){
+        if(bubble==null||!bubble.isShowing())return;
+        bubbleText.getRootView().setAlpha(0);
+        bubbleTimer.removeCallbacks(retire);bubbleTimer.postDelayed(retire,BUBBLE_IDLE_MS);
+    }
+    private void dismissPreview(){bubbleTimer.removeCallbacks(retire);if(bubble!=null&&bubble.isShowing())bubble.dismiss();}
+    /** The keyboard closes: nothing of the preview stays on screen. */
+    void close(){cancel();dismissPreview();}
     private void open(boolean accessible){
         hidePreview();
         if(anchor==null||anchor.getWindowToken()==null)return;

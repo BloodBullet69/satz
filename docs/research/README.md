@@ -10,6 +10,7 @@ Design papers and measurements behind Satz' features, written in German during d
 | [gboard-fuzzy-weg.md](gboard-fuzzy-weg.md) | Plan towards Gboard-level fuzzy correction |
 | [kontextmodell-schritt-e.md](kontextmodell-schritt-e.md) | Using the neural sentence context for correction |
 | [leertaste-kontext.md](leertaste-kontext.md) | Correction on Space with sentence context |
+| [grossschreibung.md](grossschreibung.md) | Correcting capitalized words typed with Shift (nouns, names) on Space |
 | [leertaste-schwellen.md](leertaste-schwellen.md) | Recalibrating the Space thresholds after the Gboard comparison |
 | [leertaste-shift.md](leertaste-shift.md) | Correcting words typed with Shift |
 | [starke-vertipper.md](starke-vertipper.md) | Heavy slips: why Gboard repairs more, and a second question for the Space decision |

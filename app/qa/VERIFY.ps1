@@ -84,6 +84,19 @@ foreach($mode in $Checks){
         $stages | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 "$ResultsDirectory/result-$mode.json"
         continue
     }
+    if($mode -eq "key-preview"){
+        $stages=[ordered]@{}
+        try{
+            $stages.on=touchCheck "ink.satz.AppChecks" "key-preview-on"
+            $stages.shown=touchCheck ".TypingTest" "key-preview-shown"
+            $stages.off=touchCheck "ink.satz.AppChecks" "key-preview-off"
+            $stages.hidden=touchCheck ".TypingTest" "key-preview-hidden"
+        }finally{
+            $stages.restore=touchCheck "ink.satz.AppChecks" "key-preview-restore"
+        }
+        $stages | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 "$ResultsDirectory/result-$mode.json"
+        continue
+    }
     if($mode -eq "accepted-context"){
         # Needs the typing fixture (shortcut satzqa, default settings) and the seeded cue days; audit-accepted removes the seeds again.
         $stages=[ordered]@{};$audited=$false

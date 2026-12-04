@@ -460,12 +460,17 @@ final class SpaceCorrection {
         if(taps==null||taps.size()!=typed.length()||!touchReady()||!located(typed,taps,german,umlautKeys))return correct(typed,german,autoCapital,patterns,history,trace);
         String p=typed.toLowerCase(Locale.ROOT);
         // A word begun with Shift by hand (a German noun or a name in mid-sentence) was never judged. Now the gate
-        // judges it like an automatically capitalized word, but it may only become a word the lexicon itself capitalizes, the
-        // typed form must not be a known word, no letter rule replaces it on its own, and a final s is never dropped
-        // (a genitive the lexicon lacks: Feierabends, Wolfgangs).
+        // judges it like an automatically capitalized word under the stricter bar CAPITALIZED: the typed form must not be a known
+        // word (except for its umlaut form, below), no letter rule replaces it on its own, and a final s is never dropped
+        // (a genitive the lexicon lacks: Feierabends, Wolfgangs). Since docs/research/grossschreibung.md the candidate may also
+        // be a word the lexicon writes in lower case.
         boolean shifted=!autoCapital&&!p.equals(typed)&&Predictor.upper(p).equals(typed);
         Trace rules=trace!=null?trace:new Trace();
         String fixed=correct(typed,german,autoCapital||shifted,patterns,history,rules,false);
+        // A Shift word that is a known word without its umlaut (Kurze for Kürze, Geraten for Geräten) may still become its umlaut
+        // form under the umlaut rule's own margin and only when the lexicon capitalizes that form (docs/research/grossschreibung.md).
+        if(shifted&&rules.reason==Reason.KNOWN_WORD&&!umlautKeys){int u=umlaut(p,true,history,neuralShares(history));
+            if(u>=0){rules.first=new Candidate(words[u],null,(double)frequency[u],null,null,null,false);return finish(rules,Reason.UMLAUT_ACCEPTED,Predictor.upper(words[u]));}}
         if(shifted&&(rules.reason==Reason.KNOWN_WORD||!open(typed,true,rules)))return finish(rules,Reason.CASING,null);
         if(!open(typed,autoCapital,rules))return fixed;
         double[] f=new double[FEATURES];
@@ -489,10 +494,13 @@ final class SpaceCorrection {
         double bar=shifted?(neural?SpaceGateContext.CAPITALIZED:SpaceGate.CAPITALIZED):!strict?threshold:own>=0&&capital[own]?(neural?SpaceGateContext.CAPITALIZED:SpaceGate.CAPITALIZED):neural?SpaceGateContext.STRICT:SpaceGate.STRICT;
         // The second question (docs/research/starke-vertipper.md): below the bar the word is still replaced when the typed letters
         // are hardly what the writer meant, so that a miss puts a wrong word where a slip stood, not where a meant word stood.
-        // Only for letters that are no word of the lexicon, from four letters, and never for a word begun with Shift.
-        boolean pays=id>=0&&!agreed&&sure<bar&&!shifted&&!strict
+        // Only for letters that are no word of the lexicon, from four letters; for a word begun with Shift only with SHIFT_SECOND_QUESTION
+        // and a candidate the lexicon capitalizes.
+        boolean pays=id>=0&&!agreed&&sure<bar&&(!shifted||SHIFT_SECOND_QUESTION&&capital[id])&&!strict
                 &&SpaceGateClean.pays(sure,neural?SpaceGateCleanContext.probability(f):SpaceGateClean.probability(f));
-        if(id<0||!agreed&&!pays&&sure<bar||shifted&&(!capital[id]||p.equals(words[id]+"s"))){
+        // A Shift word may become a word the lexicon writes in lower case too (a German noun that is also a verb or an English word,
+        // an English word in a title or name), written with the capital as typed; a final s is still never dropped.
+        if(id<0||!agreed&&!pays&&sure<bar||shifted&&p.equals(words[id]+"s")){
             // Missing umlauts (issue #60): the letters were tapped as meant but without the long press (fur for für).
             int u=umlautKeys?-1:umlaut(p,shifted,history,share);
             if(u>=0){rules.first=new Candidate(words[u],null,(double)frequency[u],null,null,null,false);
@@ -501,6 +509,9 @@ final class SpaceCorrection {
         }
         return finish(rules,Reason.TOUCH_ACCEPTED,capital[id]||!p.equals(typed)?Predictor.upper(words[id]):words[id]);
     }
+    /** Whether the second question (SpaceGateClean) also decides words begun with Shift, for candidates the lexicon capitalizes
+     *  (stage "bold" of docs/research/grossschreibung.md); off by default. */
+    static final boolean SHIFT_SECOND_QUESTION=false;
     /** How much likelier, in log units, the umlaut form must be than the letters as typed, given the history (issue #60). */
     static final double UMLAUT_MARGIN=6;
     /**
