@@ -949,7 +949,8 @@ final class Kit {
 
     private TextView pill(CharSequence s,int fill,int ink,Runnable onClick){
         TextView v=text(s,Type.ROW_TITLE,ink);v.setGravity(Gravity.CENTER);v.setMinHeight(d(BUTTON_H));v.setPadding(d(BUTTON_PAD_H),d(BUTTON_PAD_V),d(BUTTON_PAD_H),d(BUTTON_PAD_V));
-        v.setBackground(fill==0?pressable(c,t.background,R_FULL):pressable(c,fill,R_FULL));v.setOnClickListener(x->onClick.run());
+        // A text button (fill 0) stays see-through, so it sits on a card as well as on the page; the press still shows.
+        v.setBackground(pressable(c,fill,R_FULL));v.setOnClickListener(x->onClick.run());
         return v;
     }
     private TextView button(ViewGroup parent,CharSequence s,int fill,int ink,Runnable onClick){return add(parent,pill(s,fill,ink,onClick),GRID_GAP);}

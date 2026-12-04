@@ -68,6 +68,9 @@ public class SettingsChecks extends Instrumentation {
             // Since 0.8.0 the model may be missing: then the page offers its two steps instead of the try field.
             if(ink.satz.VoiceModel.available(activity))click(s(R.string.voice_clear));
             else{View[] step={null};runOnMainSync(()->step[0]=item(activity.getWindow().getDecorView(),s(R.string.voice_model_step_download)));check("dictation without model offers the download",step[0]!=null);}
+            // The design browser also has a row of its own on home.
+            click(activity.getString(R.string.home_back_description));click(s(R.string.design_title));
+            {View[] intro={null};runOnMainSync(()->intro[0]=item(activity.getWindow().getDecorView(),s(R.string.design_intro)));check("design page from home",intro[0]!=null);}
             click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.keys_height));dialog(option(R.array.keys_heights,4));check("height dialog",prefs.getInt("height",46)==54);
             click(s(R.string.keys_height_landscape));dialog(option(R.array.keys_heights_landscape,2));check("landscape height dialog",prefs.getInt("heightLand",35)==40);
             click(s(R.string.keys_layout));dialog("QWERTY");check("layout dialog",prefs.getString("layout","").equals("QWERTY"));
@@ -87,6 +90,13 @@ public class SettingsChecks extends Instrumentation {
             click(s(R.string.keys_cursor_speed));dialog(option(R.array.keys_cursor_speeds,3));check("cursor speed",prefs.getInt("cursorStride",14)==10);
             boolean preview=prefs.getBoolean("keyPreview",false);click(s(R.string.keys_preview));check("key preview toggle",prefs.getBoolean("keyPreview",false)!=preview);
             click(s(R.string.keys_lift));dialog(option(R.array.keys_lifts,2));check("bottom lift",prefs.getInt("lift",0)==12);
+            // Advanced keys: a sign for q, a swap on ?123, the calculator pad, then everything reset in one go.
+            prefs.edit().remove("hintKeys").remove("symbolKeys").remove("numpad").commit();
+            click(s(R.string.adv_title));click(s(R.string.adv_key,"q",prefs.getString("layout","QWERTZ").equals("QWERTZ")?"%":"@"));dialog("1");check("advanced: sign for q","q1".equals(prefs.getString("hintKeys","")));
+            click(option(R.array.adv_layers,1));click(s(R.string.adv_sign,"@"));click(s(R.string.adv_sign,"#"));check("advanced: swap on ?123",prefs.getString("symbolKeys","").startsWith("1234567890#@$"));
+            click(option(R.array.adv_layers,3));click(s(R.string.adv_numpad));dialog(option(R.array.adv_numpad_orders,1));check("advanced: calculator pad","calc".equals(prefs.getString("numpad","")));
+            click(s(R.string.adv_reset_all));dialog(s(R.string.adv_reset));check("advanced: reset all",!prefs.contains("hintKeys")&&!prefs.contains("symbolKeys")&&!prefs.contains("numpad"));
+            click(activity.getString(R.string.home_back_description));
             click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));boolean copy=prefs.getBoolean("editorContext",true);click(s(R.string.pred_editor));check("editor retrieval toggle",prefs.getBoolean("editorContext",true)!=copy);boolean starts=prefs.getBoolean("sentenceStarts",true);click(s(R.string.pred_sentence_starts));check("sentence start toggle",prefs.getBoolean("sentenceStarts",true)!=starts);boolean phrases=prefs.getBoolean("phrases",false);click(s(R.string.pred_phrases));check("phrase toggle",prefs.getBoolean("phrases",false)!=phrases);
             click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.toolbar_title));click(s(R.string.toolbar_move,s(R.string.tool_emoji)));check("toolbar reorder",prefs.getString("tools","").startsWith("Emoji"));
             click(s(R.string.tool_clipboard));check("toolbar visibility",!prefs.getString("tools","").contains("Clipboard"));
@@ -100,11 +110,17 @@ public class SettingsChecks extends Instrumentation {
             }
             check("dictionary dialog editing",written);dialog(s(R.string.settings_save));click("Satzdialogprobe");dialog(s(R.string.settings_remove));
             check("dictionary removal",Vault.get(activity).explicit("Satzdialogprobe").isEmpty());
+            // Setup step 3 "Choose a design" (shown while Satz is the keyboard in use): skipping it moves on to the microphone.
+            prefs.edit().remove("setupDesign").commit();
+            click(activity.getString(R.string.home_back_description));click(activity.getString(R.string.home_back_description));click(s(R.string.home_about));click(s(R.string.setup_title));
+            View[] skip={null};runOnMainSync(()->skip[0]=item(activity.getWindow().getDecorView(),s(R.string.setup_design_later)));
+            if(skip[0]!=null){click(s(R.string.setup_design_later));check("setup design step skipped",prefs.getBoolean("setupDesign",false));}
+            runOnMainSync(activity::onBackPressed);SystemClock.sleep(400);
             out.putString("result",new JSONObject().put("passed",passed).toString());status=Activity.RESULT_OK;
         }catch(Throwable failure){out.putString("error","After "+passed+" "+android.util.Log.getStackTraceString(failure));}
         finally{
             SharedPreferences.Editor restore=prefs.edit();
-            for(String key:new String[]{"setupSeen","height","heightLand","layout","accent","hapticStyle","hapticLevel","cursorStride","keyPreview","numbers","learn","tools","hints","holdMs","lift","editorContext","sentenceStarts","phrases","umlautKeys","aUmlaut","autocorrect","theme","themeAccent","themeSystem"}){
+            for(String key:new String[]{"setupSeen","hintKeys","symbolKeys","numpad","height","heightLand","layout","accent","hapticStyle","hapticLevel","cursorStride","keyPreview","numbers","learn","tools","hints","holdMs","lift","editorContext","sentenceStarts","phrases","umlautKeys","aUmlaut","autocorrect","theme","themeAccent","themeSystem","setupDesign"}){
                 Object v=original.get(key);if(v==null)restore.remove(key);else if(v instanceof Integer)restore.putInt(key,(Integer)v);else if(v instanceof Boolean)restore.putBoolean(key,(Boolean)v);else restore.putString(key,(String)v);
             }
             restore.commit();

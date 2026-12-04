@@ -44,7 +44,7 @@
     <string name="pred_typing">While typing</string>
     <string name="pred_autofill">Autofill in the suggestion bar</string>
     <string name="pred_clip_offer">Suggest what you copied</string>
-    <string name="pred_clip_offer_detail">For two minutes after copying, the copied text stands in the strip until you type; one tap inserts it. It is read from the clipboard and not stored. Not in password fields, in private mode or for content an app marks as sensitive.</string>
+    <string name="pred_clip_offer_detail">For three minutes after copying or cutting, the copied text stands in the strip until you type; one tap inserts it. It is read from the clipboard and not stored. Not in password fields, incognito fields, private mode or for content an app marks as sensitive.</string>
     <string name="pred_autofill_detail">Suggestions of your autofill service (Google, Samsung Pass or a password manager), such as addresses or sign-ins, appear as chips; one tap fills the whole form. Satz stores and sees none of it. Never in password fields.</string>
     <string name="pred_autocorrect">Correct mistaps on space</string>
     <string name="pred_autocorrect_detail">Press Space to correct a likely one-letter slip. Press Backspace immediately to restore your spelling.</string>
@@ -516,4 +516,42 @@
     <string name="design_try_hint">Type something, then pick a design below</string>
     <string name="design_selected">selected</string>
     <string-array name="design_sample_words"><item>way</item><item>with</item><item>way.</item></string-array>
+    <!-- Advanced keys (KeyCustom, AdvancedKeysPage) -->
+    <string name="adv_title">Advanced keys</string>
+    <string name="adv_row_detail">Choose signs and their order yourself</string>
+    <string name="adv_section">For advanced users</string>
+    <string name="adv_status">%d changes</string>
+    <string name="adv_status_one">1 change</string>
+    <string name="adv_intro">Put signs where you want them. Letters, key sizes and the correction stay as they are.</string>
+    <string name="adv_warning_title">For advanced users</string>
+    <string name="adv_warning_body">Changed keys can make typing slower until you are used to them. Everything can be reset at any time.</string>
+    <string-array name="adv_layers"><item>Letters</item><item>\?123</item><item>=\\&lt;</item><item>Numbers</item></string-array>
+    <string name="adv_hint_letters">Tap a letter to choose what holding it gives.</string>
+    <string name="adv_hint_symbols">Tap two signs one after the other to swap them.</string>
+    <string name="adv_hint_swap_second">%1$s picked. Tap the sign to swap it with, or %1$s again to let go.</string>
+    <string name="adv_numpad">Number pad order</string>
+    <string-array name="adv_numpad_orders"><item>Phone · 1 2 3 on top</item><item>Calculator · 7 8 9 on top</item></string-array>
+    <string name="adv_key">%1$s, holding gives %2$s</string>
+    <string name="adv_key_changed">%1$s, holding gives %2$s, changed</string>
+    <string name="adv_sign">%s</string>
+    <string name="adv_sign_moved">%s, moved</string>
+    <string name="adv_sign_builtin">%s, built in</string>
+    <string name="adv_letter_title">Key %s</string>
+    <string name="adv_letter_body">What holding the key gives. The sign also shows small on the key.</string>
+    <string name="adv_reset_to">Reset to %s</string>
+    <string name="adv_changes">Changes</string>
+    <string name="adv_none">Nothing changed yet</string>
+    <string name="adv_none_detail">The keyboard uses its built-in assignment.</string>
+    <string name="adv_change_hint">Holding %s</string>
+    <string name="adv_change_hint_detail">gives %1$s instead of %2$s</string>
+    <string name="adv_change_both">%1$s and %2$s</string>
+    <string name="adv_change_swap_detail">Swapped on %s</string>
+    <string name="adv_change_ring_detail">Moved round on %s</string>
+    <string name="adv_change_numpad">Number pad like a calculator</string>
+    <string name="adv_change_numpad_detail">7 8 9 on top</string>
+    <string name="adv_undo">Undo</string>
+    <string name="adv_reset_all">Reset all</string>
+    <string name="adv_reset_all_question">Reset all key changes?</string>
+    <string name="adv_reset_all_detail">The keyboard goes back to its built-in assignment.</string>
+    <string name="adv_reset">Reset</string>
 </resources>

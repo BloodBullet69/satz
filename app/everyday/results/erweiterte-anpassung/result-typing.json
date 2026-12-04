@@ -1,0 +1,33 @@
+﻿{
+    "passed":  [
+                   "composing span and sentence capitalization",
+                   "mixed literal typing and boundary strip",
+                   "stored shortcut via suggestion",
+                   "personal dictionary completion",
+                   "German long-press characters",
+                   "composing backspace and mixed language",
+                   "cursor move and insertion",
+                   "selection replacement",
+                   "transposed prefix offers correction and preserves literal",
+                   "acceptance reuses existing space",
+                   "grapheme deletion",
+                   "QWERTZ and QWERTY geometry",
+                   "number and symbol rows",
+                   "German emoji search and insert",
+                   "clipboard capture pin favorite and paste",
+                   "sensitive clipboard exclusion and removal",
+                   "quick paste passes the strip offer over",
+                   "no copied text offer in password fields",
+                   "clipboard capture with keyboard hidden",
+                   "password literal entry delete and privacy",
+                   "e-mail field private mode on and off",
+                   "no-personalized-learning field",
+                   "numeric editor",
+                   "editor Send action",
+                   "multiline Enter",
+                   "restored ordinary editor",
+                   "WebView composition commit and deletion",
+                   "legacy TYPE_NULL editor key events"
+               ],
+    "visible_ime_process_pss_kib":  166819
+}

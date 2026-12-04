@@ -1,0 +1,13 @@
+{
+ "old": "1.23.2",
+ "new": "1.28.0",
+ "new_kleidiai_off": true,
+ "histories": 3000,
+ "seed": 42,
+ "bit_identical_rows": 851,
+ "max_abs_logit_diff": 0.14,
+ "max_abs_probability_diff": 0.01123,
+ "top5_identical_rows": 2996,
+ "old_ms_per_run": 0.776,
+ "new_ms_per_run": 0.778
+}

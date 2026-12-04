@@ -44,7 +44,7 @@
     <string name="pred_typing">Beim Tippen</string>
     <string name="pred_autofill">Autofill in der Leiste</string>
     <string name="pred_clip_offer">Kopiertes vorschlagen</string>
-    <string name="pred_clip_offer_detail">Zwei Minuten nach dem Kopieren steht der kopierte Text in der Leiste, bis du tippst; ein Tipp fügt ihn ein. Er wird aus der Zwischenablage gelesen und nicht gespeichert. Nicht in Passwortfeldern, im Privatmodus oder bei Inhalten, die eine App als vertraulich kennzeichnet.</string>
+    <string name="pred_clip_offer_detail">Drei Minuten nach dem Kopieren oder Ausschneiden steht der Text in der Leiste, bis du tippst; ein Tipp fügt ihn ein. Er wird aus der Zwischenablage gelesen und nicht gespeichert. Nicht in Passwort- und Inkognito-Feldern, im Privatmodus oder bei Inhalten, die eine App als vertraulich kennzeichnet.</string>
     <string name="pred_autofill_detail">Vorschläge deines Autofill-Dienstes (Google, Samsung Pass oder Passwortmanager), etwa Adressen oder Anmeldedaten, erscheinen als Chips; ein Tipp füllt das ganze Formular. Satz speichert und sieht davon nichts. Nie in Passwortfeldern.</string>
     <string name="pred_autocorrect">Tippfehler beim Leerzeichen korrigieren</string>
     <string name="pred_autocorrect_detail">Die Leertaste korrigiert wahrscheinliche Einzelfehler. Drücke direkt danach die Rücktaste, um deine Schreibweise wiederherzustellen.</string>
@@ -516,4 +516,42 @@
     <string name="design_try_hint">Etwas tippen, dann unten ein Design wählen</string>
     <string name="design_selected">ausgewählt</string>
     <string-array name="design_sample_words"><item>unterwegs</item><item>unter</item><item>unterwegs.</item></string-array>
+    <!-- Erweiterte Anpassung (KeyCustom, AdvancedKeysPage) -->
+    <string name="adv_title">Erweiterte Anpassung</string>
+    <string name="adv_row_detail">Zeichen und ihre Reihenfolge selbst festlegen</string>
+    <string name="adv_section">Für Fortgeschrittene</string>
+    <string name="adv_status">%d Änderungen</string>
+    <string name="adv_status_one">1 Änderung</string>
+    <string name="adv_intro">Lege Zeichen dahin, wo du sie haben willst. Buchstaben, Tastengrößen und die Korrektur bleiben, wie sie sind.</string>
+    <string name="adv_warning_title">Für Fortgeschrittene</string>
+    <string name="adv_warning_body">Geänderte Tasten können das Tippen langsamer machen, bis du dich daran gewöhnt hast. Alles lässt sich jederzeit zurücksetzen.</string>
+    <string-array name="adv_layers"><item>Buchstaben</item><item>\?123</item><item>=\\&lt;</item><item>Ziffern</item></string-array>
+    <string name="adv_hint_letters">Tippe einen Buchstaben an, um zu wählen, was Halten ergibt.</string>
+    <string name="adv_hint_symbols">Tippe zwei Zeichen nacheinander an, um sie zu tauschen.</string>
+    <string name="adv_hint_swap_second">%1$s gewählt. Tippe das Zeichen an, mit dem es tauschen soll, oder noch einmal %1$s, um es loszulassen.</string>
+    <string name="adv_numpad">Reihenfolge im Ziffernblock</string>
+    <string-array name="adv_numpad_orders"><item>Telefon · 1 2 3 oben</item><item>Rechner · 7 8 9 oben</item></string-array>
+    <string name="adv_key">%1$s, Halten ergibt %2$s</string>
+    <string name="adv_key_changed">%1$s, Halten ergibt %2$s, geändert</string>
+    <string name="adv_sign">%s</string>
+    <string name="adv_sign_moved">%s, verschoben</string>
+    <string name="adv_sign_builtin">%s, Standard</string>
+    <string name="adv_letter_title">Taste %s</string>
+    <string name="adv_letter_body">Was Halten auf der Taste ergibt. Das Zeichen steht auch klein auf der Taste.</string>
+    <string name="adv_reset_to">Zurück auf %s</string>
+    <string name="adv_changes">Änderungen</string>
+    <string name="adv_none">Noch nichts geändert</string>
+    <string name="adv_none_detail">Die Tastatur nutzt ihre Standardbelegung.</string>
+    <string name="adv_change_hint">Halten auf %s</string>
+    <string name="adv_change_hint_detail">ergibt %1$s statt %2$s</string>
+    <string name="adv_change_both">%1$s und %2$s</string>
+    <string name="adv_change_swap_detail">Getauscht auf %s</string>
+    <string name="adv_change_ring_detail">Im Kreis verschoben auf %s</string>
+    <string name="adv_change_numpad">Ziffernblock wie ein Rechner</string>
+    <string name="adv_change_numpad_detail">7 8 9 oben</string>
+    <string name="adv_undo">Zurücknehmen</string>
+    <string name="adv_reset_all">Alles zurücksetzen</string>
+    <string name="adv_reset_all_question">Alle Tastenänderungen zurücksetzen?</string>
+    <string name="adv_reset_all_detail">Die Tastatur kehrt zu ihrer Standardbelegung zurück.</string>
+    <string name="adv_reset">Zurücksetzen</string>
 </resources>

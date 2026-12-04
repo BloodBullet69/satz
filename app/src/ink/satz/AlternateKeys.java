@@ -41,7 +41,13 @@ final class AlternateKeys {
         String symbols=german?"%\\|=[]<>{}@#€_&-+()*\"':;!?":"@#$%&-+()!~*\"':;/?=\\|<>_[]";
         int pos=keys.indexOf(key);return pos<0?"":symbols.substring(pos,pos+1);
     }
-    static String options(String c,String hint,boolean uppercase,boolean aUmlaut){
+    static String options(String c,String hint,boolean uppercase,boolean aUmlaut){return options(c,hint,uppercase,aUmlaut,false);}
+    /**
+     * chosen: the person picked this key's sign on the page "Advanced keys" (KeyCustom). Then that sign is what holding
+     * gives and what the corner shows, on every key, also on a, o, u and s, whose built-in first choice is @, ä, ö, ü or
+     * ß; those follow right after it. Without a chosen sign the order is the built-in one.
+     */
+    static String options(String c,String hint,boolean uppercase,boolean aUmlaut,boolean chosen){
         String accents;
         switch(c){
             case "a":accents="äáàâåæ";break;case "o":accents="öóòôœ";break;
@@ -51,6 +57,11 @@ final class AlternateKeys {
             case "y":accents="ýÿ";break;default:accents="";
         }
         if(uppercase)accents=accents.replace("ß","ẞ").toUpperCase(Locale.ROOT);
+        if(chosen&&!hint.isEmpty()){
+            if(!c.equals("a"))return hint+accents;
+            String rest=hint.equals("@")?accents:aUmlaut?accents.substring(0,1)+"@"+accents.substring(1):"@"+accents;
+            return hint+rest;
+        }
         if(c.equals("a")){
             String extra=hint.equals("@")?"":hint;
             return aUmlaut?accents.substring(0,1)+"@"+accents.substring(1)+extra:"@"+accents+extra;

@@ -34,6 +34,7 @@ final class DesignPage {
     }
     /** The page is left or rebuilt: the overlay and the keyboard watch go with it. */
     void detach(){
+        pickPicture=null;pickChanged=null;
         if(overlay!=null&&overlay.getParent()!=null)((ViewGroup)overlay.getParent()).removeView(overlay);overlay=null;
         if(keyboardWatch!=null){a.getWindow().getDecorView().getViewTreeObserver().removeOnGlobalLayoutListener(keyboardWatch);keyboardWatch=null;}
     }
@@ -156,8 +157,46 @@ final class DesignPage {
         // light) means the person wants that one now: the switch goes off rather than the tap doing nothing.
         if(prefs.getBoolean(KeyboardTheme.PREF_SYSTEM,false)&&d.pair!=null&&!KeyboardTheme.follows(a,d))e.putBoolean(KeyboardTheme.PREF_SYSTEM,false);
         e.apply();
-        if(trying){String shown=KeyboardTheme.shown(a,prefs).id;for(View tile:tiles){boolean on=shown.equals(tile.getTag());if(tile instanceof TextView)mark((TextView)tile,on);else mark((LinearLayout)tile,on);}}
+        if(trying||pickPicture!=null){String shown=KeyboardTheme.shown(a,prefs).id;for(View tile:tiles){boolean on=shown.equals(tile.getTag());if(tile instanceof TextView)mark((TextView)tile,on);else mark((LinearLayout)tile,on);}}
         else redraw.run();
+        if(pickPicture!=null){
+            // The setup step is drawn in place: the large picture is swapped and the row keeps where it was scrolled to.
+            ViewGroup holder=(ViewGroup)pickPicture.getParent();int at=holder.indexOfChild(pickPicture);ViewGroup.LayoutParams lp=pickPicture.getLayoutParams();
+            holder.removeViewAt(at);pickPicture=new KeyboardPreview(a,KeyboardTheme.current(a,prefs));pickPicture.corners(R_INNER);
+            pickPicture.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);holder.addView(pickPicture,at,lp);
+            if(pickChanged!=null)pickChanged.run();
+        }
+    }
+
+    // ---- setup ------------------------------------------------------------------------------------
+
+    /** The large picture of the setup step while it is shown, and what the step updates when a tile is chosen there. */
+    private KeyboardPreview pickPicture;private Runnable pickChanged;
+    /**
+     * The setup step "Choose a design": the design the keyboard shows, large, and under it the row of all designs as
+     * the try-out form has it. A tap chooses at once; the step is drawn in place, so the row stays where it was.
+     * changed: run after each choice (the step names the design on its button).
+     */
+    void picker(Kit ui,LinearLayout card,Runnable changed){
+        this.ui=ui;tiles.clear();pickChanged=changed;
+        KeyboardTheme.Design shown=KeyboardTheme.shown(a,prefs);
+        pickPicture=new KeyboardPreview(a,KeyboardTheme.current(a,prefs));pickPicture.corners(R_INNER);
+        // The tiles below carry the names for screen readers; the picture repeats the chosen one.
+        pickPicture.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams pp=Kit.fill();pp.topMargin=ui.d(TITLE_TO_CONTENT);card.addView(pickPicture,pp);
+        // The row spans the card's width, so a third tile shows in part and invites a swipe; its edges fade out. With very
+        // large type the names stand as chips, as in the try-out row, so they never break inside a word.
+        HorizontalScrollView rail=new HorizontalScrollView(a);rail.setHorizontalScrollBarEnabled(false);
+        rail.setHorizontalFadingEdgeEnabled(true);rail.setFadingEdgeLength(ui.d(FADE));
+        LinearLayout row=ui.line();row.setGravity(Gravity.TOP);rail.addView(row);View current=null;
+        boolean chips=a.getResources().getConfiguration().fontScale>=1.5f;
+        for(KeyboardTheme.Design d:KeyboardTheme.all(a)){
+            View tile=chips?nameChip(d,shown):tile(d,shown,true);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(chips?-2:ui.d(RAIL_TILE),-2);
+            if(row.getChildCount()>0)lp.setMarginStart(ui.d(GRID_GAP));row.addView(tile,lp);if(d.id.equals(shown.id))current=tile;
+        }
+        LinearLayout.LayoutParams rp=Kit.fill();rp.topMargin=ui.d(GRID_GAP);card.addView(rail,rp);
+        // The chosen tile stands in view, a little in from the left edge when it is further along.
+        View chosen=current;if(chosen!=null)rail.post(()->rail.scrollTo(Math.max(0,chosen.getLeft()-ui.d(RAIL_TILE)/3),0));
     }
 
     // ---- trying out -------------------------------------------------------------------------------

@@ -4,7 +4,7 @@ Satz has no network permission. Everything below stays on the phone, is encrypte
 
 Every new kind of stored data is named in its pull request and added to this list. Satz always keeps the smallest form that serves the purpose. Typed text, key sequences, clipboard contents and dictation transcripts are not stored, apart from what the table names: remembered entries of address-type fields and the clipboard history, which is off by default.
 
-Quick paste stores nothing: holding the clipboard tool and the suggestion of a text copied in the last two minutes (switch `clipOffer`, on by default) read the clipboard at that moment. In memory the keyboard keeps only the time stamp of the clip whose suggestion was used or passed over. The suggestion never appears in password fields, in private mode or for clips an app marks as sensitive.
+Quick paste stores nothing: holding the clipboard tool and the suggestion of a text copied or cut in the last three minutes (switch `clipOffer`, on by default) read the clipboard at that moment. In memory the keyboard keeps only the time stamp of the clip whose suggestion was used or passed over. The suggestion never appears in password fields, in fields that ask not to learn (incognito), in private mode or for clips an app marks as sensitive.
 
 | Data | What exactly | Switch and deletion |
 | --- | --- | --- |

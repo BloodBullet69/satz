@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erweiterte Anpassung · Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, sachlich, wie die Satz-App selbst
+   IDEA: drei Telefonbildschirme nebeneinander, wie ein Review-Bogen in docs/design/review
+   PICTURE: die Bildschirme sind das Bild; das Tastatur-Abbild ist der Mittelpunkt
+   COLOUR and TYPE: Satz-Designsystem (AMOLED, surface #151515, accent #BCA9EF, warning #E0BB88), Inter
+   LAYOUT: Titelzeile, drei Telefone in einer Reihe, darunter Erläuterung je Bildschirm */
+:root{color-scheme:dark;--bg:#000;--surface:#151515;--pressed:#1E1E1E;--raised:#222;--high:#292929;--outline:#292929;--strong:#333;
+--t1:#EEEEEE;--t2:#AAAAAA;--t3:#858585;--accent:#BCA9EF;--accentC:#2B2438;--warning:#E0BB88;--negative:#EC9D96;--positive:#8ED0AC;
+--key:#1A1A1A;--keyEdge:#2A2A2A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:var(--t1);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.08;margin:0 0 10px;font-weight:600;text-wrap:balance}
+.lead{color:var(--t2);max-width:68ch;margin:0}
+.phones{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:36px}
+.col{width:340px;max-width:100%;display:flex;flex-direction:column;gap:14px}
+.phone{background:#000;border:1px solid #262626;border-radius:34px;padding:14px 12px 18px;height:720px;overflow:hidden;position:relative}
+.cap{color:var(--t2);font-size:14px}.cap b{color:var(--t1);font-weight:600}
+.bar{display:flex;align-items:center;gap:12px;padding:8px 6px 14px}
+.bar svg{flex:none}.bar .ttl{font-size:19px;font-weight:600}
+.sub{color:var(--t2);font-size:13.5px;padding:0 6px 14px}
+.over{font-size:12px;color:var(--t2);font-weight:600;letter-spacing:.04em;padding:14px 8px 8px;display:flex;justify-content:space-between}
+.over span{color:var(--t3);font-weight:500;letter-spacing:0}
+.group{background:var(--surface);border-radius:18px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:60px;border-top:1px solid var(--outline)}
+.row:first-child{border-top:0}
+.row .tx{flex:1}.row .t{font-size:15px;font-weight:500}.row .s{font-size:12.5px;color:var(--t2)}
+.row .v{font-size:13px;color:var(--t2);white-space:nowrap}
+.tile{width:36px;height:36px;border-radius:11px;background:var(--accentC);display:grid;place-items:center;flex:none}
+.dim{opacity:.55}
+.hl{outline:1.5px solid var(--accent);outline-offset:-1.5px;border-radius:18px}
+.status{font-size:12.5px;color:var(--accent);white-space:nowrap}
+.card{background:var(--surface);border-radius:18px;padding:16px}
+.notice{display:flex;gap:10px}.notice .nt{color:var(--warning);font-weight:600;font-size:14px}
+.notice p{margin:2px 0 0;color:var(--t2);font-size:13px;line-height:1.45}
+.seg{display:flex;background:var(--high);border-radius:999px;padding:3px;margin:14px 0 12px}
+.seg button{flex:1;border:0;background:none;color:var(--t2);font:500 12.5px Inter,sans-serif;padding:7px 0;border-radius:999px;cursor:pointer;min-height:32px}
+.seg button[aria-pressed=true]{background:var(--raised);color:var(--t1)}
+.kb{background:#0A0A0A;border-radius:12px;padding:6px 4px 4px}
+.kr{display:flex;gap:4px;margin-bottom:5px;justify-content:center}
+.k{position:relative;flex:1;max-width:28px;height:38px;border-radius:6px;background:var(--key);box-shadow:inset 0 0 0 1px var(--keyEdge);display:grid;place-items:center;font-size:15px;color:var(--t1);cursor:pointer;border:0;font-family:Inter,sans-serif;padding:0}
+.k small{position:absolute;top:2px;right:4px;font-size:8.5px;color:var(--t3)}
+.k.ch small{color:var(--accent)}
+.k.ch::after{content:"";position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
+.k.sel{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.k.w{max-width:42px;flex:1.45;color:var(--t2);font-size:12px}
+.k:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.hint{color:var(--t3);font-size:12px;margin-top:8px}
+.list .row{min-height:52px;padding:11px 16px}
+.undo{font-size:12.5px;color:var(--accent)}
+.danger{color:var(--negative);font-weight:500}
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.62)}
+.sheet{position:absolute;left:8px;right:8px;bottom:10px;background:var(--surface);border-radius:24px;padding:18px 18px 12px}
+.sheet h3{margin:0;font-size:18px;font-weight:600}.sheet .s{color:var(--t2);font-size:13px;margin:4px 0 12px}
+.chips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:14px}
+.chip{height:38px;border-radius:10px;background:var(--high);display:grid;place-items:center;font-size:15px;border:0;color:var(--t1);font-family:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);color:#000;font-weight:600}
+.act{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid var(--outline);font-size:14.5px}
+.act .s{margin:0}
+.btns{display:flex;justify-content:flex-end;gap:8px;padding-top:10px}
+.btn{border:0;border-radius:999px;padding:10px 18px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:40px}
+.btn.p{background:var(--accent);color:#000}.btn.g{background:none;color:var(--accent)}
+.ghost{filter:blur(.3px);opacity:.35}
+.notes{max-width:1120px;margin:40px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;color:var(--t2);font-size:14px}
+.notes h2{color:var(--t1);font-size:16px;margin:0 0 6px;font-weight:600}
+.notes p{margin:0}
+.foot{color:var(--t3);font-size:13px;text-align:center;margin-top:36px}
+@media (prefers-reduced-motion:no-preference){.k{transition:box-shadow .15s}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Erweiterte Anpassung: eine Zeile für alle, eine Werkstatt für wenige</h1>
+<p class="lead">Mockups zu Ansatz A aus <code>docs/research/erweiterte-anpassung.md</code>, im Satz-Designsystem. Beispielstand: jemand hat die Zweitzeichen von q, w und e auf 1, 2 und 3 gelegt. Im mittleren Bild lässt sich jede Taste antippen; rechts zeigt die Dialog-Karte dann diese Taste.</p>
+
+<div class="phones">
+<div class="col">
+<div class="phone">
+<div class="bar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EEE" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg><span class="ttl">Tasten und Darstellung</span></div>
+<div class="over">AUSSEHEN</div>
+<div class="group dim">
+<div class="row"><div class="tx"><div class="t">Design</div></div><span class="v">Satz Schwarz</span></div>
+<div class="row"><div class="tx"><div class="t">Abstand unten</div></div><span class="v">Aus</span></div>
+</div>
+<div class="over">WERKZEUGE</div>
+<div class="group dim">
+<div class="row"><div class="tile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#BCA9EF" stroke-width="2"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></svg></div><div class="tx"><div class="t">Toolbar</div><div class="s">Werkzeuge ordnen und ausblenden</div></div></div>
+<div class="row"><div class="tile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#BCA9EF" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></div><div class="tx"><div class="t">Tippgenauigkeit</div><div class="s">Dein Tippbild je Taste</div></div></div>
+</div>
+<div class="over">FÜR FORTGESCHRITTENE</div>
+<div class="group hl">
+<div class="row"><div class="tile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#BCA9EF" stroke-width="2" stroke-linecap="round"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg></div><div class="tx"><div class="t">Erweiterte Anpassung</div><div class="s">Zeichen und Belegung selbst festlegen</div></div><span class="status">3 Änderungen</span></div>
+</div>
+</div>
+<div class="cap"><b>Wo es sitzt.</b> Letzte Gruppe auf „Tasten und Darstellung“, eine Zeile. Nicht auf der Startseite, nicht in der Einrichtung. Das Statuswort zeigt, dass etwas geändert ist, damit man zurückfindet.</div>
+</div>
+
+<div class="col">
+<div class="phone">
+<div class="bar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EEE" stroke-width="2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg><span class="ttl">Erweiterte Anpassung</span></div>
+<div class="card">
+<div class="notice"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E0BB88" stroke-width="2" stroke-linecap="round" style="flex:none;margin-top:2px"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3"/><path d="M12 9v4M12 17h.01"/></svg>
+<div><div class="nt">Für Fortgeschrittene</div><p>Geänderte Tasten können das Tippen langsamer machen, bis du dich daran gewöhnt hast. Alles lässt sich jederzeit zurücksetzen.</p></div></div>
+<div class="seg" role="group" aria-label="Ebene"><button aria-pressed="true">Buchstaben</button><button aria-pressed="false">?123</button><button aria-pressed="false">=\&lt;</button><button aria-pressed="false">Ziffern</button></div>
+<div class="kb" id="kb"></div>
+<div class="hint">Tippe eine Taste an, um sie zu ändern.</div>
+</div>
+<div class="over">ÄNDERUNGEN <span>3</span></div>
+<div class="group list">
+<div class="row"><div class="tx"><div class="t">Halten auf q</div><div class="s">gibt 1 statt %</div></div><span class="undo">Zurück</span></div>
+<div class="row"><div class="tx"><div class="t">Halten auf w</div><div class="s">gibt 2 statt \</div></div><span class="undo">Zurück</span></div>
+<div class="row"><div class="tx"><div class="t">Halten auf e</div><div class="s">gibt 3 statt |</div></div><span class="undo">Zurück</span></div>
+<div class="row"><div class="tx"><div class="t danger">Alles zurücksetzen</div></div></div>
+</div>
+</div>
+<div class="cap"><b>Die Werkstatt.</b> Warnung als InlineNotice in warning, ohne farbige Fläche. Darunter das Abbild der gewählten Ebene; geänderte Tasten tragen einen Punkt in accent. Unten jede Änderung in Worten, einzeln zurücknehmbar.</div>
+</div>
+
+<div class="col">
+<div class="phone">
+<div class="ghost">
+<div class="bar"><span class="ttl">Erweiterte Anpassung</span></div>
+<div class="card" style="height:330px"></div>
+</div>
+<div class="scrim"></div>
+<div class="sheet">
+<h3 id="shT">Taste q</h3>
+<div class="s" id="shS">Zweitzeichen: was Halten gibt und klein auf der Taste steht.</div>
+<div class="chips" id="chips"></div>
+<div class="act"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#BCA9EF" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><div id="shR">Zurücksetzen auf %</div></div>
+<div class="btns"><button class="btn g">Abbrechen</button><button class="btn p">Übernehmen</button></div>
+</div>
+</div>
+<div class="cap"><b>Eine Taste ändern.</b> Dialog-Karte am unteren Rand (Kit.Ask). Zeichenwahl als Raster, die aktuelle Wahl in accent. Auf den Symbolebenen tauschen zwei Tipps zwei Zeichen.</div>
+</div>
+</div>
+
+<div class="notes">
+<div><h2>Was der Durchschnittsnutzer sieht</h2><p>Eine zusätzliche Zeile am Ende einer Seite, die er ohnehin selten öffnet. Die Tastatur selbst sieht gleich aus, solange nichts geändert ist.</p></div>
+<div><h2>Was Stufe 1 ändern darf</h2><p>Zweitzeichen der Buchstaben, Reihenfolge der Symbolebenen, Ziffernblock Telefon oder Rechner. Punkt, Komma, Apostroph, Bindestrich und Fragezeichen bleiben immer erreichbar.</p></div>
+<div><h2>Was bleibt, wie es ist</h2><p>Buchstaben, Tastengrößen und alles, was die Korrektur über die Tastatur weiß. Buchstaben tauschen ist nicht geplant (Entscheidung vom 04.12.2026).</p></div>
+</div>
+<p class="foot">Mockup, kein Bildschirmfoto der App. Farben und Komponenten nach docs/design/DESIGN_SYSTEM.md (§6.3, §6.11, §6.17, §6.26).</p>
+</div>
+<script>
+{
+const keys="qwertzuiop|asdfghjkl|yxcvbnm".split("|");
+const def="%\\|=[]<>{}@#€_&-+()*\"':;!?";
+const flat=keys.join("");
+const ch={q:"1",w:"2",e:"3"};
+const kb=document.getElementById("kb");
+let sel="q";
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hint=l=>ch[l]||def[flat.indexOf(l)];
+function draw(){
+ kb.innerHTML=keys.map((r,i)=>'<div class="kr">'+(i==2?'<span class="k w" aria-hidden="true">⇧</span>':'')+[...r].map(l=>'<button class="k'+(ch[l]?' ch':'')+(l==sel?' sel':'')+'" data-k="'+l+'" aria-label="Taste '+l+', Zweitzeichen '+esc(hint(l))+'">'+l+'<small>'+esc(hint(l))+'</small></button>').join('')+(i==2?'<span class="k w" aria-hidden="true">⌫</span>':'')+'</div>').join('');
+ const opts=[...new Set([hint(sel),...(ch[sel]?[def[flat.indexOf(sel)]]:[]),"1","2","3","@","#","€","&","-","+","(",")","!","?",":",";","/"])].slice(0,12);
+ document.getElementById("chips").innerHTML=opts.map(o=>'<button class="chip" aria-pressed="'+(o==hint(sel))+'">'+esc(o)+'</button>').join('');
+ document.getElementById("shT").textContent="Taste "+sel;
+ document.getElementById("shR").textContent="Zurücksetzen auf "+def[flat.indexOf(sel)];
+}
+kb.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;sel=b.dataset.k;draw();});
+draw();
+}
+</script>
+</body>
+</html>

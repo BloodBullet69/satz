@@ -1,10 +1,14 @@
 <resources>
     <string name="setup_title">Set up Satz</string>
-    <string name="setup_progress">Step %1$d of 3</string>
+    <string name="setup_progress">Step %1$d of 4</string>
     <string name="setup_enable">Enable Satz Keyboard</string>
     <string name="setup_enable_help">Open the Android keyboard list, turn on Satz Keyboard, then return here.</string>
     <string name="setup_choose">Choose Satz Keyboard</string>
     <string name="setup_choose_help">Select Satz Keyboard in the Android keyboard picker to use it in your apps.</string>
+    <string name="setup_design">Choose a design</string>
+    <string name="setup_design_help">Pick how your keys look. Their size and touch areas stay the same, and you can change the design any time under Design.</string>
+    <string name="setup_design_next">Continue with %1$s</string>
+    <string name="setup_design_later">Skip</string>
     <string name="setup_mic">Voice dictation</string>
     <string name="setup_mic_help">Your keyboard is ready. Allow microphone access if you want to dictate. Speech is processed on this device.</string>
     <string name="setup_mic_optional">Your keyboard is ready. Dictation is optional: if you want it later, load the speech model under Dictation in this app.</string>

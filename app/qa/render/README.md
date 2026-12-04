@@ -26,9 +26,9 @@ Seiten heißen wie in `Settings` (`Keyboard`, `Intelligence`, `Learning activity
 Momente: `Practice` (Satz wartet), `Practice typing` (mitten im Satz, befüllt mit einem Vertipper), `Practice ready`
 (Satz vollständig) und `Practice done` (Tagesziel erreicht). Weitere Schalter: `-Drender.font=<Faktor>` (Schriftgröße
 des Systems, Standard 1), `-Drender.height=<dp>` (Standard 2400), `-Drender.motion=1` (Animationen nicht auf den
-Endzustand stellen), `-Drender.off=<Schalter mit Komma>` (Einstellungen nach dem Befüllen ausschalten, etwa `learn` für
-die zurücktretende Zeile „Persönliche Angaben lernen“), `-Drender.type=<Text>` (tippt den Text in das erste Eingabefeld
-der Seite, etwa in die Suche der gelernten Wörter), `-Drender.many=<n>` (n erfundene gelernte Wörter für lange Listen).
+Endzustand stellen), `-Drender.on=<Schalter mit Komma>` bzw. `-Drender.off=<Schalter mit Komma>` (Einstellungen nach dem Befüllen ausschalten, etwa `learn` für
+die zurücktretende Zeile „Persönliche Angaben lernen“), `-Drender.prefs=<Schlüssel=Wert&&…>` (Text-Einstellungen vor dem Aufbau setzen, etwa `hintKeys=q1w2&&numpad=calc` für die Erweiterte Anpassung), `-Drender.type=<Text>` (tippt den Text in das erste Eingabefeld
+der Seite, etwa in die Suche der gelernten Wörter), `-Drender.ime=selected` (Satz ist die aktive Tastatur, für die Einrichtungsschritte 3 und 4), `-Drender.many=<n>` (n erfundene gelernte Wörter für lange Listen).
 `-Drender.tap=<Beschriftung>[>Beschriftung]` tippt nach dem Aufbau eine Zeile an (jede weitere in der dann offenen
 Karte oder Seite) und zeigt das Ergebnis: eine offene Dialog-Karte als ein Bildschirm (`-Drender.screen=<dp>`, Standard
 891) mit abgedunkelter Seite dahinter, sonst die neue Seite. Beschriftungen mit Umlauten brauchen `LC_ALL=C.UTF-8` vor

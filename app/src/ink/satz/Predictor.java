@@ -26,6 +26,8 @@ final class Predictor implements AutoCloseable {
     private double[] extraWeights={};
     private int[] minimumPrefix={};
     private int slow;
+    /** The marker of enableNeural and what it holds (versionCode:strikes); null once the first run of this process has returned. */
+    private File firstRun;private String build;
     // Personal engine, stage 1 (docs/research/persoenlichkeits-engine.md, approach A steps 1 and 2, section 10.2).
     private WordMemory.View view,cachedView;
     private Set<String> blocked=Collections.emptySet(),cachedBlocked=blocked;
@@ -87,15 +89,50 @@ final class Predictor implements AutoCloseable {
         }
         return seq;
     }
-    void enableNeural(Context ctx){
+    /** Without a marker: for the replays and checks, which run the model in their own process. */
+    void enableNeural(Context ctx){enableNeural(ctx,null);}
+    /** Unfinished brackets of one build after which the model stays off: a crash that repeats, not one ended process. */
+    static final int STRIKES=2;
+    /**
+     * A native fault in the runtime ends the process, no catch stops it (0.8.6 with ONNX Runtime 1.23.2 on SME1-only cores:
+     * the keyboard vanished at the first letter). With a build (the app's versionCode), creating the session and the first
+     * run of each process are each bracketed by a marker file "build:strikes". Found at the next start, one of them never
+     * returned. After STRIKES such starts in a row this build keeps the lexical prediction, an update tries again; a bracket
+     * that returns removes the file, so a process ended once for another reason (memory, force stop) costs nothing lasting.
+     * Between the two brackets the file is absent, so an ordinary end of the process changes nothing either.
+     */
+    void enableNeural(Context ctx,String build){
+        File marker=build==null?null:new File(ctx.getNoBackupFilesDir(),"context-run.v1");
+        int strikes=0;
+        if(marker!=null&&marker.exists()){
+            String left="";
+            try(InputStream in=new FileInputStream(marker)){byte[] b=new byte[32];int n=in.read(b);left=n>0?new String(b,0,n,StandardCharsets.US_ASCII):"";}
+            catch(IOException unreadable){}
+            int colon=left.indexOf(':');
+            if(colon>0&&left.substring(0,colon).equals(build)){
+                try{strikes=Integer.parseInt(left.substring(colon+1).trim());}catch(NumberFormatException damaged){strikes=STRIKES;}
+            }
+            if(strikes>=STRIKES)return;
+        }
+        this.build=build==null?null:build+":"+(strikes+1);
         try(InputStream f=ctx.getAssets().open("context.onnx");ByteArrayOutputStream data=new ByteArrayOutputStream();
             OrtSession.SessionOptions options=new OrtSession.SessionOptions()){
             byte[] buf=new byte[32768];int n;while((n=f.read(buf))!=-1)data.write(buf,0,n);
             // One intra-op thread: the model runs on the prediction worker itself. A pool of two was no faster and its second
             // thread kept spinning on a core after every run, competing with the rest of context() (app/everyday/ort_bench.py).
             env=OrtEnvironment.getEnvironment();options.setIntraOpNumThreads(1);options.setInterOpNumThreads(1);
-            session=env.createSession(data.toByteArray(),options);cache=null;
-        }catch(Exception|LinkageError unavailable){session=null;}
+            // Plain MLAS kernels on every CPU: KleidiAI chose SME2 code on cores that have SME only (SIGILL on the
+            // Snapdragon 8 Elite Gen 5), and the model is small enough that its speed-up does not matter here.
+            options.addConfigEntry("mlas.disable_kleidiai","1");
+            if(marker!=null)mark(marker);
+            session=env.createSession(data.toByteArray(),options);cache=null;firstRun=marker;
+        }catch(Exception|LinkageError unavailable){session=null;firstRun=null;}
+        finally{if(marker!=null)marker.delete();}
+    }
+    /** Best effort: without a writable file the model still runs, only without the safety net. */
+    private void mark(File marker){
+        try(FileOutputStream out=new FileOutputStream(marker)){out.write(build.getBytes(StandardCharsets.US_ASCII));out.getFD().sync();}
+        catch(IOException unwritable){}
     }
     private static float[] readFloats(DataInputStream in,int n)throws IOException{
         float[] result=new float[n];for(int i=0;i<n;i++)result[i]=in.readFloat();return result;
@@ -155,6 +192,7 @@ final class Predictor implements AutoCloseable {
     private void neural(long[] seq){
         if(session==null)return;
         long start=System.nanoTime();
+        if(firstRun!=null)mark(firstRun);
         try(OnnxTensor input=OnnxTensor.createTensor(env,LongBuffer.wrap(seq),new long[]{1,WINDOW});
             OrtSession.Result r=session.run(Collections.singletonMap("history",input))){
             float[] logits=((float[][])r.get(0).getValue())[0];float max=-Float.MAX_VALUE;double sum=0;
@@ -166,6 +204,7 @@ final class Predictor implements AutoCloseable {
             slow=System.nanoTime()-start>60000000L?slow+1:0;
             if(slow>=3)close();
         }catch(OrtException failure){close();}
+        finally{if(firstRun!=null){firstRun.delete();firstRun=null;}}
     }
     /** Weight a of the frequency factor and the head start in words of the writer's own words outside the lexicon,
      *  chosen on the tune half of dev9p in app/everyday/personal_bench.py (section 7.2 of the research document). */

@@ -3,14 +3,20 @@ $ErrorActionPreference="Stop"
 $repo=Split-Path $PSScriptRoot
 $cache=if($env:KEYBOARD_CACHE){$env:KEYBOARD_CACHE}else{Join-Path (Split-Path (Split-Path $repo)) work}
 $lab="$cache/phase2";$build="$cache/phase3/build";$bt="$lab/sdk/build-tools/35.0.0";$platform="$lab/sdk/platforms/android-35/android.jar"
-$apk=Join-Path (Split-Path $repo) 'Satz-Keyboard-0.8.6.apk'
+$apk=Join-Path (Split-Path $repo) 'Satz-Keyboard-0.8.7.apk'
 & "$PSScriptRoot/tools/VOICE-ASSETS.ps1" -Cache $cache
 $voice="$cache/047"
 New-Item -ItemType Directory -Force "$build/classes","$build/dex","$build/key" | Out-Null
-if(!(Test-Path "$lab/ort/classes.jar")){
-    $runtime=Get-Content "$repo/assets.lock.json" -Raw | ConvertFrom-Json | Where-Object path -eq 'phase2/ort.aar'
-    if(!$runtime -or !(Test-Path "$lab/ort.aar") -or (Get-FileHash "$lab/ort.aar").Hash -ne $runtime.sha256){throw "Restore the pinned Android runtime using scripts/assets.py before building"}
+# The extracted runtime must come from the pinned archive: a moved pin (1.23.2 -> 1.28.0 in 0.8.7) extracts afresh.
+# The parentheses unroll the JSON array, which Windows PowerShell 5.1 passes on as one object (#192).
+$runtime=(Get-Content "$repo/assets.lock.json" -Raw | ConvertFrom-Json) | Where-Object path -eq 'phase2/ort.aar'
+if(!$runtime -or !(Test-Path "$lab/ort.aar") -or (Get-FileHash "$lab/ort.aar").Hash -ne $runtime.sha256){throw "Restore the pinned Android runtime using scripts/assets.py before building"}
+$stamp="$lab/ort/.sha256"
+if(!(Test-Path "$lab/ort/classes.jar") -or !(Test-Path $stamp) -or (Get-Content $stamp -Raw).Trim() -ne $runtime.sha256){
+    if(Test-Path "$lab/ort"){Remove-Item -LiteralPath "$lab/ort" -Recurse -Force}
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::ExtractToDirectory("$lab/ort.aar","$lab/ort")
+    Set-Content -LiteralPath $stamp -Value $runtime.sha256 -NoNewline
 }
 Get-ChildItem -LiteralPath "$build/classes" -Filter *.class -Recurse -File | ForEach-Object {Remove-Item -LiteralPath $_.FullName}
 if(!(Test-Path "$PSScriptRoot/assets/context.onnx") -or !(Test-Path "$PSScriptRoot/assets/lex.pack")){throw "Restore the release assets from Git or regenerate them using app/engine2/REPRODUCE.md"}

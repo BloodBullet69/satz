@@ -51,6 +51,12 @@ final class Style {
     // Sizes (dp)
     static final int ICON_INLINE=20,ICON_SMALL=16,ICON_TILE_GLYPH=22,ICON_ACTION=24,CHEVRON=18,ICON_TILE=40,ICON_TILE_HERO=48,
         ICON_TILE_HERO_GLYPH=26,ROUND_BUTTON=56,STATUS_DOT=6,PILL_H=28,BUTTON_H=48,BUTTON_PAD_H=20,BUTTON_PAD_V=8,ROW_MIN=72,TOUCH_MIN=48;
+    // Filter chips (design browser, layers of "Advanced keys") and the keyboard picture on "Advanced keys" (dp): a row of
+    // keys, the board's inner margin, the changed-key dot's distance from the bottom, the picked key's ring, a sign button.
+    static final int CHIP_H=36,CHIP_PAD_H=12,PICTURE_KEY_ROW=44,PICTURE_PAD_H=2,PICTURE_PAD_V=4,PICTURE_DOT_INSET=5,
+        PICTURE_RING=2,PICTURE_RING_R=6,SIGN_BUTTON=44,
+        // Label sizes on the picture (sp, as Board draws letters, signs and control keys).
+        PICTURE_LETTER=22,PICTURE_SIGN=18,PICTURE_CONTROL=14;
     // Data visualisation
     static final float LINE_STROKE=2.5f,SPARK_STROKE=2f,AREA_ALPHA=.09f,GRID_STROKE=1f,BAR_H=6f,WAVE_BAR=4f,WAVE_GAP=4f,
         SAMPLE_DOT=2f,SAMPLE_ALPHA=.75f,KEY_CORNER=.22f,

@@ -69,9 +69,11 @@ final class Board {
     void end(){fingers=0;renderLater=false;autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.close();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
     /** Key height: in landscape its own setting (35 dp before it existed, when landscape took at most 35 dp). */
     int height(){return s.getResources().getConfiguration().orientation==2?s.prefs.getInt("heightLand",35):s.prefs.getInt("height",46);}
+    /** The person's key assignment, read again on every render so a change in the settings shows on the next keyboard. */
+    private KeyCustom custom=KeyCustom.of(null);
     void render(){
         if(fingers>0&&panel.isEmpty()&&!s.dictation.showing()){renderLater=true;return;}
-        renderLater=false;alternates.cancel();timer.removeCallbacksAndMessages(null);paintRoot();
+        renderLater=false;custom=KeyCustom.of(s.prefs);alternates.cancel();timer.removeCallbacksAndMessages(null);paintRoot();
         if(s.dictation.showing()){panel="";searching=false;microphone=null;}
         if(panel.equals("Cursor")){cursorPanel();return;}
         voiceReady=VoiceModel.available(s)||VoiceDraft.file(s).exists();
@@ -83,13 +85,15 @@ final class Board {
         if(s.numeric&&!s.symbols&&!searching){numberPad();return;}
         if(s.prefs.getBoolean("numbers",true)&&!s.symbols&&!searching)letters("1234567890",Math.max(28,height()-11),true);
         if(s.symbols&&!searching){
-            letters(moreSymbols?"~\u0060|•√π÷×¶∆":"1234567890",height(),true);
-            letters(moreSymbols?"£¢€¥°^©®™":"@#$%&-+()",height(),false);
-            letters(moreSymbols?"§±≠≈∞µ†…‰":"_=[]{}<>/",height(),false);
+            // The order of the signs may be the person's own (KeyCustom, page "Advanced keys"); the keys and their sizes stay.
+            int layer=moreSymbols?1:0;
+            letters(custom.symbolRow(layer,0),height(),true);
+            letters(custom.symbolRow(layer,1),height(),false);
+            letters(custom.symbolRow(layer,2),height(),false);
             // "?" stands where the letter layer has m, whose long press gives "?" too; "/" took its old place (maintainer's wish of 2026-12-03).
             // The switch key takes Shift's width plus one letter, so the six keys after it line up with x to m.
             LinearLayout r=keyRow(height());key(r,moreSymbols?"123":"=\\<","More symbols",LetterGeometry.CONTROL_WEIGHT+LetterGeometry.LETTER_WEIGHT,CONTROL,()->{moreSymbols=!moreSymbols;render();});
-            for(char ch:(moreSymbols?"{}[]<>":"!\"':;?").toCharArray())character(r,String.valueOf(ch),LetterGeometry.LETTER_WEIGHT,false);
+            for(char ch:custom.symbolRow(layer,3).toCharArray())character(r,String.valueOf(ch),LetterGeometry.LETTER_WEIGHT,false);
             deleteKey(r);
         }else{
             LetterGeometry layout=LetterGeometry.of(s.de(),s.prefs.getBoolean("umlautKeys",false));
@@ -262,8 +266,8 @@ final class Board {
     private void character(LinearLayout r,String c,float w,boolean small){
         boolean word=Character.isLetter(c.charAt(0));
         String text=word&&s.shift?c.toUpperCase(Locale.ROOT):c;
-        String hint=word?AlternateKeys.symbol(c,s.de()):"";
-        String options=AlternateKeys.options(c,hint,s.shift,s.prefs.getBoolean("aUmlaut",false));
+        String hint=word?custom.hint(c,s.de()):"";
+        String options=AlternateKeys.options(c,hint,s.shift,s.prefs.getBoolean("aUmlaut",false),word&&custom.chosen(c));
         String preview=!options.isEmpty()&&s.prefs.getBoolean("hints",true)?options.substring(0,1):"";
         AlternateKeys.KeyFace v=new AlternateKeys.KeyFace(s,look,text,preview,small?17:22);
         KeyNames.name(v,c,c);fit(r,v,w,PANEL,7,()->alternate(c));
@@ -317,7 +321,7 @@ final class Board {
         del.setOnTouchListener(new Release((v,e)->{if(e.getActionMasked()==MotionEvent.ACTION_UP||e.getActionMasked()==MotionEvent.ACTION_CANCEL)timer.removeCallbacks(repeat);return false;}));
     }
     private void numberPad(){
-        for(String row:new String[]{"123","456","789"})letters(row,height(),false);
+        for(String row:custom.numberRows())letters(row,height(),false);
         LinearLayout r=keyRow(height());key(r,"−","Minus",1,CONTROL,()->s.separator("-"));key(r,"0","0",1,PANEL,()->s.separator("0"));key(r,".","Decimal",1,PANEL,()->s.separator("."));deleteKey(r);
         r=keyRow(height());key(r,"#+=","Symbols",1,CONTROL,()->{s.symbols=true;render();});key(r,str(R.string.kb_space),"Space",2,SPACE,()->s.separator(" "));icon(r,"Enter",1,ACTION,look.text(KeyboardTheme.Part.ACTION),s::enter);
     }

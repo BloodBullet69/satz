@@ -188,7 +188,7 @@ public final class SatzIME extends InputMethodService {
         worker.post(()->{try{
             predictor=new Predictor(this);SpaceCorrection model=predictor.spellModel();java.util.function.ToIntFunction<String> index=predictor::lexiconId;lexicon=index;vault.memory.lexicon(index);if(destroyed)vault.memory.release(index);
             ui.post(()->{if(!destroyed){spelling=model;vault.setSpelling(model);if(active)predict();}});
-            predictor.enableNeural(this);updatePredictionHealth();ui.post(()->{if(active)predict();});
+            predictor.enableNeural(this,String.valueOf(getPackageManager().getPackageInfo(getPackageName(),0).getLongVersionCode()));updatePredictionHealth();ui.post(()->{if(active)predict();});
         }catch(Exception ignored){health.prediction=Insights.RuntimeHealth.Prediction.UNAVAILABLE;}});
     }
     private void updatePredictionHealth(){
@@ -388,7 +388,7 @@ public final class SatzIME extends InputMethodService {
         correctableField=(!restricted||ordinaryText&&Build.VERSION.SDK_INT>=31)&&v!=InputType.TYPE_TEXT_VARIATION_PERSON_NAME&&
             v!=InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS&&!"ink.satz.practice".equals(e.privateImeOptions);
         privateMode=prefs.getBoolean("private",false);field=fieldOf(e);
-        entryWasPrivate=privateMode||!leaving&&entryWasPrivate;entryKind=entryKindOf(e);entryFieldId=e.fieldId;entryFieldName=e.fieldName;if(leaving)entryVisit.enter(initialText(e));entryOffers.clear();
+        entryWasPrivate=privateMode||!leaving&&entryWasPrivate;entryKind=entryKindOf(e);entryFieldId=e.fieldId;entryFieldName=e.fieldName;if(leaving){entryVisit.enter(initialText(e));clipPassed=0;}entryOffers.clear();
         // A name or postal field that asks for no suggestions is protected like any other; e-mail and web address fields are
         // restricted by their kind already, so only the editor's no-learning flag holds them back.
         entryLearning=entryLearning(e);
@@ -457,12 +457,12 @@ public final class SatzIME extends InputMethodService {
     @Override public void onFinishInputView(boolean finishing){
         // Leaving the field, the app or the keyboard with the cursor still in a changed word ends its revision.
         // Hiding the keyboard does not end the field; its entry is handed over in onFinishInput.
-        clipboard.removePrimaryClipChangedListener(offerListener);keepRevision();trackRevision(null);active=false;dictation.leave(false);invalidatePending();if(board!=null)board.end();vault.flush();vault.memory.save();vault.entries.save();super.onFinishInputView(finishing);
+        clipboard.removePrimaryClipChangedListener(offerListener);ui.removeCallbacks(clipOfferEnds);keepRevision();trackRevision(null);active=false;dictation.leave(false);invalidatePending();if(board!=null)board.end();vault.flush();vault.memory.save();vault.entries.save();super.onFinishInputView(finishing);
     }
     @Override public void onFinishInput(){keepRevision();trackRevision(null);finishEntry();active=false;dictation.leave(false);invalidatePending();vault.memory.save();vault.entries.save();super.onFinishInput();}
     @Override public void onDestroy(){
         if(Insights.current==health)Insights.current=null;
-        finishEntry();destroyed=true;active=false;dictation.leave(false);unlisten();clipboard.removePrimaryClipChangedListener(offerListener);invalidatePending();vault.listeners.remove(settingsChanged);vault.setSpelling(null);vault.flush();vault.memory.save();vault.memory.release(lexicon);
+        finishEntry();destroyed=true;active=false;dictation.leave(false);unlisten();clipboard.removePrimaryClipChangedListener(offerListener);ui.removeCallbacks(clipOfferEnds);invalidatePending();vault.listeners.remove(settingsChanged);vault.setSpelling(null);vault.flush();vault.memory.save();vault.memory.release(lexicon);
         prefs.unregisterOnSharedPreferenceChangeListener(touchSettings);
         worker.post(()->{if(predictor!=null)predictor.close();});thread.quitSafely();super.onDestroy();
     }
@@ -1223,11 +1223,20 @@ public final class SatzIME extends InputMethodService {
     // clipboard in the background; opening the keyboard reads the current clip once more in case a copy was missed.
     private void listen(){if(!prefs.getBoolean("clips",false)){unlisten();return;}if(!listening){clipboard.addPrimaryClipChangedListener(clipListener);listening=true;}}
     private void unlisten(){if(listening){clipboard.removePrimaryClipChangedListener(clipListener);listening=false;}}
-    // Quick paste (maintainer's wish of 2026-12-04). Holding the clipboard tool inserts what was copied last; for two minutes
-    // after a copy the copied text stands in the strip until the next key. Both read the clipboard when asked and keep no
-    // text: in memory only the time stamp of the clip whose offer was used or passed over.
-    private long clipOffered,clipPassed;static final long CLIP_OFFER_MS=120000L;
+    // Quick paste (maintainer's wish of 2026-12-04). Holding the clipboard tool inserts what was copied last; for three minutes
+    // after a copy or a cut the copied text stands in the strip until the next key, and leaves it by itself when the time is up.
+    // Both read the clipboard when asked and keep no text: in memory only the time stamps of the clip whose offer was used
+    // (gone everywhere) and of the clip whose offer a key passed over (gone in that field; another field offers it again).
+    private long clipOffered,clipUsed,clipPassed;static final long CLIP_OFFER_MS=180000L;
     private final ClipboardManager.OnPrimaryClipChangedListener offerListener=()->{if(active&&composing.isEmpty()&&board!=null)board.suggestionsAgain();};
+    private final Runnable clipOfferEnds=()->{if(active&&board!=null)board.suggestionsAgain();};
+    /** Where copied text may be pasted: every field that takes text, also those without suggestions (an address, an email, a
+     * search, a number), but not a password field (also one known only by its placeholder), a field that asks not to learn (an
+     * incognito tab) or private mode. A field that takes only numbers takes only a clip without letters. */
+    private boolean clipField(CharSequence t){
+        EditorInfo e=getCurrentInputEditorInfo();
+        return !raw&&!clipProtected&&(e==null||!passwordField(e))&&!privateMode&&!prefs.getBoolean("private",false)&&(!numeric||t==null||t.codePoints().noneMatch(Character::isLetter));
+    }
     /** The text copied last, or null when there is none (or the clipboard cannot be read). */
     String copied(){
         try{ClipData clip=clipboard.getPrimaryClip();if(clip==null||clip.getItemCount()==0)return null;CharSequence t=clip.getItemAt(0).coerceToText(this);
@@ -1235,27 +1244,36 @@ public final class SatzIME extends InputMethodService {
     }
     /** Inserts what was copied last and passes its strip offer over, as tapping the offer would (#183). */
     void quickPaste(){
-        String t=copied();if(t==null)return;
-        try{ClipData clip=clipboard.getPrimaryClip();ClipDescription d=clip==null?null:clip.getDescription();if(d!=null&&d.getTimestamp()>0)clipPassed=d.getTimestamp();}catch(SecurityException e){}
-        insert(t);
+        String t=copied();if(t==null||!clipField(t))return;
+        try{ClipData clip=clipboard.getPrimaryClip();ClipDescription d=clip==null?null:clip.getDescription();if(d!=null&&d.getTimestamp()>0)clipUsed=d.getTimestamp();}catch(SecurityException e){}
+        paste(t);
     }
-    /** The text to offer in the strip: copied in the last two minutes, plain text, not marked sensitive, not yet used or
-     * passed over, and only where nothing is being typed in a field that is not protected. */
+    /** The text to offer in the strip: copied or cut in the last three minutes, plain text, not marked sensitive, not yet used
+     * or passed over, and only where nothing is being typed in a field that may take it (clipField). Not in a field without
+     * suggestions (secret): there the strip holds the field's hint and the Private switch, which the offer would hide. */
     String clipOffer(){
-        if(!active||!composing.isEmpty()||secret()||privateMode||prefs.getBoolean("private",false)||!prefs.getBoolean("clipOffer",true))return null;
+        if(!active||!composing.isEmpty()||secret()||!clipField(null)||!prefs.getBoolean("clipOffer",true))return null;
         try{
             ClipData clip=clipboard.getPrimaryClip();if(clip==null||clip.getItemCount()==0)return null;
             ClipDescription d=clip.getDescription();if(d==null||!d.hasMimeType("text/*"))return null;
             if(d.getExtras()!=null&&d.getExtras().getBoolean("android.content.extra.IS_SENSITIVE",false))return null;
-            long stamp=d.getTimestamp(),now=System.currentTimeMillis();if(stamp<=0||stamp==clipPassed||now-stamp>CLIP_OFFER_MS||stamp>now+60000L)return null;
-            CharSequence t=clip.getItemAt(0).getText();if(t==null||t.toString().trim().isEmpty()||t.length()>2048)return null;
+            long stamp=d.getTimestamp(),now=System.currentTimeMillis();if(stamp<=0||stamp==clipUsed||stamp==clipPassed||now-stamp>CLIP_OFFER_MS||stamp>now+60000L)return null;
+            CharSequence t=clip.getItemAt(0).getText();if(t==null||t.toString().trim().isEmpty()||t.length()>2048||!clipField(t))return null;
+            // The strip is drawn again when the time is up, so the offer does not wait for the next key to leave.
+            ui.removeCallbacks(clipOfferEnds);ui.postDelayed(clipOfferEnds,stamp+CLIP_OFFER_MS-now+50);
             clipOffered=stamp;return t.toString();
         }catch(SecurityException e){return null;}
     }
-    void useClipOffer(String t){clipPassed=clipOffered;insert(t);}
-    /** A key typed while the offer shows passes it over: it does not come back, here or in another field. Moving the
-     * cursor, or the selection a copy leaves behind, does not. */
-    private void passClipOffer(){if(clipOffered!=0)clipPassed=clipOffered;}
+    void useClipOffer(String t){if(clipOffered==clipUsed||clipOffered==clipPassed)return;clipUsed=clipOffered;paste(t);}
+    /** Pastes copied text as insert does, also in a field without suggestions (insert leaves those alone). */
+    private void paste(String value){
+        if(!clipField(value))return;InputConnection ic=getCurrentInputConnection();if(ic==null)return;
+        // Pasted, not typed: the field's value is not learned as a typed entry (EntryMemory learns only what was typed).
+        ic.finishComposingText();ic.commitText(value,1);entryVisit.pasted();invalidatePending();expected=-1;board.reset();syncEditor();
+    }
+    /** A key typed while the offer shows passes it over in this field; it comes back in another field until its time is up.
+     * Moving the cursor, or the selection a copy leaves behind, does not pass it over. */
+    private void passClipOffer(){if(clipOffered!=0&&clipOffered!=clipPassed&&clipOffered!=clipUsed){clipPassed=clipOffered;if(board!=null)board.suggestionsAgain();}}
     void enableClips(){prefs.edit().putBoolean("clips",true).apply();listen();captureClip();}
     void captureClip(){
         if(destroyed||!prefs.getBoolean("clips",false))return;

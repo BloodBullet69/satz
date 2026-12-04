@@ -23,5 +23,5 @@ Emoji sequences and names come from Unicode Emoji 16.0 and CLDR 47 English and G
 https://unicode.org/Public/emoji/16.0/emoji-test.txt
 https://github.com/unicode-org/cldr-json/tree/47.0.0
 
-ONNX Runtime Android 1.23.2, Microsoft and contributors. See ORT-LICENSE.txt and ORT-NOTICES.txt.
+ONNX Runtime Android 1.28.0, Microsoft and contributors. See ORT-LICENSE.txt and ORT-NOTICES.txt.
 https://onnxruntime.ai/

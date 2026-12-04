@@ -35,7 +35,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).parent))
 CACHE = Path(os.environ.get("KEYBOARD_CACHE", ROOT.parents[0] / "work"))
-ORT_VERSION = "1.23.2"  # onnxruntime-android in assets.lock.json
+ORT_VERSION = "1.28.0"  # onnxruntime-android in assets.lock.json
 SOURCES = {"de": ("de-test.conllu", "23dec3e3dfe773b1f90f1510a49169a6bd391e940de47606375a43a431fda3cf",
                   "de-train.conllu", "6e573e8c49b35217b94c9c24f163fad6f78796f1ad9fc6aa2dbba411199a7619"),
            "en": ("en-test.conllu", "b837531faddd54f5c89cf5259cfe5306b075556a9ff19b2271393df29c6b02f8",

@@ -21,7 +21,7 @@ public final class Settings extends Activity {
     private android.content.SharedPreferences prefs;private Vault vault;private LinearLayout body;private String page="Keyboard";
     private Kit ui;private Theme t;
     /** The page "Design" keeps its filter and try-out state while it is redrawn. */
-    private DesignPage design;
+    private DesignPage design;private AdvancedKeysPage advanced;
     /** Pages below the current one, oldest first: Back returns to where the user came from, not always to the home. */
     private final ArrayList<String> trail=new ArrayList<>();
     /** The page on screen (null before the first draw), whether the next draw follows a Back, and where each page was scrolled to. */
@@ -46,7 +46,7 @@ public final class Settings extends Activity {
      * another app. What was missed is drawn when the window gets the focus back (onResume draws anyway).
      */
     private void redrawInFront(){if(hasWindowFocus())draw();else stale=true;}
-    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);design=new DesignPage(this,prefs,this::draw);shownNight=getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK;shownOrientation=getResources().getConfiguration().orientation;
+    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);design=new DesignPage(this,prefs,this::draw);advanced=new AdvancedKeysPage(this,prefs,this::draw);shownNight=getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK;shownOrientation=getResources().getConfiguration().orientation;
         page=prefs.getBoolean("setupSeen",false)?"Keyboard":SETUP;
         // The profile chip of the autofill service opens its page; no other page can be opened from outside.
         // The dictation key opens its page when the speech model is missing.
@@ -112,6 +112,7 @@ public final class Settings extends Activity {
         else if(page.equals("Dictation"))voicePage();
         else if(page.equals("Toolbar"))toolbar();
         else if(page.equals("Design"))design.build(ui,body);
+        else if(page.equals(AdvancedKeysPage.PAGE))advanced.build(ui,body);
         else if(page.equals("About"))about();
         else if(page.startsWith(NOTICE))noticePage();
         else if(page.equals("Learned corrections"))practiceHistory();
@@ -142,7 +143,7 @@ public final class Settings extends Activity {
     private String parent(){
         switch(page){
         case "Learning activity":case "Diagnostics":return "Intelligence";
-        case "Toolbar":case "Touch accuracy":case "Design":return "Keys and appearance";
+        case "Toolbar":case "Touch accuracy":case "Design":case AdvancedKeysPage.PAGE:return "Keys and appearance";
         case "Learned words":case "Learned corrections":case "Personal dictionary":case "Text shortcuts":case "Personal details":return "Prediction and learning";
         default:return page.startsWith(NOTICE)?"About":"Keyboard";
         }
@@ -167,6 +168,7 @@ public final class Settings extends Activity {
         case "Touch accuracy":return getString(R.string.touch_title);
         case "Toolbar":return getString(R.string.toolbar_title);
         case "Design":return getString(R.string.design_title);
+        case AdvancedKeysPage.PAGE:return getString(R.string.adv_title);
         default:int notice=notice(page);return notice<0?page:getResources().getStringArray(R.array.about_notices)[notice];
         }
     }
@@ -188,7 +190,14 @@ public final class Settings extends Activity {
 
     // ---- setup ---------------------------------------------------------------------------------
 
+    /** Where setup stands: 1 enable, 2 choose (both read from Android), 3 design, 4 microphone. */
     private int setupStep(){
+        int keyboard=keyboardStep();return keyboard<3?keyboard:prefs.getBoolean(SETUP_DESIGN,false)?4:3;
+    }
+    /** Pref: the setup step "Choose a design" was passed, with a design or skipped. */
+    private static final String SETUP_DESIGN="setupDesign";
+    /** 1: Satz is not enabled in Android, 2: enabled but not the keyboard in use, 3: in use. */
+    private int keyboardStep(){
         if(String.valueOf(Secure.getString(getContentResolver(),Secure.DEFAULT_INPUT_METHOD)).startsWith(getPackageName()+"/"))return 3;
         InputMethodManager im=(InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
         for(InputMethodInfo i:im.getEnabledInputMethodList())if(getPackageName().equals(i.getPackageName()))return 2;
@@ -199,6 +208,8 @@ public final class Settings extends Activity {
         if(focused&&!isFinishing()&&(stale||SETUP.equals(page)&&displayedStep!=setupStep()))draw();
     }
     private void finishSetup(){prefs.edit().putBoolean("setupSeen",true).apply();go("Keyboard");}
+    /** The design step is passed: the chosen design (or the default) stays, setup goes on with the microphone. */
+    private void designDone(){prefs.edit().putBoolean(SETUP_DESIGN,true).apply();draw();}
     /** Touch statistics of the keyboard profile with the most counted touches, or null. */
     private Insights.TouchStats portraitStats(){
         List<String> profiles=Insights.source.touchProfiles(this);return profiles.isEmpty()?null:Insights.source.touchStats(this,profiles.get(0));
@@ -227,26 +238,33 @@ public final class Settings extends Activity {
         // Without the speech model the last step asks for nothing: dictation is optional and set up later on its page.
         boolean voice=VoiceModel.available(this);
         ui.subtitle(body,getString(R.string.setup_progress,step));
-        // All three steps stay visible: what is done, what is next, what follows. Only the current one explains itself and carries the buttons.
+        // All steps stay visible: what is done, what is next, what follows. Only the current one explains itself and carries the buttons.
         LinearLayout card=ui.card(body);
-        int[] titles={R.string.setup_enable,R.string.setup_choose,R.string.setup_mic};
-        int[] help={R.string.setup_enable_help,R.string.setup_choose_help,!voice?R.string.setup_mic_optional:granted?R.string.setup_mic_granted:R.string.setup_mic_help};
-        boolean systemPermissions=step==3&&!granted&&prefs.getBoolean("micRequested",false)&&!shouldShowRequestPermissionRationale(android.Manifest.permission.RECORD_AUDIO);
-        int primary=step<3?titles[step-1]:granted||!voice?R.string.setup_finish:systemPermissions?R.string.setup_app_settings:R.string.setup_allow;
-        for(int i=1;i<=3;i++){
+        int[] titles={R.string.setup_enable,R.string.setup_choose,R.string.setup_design,R.string.setup_mic};
+        int[] help={R.string.setup_enable_help,R.string.setup_choose_help,R.string.setup_design_help,!voice?R.string.setup_mic_optional:granted?R.string.setup_mic_granted:R.string.setup_mic_help};
+        boolean systemPermissions=step==4&&!granted&&prefs.getBoolean("micRequested",false)&&!shouldShowRequestPermissionRationale(android.Manifest.permission.RECORD_AUDIO);
+        int primary=step<3?titles[step-1]:step==3?0:granted||!voice?R.string.setup_finish:systemPermissions?R.string.setup_app_settings:R.string.setup_allow;
+        for(int i=1;i<=titles.length;i++){
             LinearLayout slot=ui.step(card,i,i<step?Kit.STEP_DONE:i==step?Kit.STEP_NOW:Kit.STEP_LATER,getString(titles[i-1]),getString(help[i-1]));
             if(i!=step)continue;
-            LinearLayout actions=ui.column();ui.add(slot,actions,16);
-            ui.primaryButton(actions,getString(primary),()->{
+            // The design step shows the designs themselves: a tap on a tile chooses, the button names the one that stays.
+            // The picture and the row take the card's whole width under the step, and the buttons follow them there.
+            TextView[] next=new TextView[1];
+            if(step==3)design.picker(ui,card,()->next[0].setText(getString(R.string.setup_design_next,KeyboardTheme.shown(this,prefs).name(this))));
+            LinearLayout actions=ui.column();ui.add(step==3?card:slot,actions,16);
+            next[0]=ui.primaryButton(actions,step==3?getString(R.string.setup_design_next,KeyboardTheme.shown(this,prefs).name(this)):getString(primary),()->{
                 if(step!=setupStep()){draw();return;}
                 if(step==1)startActivity(new Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS));
                 else if(step==2)((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).showInputMethodPicker();
+                else if(step==3)designDone();
                 else if(granted||!voice)finishSetup();
                 else if(systemPermissions)startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:"+getPackageName())));
                 else startActivity(new Intent(this,MicrophonePermission.class));
             });
+            // Skipping keeps the design as it is (the default unless one was tapped); it stands right under the button, in view with the designs.
+            if(step==3)ui.textButton(actions,getString(R.string.setup_design_later),this::designDone);
         }
-        if(step<3||!granted&&voice){LinearLayout later=ui.column();ui.add(body,later,GRID_GAP);ui.textButton(later,getString(step==3?R.string.setup_typing:R.string.setup_later),this::finishSetup);}
+        if(step<3||step==4&&!granted&&voice){LinearLayout later=ui.column();ui.add(body,later,GRID_GAP);ui.textButton(later,getString(step==4?R.string.setup_typing:R.string.setup_later),this::finishSetup);}
         ui.privacyFooter(body,getString(R.string.home_footer));
     }
 
@@ -254,7 +272,7 @@ public final class Settings extends Activity {
 
     private void home(){
         InputMethodManager im=(InputMethodManager)getSystemService(INPUT_METHOD_SERVICE);
-        int step=setupStep();boolean selected=step==3,enabled=step>=2;
+        int step=keyboardStep();boolean selected=step==3,enabled=step>=2;
         String status=getString(selected?R.string.home_active:enabled?R.string.home_enabled:R.string.home_disabled);
         String pickerAction=getString(selected?R.string.home_switch:R.string.setup_title);
         if(selected){
@@ -278,6 +296,8 @@ public final class Settings extends Activity {
 
         ui.sectionLabel(body,getString(R.string.home_typing));
         LinearLayout typing=ui.settingsGroup(body);
+        // The design has a way of its own from home (maintainer's wish of 2026-12-04); the row names the design shown now.
+        ui.navRow(typing,R.drawable.ic_lucide_palette,getString(R.string.design_title),KeyboardTheme.shown(this,prefs).name(this),()->go("Design"));
         ui.navRow(typing,R.drawable.ic_lucide_keyboard,getString(R.string.home_keys),getString(R.string.home_keys_detail),()->go("Keys and appearance"));
         ui.navRow(typing,R.drawable.ic_lucide_text_cursor_input,getString(R.string.home_prediction),getString(R.string.home_prediction_detail),()->go("Prediction and learning"));
         ui.sectionLabel(body,getString(R.string.home_app));
@@ -491,6 +511,13 @@ public final class Settings extends Activity {
         LinearLayout tools=ui.settingsGroup(body);
         ui.navRow(tools,R.drawable.ic_lucide_layers,getString(R.string.toolbar_title),getString(R.string.keys_toolbar_detail),()->go("Toolbar"));
         ui.navRow(tools,R.drawable.ic_lucide_fingerprint_pattern,getString(R.string.touch_title),getString(R.string.keys_touch_detail),()->go("Touch accuracy"));
+
+        // The advanced assignment sits last and alone, one row for everyone; the status word says when something was changed.
+        ui.sectionLabel(body,getString(R.string.adv_section));
+        LinearLayout advancedGroup=ui.settingsGroup(body);
+        int changes=KeyCustom.of(prefs).changes(prefs.getString("layout","QWERTZ").equals("QWERTZ"));
+        View advancedTrailing=changes==0?ui.chevron():ui.text(changes==1?getString(R.string.adv_status_one):getString(R.string.adv_status,changes),Type.DATA_SMALL,t.accent);
+        ui.row(advancedGroup,R.drawable.ic_lucide_sliders_horizontal,false,getString(R.string.adv_title),getString(R.string.adv_row_detail),advancedTrailing,()->{advanced.reset();go(AdvancedKeysPage.PAGE);});
     }
 
     // ---- touch (pilot intelligence screen) -----------------------------------------------------
@@ -1377,7 +1404,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.8.6";
+        String version="0.8.7";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

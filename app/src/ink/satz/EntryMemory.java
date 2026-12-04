@@ -282,6 +282,8 @@ class EntryMemory {
             text=now;
         }
         void forget(){text="";}
+        /** Satz pasted copied text into the field: like autofill, the value is not one the user typed. */
+        void pasted(){filled=true;}
         boolean filled(){return filled;}
         /** Leaving: the value to learn, or null. */
         String leave(){String t=filled||text.isEmpty()||text.equals(initial)?null:text;text="";filled=false;return t;}

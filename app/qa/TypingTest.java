@@ -664,6 +664,9 @@ public class TypingTest extends Instrumentation {
             // Quick paste (holding the clipboard tool) passes the strip offer of the same clip over, as tapping the offer does (#183).
             field("",TEXT,0);clipboard("Satz QA schnell",false);find("Paste copied text",false);if(!keys().containsKey("Clipboard"))tap("Tools");press("Clipboard",700);
             equal("Satz QA schnell");SystemClock.sleep(300);if(keys().containsKey("Paste copied text"))throw new AssertionError("Offer stays after quick paste");mark("quick paste passes the strip offer over");
+            // A password field never offers copied text.
+            field("",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,0);clipboard("Satz QA geheim",false);SystemClock.sleep(600);
+            if(keys().containsKey("Paste copied text"))throw new AssertionError("Offer in password field");mark("no copied text offer in password fields");
             // Copied with the keyboard hidden, as from a page's copy button or a selection's Copy: a browser selection is text/html.
             // Two copies in a row both arrive, so the history does not rely on reading the last clip when the keyboard opens.
             // The last editor is TYPE_NULL, as Chrome reports while a page has no focused field: that is not a protected field.

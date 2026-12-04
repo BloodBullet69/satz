@@ -32,7 +32,7 @@ The scripts are under `src/` unless named otherwise. `replay.ps1` runs them in d
 
 ## Android replay and the reference phone
 
-The Java harness uses a standalone ART process and the official ONNX Runtime Android 1.23.2 AAR. It runs both neural graphs via the CPU provider. The host used ONNX Runtime 1.32.0. Java performs interpolation, lexical backoff and strip selection. History IDs, SentencePiece IDs and the routing weight arrive precomputed in the fixtures. IME rendering, tokenization and touch dispatch are outside the latency timer.
+The Java harness uses a standalone ART process and the official ONNX Runtime Android 1.23.2 AAR (the app uses 1.28.0 since 0.8.7). It runs both neural graphs via the CPU provider. The host used ONNX Runtime 1.32.0. Java performs interpolation, lexical backoff and strip selection. History IDs, SentencePiece IDs and the routing weight arrive precomputed in the fixtures. IME rendering, tokenization and touch dispatch are outside the latency timer.
 
 ~~~powershell
 & .\scripts\start-emulator.ps1
