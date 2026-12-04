@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 import static ink.satz.Style.*;
 import ink.satz.keyboard.R;
 
-final class Board {
+final class Board implements CharakterPlay.Stage {
     /**
      * What a key or a panel cell is painted as. Typing rows take the cap of their key class from the design
      * (KeyboardTheme); rows outside the typing area (panels, strip) take the panel colours of the design.
@@ -35,7 +35,10 @@ final class Board {
      * "gut. N" after a sentence end). Only the keys' faces wait; what a key writes follows the state at once.
      */
     private final class Surface extends LinearLayout{
+        /** Paint layer of "Charakter" over strip and keys; null in Classic, where nothing more is drawn. */
+        EffectLayer fx;
         Surface(android.content.Context c){super(c);}
+        @Override protected void dispatchDraw(android.graphics.Canvas canvas){super.dispatchDraw(canvas);if(fx!=null)fx.draw(canvas);}
         @Override public boolean dispatchTouchEvent(MotionEvent e){
             int a=e.getActionMasked();
             fingers=a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL?0:a==MotionEvent.ACTION_POINTER_UP?e.getPointerCount()-1:e.getPointerCount();
@@ -66,7 +69,7 @@ final class Board {
         if(root.getPaddingBottom()!=bottom)root.setPadding(dp(s,2),0,dp(s,2),bottom);
     }
     void reset(){fingers=0;renderLater=false;panel="";searching=false;query="";family="";tools=false;moreSymbols=false;candidates=Collections.emptyList();render();}
-    void end(){fingers=0;renderLater=false;autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.close();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
+    void end(){flowWords=0;note=null;fingers=0;renderLater=false;autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.close();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
     /** Key height: in landscape its own setting (35 dp before it existed, when landscape took at most 35 dp). */
     int height(){return s.getResources().getConfiguration().orientation==2?s.prefs.getInt("heightLand",35):s.prefs.getInt("height",46);}
     /** The person's key assignment, read again on every render so a change in the settings shows on the next keyboard. */
@@ -112,7 +115,7 @@ final class Board {
         key(bottom,s.symbols?"ABC":"?123","Symbols",1.4f,CONTROL,()->{s.symbols=!s.symbols;render();});
         key(bottom,",","Comma",.8f,CONTROL,()->s.separator(","));
         if(!s.secret())icon(bottom,"Emoji",.9f,CONTROL,look.text(KeyboardTheme.Part.PUNCT),()->open("Emoji"));
-        View space=key(bottom,searching?str(R.string.kb_space):s.de()?"DE · EN":"EN · DE","Space",4.2f,SPACE,()->s.separator(" "));
+        View space=key(bottom,searching?str(R.string.kb_space):spaceLabel(),"Space",4.2f,SPACE,()->s.separator(" "));
         if(!searching)cursorGesture(space);
         key(bottom,".","Period",.8f,CONTROL,()->s.separator("."));
         String action=actionLabel();
@@ -143,11 +146,13 @@ final class Board {
                             int next=(int)((event.getRawX()-origin)/stride);
                             int steps=next-position;
                             for(int i=0;i<Math.min(50,Math.abs(steps));i++)s.cursor(steps<0?KeyEvent.KEYCODE_DPAD_LEFT:KeyEvent.KEYCODE_DPAD_RIGHT);
-                            if(steps!=0&&event.getEventTime()-lastTick>=32&&s.prefs.getBoolean("haptic",true)){
+                            boolean tick=steps!=0&&event.getEventTime()-lastTick>=32;
+                            CharakterPlay play=s.play;if(steps!=0&&play!=null)play.cursorStep(v,event.getRawX(),tick);
+                            if(tick&&s.prefs.getBoolean("haptic",true)&&(play==null||!play.cursorHaptics())){
                                 v.performHapticFeedback(android.os.Build.VERSION.SDK_INT>=34?
                                     HapticFeedbackConstants.SEGMENT_FREQUENT_TICK:HapticFeedbackConstants.CLOCK_TICK);
                                 lastTick=event.getEventTime();
-                            }
+                            }else if(tick&&play!=null)lastTick=event.getEventTime();   // Charakter's own tick keeps the same pace
                             position=next;
                         }
                         break;
@@ -250,7 +255,45 @@ final class Board {
     private View held;
     private void hold(View v,View.OnLongClickListener action){v.setOnLongClickListener(x->{boolean done=action.onLongClick(x);if(done)held=x;return done;});}
     /** Haptic pulse on touch down; a key with its own touch handling calls this from its ACTION_DOWN. */
-    boolean pressed(View v,MotionEvent e){if(e.getActionMasked()==MotionEvent.ACTION_DOWN)s.feedback(v);return false;}
+    boolean pressed(View v,MotionEvent e){
+        if(e.getActionMasked()==MotionEvent.ACTION_DOWN){s.feedback(v);if(s.play!=null&&v.getParent() instanceof LinearLayout&&typing((LinearLayout)v.getParent()))s.play.key(v);}
+        return false;
+    }
+
+    // ---- Charakter (levels above Classic; in Classic SatzIME.play is null and none of this runs) -----------------
+
+    /** Words of the current streak while "In the flow" shows on the space bar; 0 shows the languages as always. */
+    private int flowWords;
+    /** A milestone named on the space bar until noteUntil. */
+    private CharSequence note;private long noteUntil;
+    /** Hands the field's play its stage, or takes the paint layer away when there is none (Classic, protected fields). */
+    void stage(CharakterPlay play){
+        flowWords=0;note=null;
+        if(play!=null)play.stage=this;else{Surface surface=(Surface)root;if(surface.fx!=null){surface.fx.clear();surface.fx=null;root.invalidate();}}
+    }
+    @Override public EffectLayer effects(){
+        Surface surface=(Surface)root;if(surface.fx==null)surface.fx=new EffectLayer(root);
+        if(look!=null)surface.fx.colors(look.text(KeyboardTheme.Part.LETTER),look.accentColor,look.dark());
+        return surface.fx;
+    }
+    @Override public View key(String id){
+        for(int i=0;i<root.getChildCount();i++){
+            View row=root.getChildAt(i);if(row==strip||!(row instanceof ViewGroup))continue;ViewGroup g=(ViewGroup)row;
+            for(int k=0;k<g.getChildCount();k++)if(id.equals(KeyNames.id(g.getChildAt(k))))return g.getChildAt(k);
+        }
+        return null;
+    }
+    @Override public void flow(int words){if(flowWords==words)return;flowWords=words;spaceText();}
+    @Override public void announce(CharSequence text){
+        note=text;noteUntil=SystemClock.uptimeMillis()+2000;spaceText();root.announceForAccessibility(text);
+        root.postDelayed(()->{if(note!=null&&SystemClock.uptimeMillis()>=noteUntil){note=null;spaceText();}},2000);
+    }
+    private String spaceLabel(){
+        if(note!=null&&SystemClock.uptimeMillis()<noteUntil)return note.toString();
+        if(flowWords>0)return s.getString(R.string.kb_flow,flowWords);
+        return s.de()?"DE · EN":"EN · DE";
+    }
+    private void spaceText(){View v=key("Space");if(v instanceof TextView&&!searching)((TextView)v).setText(spaceLabel());}
     private View key(LinearLayout r,String text,String desc,float w,int role,Runnable run){
         int size=desc.equals("Space")?12:text.length()>2?14:22;TextView v=label(s,text,size,INK);v.setSingleLine(true);KeyNames.name(v,desc);
         if(typing(r)){
@@ -458,9 +501,20 @@ final class Board {
         if(offer!=null){
             LinearLayout cell=row(s);cell.setGravity(Gravity.CENTER_VERTICAL);cell.setPadding(dp(s,10),0,dp(s,10),0);
             Icon sign=new Icon(s,"Clipboard",look.stripPrimary);sign.setContentDescription(null);sign.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);cell.addView(sign,new LinearLayout.LayoutParams(dp(s,20),dp(s,20)));
-            TextView text=label(s,offer.trim().replaceAll("\\s+"," "),15,look.stripText);text.setSingleLine(true);text.setEllipsize(android.text.TextUtils.TruncateAt.END);text.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);text.setPadding(dp(s,8),0,0,0);
+            // A copied password shows as eight dots and is named without its text, also to TalkBack (SecretClip).
+            boolean secret=s.secretClipField();
+            TextView text=label(s,secret?SecretClip.MASK:offer.trim().replaceAll("\\s+"," "),15,look.stripText);text.setSingleLine(true);text.setEllipsize(android.text.TextUtils.TruncateAt.END);text.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);text.setPadding(dp(s,8),0,0,0);
             text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);cell.addView(text,new LinearLayout.LayoutParams(0,-1,1));
-            KeyNames.name(cell,"Paste copied text",s.getString(R.string.kb_a11y_paste_copied,offer));
+            if(secret)KeyNames.name(cell,"Paste copied password",s.getString(R.string.kb_a11y_paste_password));
+            else KeyNames.name(cell,"Paste copied text",s.getString(R.string.kb_a11y_paste_copied,offer));
+            // A field without suggestions (an address, an e-mail) keeps its switches beside the offer: Tools does not lead to
+            // Private there (maintainer's decision of 2026-12-04). The field's hint gives way while the offer shows.
+            // Also with "Suggest words" on (the default in e-mail and address fields): Tools there does not lead to Private either.
+            if(s.secret()){
+                fit(strip,cell,3.6f,NONE,10,()->s.useClipOffer(offer));
+                if(s.optionalFieldSuggestions&&!s.privateMode)addressToggle();
+                if(s.privacyOffered())tool(strip,"Private",s::privacy);return;
+            }
             fit(strip,cell,6,NONE,10,()->s.useClipOffer(offer));return;
         }
         boolean noStrip=candidates.isEmpty()||s.secret()&&!s.addressSuggestions;

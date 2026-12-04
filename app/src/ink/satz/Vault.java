@@ -730,6 +730,19 @@ final class Vault {
         }
         changed();
     }
+    /**
+     * Charakter milestones (maintainer's approval of 2026-12-04): the longest run of words without deleting
+     * ("streak") and the best words per minute over thirty seconds ("tempo"). One number each, no time, no text;
+     * written only outside protected fields and not in Classic (SatzIME decides), erased with clear("charakter").
+     */
+    static final String BEST="charakter";
+    int best(String kind){if(!ready)return 0;JSONObject o=data.optJSONObject(BEST);return o==null?0:Math.max(0,o.optInt(kind));}
+    /** Keeps value if it beats the stored best; true when it did. */
+    boolean recordBest(String kind,int value){
+        if(!ready||value<=best(kind))return false;
+        JSONObject o=data.optJSONObject(BEST);if(o==null){o=new JSONObject();put(data,BEST,o);}
+        put(o,kind,Math.min(100_000,value));changed();return true;
+    }
     void usedEmoji(String glyph){
         if(!ready)return;JSONArray history=list("emoji");int count=0;
         for(int i=history.length()-1;i>=0;i--){

@@ -98,6 +98,7 @@
     <string name="kb_a11y_suggest_words">Suggest words</string>
     <string name="kb_a11y_insert">Insert %1$s</string>
     <string name="kb_a11y_paste_copied">Paste copied text: %1$s</string>
+    <string name="kb_a11y_paste_password">Paste copied password</string>
     <string name="kb_a11y_pin_clip">Pin clip</string>
     <string name="kb_a11y_unpin_clip">Unpin clip</string>
     <string name="kb_a11y_add_favorite">Add to favorites</string>

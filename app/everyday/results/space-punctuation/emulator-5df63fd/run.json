@@ -1,0 +1,13 @@
+﻿{
+  "level": "E",
+  "date": "2026-12-04",
+  "commit": "5df63fd",
+  "change": "PR #199: punctuation swaps with the space before it, including a hand-typed space; sequences like \"...\" undo as a whole; review fixes in df141ad",
+  "build": "app/BUILD.ps1 -Install, local, versionName 0.8.7, APK SHA-256 75c904f2b8d98f7069fdeb836b0575755dfce393f3d181e5d09eda0fe2d2e6d2, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "device": "QA emulator KeyboardLab35, API 35, QWERTZ, system language Deutsch with English second",
+  "missing-spaces": "passed, all 7 marks as expected including punctuation_swaps_with_space=true, space_not_doubled=true, selected_word_no_space=true (result-missing-spaces.json)",
+  "typing": "passed, 31 of 31 marks (result-typing.json)",
+  "log": "instrumentation.txt holds the INSTRUMENTATION lines of the VERIFY run",
+  "crashes": "logcat crash buffer: no FATAL EXCEPTION",
+  "not_checked": ["the maintainer's phone (level G)", "real apps", "other VERIFY checks"]
+}

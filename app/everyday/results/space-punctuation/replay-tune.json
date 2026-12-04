@@ -1,0 +1,157 @@
+{
+ "part": "tune",
+ "snippets_sha256": "731d605373a3ebf3211a741e1883e77381543f6040a30f3ccaffa50c2a54e281",
+ "seed": 20261204,
+ "baseline": "1caec64",
+ "change": "c5376fc",
+ "note": "counts only; case ignored; Robolectric, no spelling model (no automatic word corrections in either run)",
+ "sources": {
+  "omp_de": {
+   "hit": {
+    "n": 1000,
+    "baseline_changed": 0,
+    "change_changed": 998,
+    "by_kind": {
+     "sentence_end": {
+      "n": 847,
+      "unchanged": 1,
+      "swapped": 846,
+      "glued": 0,
+      "other_change": 0
+     },
+     "other": {
+      "n": 11,
+      "unchanged": 0,
+      "swapped": 5,
+      "glued": 6,
+      "other_change": 0
+     },
+     "ellipsis_then_word": {
+      "n": 44,
+      "unchanged": 0,
+      "swapped": 27,
+      "glued": 17,
+      "other_change": 0
+     },
+     "comma": {
+      "n": 77,
+      "unchanged": 0,
+      "swapped": 77,
+      "glued": 0,
+      "other_change": 0
+     },
+     "word_after_comma": {
+      "n": 9,
+      "unchanged": 0,
+      "swapped": 9,
+      "glued": 0,
+      "other_change": 0
+     },
+     "stuck_capital": {
+      "n": 11,
+      "unchanged": 0,
+      "swapped": 11,
+      "glued": 0,
+      "other_change": 0
+     },
+     "token_after_period": {
+      "n": 1,
+      "unchanged": 1,
+      "swapped": 0,
+      "glued": 0,
+      "other_change": 0
+     }
+    }
+   },
+   "control": {
+    "n": 300,
+    "baseline_changed": 0,
+    "change_changed": 0
+   }
+  },
+  "ud_en_ewt": {
+   "hit": {
+    "n": 108,
+    "baseline_changed": 0,
+    "change_changed": 106,
+    "by_kind": {
+     "sentence_end": {
+      "n": 79,
+      "unchanged": 0,
+      "swapped": 79,
+      "glued": 0,
+      "other_change": 0
+     },
+     "comma": {
+      "n": 15,
+      "unchanged": 0,
+      "swapped": 15,
+      "glued": 0,
+      "other_change": 0
+     },
+     "word_after_comma": {
+      "n": 7,
+      "unchanged": 0,
+      "swapped": 7,
+      "glued": 0,
+      "other_change": 0
+     },
+     "ellipsis_then_word": {
+      "n": 3,
+      "unchanged": 0,
+      "swapped": 2,
+      "glued": 1,
+      "other_change": 0
+     },
+     "stuck_capital": {
+      "n": 2,
+      "unchanged": 0,
+      "swapped": 2,
+      "glued": 0,
+      "other_change": 0
+     },
+     "token_after_period": {
+      "n": 2,
+      "unchanged": 2,
+      "swapped": 0,
+      "glued": 0,
+      "other_change": 0
+     }
+    }
+   },
+   "control": {
+    "n": 300,
+    "baseline_changed": 0,
+    "change_changed": 0
+   }
+  },
+  "ud_de_gsd": {
+   "hit": {
+    "n": 3,
+    "baseline_changed": 0,
+    "change_changed": 3,
+    "by_kind": {
+     "stuck_capital": {
+      "n": 2,
+      "unchanged": 0,
+      "swapped": 2,
+      "glued": 0,
+      "other_change": 0
+     },
+     "digit_after": {
+      "n": 1,
+      "unchanged": 0,
+      "swapped": 1,
+      "glued": 0,
+      "other_change": 0
+     }
+    }
+   },
+   "control": {
+    "n": 300,
+    "baseline_changed": 0,
+    "change_changed": 0
+   }
+  }
+ }
+}

@@ -209,6 +209,23 @@ public class AppChecks extends Instrumentation {
                 }
                 out.putString("result",new JSONObject().put("mode",mode).put("ok",true).toString());finish(Activity.RESULT_OK,out);return;
             }
+            if(mode.startsWith("charakter-")){
+                // Level for the paired latency check (charakter-speed): the speed check runs once in Classic and once in Playful.
+                android.content.SharedPreferences prefs=c.getSharedPreferences("preferences",0),saved=c.getSharedPreferences("qa-charakter-snapshot",0);
+                if(!mode.equals("charakter-restore")){
+                    if(!saved.contains("active")){
+                        android.content.SharedPreferences.Editor capture=saved.edit().putBoolean("active",true);
+                        if(prefs.contains(Charakter.PREF))capture.putInt(Charakter.PREF,prefs.getInt(Charakter.PREF,0));
+                        require(capture.commit(),"save charakter state");
+                    }
+                    require(prefs.edit().putInt(Charakter.PREF,Integer.parseInt(mode.substring("charakter-".length()))).commit(),"apply charakter level");
+                }else if(saved.contains("active")){
+                    android.content.SharedPreferences.Editor restore=prefs.edit();
+                    if(saved.contains(Charakter.PREF))restore.putInt(Charakter.PREF,saved.getInt(Charakter.PREF,0));else restore.remove(Charakter.PREF);
+                    require(restore.commit()&&saved.edit().clear().commit(),"restore charakter state");
+                }
+                out.putString("result",new JSONObject().put("mode",mode).put("ok",true).toString());finish(Activity.RESULT_OK,out);return;
+            }
             if(mode.startsWith("key-preview-")){
                 // Preview switch for the key-preview check; the fixed hold time keeps the accent picker away while a screenshot is taken.
                 android.content.SharedPreferences prefs=c.getSharedPreferences("preferences",0),saved=c.getSharedPreferences("qa-preview-snapshot",0);

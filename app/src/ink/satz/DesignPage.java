@@ -26,7 +26,11 @@ final class DesignPage {
     private final List<View> tiles=new ArrayList<>();
     static final String[] GROUPS={"schlicht","farbe","verlauf","charakter"};
 
-    DesignPage(Settings a,SharedPreferences prefs,Runnable redraw){this.a=a;this.prefs=prefs;this.redraw=redraw;}
+    /** The card "Charakter" under the browser. */
+    final CharakterCard charakter;
+    /** Opens the page "Charakter" (Settings); the stepper lives there, not on this page (maintainer's wish of 2026-12-04). */
+    Runnable charakterPage;
+    DesignPage(Settings a,SharedPreferences prefs,Runnable redraw){this.a=a;this.prefs=prefs;this.redraw=redraw;charakter=new CharakterCard(a,prefs,redraw);}
 
     void build(Kit ui,LinearLayout body){
         this.ui=ui;tiles.clear();detach();
@@ -34,7 +38,7 @@ final class DesignPage {
     }
     /** The page is left or rebuilt: the overlay and the keyboard watch go with it. */
     void detach(){
-        pickPicture=null;pickChanged=null;
+        pickPicture=null;pickChanged=null;charakter.detach();
         if(overlay!=null&&overlay.getParent()!=null)((ViewGroup)overlay.getParent()).removeView(overlay);overlay=null;
         if(keyboardWatch!=null){a.getWindow().getDecorView().getViewTreeObserver().removeOnGlobalLayoutListener(keyboardWatch);keyboardWatch=null;}
     }
@@ -73,6 +77,10 @@ final class DesignPage {
                 LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);if(j>i)lp.setMarginStart(ui.d(GRID_GAP));
                 if(j<list.size())line.addView(tile(list.get(j),shown,false),lp);else line.addView(new View(a),lp);
             }
+        }
+        if(charakterPage!=null){
+            String[] levels=a.getResources().getStringArray(R.array.charakter_levels);
+            LinearLayout more=ui.settingsGroup(body);ui.navRow(more,R.drawable.ic_lucide_sparkles,a.getString(R.string.charakter_title),levels[Charakter.level(prefs)],charakterPage);
         }
         // Room under the last tiles for the try field that floats over the page.
         body.setPadding(body.getPaddingLeft(),body.getPaddingTop(),body.getPaddingRight(),body.getPaddingBottom()+ui.d(TRY_ROOM));

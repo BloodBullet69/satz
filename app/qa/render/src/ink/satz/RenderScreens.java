@@ -32,7 +32,7 @@ import org.robolectric.annotation.GraphicsMode;
 @Config(sdk=35)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class RenderScreens {
-    static final String[] ALL={"Keyboard","Intelligence","Learning activity","Diagnostics","Touch accuracy","Prediction and learning","Keys and appearance","Dictation","Privacy","About","Toolbar","Design","Advanced keys","Learned words","Learned corrections","Personal dictionary","Text shortcuts","Setup"};
+    static final String[] ALL={"Keyboard","Intelligence","Learning activity","Diagnostics","Touch accuracy","Prediction and learning","Keys and appearance","Dictation","Privacy","About","Toolbar","Design","Advanced keys","Charakter","Milestones","Learned words","Learned corrections","Personal dictionary","Text shortcuts","Setup"};
 
     /** The typing practice in four moments: a sentence waiting, being typed (with one mistake when filled), typed completely, and the daily goal reached. */
     static final String[] PRACTICE={"Practice","Practice typing","Practice ready","Practice done"};
@@ -53,6 +53,7 @@ public class RenderScreens {
         else if(!state.equals("empty"))throw new IllegalArgumentException("unknown state \""+state+"\", use empty, few or filled");
         for(String key:System.getProperty("render.off","").split(","))if(!key.isEmpty())prefs.edit().putBoolean(key,false).commit();
         for(String key:System.getProperty("render.on","").split(","))if(!key.isEmpty())prefs.edit().putBoolean(key,true).commit();
+        for(String pair:System.getProperty("render.ints","").split(","))if(pair.contains("="))prefs.edit().putInt(pair.substring(0,pair.indexOf('=')),Integer.parseInt(pair.substring(pair.indexOf('=')+1))).commit();
         // Setup past its first two steps: Satz is the keyboard in use (render.ime=selected).
         if("selected".equals(System.getProperty("render.ime")))android.provider.Settings.Secure.putString(app.getContentResolver(),android.provider.Settings.Secure.DEFAULT_INPUT_METHOD,app.getPackageName()+"/ink.satz.SatzIME");
         // String settings before the pages are drawn, "key=value" separated by "&&" (the symbol order holds a single "&"; "hintKeys=q1w2&&numpad=calc").

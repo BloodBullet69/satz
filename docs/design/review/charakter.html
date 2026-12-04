@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satz · Charakter: Klassisch, Lebendig, Verspielt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Mockup zu docs/research/spielerische-persoenlichkeit.md. Satz-Designsystem: AMOLED, surface #151515,
+   accent #BCA9EF, Inter (erklärend) und JetBrains Mono (technisch). Das Einprägsame ist die Tastatur,
+   auf der man tippen kann; alles andere bleibt ruhig. Effekte: eckige Pixel wie in der Diktatleiste. */
+:root{color-scheme:dark;--bg:#000;--surface:#151515;--raised:#222;--high:#292929;--outline:#292929;--strong:#333;
+--t1:#EEEEEE;--t2:#AAAAAA;--t3:#858585;--accent:#BCA9EF;--accentC:#2B2438;--accentS:#1B1723;--positive:#8ED0AC;--warning:#E0BB88;
+--key:#1A1A1A;--keyEdge:#2A2A2A;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#000;color:var(--t1);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,5vw,64px) max(4vw,16px);max-width:1180px;margin:0 auto}
+.band+.band{border-top:1px solid #161616}
+h1{font:500 clamp(26px,3.6vw,40px)/1.1 var(--mono);letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font:500 clamp(20px,2.4vw,26px)/1.2 var(--mono);letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+h3{font:600 15px/1.3 Inter,sans-serif;margin:0 0 4px}
+p{margin:0}.lead{color:var(--t2);max-width:66ch}
+.stage{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:36px;align-items:start}
+@media (max-width:820px){.stage{grid-template-columns:1fr;justify-items:center}}
+.phone{width:100%;max-width:380px;background:#000;border:1px solid #262626;border-radius:34px;padding:14px 10px 12px;position:relative;outline:0}
+.phone:focus-visible{border-color:var(--accent)}
+.bar{display:flex;align-items:center;gap:12px;padding:6px 8px 12px}.bar b{font:600 19px Inter,sans-serif}
+.card{background:var(--surface);border-radius:20px;padding:16px;margin:0 2px}
+.card .ttl{font:500 15px var(--mono)}.card .val{font:500 13px var(--mono);color:var(--accent)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+/* Stufenregler */
+.stops{position:relative;margin:18px 6px 6px;height:28px}
+.stops input{position:absolute;inset:0;width:100%;margin:0;opacity:0;cursor:pointer;height:28px}
+.track{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--high)}
+.fill{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--accent);transition:width .18s}
+.stop{position:absolute;top:9px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#3d3d3d}
+.stop.on{background:var(--accent)}
+.thumb{position:absolute;top:3px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--accent);transition:left .18s}
+.stops input:focus-visible~.thumb{box-shadow:0 0 0 3px #000,0 0 0 5px var(--accent)}
+.names{display:flex;justify-content:space-between;font-size:12.5px;color:var(--t3);margin:0 -4px}
+.names button{border:0;background:none;color:inherit;font:inherit;padding:8px 4px;cursor:pointer;min-height:36px}
+.names button[aria-pressed=true]{color:var(--t1);font-weight:600}
+.desc{color:var(--t2);font-size:13.5px;line-height:1.45;min-height:78px;margin-top:6px}
+.parts{border-top:1px solid var(--outline);margin-top:10px;padding-top:4px}
+.part{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;padding:7px 0;min-height:36px}
+.part.off{color:var(--t3)}
+.sw{appearance:none;width:38px;height:22px;border-radius:11px;background:var(--high);position:relative;cursor:pointer;margin:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#777;transition:left .15s}
+.sw:checked{background:var(--accentC)}.sw:checked::after{left:19px;background:var(--accent)}
+.sw:disabled{opacity:.35;cursor:default}.sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Probierfeld und Tastatur */
+.field{margin:12px 2px 8px;background:var(--surface);border-radius:14px;padding:10px 14px;min-height:44px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.field:empty::before,.field .ph{color:var(--t3)}
+.caret{display:inline-block;width:1.5px;height:1.1em;background:var(--accent);vertical-align:-.18em;margin-left:1px}
+.kbd{position:relative;background:#000;transition:opacity .5s}
+.kbd.hush{opacity:.3}
+.strip{height:42px;display:grid;place-items:center;font:500 15px Inter,sans-serif;color:var(--t1);border-bottom:1px solid #111}
+.strip s{color:var(--t3);text-decoration-thickness:1px}.strip .new{color:var(--accent)}.strip .run{position:absolute;right:12px;font:500 12px var(--mono);color:var(--t3)}
+.kr{display:flex;gap:4px;margin-top:6px;justify-content:center;padding:0 2px}
+.k{flex:1;height:44px;border-radius:7px;background:var(--key);box-shadow:inset 0 0 0 1px var(--keyEdge);border:0;color:var(--t1);font:400 17px Inter,sans-serif;padding:0;cursor:pointer;display:grid;place-items:center;touch-action:manipulation;user-select:none}
+.k span{transition:opacity .35s}.k.out span{opacity:.08}
+.k:active,.k.dn{background:#2a2a2a}
+.k.w{flex:1.5;color:var(--t2);font-size:13px}.k.sp{flex:5.2;color:var(--t3);font-size:12px}
+.k.ent{background:var(--accent);color:#000;box-shadow:none}
+.k:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.nod{animation:nod .5s}@keyframes nod{30%{transform:translateY(4px) scaleX(.97)}60%{transform:translateY(-1px)}}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* Haptik-Anzeige */
+.hap{display:flex;align-items:center;gap:10px;margin:10px 6px 0;font-size:12.5px;color:var(--t3);min-height:26px}
+.hap i{display:flex;align-items:flex-end;gap:2px;height:20px}
+.hap i b{width:4px;background:var(--high);border-radius:1px;height:3px;transition:height .06s,background .06s}
+.hap i b.on{background:var(--t1)}
+/* Seitenpanel */
+.side h3{margin-top:22px}.side h3:first-child{margin-top:0}
+.side p{color:var(--t2);max-width:52ch}
+.tries{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.try{border:0;border-radius:999px;background:var(--surface);color:var(--t1);font:500 13.5px Inter,sans-serif;padding:10px 16px;min-height:40px;cursor:pointer}
+.try:hover{background:var(--raised)}.try:disabled{color:var(--t3);cursor:default;background:#0d0d0d}
+.try:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.try small{color:var(--t3);font-size:12px;margin-left:6px}
+.note{color:var(--t3);font-size:13px;margin-top:10px;max-width:52ch}
+kbd{font:500 12.5px var(--mono);background:var(--surface);border-radius:5px;padding:1px 6px;color:var(--t1)}
+/* Meilensteine */
+.two{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:28px;align-items:start}
+@media (max-width:820px){.two{grid-template-columns:1fr;justify-items:center}}
+.ms{background:var(--surface);border-radius:20px;padding:14px 16px 16px;margin:0 2px 8px}
+.ms .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ms .nm{font:500 14px var(--mono)}.ms .cur{font:500 20px var(--mono)}.ms .cur small{font:400 12px Inter,sans-serif;color:var(--t2);margin-left:4px}
+.ms .def{color:var(--t2);font-size:12.5px;margin-top:2px}
+.lad{display:flex;align-items:center;margin-top:12px}
+.lad .seg{flex:1;height:4px;background:var(--high);border-radius:2px;overflow:hidden}.lad .seg b{display:block;height:100%;background:var(--accent)}
+.lad .dot{width:10px;height:10px;border-radius:3px;background:#3d3d3d;flex:none;margin:0 3px}.lad .dot.on{background:var(--accent)}
+.lab{display:flex;margin-top:5px;font:400 11.5px var(--mono);color:var(--t3)}
+.lab span{flex:1;text-align:right;padding-right:0}.lab span.on{color:var(--t1)}
+.neu{font:500 11px Inter,sans-serif;color:var(--warning);margin-left:8px}
+.ms.done{box-shadow:inset 0 0 0 1.5px #E0BB88}.ms.done .seg b,.ms.done .dot.on{background:#E0BB88}.ms .unl{margin-top:10px;font-size:12.5px;color:#E0BB88}
+/* Richtungen */
+.dirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:24px}
+.dir{background:var(--surface);border-radius:20px;padding:18px}
+.dir.pick{background:var(--accentS)}.dir.no h3{color:var(--t2);text-decoration:line-through;text-decoration-thickness:1px}
+.dir .tag{font:500 12.5px var(--mono);color:var(--t3)}.dir.pick .tag{color:var(--accent)}
+.dir p{color:var(--t2);font-size:14px;margin-top:6px}
+ol.first{margin:18px 0 0;padding-left:22px;color:var(--t2);max-width:70ch}ol.first li{margin-top:8px}ol.first b{color:var(--t1);font-weight:600}
+.foot{color:var(--t3);font-size:13px;margin-top:28px}
+.k.lit{background:#262626}.k{transition:background .35s}
+.wob{animation:wob .45s}@keyframes wob{25%{transform:rotate(-4deg) translateY(-2px)}60%{transform:rotate(3deg)}}
+.tempo{position:absolute;right:12px;font:500 12px var(--mono);color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.fill,.thumb,.kbd,.k span,.k{transition:none}.wob{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="band">
+<h1>Charakter: wie viel Eigenleben die Tastatur zeigt</h1>
+<p class="lead">Mockup zum Konzept in <code>docs/research/spielerische-persoenlichkeit.md</code>, dritte Fassung. Die Tastatur im Telefon lässt sich bedienen. Stell den Regler um und tippe, oder nimm eine der Proben rechts. Nichts hiervon ist in der App umgesetzt.</p>
+
+<div class="stage">
+<div>
+<div class="phone" id="phone" tabindex="0" aria-label="Telefon mit Tastatur zum Ausprobieren">
+  <div class="bar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EEE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><b>Design</b></div>
+  <div class="card">
+    <div class="row"><span class="ttl">Charakter</span><span class="val" id="lvName">Klassisch</span></div>
+    <div class="stops">
+      <div class="track"></div><div class="fill" id="fill"></div>
+      <span class="stop" style="left:0"></span><span class="stop" style="left:50%"></span><span class="stop" style="left:100%"></span>
+      <input type="range" min="0" max="2" step="1" value="0" id="lv" aria-label="Charakter">
+      <div class="thumb" id="thumb"></div>
+    </div>
+    <div class="names" id="names"><button aria-pressed="true">Klassisch</button><button aria-pressed="false">Lebendig</button><button aria-pressed="false">Verspielt</button></div>
+    <p class="desc" id="desc"></p>
+    <div class="parts" id="parts"></div>
+  </div>
+  <div class="field" id="field" aria-live="off"></div>
+  <div class="kbd" id="kbd">
+    <div class="strip" id="strip"></div>
+    <div id="keys"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+  </div>
+  <div class="hap"><span>Haptik</span><i id="hapBars" aria-hidden="true"></i><span id="hapName"></span></div>
+</div>
+</div>
+
+<div class="side">
+  <h3>Proben</h3>
+  <p>Jede Probe tippt etwas in das Feld. Was dann passiert, hängt von der Stufe ab. Am meisten zeigt „Verspielt“.</p>
+  <div class="tries" id="tries">
+    <button class="try" data-seq="hier ist was los und alles geht ganz schnell voran " data-fast="1">Schnell tippen</button>
+    <button class="try" data-seq="Das war gut.">Punkt</button>
+    <button class="try" data-seq="Na endlich!">Ausrufezeichen</button>
+    <button class="try" data-seq="Wirklich?">Fragezeichen</button>
+    <button class="try" data-seq="eigntlich ">Vertipper<small>eigntlich</small></button>
+    <button class="try" data-seq="ich habe die die ">Doppeltes Wort</button>
+    <button class="try" data-seq="oh nein⌫⌫⌫⌫⌫⌫⌫">Löschen</button>
+    <button class="try" data-seq="Bis gleich⏎">Senden</button>
+    <button class="try" data-act="slide">Leertaste schieben</button>
+    <button class="try" data-act="wake">Tastatur öffnen</button>
+    <button class="try" data-seq="Regen ">Regen</button>
+    <button class="try" data-seq="Konfetti ">Konfetti</button>
+    <button class="try" data-seq="haha ">haha</button>
+    <button class="try" data-seq="psst ">psst</button>
+    <button class="try" data-seq="gute Nacht ">gute Nacht</button>
+    <button class="try" data-seq="Geschafft." data-act="mile">Meilenstein</button>
+  </div>
+  <p class="note">Mit einer echten Tastatur: das Telefon anklicken und losschreiben. Vertipper, die das Mockup kennt: <kbd>eigntlich</kbd> <kbd>udn</kbd> <kbd>nciht</kbd> <kbd>villeicht</kbd> <kbd>teh</kbd>. „Im Fluss“ beginnt hier schon nach fünf Wörtern ohne Löschen, in der App wären es zehn. Ausrufe- und Fragezeichen liegen im Mockup unten, damit man sie probieren kann.</p>
+
+  <h3>Was in „Verspielt“ auf der Tastatur passiert</h3>
+  <p>Viele kleine Dinge statt weniger lauter. Jede Taste glimmt kurz nach und schickt einen blassen Ring über ihre Nachbarn. Wer schneller tippt, sieht etwas mehr davon. Punkt, Ausrufezeichen und Fragezeichen haben je eine eigene, kurze Bewegung. Wer die Leertaste hält und schiebt, zieht eine Spur und spürt jeden Schritt des Cursors. Nichts blitzt, nichts füllt die Tastatur, und alles ist nach einer halben Sekunde wieder schwarz.</p>
+
+  <h3>Was die Haptik-Zeile zeigt</h3>
+  <p>Der Browser kann nicht vibrieren wie ein Telefon. Die Balken unter der Tastatur zeigen deshalb, wie der Schlag aufgebaut wäre.</p>
+
+  <h3>Was immer gilt</h3>
+  <p>Effekte ändern nur das Malen. Tasten, Berührflächen und Text bleiben, wie sie sind. In Passwortfeldern, im Privatmodus, im Energiesparmodus und bei „Animationen entfernen“ ist die Tastatur still wie in Klassisch.</p>
+  <p class="note" id="rm" hidden>Dein System bittet um reduzierte Bewegung. Die Pixel-Effekte sind deshalb auch hier aus, so wie es die App halten würde.</p>
+</div>
+</div>
+</div>
+
+<div class="band">
+<h2>Meilensteine</h2>
+<p class="lead">Sechs Zahlen, die etwas Wirkliches über dein Tippen sagen: wie viel, wie genau, wie flüssig, wie schnell. Jede versteht man ohne Erklärung, und jede zeigt den echten Stand auf dem Weg zur nächsten Stufe. Es gibt keine Punkte, keine Serien und keine Benachrichtigung.</p>
+<div class="two">
+<div style="width:100%;max-width:380px">
+<div class="phone">
+  <div class="bar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EEE" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><b>Meilensteine</b></div>
+  <div id="miles"></div>
+</div>
+</div>
+<div class="side">
+  <h3>Beispielwerte</h3>
+  <p>Die Zahlen im Telefon sind erfunden, damit man die Seite beurteilen kann. In der App stünden dort nur echte Zählwerte, und unter einer Mindestmenge „noch zu wenig Daten“.</p>
+  <h3>Woher die Zahlen kommen</h3>
+  <p>Vier der sechs führt Satz schon: geschriebene Wörter, stehen gelassene Korrekturen, gelernte eigene Wörter und die Berührpunkte je Taste. Neu wären genau zwei Zahlen, die längste Strecke ohne Löschen und das beste Tempo. Beide ohne Zeit, verschlüsselt, löschbar, und nie aus Passwortfeldern oder dem Privatmodus.</p>
+  <h3>Der Moment auf der Tastatur</h3>
+  <p>In „Lebendig“ stehen Meilensteine nur in der App. In „Verspielt“ bekommt die Tastatur nach dem Satzende einen einzigen großen Moment: eine Welle über alle Tasten, ein kräftiger Schlag, und die Leiste nennt zwei Sekunden lang den Meilenstein. Die Probe „Meilenstein“ oben zeigt ihn.</p>
+  <h3>Wenn ein Strang abgeschlossen ist</h3>
+  <p>Die Karte bekommt einen goldenen Rand, und der Strang schaltet etwas Sichtbares für die Tastatur frei, zum Beispiel goldene statt lavendelfarbene Funken oder eine weitere Spielart des Nachleuchtens. So hat der Meilenstein eine Folge dort, wo man ihn erreicht hat. Im Beispiel ist „Eingespielt“ abgeschlossen; der Schalter „Goldene Funken“ oben im Telefon zeigt die Freischaltung. Freigeschaltet wird nur Zusätzliches, nichts Vorhandenes wird weggesperrt.</p>
+  <h3>Was es nicht mehr gibt</h3>
+  <p>Den Setzkasten, die Begriffe aus der Setzersprache und den Fisch. Auch keine Erfolge für beliebige Handgriffe wie eine geänderte Einstellung.</p>
+</div>
+</div>
+</div>
+
+<div class="band">
+<h2>Die Richtung</h2>
+<div class="dirs">
+  <div class="dir no"><div class="tag">A</div><h3>Punkte und Serien</h3><p>Punkte, Stufen, Tagesserie wie in einer Fitness-App. Austauschbar, erzeugt Druck, belohnt Menge.</p></div>
+  <div class="dir no"><div class="tag">B</div><h3>Sammlung mit eigener Bildwelt</h3><p>Der Setzkasten aus der ersten Fassung. Verworfen: abstrakt, konstruiert, nicht auf Anhieb verständlich.</p></div>
+  <div class="dir pick"><div class="tag">Gewählt</div><h3>Lebendige Tastatur mit Meilensteinen</h3><p>Der Charakter entsteht aus dem, was die Tastatur beim Tippen tut. Dazu wenige Meilensteine in Klartext. Gestaltet aus dem eckigen Pixel der Diktatleiste.</p></div>
+</div>
+<h2 style="margin-top:44px">Vorschlag für eine erste Stufe</h2>
+<ol class="first">
+  <li><b>Regler „Charakter“</b> auf der Seite „Design“, mit Vorschau und wechselnder Beschreibung.</li>
+  <li><b>Lebendig:</b> Haptik mit Bedeutung, Hinweis bei doppeltem Wort, Korrektur-Funke, Senden.</li>
+  <li><b>Verspielt:</b> viele leise Effekte: Nachleuchten, Wellen, Satzzeichen, Glut, Cursor-Spur, Löschen-Sog, Senden und sechs Wörter und Emoji, die etwas auslösen.</li>
+  <li><b>Meilensteine</b> mit den vier Zahlen, die es schon gibt. „Im Fluss“ und „Tempo“ kommen dazu, wenn die zwei neuen Zahlen freigegeben sind. Ein abgeschlossener Strang bekommt einen goldenen Rand und schaltet eine Kleinigkeit für die Tastatur frei.</li>
+</ol>
+<p class="foot">Alle weiteren Ideen, Aufwand, Risiko und nötige Freigaben stehen im Konzept. Stand 04.12.2026, dritte Fassung.</p>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches; if(RM)$('rm').hidden=false;
+const LV=['Klassisch','Lebendig','Verspielt'];
+const DESC=['Satz bleibt still. Nichts bewegt sich, nichts wird gezählt. So wie bisher.',
+ 'Die Tastatur fühlt sich an: Der Punkt ist ein satter Schlag, Senden ein Doppeltick, und eine Korrektur zeigt kurz, wo sie war. Deine Meilensteine findest du in der App.',
+ 'Die Tastatur spielt mit: Tasten leuchten nach, Satzzeichen schlagen Wellen, schnelles Tippen bringt sie zum Glühen, und manche Wörter lösen etwas aus.'];
+const PARTS=[{id:'hap',n:'Haptik mit Bedeutung',lv:1},{id:'funke',n:'Korrektur-Funke',lv:1},{id:'glow',n:'Nachleuchten',lv:2},{id:'wave',n:'Wellen',lv:2},{id:'punct',n:'Satzzeichen',lv:2},{id:'heat',n:'Glut',lv:2},{id:'flow',n:'Im Fluss',lv:2},{id:'cursor',n:'Cursor-Spur',lv:2},{id:'words',n:'Wörter, die etwas auslösen',lv:2},{id:'gold',n:'Goldene Funken (freigeschaltet)',lv:2}];
+const on={};PARTS.forEach(p=>on[p.id]=p.id!=='gold');
+let level=0;const LAV='#BCA9EF',GOLD='#E0BB88';let ACC=LAV;
+const has=id=>!RM&&level>=PARTS.find(p=>p.id===id).lv&&on[id];
+const hasH=()=>level>=1&&on.hap;
+
+function setLevel(v){level=+v;$('lv').value=level;$('lvName').textContent=LV[level];$('desc').textContent=DESC[level];
+  $('fill').style.width=(level*50)+'%';$('thumb').style.left=(level*50)+'%';
+  document.querySelectorAll('.stop').forEach((s,i)=>s.classList.toggle('on',i<=level));
+  [...$('names').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===level));
+  const box=$('parts');box.textContent='';
+  PARTS.filter(p=>p.lv<=level).forEach(p=>{const l=document.createElement('label');l.className='part';
+    const s=document.createElement('span');s.textContent=p.n;const c=document.createElement('input');c.type='checkbox';c.className='sw';c.checked=on[p.id];
+    c.onchange=()=>{on[p.id]=c.checked;ACC=has('gold')?GOLD:LAV;showWord()};l.append(s,c);box.append(l)});
+  if(!level){const d=document.createElement('div');d.className='part off';d.textContent='Keine Bausteine aktiv';box.append(d)}
+  ACC=has('gold')?GOLD:LAV;hap('tick');showWord()}
+$('lv').oninput=e=>setLevel(e.target.value);
+[...$('names').children].forEach((b,i)=>b.onclick=()=>setLevel(i));
+
+/* Tastatur */
+const ROWS=['qwertzuiopü','asdfghjklöä','⇧yxcvbnm⌫',',␣.!?⏎'];
+const keyEl={};
+ROWS.forEach(r=>{const row=document.createElement('div');row.className='kr';
+  [...r].forEach(ch=>{const b=document.createElement('button');b.className='k';b.tabIndex=-1;const s=document.createElement('span');
+    s.textContent=ch==='␣'?'Deutsch':ch;b.append(s);
+    if('⇧⌫'.includes(ch))b.classList.add('w');if(ch==='␣'){b.classList.add('sp');b.style.flex='4.2'}if(ch==='⏎'){b.classList.add('w','ent')}
+    if(',.!?'.includes(ch))b.style.flex='1.1';
+    b.setAttribute('aria-label',{'␣':'Leertaste','⌫':'Löschen','⏎':'Senden','⇧':'Umschalten'}[ch]||ch);
+    if(ch==='␣')spaceKey(b);else b.addEventListener('pointerdown',e=>{e.preventDefault();press(ch)});
+    keyEl[ch]=b;row.append(b)});
+  $('keys').append(row)});
+const rowsEl=[...document.querySelectorAll('.kr')];
+
+let text='',shift=true,run=0,hold=0,co=0;
+const FIX={eigntlich:'eigentlich',udn:'und',nciht:'nicht',villeicht:'vielleicht',teh:'the'};
+function el(tag,cls,t){const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=t;return e}
+function render(){const f=$('field');f.textContent='';
+  if(!text){f.append(el('span','ph','Hier tippen'),el('span','caret',''));return}
+  const t=text.slice(-90),c=Math.min(co,t.length);f.append(t.slice(0,t.length-c),el('span','caret',''),t.slice(t.length-c))}
+function strip(nodes){if(now()<hold)return;const s=$('strip');s.textContent='';if(nodes)s.append(...nodes);
+  if(has('flow')&&run>=5)s.append(el('span','tempo','Im Fluss ×'+run))}
+function cur(){const m=text.match(/([A-Za-zÄÖÜäöüß]+)$/);return m?m[1]:''}
+function showWord(){const w=cur();strip(w?[w]:[])}
+
+function spaceKey(b){let x0=null,last=0,slid=false;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);x0=last=e.clientX;slid=false});
+  b.addEventListener('pointermove',e=>{if(x0===null)return;if(!slid&&Math.abs(e.clientX-x0)>10)slid=true;if(slid){while(Math.abs(e.clientX-last)>=11){const d=e.clientX>last?1:-1;last+=d*11;cursor(d,e.clientX)}}});
+  const up=()=>{if(x0===null)return;x0=null;if(!slid)press('␣')};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',()=>{x0=null})}
+function cursor(d,clientX){co=Math.max(0,Math.min(text.length,co-d));render();hap(hasH()?'cur':'tick');
+  if(has('cursor')){const r=box(keyEl['␣'],$('kbd')),k=$('kbd').getBoundingClientRect(),x=Math.max(r.x+4,Math.min(r.x+r.w-6,clientX-k.left));
+    for(let i=0;i<3;i++)add({x:x+(Math.random()-.5)*6,y:r.y+8+i*10+Math.random()*4,vx:-d*30,vy:0,g:0,life:380+Math.random()*160,t0:now(),a:.5,s:3,c:i===1?ACC:'#fff'})}}
+function slideDemo(){if(busy)return;busy=true;tries.forEach(b=>b.disabled=true);if(text.length<12){text='Bis gleich im Park';render()}
+  const r=keyEl['␣'].getBoundingClientRect();let i=0;const steps=[...Array(9).fill(-1),...Array(5).fill(1)];let x=r.left+r.width*.75;
+  (function st(){if(i>=steps.length){busy=false;tries.forEach(b=>b.disabled=false);return}x+=steps[i]*11;cursor(steps[i++],x);setTimeout(st,85)})()}
+function press(ch){const b=keyEl[ch];beat();if(ch!=='⇧'&&co){if(ch==='⌫'||ch==='⏎'){co=0}else{co=0}}
+  if(b){b.classList.add('dn');setTimeout(()=>b.classList.remove('dn'),90);if(has('glow'))glow(b);if(has('wave')&&ch.length===1&&!'.!?'.includes(ch))ring(b,32,420,10,.2)}
+  if(ch==='⇧'){shift=!shift;hap('tick');return}
+  if(ch==='⌫'){if(text&&has('glow'))sog();text=text.slice(0,-1);run=0;hap('tick');render();showWord();return}
+  if(ch==='⏎'){hap(hasH()?'send':'tick');if(level>=1&&!RM)sendLine();text='';shift=true;render();strip([]);return}
+  if(ch==='␣'){space();return}
+  if(',.!?'.includes(ch)){text+=ch;if(ch!==',')shift=true;const k={'.':'dot','!':'bang','?':'ask'}[ch];hap(k&&hasH()?k:'tick');
+    if(k&&has('punct'))punct(ch,b);if(cur()==='')run+=0;render();strip([]);return}
+  text+=shift?ch.toUpperCase():ch;shift=false;hap('tick');render();showWord()}
+
+function space(){const w=cur(),lw=w.toLowerCase();const words=text.trim().split(/\s+/);const prev=(words[words.length-2]||'').toLowerCase().replace(/[.,!?]/g,'');
+  if(FIX[lw]){let fix=FIX[lw];if(w[0]!==lw[0])fix=fix[0].toUpperCase()+fix.slice(1);
+    text=text.slice(0,-w.length)+fix+' ';render();run++;hap('tick');correction(w,fix);return}
+  text+=' ';if(w)run++;render();strip([]);hap(w&&prev===lw&&hasH()?'pair':'tick');
+  if(w&&has('words'))react(lw,prev)}
+
+function correction(old,fix){
+  if(!has('funke')){strip([el('span','new',fix)]);return}
+  strip([el('s','',old)]);const sp=box(keyEl['␣'],$('kbd')),st=box($('strip'),$('kbd'));
+  for(let i=0;i<6;i++)fly(sp.x+sp.w/2+(i-3)*5,sp.y+6,st.w/2+(i-3)*8,st.h/2,260,i*20,i%3?'#fff':ACC);
+  setTimeout(()=>strip([el('span','new',fix)]),300)}
+
+function react(w,prev){const r=box($('kbd'));
+  if(w==='regen'){for(let i=0;i<30;i++)add({x:Math.random()*r.w,y:40+Math.random()*10,vx:0,vy:70+Math.random()*50,g:300,life:900+Math.random()*300,t0:now()+Math.random()*1100,a:.5,s:3,c:i%7?'#fff':ACC})}
+  else if(w==='konfetti'){for(let i=0;i<36;i++){const a=Math.random()*Math.PI*2,v=90+Math.random()*190;add({x:r.w/2,y:22,vx:Math.cos(a)*v,vy:Math.sin(a)*v-140,g:700,life:900+Math.random()*500,t0:now(),a:.7,s:3,c:['#fff','#999',ACC,'#fff'][i%4]})}}
+  else if(w==='haha'){document.querySelectorAll('#keys .k').forEach(k=>{setTimeout(()=>{k.classList.remove('wob');void k.offsetWidth;k.classList.add('wob')},Math.random()*260)})}
+  else if(w==='psst'){$('kbd').classList.add('hush');setTimeout(()=>$('kbd').classList.remove('hush'),3000)}
+  else if(w==='nacht'&&prev==='gute'){const ks=[...document.querySelectorAll('#keys .k')].sort(()=>Math.random()-.5);
+    ks.forEach((k,i)=>setTimeout(()=>k.classList.add('out'),i*45));setTimeout(()=>ks.forEach((k,i)=>setTimeout(()=>k.classList.remove('out'),i*25)),ks.length*45+1100)}}
+
+function punct(ch,b){const r=box(b,$('kbd')),cx=r.x+r.w/2,cy=r.y+r.h/2;
+  if(ch==='.'){ring(b,210,620,40,.34)}
+  else if(ch==='!'){for(let i=0;i<12;i++)add({x:cx-2+(i%2)*4,y:cy,vx:(Math.random()-.5)*14,vy:-420-Math.random()*160,g:900,life:460+Math.random()*160,t0:now()+i*12,a:.55,s:3,c:i%5?'#fff':ACC})}
+  else{for(let i=0;i<13;i++){const a=-Math.PI/2+(i/12-.5)*1.5,v=250;add({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:520,life:640,t0:now()+Math.abs(i-6)*16,a:.5,s:3,c:i%6?'#fff':ACC})}}}
+function sendLine(){const kb=box($('kbd')),b=box(keyEl['⏎'],$('kbd'));
+  if(level>=2){for(let x=6;x<kb.w;x+=13)add({x,y:kb.h-4,vx:0,vy:-560-Math.random()*160,g:0,life:460,t0:now()+Math.abs(x-b.x)*.5,a:.42,s:3,c:(x/13|0)%5?'#fff':ACC})}
+  else for(let i=0;i<14;i++)add({x:b.x+b.w/2,y:b.y,vx:0,vy:-520,g:0,life:300,t0:now()+i*12,a:.85,s:3,c:'#fff'})}
+function sog(){const st=box($('strip'),$('kbd')),b=box(keyEl['⌫'],$('kbd'));for(let i=0;i<3;i++)fly(st.w/2+(Math.random()-.5)*60,st.h/2+(Math.random()-.5)*8,b.x+b.w/2,b.y+b.h/2,260,i*18,'#fff')}
+function glow(b){const h=heat(),r=box(b,$('kbd')),n=4+Math.round(h*4);for(let i=0;i<n;i++)add({x:r.x+4+Math.floor(Math.random()*(r.w-8)/4)*4,y:r.y+4+Math.floor(Math.random()*(r.h-8)/4)*4,vx:0,vy:0,g:0,life:(260+Math.random()*200)*(1+h*.9),t0:now(),a:.38+h*.12,s:3,c:Math.random()<.15+h*.35?ACC:'#fff'})}
+function ring(b,r1,life,n,a,delay){const r=box(b,$('kbd'));sprite({type:'ring',x:r.x+r.w/2,y:r.y+r.h/2,r1,life,n,a,delay:delay||0})}
+function fly(x0,y0,x1,y1,life,delay,c){add({x:x0,y:y0,vx:(x1-x0)/life*1000,vy:(y1-y0)/life*1000,g:0,life,t0:now()+delay,a:.6,s:3,c,flat:1})}
+function wave(strong){rowsEl.slice().reverse().forEach((row,i)=>[...row.children].forEach((k,j)=>setTimeout(()=>{k.classList.add('lit');setTimeout(()=>k.classList.remove('lit'),strong?260:140)},i*(strong?70:38)+j*4)))}
+function milestone(){if(level<2||RM){$('hapName').textContent=level?'Meilenstein: steht nur in der App':'';return}
+  wave(true);ring(keyEl['␣'],300,900,54,.45);hap('mile');
+  const fl=on.flow;on.flow=false;strip([el('span','new','10.000 Wörter geschrieben')]);on.flow=fl;hold=now()+2200;setTimeout(()=>{hold=0;strip([])},2250)}
+
+/* Tempo: nur aus den letzten zwei Sekunden, nirgends gespeichert */
+let beats=[];function beat(){const t=now();beats.push(t);beats=beats.filter(b=>t-b<2000);if(has('heat'))go()}
+function heat(){if(!has('heat'))return 0;const t=now();beats=beats.filter(b=>t-b<2000);return Math.min(1,Math.max(0,(beats.length-4)/14))}
+
+/* Malebene: eckige Pixel mit weichem Rand, läuft nur, solange etwas lebt */
+const cv=$('fx'),ctx=cv.getContext('2d');let P=[],S=[],raf=0,W=0;
+const now=()=>performance.now();
+function box(e,rel){const a=e.getBoundingClientRect(),b=(rel||e).getBoundingClientRect();return{x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height}}
+function size(){const d=devicePixelRatio||1,r=$('kbd').getBoundingClientRect();W=r.width;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0)}
+function add(p){if(RM)return;P.push(p);go()}function sprite(s){if(RM)return;s.t0=now()+(s.delay||0);S.push(s);go()}
+function go(){if(!raf){size();raf=requestAnimationFrame(tick)}}
+function px(x,y,s,a,c){ctx.fillStyle=c;ctx.globalAlpha=a*.3;ctx.fillRect(x-2,y-2,s+4,s+4);ctx.globalAlpha=a;ctx.fillRect(x,y,s,s)}
+function tick(){const t=now();ctx.clearRect(0,0,cv.width,cv.height);
+  P=P.filter(p=>{const age=t-p.t0;if(age<0)return true;if(age>p.life)return false;const k=age/p.life,s=age/1000;
+    px(p.x+p.vx*s,p.y+p.vy*s+.5*p.g*s*s,p.s,p.flat?p.a:p.a*(1-k)*(1-k*.3),p.c);return true});
+  S=S.filter(f=>{const k=(t-f.t0)/f.life;if(k<0)return true;if(k>1)return false;const e=1-Math.pow(1-k,3),r=f.r1*e;
+    for(let i=0;i<f.n;i++){const a=i/f.n*Math.PI*2;px(Math.round((f.x+Math.cos(a)*r)/4)*4,Math.round((f.y+Math.sin(a)*r)/4)*4,3,f.a*(1-k),i%9?'#fff':ACC)}return true});
+  const h=heat();if(h>0){const n=Math.floor(W*h/6);for(let i=0;i<n;i++)px(3+i*6,40,2,.14+.3*h,i>n*.6?ACC:'#fff')}
+  ctx.globalAlpha=1;raf=(P.length||S.length||beats.length&&has('heat'))?requestAnimationFrame(tick):0;
+  if(!raf)ctx.clearRect(0,0,cv.width,cv.height)}
+
+/* Haptik-Anzeige */
+const HB=$('hapBars');for(let i=0;i<14;i++)HB.append(document.createElement('b'));
+const HAP={tick:['',[.3]],cur:['Cursor: feine Ticks je Zeichen',[.18]],dot:['Punkt: satter Schlag',[1,.55,.25,.1]],bang:['Ausrufezeichen: harter Schlag',[1,1,.2]],ask:['Fragezeichen: zwei Ticks, ansteigend',[.35,0,0,.75]],
+ send:['Senden: Doppeltick',[.6,0,0,.6]],pair:['Doppeltes Wort',[.45,0,.45,0,0,.2]],mile:['Meilenstein',[.5,0,.75,0,1,.8,.5,.3,.15]]};
+let hapT=[];
+function hap(k){const h=HAP[k];hapT.forEach(clearTimeout);hapT=[];const clr=()=>[...HB.children].forEach(b=>{b.style.height='3px';b.classList.remove('on')});clr();
+  $('hapName').textContent=h[0];
+  h[1].forEach((v,i)=>{if(!v)return;hapT.push(setTimeout(()=>{const b=HB.children[i];b.style.height=(3+v*17)+'px';b.classList.add('on')},i*38))});
+  hapT.push(setTimeout(clr,h[1].length*38+260));if(h[0])hapT.push(setTimeout(()=>{$('hapName').textContent=''},1800))}
+
+/* Proben und echte Tastatur */
+let busy=false;const tries=[...document.querySelectorAll('.try')];
+function typeSeq(seq,fast,done){if(busy)return;busy=true;tries.forEach(b=>b.disabled=true);
+  if(text&&!/\s$/.test(text)){text='';render()}
+  const cs=[...seq];let i=0;(function step(){if(i>=cs.length){busy=false;tries.forEach(b=>b.disabled=false);if(done)setTimeout(done,350);return}
+    const c=cs[i++];if(c===' ')press('␣');else if(c==='⏎'||c==='⌫')press(c);else{if(c!==c.toLowerCase())shift=true;else if(/[a-zäöü]/.test(c))shift=false;press(c.toLowerCase())}
+    setTimeout(step,fast?48:c==='⌫'?90:120+Math.random()*60)})()}
+tries.forEach(b=>b.onclick=()=>{const a=b.dataset.act;if(a==='slide'){slideDemo();return}if(a==='wake'){if(level>=2&&!RM)wave(false);else $('hapName').textContent='Nur in „Verspielt“';return}
+  typeSeq(b.dataset.seq,b.dataset.fast,a==='mile'?milestone:null)});
+$('phone').addEventListener('keydown',e=>{if(e.target.id==='lv'||e.target.classList.contains('sw')||e.ctrlKey||e.metaKey||e.altKey||busy)return;
+  let k=e.key;if(k===' '){e.preventDefault();k='␣'}else if(k==='Backspace'){e.preventDefault();k='⌫'}else if(k==='Enter'){if(e.target.tagName==='BUTTON')return;k='⏎'}
+  else if(k.length===1&&/[a-zäöüA-ZÄÖÜ.,!?]/.test(k)){if(/[A-ZÄÖÜ]/.test(k))shift=true;else if(/[a-zäöü]/.test(k))shift=false;k=k.toLowerCase()}else return;
+  if(keyEl[k])press(k)});
+addEventListener('resize',()=>{if(raf)size()});
+
+/* Meilensteine (Beispielwerte) */
+const fmt=n=>n.toLocaleString('de-DE');
+const MS=[['Geschrieben','Wörter, die du mit Satz geschrieben hast',12480,'Wörter',[1000,10000,50000,100000]],
+ ['Abgenommen','Vertipper, die Satz korrigiert hat und die du stehen gelassen hast',1312,'Vertipper',[100,1000,5000]],
+ ['Eingespielt','Eigene Wörter, die Satz von dir gelernt hat',1046,'Wörter',[50,250,1000]],
+ ['Treffsicher','Anteil deiner Anschläge nah an der Tastenmitte',88,'%',[80,85,90,95]],
+ ['Im Fluss','Längste Strecke ohne Löschen',61,'Wörter',[25,50,100,250],1],
+ ['Tempo','Bester Schnitt über mindestens 30 Sekunden',47,'Wörter pro Minute',[30,45,60,80],1]];
+MS.forEach(m=>{const c=el('div','ms',''),top=el('div','top',''),nm=el('span','nm',m[0]);if(m[5])nm.append(el('span','neu','neue Zahl'));
+  const cu=el('span','cur',fmt(m[2]));cu.append(el('small','',m[3]));top.append(nm,cu);
+  const lad=el('div','lad',''),lab=el('div','lab','');let lo=0;
+  m[4].forEach(st=>{const seg=el('div','seg',''),f=document.createElement('b');f.style.width=Math.max(0,Math.min(1,(m[2]-lo)/(st-lo)))*100+'%';seg.append(f);
+    const d=el('span','dot'+(m[2]>=st?' on':''),'');lad.append(seg,d);lab.append(el('span',m[2]>=st?'on':'',fmt(st)));lo=st});
+  c.append(top,el('div','def',m[1]),lad,lab);if(m[2]>=m[4][m[4].length-1]){c.classList.add('done');nm.append(el('span','neu','abgeschlossen'));c.append(el('div','unl','Freigeschaltet: goldene Funken auf der Tastatur'))}$('miles').append(c)});
+
+setLevel(0);render();
+})();
+</script>
+</body>
+</html>

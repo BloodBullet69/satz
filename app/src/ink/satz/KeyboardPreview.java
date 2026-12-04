@@ -17,7 +17,18 @@ import ink.satz.keyboard.R;
 final class KeyboardPreview extends ViewGroup {
     /** Width the keyboard is laid out at before it is scaled to the view (dp), as in the design previews. */
     static final int LAYOUT_W=400;
-    private final LinearLayout board;
+    private final Stage board;
+    /**
+     * The drawn keyboard, which can carry an effect layer (EffectLayer) for the page "Design" to show what a Charakter
+     * level does. Without one it draws exactly as before.
+     */
+    static final class Stage extends LinearLayout {
+        EffectLayer fx;
+        Stage(Context c){super(c);setOrientation(VERTICAL);}
+        @Override protected void dispatchDraw(android.graphics.Canvas canvas){super.dispatchDraw(canvas);if(fx!=null)fx.draw(canvas);}
+    }
+    /** The drawn keyboard, for an effect layer; its first child is the strip, then the rows of keys. */
+    Stage stage(){return board;}
     KeyboardPreview(Context c,KeyboardTheme.Look look){
         super(c);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         board=build(c,look);addView(board);
@@ -37,9 +48,9 @@ final class KeyboardPreview extends ViewGroup {
     @Override public boolean onInterceptTouchEvent(MotionEvent e){return true;}
     @Override public boolean onTouchEvent(MotionEvent e){return false;}
 
-    private static LinearLayout build(Context c,KeyboardTheme.Look look){
+    private static Stage build(Context c,KeyboardTheme.Look look){
         float density=c.getResources().getDisplayMetrics().density;
-        LinearLayout root=col(c);root.setBackground(look.backdrop());root.setPadding(dp(c,2),0,dp(c,2),dp(c,3));root.setClipToPadding(false);
+        Stage root=new Stage(c);root.setBackground(look.backdrop());root.setPadding(dp(c,2),0,dp(c,2),dp(c,3));root.setClipToPadding(false);
         // Strip: tools sign, three sample words, dictation key, as Board lays out an ordinary text field.
         LinearLayout strip=row(c);LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(c,STRIP_H));sp.leftMargin=sp.rightMargin=-dp(c,2);
         strip.setPadding(dp(c,2),0,dp(c,2),0);strip.setBackgroundColor(look.stripFill);root.addView(strip,sp);

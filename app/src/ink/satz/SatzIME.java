@@ -20,6 +20,8 @@ public final class SatzIME extends InputMethodService {
     final Dictation dictation=new Dictation(this);
     String composing="",history="",pending="",pendingCtx="",learningContext="";
     boolean restricted,privateMode,numeric,symbols,shift,locked,active,midword,raw;
+    /** Charakter for this field (Lively or Playful, not protected); null in Classic, so the hooks below cost a null check. */
+    CharakterPlay play;
     private List<InlineSuggestion> pendingAutofill; // a response that came before the keyboard view existed
     private String autofillField="";
     private boolean resumed,autoCapital,manualShift,correctableField;
@@ -113,11 +115,16 @@ public final class SatzIME extends InputMethodService {
     /** Cursor right after a space that an accepted suggestion added; Space there is not doubled. */
     private int autoSpaceEnd=-1;
     /**
-     * Cursor right after a space Satz wrote itself: behind a chosen suggestion or entry, or at the end of an automatic
-     * correction. Punctuation typed right there takes that space's place ("Satz ." becomes "Satz."); a space typed by
-     * hand never does, and neither does this one once the cursor has moved or anything else was typed.
+     * Cursor right after a space that punctuation may take the place of: one Satz wrote itself (behind a chosen suggestion or
+     * entry, at the end of an automatic correction, after glued punctuation) or one typed by hand right after a word typed
+     * in one go. Punctuation typed right there swaps with that space ("gut ." becomes "gut. "); not once the cursor has
+     * moved or anything else was typed, and not after a word taken up again with Delete, so Delete and Space keep "gut .".
      */
     private int ownSpaceEnd=-1;
+    /** Cursor right after punctuation that swapped with a space (glueMark, one mark or a run like "...", plus space); Delete right there gives back the typed order. */
+    private int glueEnd=-1;private String glueMark="";private boolean glueSpaced;
+    /** Cursor right after a swap given back by Delete (" ." again): a further Delete there lets the space take the next mark. */
+    private int reglue=-1;
     /** Cursor between a replaced word and its space while the two commits reach the editor (SPACE_APART); that report is Satz's own. */
     private int halfway=-1;
     private boolean reusedUndoSpace;
@@ -136,7 +143,7 @@ public final class SatzIME extends InputMethodService {
     private volatile boolean destroyed;
     private String undoLiteral="",undoWritten="",confirmedWrong="",confirmedRight="";
     private int undoEnd=-1;
-    private void clearUndo(){autoSpaceEnd=-1;ownSpaceEnd=-1;countedCorrectionDay=null;undoLiteral="";undoWritten="";undoEnd=-1;}
+    private void clearUndo(){autoSpaceEnd=-1;ownSpaceEnd=-1;glueEnd=-1;reglue=-1;countedCorrectionDay=null;undoLiteral="";undoWritten="";undoEnd=-1;}
     private String editorText="";
     private int selectionStart=-1,selection=-1,expected=-1;private volatile int revision;
     private boolean listening;private boolean clipProtected;private long seenClip,started=System.currentTimeMillis();private Runnable queued;
@@ -353,7 +360,7 @@ public final class SatzIME extends InputMethodService {
         @Override public boolean setSelection(int a,int b){mark();return super.setSelection(a,b);}
         @Override public boolean commitContent(InputContentInfo c,int f,Bundle o){mark();return super.commitContent(c,f,o);}
     }
-    @Override public View onCreateInputView(){board=new Board(this);if(pendingAutofill!=null){board.autofill(pendingAutofill);pendingAutofill=null;}return board.root;}
+    @Override public View onCreateInputView(){board=new Board(this);board.stage(play);if(pendingAutofill!=null){board.autofill(pendingAutofill);pendingAutofill=null;}return board.root;}
     @Override public void onStartInput(EditorInfo e,boolean restarting){
         keepRevision();trackRevision(null); // a restart without onFinishInput also leaves the word
         // A restart of the same field (the app or autofill set its text) is not leaving it: no half-typed entry is handed over.
@@ -444,6 +451,7 @@ public final class SatzIME extends InputMethodService {
     }
     @Override public void onStartInputView(EditorInfo e,boolean restarting){
         super.onStartInputView(e,restarting);active=true;privateMode=prefs.getBoolean("private",false);
+        if(play!=null)play.finish();play=CharakterPlay.open(this);if(board!=null)board.stage(play);
         if(board!=null)board.reset();syncEditor();listen();captureClip();clipboard.removePrimaryClipChangedListener(offerListener);clipboard.addPrimaryClipChangedListener(offerListener);
     }
     private void invalidatePending(){
@@ -457,6 +465,7 @@ public final class SatzIME extends InputMethodService {
     @Override public void onFinishInputView(boolean finishing){
         // Leaving the field, the app or the keyboard with the cursor still in a changed word ends its revision.
         // Hiding the keyboard does not end the field; its entry is handed over in onFinishInput.
+        if(play!=null){play.finish();play=null;}
         clipboard.removePrimaryClipChangedListener(offerListener);ui.removeCallbacks(clipOfferEnds);keepRevision();trackRevision(null);active=false;dictation.leave(false);invalidatePending();if(board!=null)board.end();vault.flush();vault.memory.save();vault.entries.save();super.onFinishInputView(finishing);
     }
     @Override public void onFinishInput(){keepRevision();trackRevision(null);finishEntry();active=false;dictation.leave(false);invalidatePending();vault.memory.save();vault.entries.save();super.onFinishInput();}
@@ -651,7 +660,9 @@ public final class SatzIME extends InputMethodService {
         passClipOffer();
         restoredSpelling=false;
         if(board.searching){board.search(value);return;}board.typing();
-        InputConnection ic=getCurrentInputConnection();if(ic==null)return;commitPending();
+        InputConnection ic=getCurrentInputConnection();if(ic==null)return;
+        unglue(ic,value,!shift&&value.equals(value.toLowerCase(Locale.ROOT)));
+        commitPending();
         clearUndo();
         if(composing.isEmpty())autoCapital=shift&&!locked&&!manualShift;
         manualShift=false;
@@ -676,6 +687,7 @@ public final class SatzIME extends InputMethodService {
             }else written=ic.commitText(text,1);
         }else if(raw){legacyText(ic,text);}else written=ic.commitText(text,1);
         if(written){
+            if(play!=null)play.letter();
             confirmTouchWord();
             if(touch!=null&&touchIndex>=0&&text.length()==1&&everydayTouch())wordTaps.add(new WordTap(touchIndex,touch));
             if(touchIndex>=0&&text.length()==1){
@@ -689,10 +701,19 @@ public final class SatzIME extends InputMethodService {
     void separator(String text){
         passClipOffer();
         if(board.searching){board.search(text);return;}InputConnection ic=getCurrentInputConnection();if(ic==null)return;
-        // A Space pressed out of habit after a chosen suggestion writes nothing and leaves the space Satz's own: punctuation still
-        // takes its place. A space wanted before punctuation is typed by hand (Backspace, Space), as the maintainer described.
-        if(" ".equals(text)&&spaceAlreadyAdded(ic)){autoSpaceEnd=-1;return;}
+        // A Space pressed out of habit after a chosen suggestion or glued punctuation writes nothing and leaves the space as it
+        // was: punctuation still takes its place. A space wanted before punctuation: Delete right after the swap, or Delete and Space.
+        // After glued punctuation that Space confirms the space as typed: Delete then removes it, and a further mark stays apart.
+        if(" ".equals(text)&&spaceAlreadyAdded(ic)){autoSpaceEnd=-1;if(glueEnd>=0){glueEnd=-1;ownSpaceEnd=-1;}return;}
+        unglue(ic,text,true);
         boolean glue=gluesToOwnSpace(ic,text);
+        // Marks glued one after the other ("...", "?!") are one run: Delete gives back all of them at once.
+        String run=glue&&glueEnd>=0&&glueEnd==(expected>=0?expected:selection)?glueMark:"";
+        // Before whitespace that was already there a swap wrote no space: a further mark joins its run ("gut..." stays one swap).
+        String unspacedRun=!glue&&glueEnd>=0&&!glueSpaced&&glueEnd==(expected>=0?expected:selection)&&text.length()==1&&GLUES.indexOf(text.charAt(0))>=0?glueMark:"";
+        // A space typed by hand right after a word typed in one go may swap with punctuation as well (not after a word taken up
+        // again with Delete, not after a digit).
+        boolean typedWord=!composing.isEmpty()&&!resumed&&!midword&&Character.isLetter(composing.codePointBefore(composing.length()));
         clearUndo();commitPending();
         boolean edited=!editedFrom.isEmpty();
         if(edited&&!secret()&&prefs.getBoolean("learn",true)&&!composing.isEmpty()&&
@@ -709,7 +730,7 @@ public final class SatzIME extends InputMethodService {
         // While finishing a repair in an existing sentence, Space can advance over its separator.
         CharSequence next=atEditedEnd&&" ".equals(text)?ic.getTextAfterCursor(1,0):null;
         boolean reuseSpace=next!=null&&next.length()==1&&next.charAt(0)==' ';
-        String finishedWord=composing;boolean finished=false;
+        String finishedWord=composing;boolean finished=false,glued=false;
         if(!composing.isEmpty()){
             boolean canLearn=(!resumed||restoredSpelling)&&!secret()&&prefs.getBoolean("learn",true);
             finished=ic.finishComposingText();pending=canLearn?composing:"";pendingCtx=learningContext;
@@ -721,24 +742,32 @@ public final class SatzIME extends InputMethodService {
         boolean written=reuseSpace&&ic.setSelection(target.cursor+1,target.cursor+1);
         if(written)expected=target.cursor+1;
         else if(glue){
-            // The punctuation takes the place of the space Satz wrote; one edit, so the app sees no step in between.
+            // The punctuation swaps with the space before it ("gut ." becomes "gut. "); one edit, so the app sees no step in between.
+            // A space or line break already after the cursor serves as the one after the punctuation.
+            CharSequence after=ic.getTextAfterCursor(1,0);boolean spaced=after==null||after.length()==0||!Character.isWhitespace(after.charAt(0)),removed=false;
             ic.beginBatchEdit();
-            try{if(ic.deleteSurroundingText(1,0))moved(-1);written=ic.commitText(text,1);}
+            try{removed=ic.deleteSurroundingText(1,0);if(removed)moved(-1);written=ic.commitText(text,1);}
             finally{ic.endBatchEdit();}
             moved(text.length());
+            // The space on its own after the batch, as Space writes it (see SPACE_APART).
+            if(written&&removed&&spaced&&ic.commitText(" ",1)){moved(1);halfway=expected-1;glued=true;glueEnd=expected;glueMark=run+text;glueSpaced=true;autoSpaceEnd=expected;ownSpaceEnd=expected;}
+            else if(written&&removed&&!spaced){glueEnd=expected;glueMark=run+text;glueSpaced=false;} // Delete still gives back the typed order
         }else{
             if(raw)legacyText(ic,text);else written=ic.commitText(text,1);
             moved(text.length());
+            if(written&&!unspacedRun.isEmpty()){glueEnd=expected;glueMark=unspacedRun+text;glueSpaced=false;}
+            if(written&&" ".equals(text)&&typedWord&&finished&&!raw&&!secret()&&correctableField&&prefs.getBoolean("autocorrect",true))ownSpaceEnd=expected;
         }
         if(written)confirmTouchWord();
+        if(play!=null){if(finished)play.word(finishedWord);if(written&&text.length()==1)play.separator(text.charAt(0));}
         if(written&&finished)stageTouchWord(finishedWord,finishedWord);
         else wordTaps.clear();
         midword=false;revisited=null;
         if(!" ".equals(text))learningContext="";
         if(BREAK.matcher(text).find()){history="";learningContext="";}
         // A capital follows a sentence end only with the space after it, or a new line, as syncEditor counts it:
-        // "www.google.de", "gut.und" and "z.b." go on in small letters (#177).
-        if(text.indexOf('\n')>=0||" ".equals(text)&&!secret()&&sentenceEndBefore(ic)){shift=!secret()&&prefs.getBoolean("capital",true);board.render();}
+        // "www.google.de", "gut.und" and "z.b." go on in small letters (#177). Glued punctuation brings its own space.
+        if(text.indexOf('\n')>=0||(" ".equals(text)||glued)&&!secret()&&sentenceEndBefore(ic)){shift=!secret()&&prefs.getBoolean("capital",true);board.render();}
         refreshEditor(ic);
         predict();
     }
@@ -808,6 +837,7 @@ public final class SatzIME extends InputMethodService {
         if(spaced)halfway=expected-1;
         if(target==null)stageObservation(fixed,memoryCue(learningContext),WordMemory.Origin.CORRECTED);else dropObservation();
         composing="";pending="";learningContext="";resumed=false;midword=false;history=contextOf(history+" "+fixed+" ");clearDecoder();
+        if(play!=null){play.word(fixed);play.corrected();}
         refreshEditor(ic);predict();return true;
     }
     private boolean previouslyTyped(String literal,boolean editing){
@@ -906,6 +936,7 @@ public final class SatzIME extends InputMethodService {
         String[] parts=value.indexOf(' ')>0&&!vault.isShortcutExpansion(composing,value)?value.split(" "):null;
         if(parts!=null)for(String w:parts)if(!WORD.matcher(w).matches()){parts=null;break;}
         String head=parts==null?value:parts[0];
+        if(play!=null){if(parts!=null)for(String w:parts)play.word(w);else play.word(value);}   // a word from the strip counts like a typed one
         if(vault.isShortcutExpansion(composing,value))wordTaps.clear();
         else{
             stageTouchWord(composing,head);
@@ -955,7 +986,9 @@ public final class SatzIME extends InputMethodService {
         return before!=null&&before.length()==1&&before.charAt(0)==' ';
     }
     /** Punctuation that sits directly on the word before it and may take the place of Satz's own space (review #143: no colon or semicolon). */
-    static final String GLUES=".,!?\u2026"; // not ":" and ";", which begin emoticons (":)", ";-)")
+    static final String GLUES=".,!?\u2026";
+    /** Closing brackets and quotes, which follow a mark directly ("wohl?)"). */
+    static final String CLOSING=")]}\"'\u00bb\u00ab\u201c\u201d\u2018\u2019"; // not ":" and ";", which begin emoticons (":)", ";-)")
     /**
      * True when text is one such punctuation mark and the cursor still stands right after a space Satz wrote itself
      * (ownSpaceEnd), with a word end before that space and nothing but whitespace or the field's end after the cursor.
@@ -967,6 +1000,43 @@ public final class SatzIME extends InputMethodService {
         CharSequence before=ic.getTextBeforeCursor(2,0),after=ic.getTextAfterCursor(1,0);
         if(before==null||before.length()!=2||before.charAt(1)!=' '||Character.isWhitespace(before.charAt(0)))return false;
         return after!=null&&(after.length()==0||Character.isWhitespace(after.charAt(0)));
+    }
+    /**
+     * The key right after punctuation that swapped with a space, with the cursor still there: a closing bracket or quote
+     * takes the place of that space ("wohl ?)" gives "wohl?)"); after a single period behind a word a small letter
+     * or a digit puts back the typed order (".de", ".txt", ".5"), since the capital after a sentence end has to be switched
+     * off for it.
+     */
+    private void unglue(InputConnection ic,String next,boolean small){
+        int end=glueEnd;
+        if(end<0||next.isEmpty()||selectionRange||!composing.isEmpty()||end!=(expected>=0?expected:selection))return;
+        int c=next.codePointAt(0);
+        if(Character.isWhitespace(c)||next.length()==1&&GLUES.indexOf(c)>=0)return;
+        boolean back=".".equals(glueMark)&&(small&&Character.isLetter(c)||Character.isDigit(c));
+        // Only a single period right behind a word: after "..." or "?." the next word just follows the space.
+        if(back){int n=glueSpaced?3:2;CharSequence word=ic.getTextBeforeCursor(n,0);back=word!=null&&word.length()==n&&Character.isLetter(word.charAt(0));}
+        if(back){undoGlue(ic);return;}
+        // Before whitespace that was already there the swap wrote no space: a word typed on right there gets one first.
+        if(!glueSpaced&&Character.isLetterOrDigit(c)){glueEnd=-1;if(ic.commitText(" ",1))moved(1);return;}
+        if(CLOSING.indexOf(c)<0||!glueSpaced)return;
+        CharSequence before=ic.getTextBeforeCursor(1,0);glueEnd=-1;
+        if(before!=null&&before.length()==1&&before.charAt(0)==' '&&ic.deleteSurroundingText(1,0)){moved(-1);autoSpaceEnd=-1;ownSpaceEnd=-1;}
+    }
+    /** Delete right after punctuation that swapped with a space gives back what was typed: "gut. " becomes "gut .". */
+    private boolean undoGlue(InputConnection ic){
+        int end=glueEnd;String mark=glueMark,glued=glueSpaced?mark+" ":mark;glueEnd=-1;
+        if(end<0||selectionRange||!composing.isEmpty()||end!=(expected>=0?expected:selection))return false;
+        CharSequence before=ic.getTextBeforeCursor(glued.length(),0);
+        if(before==null||!glued.contentEquals(before))return false;
+        boolean done=false;
+        ic.beginBatchEdit();
+        try{done=ic.deleteSurroundingText(glued.length(),0)&&ic.commitText(" "+mark,1);}
+        finally{ic.endBatchEdit();}
+        if(!done)return false;
+        // Without a space of its own the swap given back is one longer than what it replaces.
+        if(!glueSpaced)end++;
+        confirmedWrong="";confirmedRight="";autoSpaceEnd=-1;ownSpaceEnd=-1;expected=end;if(mark.length()==1)reglue=end;
+        syncEditor();return true;
     }
     /** True when nothing follows the word under the cursor, i.e. it is the last word of the field. */
     private static boolean atFieldEnd(InputConnection ic,RevisitedWord target){
@@ -998,6 +1068,9 @@ public final class SatzIME extends InputMethodService {
         restoredSpelling=false;
         if(board.searching){board.searchBack();return;}
         InputConnection ic=getCurrentInputConnection();if(ic==null)return;pending="";learningContext="";dropObservation();
+        if(play!=null)play.deleted();
+        int reglue=this.reglue;this.reglue=-1;
+        if(undoGlue(ic))return;
         confirmedWrong="";confirmedRight="";autoSpaceEnd=-1;ownSpaceEnd=-1;
         touchDraftIsCurrent();
         List<WordTap> previousTouch=pendingWordTaps;pendingWordTaps=null;
@@ -1021,9 +1094,15 @@ public final class SatzIME extends InputMethodService {
         if(raw||secret()){sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);return;}
         CharSequence selected=ic.getSelectedText(0);
         if(selected!=null&&selected.length()>0)ic.commitText("",1);
-        else{CharSequence s=ic.getTextBeforeCursor(96,0);if(s==null||s.length()==0)sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);
-            else ic.deleteSurroundingText(s.length()-previous(s.toString()),0);}
+        boolean respace=false;
+        if(selected==null||selected.length()==0){CharSequence s=ic.getTextBeforeCursor(96,0);if(s==null||s.length()==0)sendDownUpKeyEvents(KeyEvent.KEYCODE_DEL);
+            else{
+                // Delete after a swap given back ("gut .") removes the mark: the space before it may take the next one again ("gut ,").
+                int n=s.length();respace=reglue>=0&&reglue==(expected>=0?expected:selection)&&n>=3&&s.charAt(n-2)==' '&&GLUES.indexOf(s.charAt(n-1))>=0&&!Character.isWhitespace(s.charAt(n-3));
+                ic.deleteSurroundingText(n-previous(s.toString()),0);
+            }}
         expected=-1;
+        if(respace){expected=reglue-1;ownSpaceEnd=expected;}
         if(selected==null||selected.length()==0)resumeEditedWord(ic);
         syncEditor();
     }
@@ -1064,6 +1143,7 @@ public final class SatzIME extends InputMethodService {
                 if(!confirmedWrong.isEmpty()&&ending.equals(confirmedRight))vault.practiceError(confirmedWrong,confirmedRight,Vault.day());
                 vault.observe(cue,ending,Vault.day());
             }
+            if(play!=null&&dispatched){if(finished&&!separated&&!composing.isEmpty())play.word(composing);if(action==EditorInfo.IME_ACTION_SEND)play.send();}   // the last word counts with every action; only Send sends
             if(finished&&dispatched&&action==EditorInfo.IME_ACTION_SEND){
                 // Sending confirms the last word. A typed one only where the old rule learns it; one from the strip always.
                 if(!separated){if(remember)stageObservation(composing,memoryCue(learningContext),composing.equals(restoredWord)?WordMemory.Origin.RESTORED:WordMemory.Origin.TYPED);}
@@ -1086,6 +1166,8 @@ public final class SatzIME extends InputMethodService {
         else{EditorInfo editor=getCurrentInputEditorInfo();entryLearning=editor!=null&&entryLearning(editor);}
         addressSuggestions=optionalFieldSuggestions&&!privateMode;prefs.edit().putBoolean("private",privateMode).apply();InputConnection ic=getCurrentInputConnection();if(ic!=null)ic.finishComposingText();
         invalidatePending();board.reset();syncEditor();listen();
+        // Charakter keeps nothing from private writing: on, the play ends at once (what came before stays a best); off, it starts again.
+        if(play!=null){play.finish();play=null;}if(!privateMode)play=CharakterPlay.open(this);board.stage(play);
     }
     /** Vibration strength 0–4. Levels 1–3 are the three earlier styles (tick, click, heavy click), which a stored hapticStyle 0–2 becomes. */
     static int hapticLevel(android.content.SharedPreferences prefs){
@@ -1227,7 +1309,7 @@ public final class SatzIME extends InputMethodService {
     // after a copy or a cut the copied text stands in the strip until the next key, and leaves it by itself when the time is up.
     // Both read the clipboard when asked and keep no text: in memory only the time stamps of the clip whose offer was used
     // (gone everywhere) and of the clip whose offer a key passed over (gone in that field; another field offers it again).
-    private long clipOffered,clipUsed,clipPassed;static final long CLIP_OFFER_MS=180000L;
+    private long clipOffered,clipUsed,clipPassed,clipSecret;private boolean offeredSecret;static final long CLIP_OFFER_MS=180000L;
     private final ClipboardManager.OnPrimaryClipChangedListener offerListener=()->{if(active&&composing.isEmpty()&&board!=null)board.suggestionsAgain();};
     private final Runnable clipOfferEnds=()->{if(active&&board!=null)board.suggestionsAgain();};
     /** Where copied text may be pasted: every field that takes text, also those without suggestions (an address, an email, a
@@ -1249,25 +1331,35 @@ public final class SatzIME extends InputMethodService {
         paste(t);
     }
     /** The text to offer in the strip: copied or cut in the last three minutes, plain text, not marked sensitive, not yet used
-     * or passed over, and only where nothing is being typed in a field that may take it (clipField). Not in a field without
-     * suggestions (secret): there the strip holds the field's hint and the Private switch, which the offer would hide. */
+     * or passed over, and only where nothing is being typed in a field that may take it (clipField), also one without
+     * suggestions (an address, an e-mail), where Board keeps the Private switch beside it. */
     String clipOffer(){
-        if(!active||!composing.isEmpty()||secret()||!clipField(null)||!prefs.getBoolean("clipOffer",true))return null;
+        boolean secretField=secretClipField();
+        if(!active||!composing.isEmpty()||!secretField&&!clipField(null)||!prefs.getBoolean("clipOffer",true))return null;
         try{
             ClipData clip=clipboard.getPrimaryClip();if(clip==null||clip.getItemCount()==0)return null;
             ClipDescription d=clip.getDescription();if(d==null||!d.hasMimeType("text/*"))return null;
-            if(d.getExtras()!=null&&d.getExtras().getBoolean("android.content.extra.IS_SENSITIVE",false))return null;
-            long stamp=d.getTimestamp(),now=System.currentTimeMillis();if(stamp<=0||stamp==clipUsed||stamp==clipPassed||now-stamp>CLIP_OFFER_MS||stamp>now+60000L)return null;
-            CharSequence t=clip.getItemAt(0).getText();if(t==null||t.toString().trim().isEmpty()||t.length()>2048||!clipField(t))return null;
+            // A clip an app marks as sensitive (a password manager's) is offered only in a password field, and there as dots.
+            if(!secretField&&d.getExtras()!=null&&d.getExtras().getBoolean("android.content.extra.IS_SENSITIVE",false))return null;
+            long stamp=d.getTimestamp(),now=System.currentTimeMillis(),limit=secretField?SecretClip.MS:CLIP_OFFER_MS;
+            if(stamp<=0||stamp==clipUsed||stamp==clipPassed||now-stamp>limit||stamp>now+60000L)return null;
+            // A clip offered once as a password never shows as text in another field (the user name before it, or the same
+            // field after "show password" makes it an ordinary one).
+            if(!secretField&&stamp==clipSecret)return null;
+            CharSequence t=clip.getItemAt(0).getText();
+            if(secretField?!SecretClip.text(t,numeric):t==null||t.toString().trim().isEmpty()||t.length()>2048||!clipField(t))return null;
             // The strip is drawn again when the time is up, so the offer does not wait for the next key to leave.
-            ui.removeCallbacks(clipOfferEnds);ui.postDelayed(clipOfferEnds,stamp+CLIP_OFFER_MS-now+50);
-            clipOffered=stamp;return t.toString();
+            ui.removeCallbacks(clipOfferEnds);ui.postDelayed(clipOfferEnds,stamp+limit-now+50);
+            if(secretField)clipSecret=stamp;clipOffered=stamp;offeredSecret=secretField;return t.toString();
         }catch(SecurityException e){return null;}
     }
-    void useClipOffer(String t){if(clipOffered==clipUsed||clipOffered==clipPassed)return;clipUsed=clipOffered;paste(t);}
-    /** Pastes copied text as insert does, also in a field without suggestions (insert leaves those alone). */
+    /** The offer is a copied password (clipOffer in a password field): the strip shows it as dots and names it without its text. */
+    boolean secretClipField(){return active&&SecretClip.field(getCurrentInputEditorInfo(),privateMode||prefs.getBoolean("private",false));}
+    void useClipOffer(String t){if(clipOffered==clipUsed||clipOffered==clipPassed||offeredSecret!=secretClipField())return;clipUsed=clipOffered;paste(t);}
+    /** Pastes copied text as insert does, also in a field without suggestions (insert leaves those alone), and a copied password
+     * in a password field: that field stays restricted (secret), so the text reaches no learning, no statistics and no history. */
     private void paste(String value){
-        if(!clipField(value))return;InputConnection ic=getCurrentInputConnection();if(ic==null)return;
+        if(secretClipField()?!SecretClip.text(value,numeric):!clipField(value))return;InputConnection ic=getCurrentInputConnection();if(ic==null)return;
         // Pasted, not typed: the field's value is not learned as a typed entry (EntryMemory learns only what was typed).
         ic.finishComposingText();ic.commitText(value,1);entryVisit.pasted();invalidatePending();expected=-1;board.reset();syncEditor();
     }
@@ -1312,6 +1404,7 @@ public final class SatzIME extends InputMethodService {
         if(secret())return;InputConnection ic=getCurrentInputConnection();if(ic==null)return;
         ic.finishComposingText();if(!ic.commitText(item.glyph,1))return;
         if(prefs.getBoolean("learn",true))vault.usedEmoji(item.glyph);
+        if(play!=null)play.emoji(item.glyph);
         invalidatePending();expected=-1;syncEditor();
     }
 }

@@ -1,0 +1,78 @@
+<resources>
+    <!-- Charakter (page "Design") and milestones; docs/research/spielerische-persoenlichkeit.md -->
+    <string name="charakter_title">Character</string>
+    <string-array name="charakter_levels">
+        <item>Classic</item>
+        <item>Lively</item>
+        <item>Playful</item>
+    </string-array>
+    <string name="charakter_desc_0">Satz stays quiet. Nothing moves and nothing is counted, just as before.</string>
+    <string name="charakter_desc_1">The keyboard can be felt: a period lands with a full beat, sending is a double tick, and a correction briefly shows where it happened. Your milestones are in the app.</string>
+    <string name="charakter_desc_2">The keyboard plays along: keys glow on for a moment, punctuation sends out ripples, fast typing makes them warm up, and a few words set something off.</string>
+    <string name="charakter_parts">Adjust individually</string>
+    <string name="charakter_still">Effects are paused while the system removes animations, saves battery or explores by touch.</string>
+    <string name="charakter_part_haptics">Haptics with meaning</string>
+    <string name="charakter_part_haptics_detail">Period, !, ?, sending, a doubled word and the cursor each feel different</string>
+    <string name="charakter_part_spark">Correction spark</string>
+    <string name="charakter_part_spark_detail">A short spark from the space bar to the corrected word</string>
+    <string name="charakter_part_send">Sending</string>
+    <string name="charakter_part_send_detail">A line of pixels lifts off when you send</string>
+    <string name="charakter_part_glow">Afterglow</string>
+    <string name="charakter_part_glow_detail">Each key glows on in a few pixels</string>
+    <string name="charakter_part_waves">Ripples</string>
+    <string name="charakter_part_waves_detail">A faint ring runs over the neighbouring keys</string>
+    <string name="charakter_part_punctuation">Punctuation</string>
+    <string name="charakter_part_punctuation_detail">Period, ! and ? each have a short movement of their own</string>
+    <string name="charakter_part_heat">Ember</string>
+    <string name="charakter_part_heat_detail">The faster you type, the warmer the keys glow</string>
+    <string name="charakter_part_flow">In the flow</string>
+    <string name="charakter_part_flow_detail">After ten words without deleting, the strip counts along</string>
+    <string name="charakter_part_delete">Delete pull</string>
+    <string name="charakter_part_delete_detail">Pixels are drawn into the delete key</string>
+    <string name="charakter_part_trail">Cursor trail</string>
+    <string name="charakter_part_trail_detail">Hold and slide on the space bar to leave a short trail</string>
+    <string name="charakter_part_words">Words that set something off</string>
+    <string name="charakter_part_words_detail">Rain, confetti, haha, psst, good night, ❤️, at most once a minute</string>
+    <string name="charakter_part_moment">Milestone moment</string>
+    <string name="charakter_part_moment_detail">One wave over the keys when you reach a milestone</string>
+    <string name="charakter_unlocks">Unlocked by milestones</string>
+    <string name="charakter_unlock_gold">Gold sparks</string>
+    <string name="charakter_unlock_tail">Spark tail</string>
+    <string name="charakter_unlock_double_ring">Double ring for the period</string>
+    <string name="charakter_unlock_cross">Cross-shaped afterglow</string>
+    <string name="charakter_unlock_color_waves">Ripples in colour</string>
+    <string name="charakter_unlock_ember">Ember in colour</string>
+    <string name="charakter_unlock_from">From the milestone “%s”</string>
+    <string name="charakter_milestones">Milestones</string>
+    <string name="charakter_milestones_detail">Six numbers about your typing</string>
+
+    <string name="milestones_title">Milestones</string>
+    <string name="milestones_intro">Six numbers that say something real about your typing: how much, how accurately, how smoothly, how fast. No points, no streaks, no notifications.</string>
+    <string name="milestone_written">Written</string>
+    <string name="milestone_written_detail">Words you wrote with Satz</string>
+    <string name="milestone_corrected">Caught</string>
+    <string name="milestone_corrected_detail">Typos Satz corrected and you kept</string>
+    <string name="milestone_learned">Taught</string>
+    <string name="milestone_learned_detail">Your own words Satz learned from you</string>
+    <string name="milestone_accurate">On target</string>
+    <string name="milestone_accurate_detail">Share of your taps that landed on their key</string>
+    <string name="milestone_flow">In the flow</string>
+    <string name="milestone_flow_detail">Longest run without deleting</string>
+    <string name="milestone_tempo">Pace</string>
+    <string name="milestone_tempo_detail">Best average over at least 30 seconds</string>
+    <string name="milestone_unit_words">words</string>
+    <string name="milestone_unit_typos">typos</string>
+    <string name="milestone_unit_percent">%</string>
+    <string name="milestone_unit_wpm">words per minute</string>
+    <string name="milestone_no_data">Not enough data yet</string>
+    <string name="milestone_off">Counted only with learning on</string>
+    <string name="milestone_flow_classic">Counted from “Lively” on</string>
+    <string name="milestone_complete">Complete</string>
+    <string name="milestone_unlocked">Unlocked: %s</string>
+    <string name="milestone_next">%s to go</string>
+    <string name="milestone_reached">%1$s: %2$s</string>
+    <string name="milestones_erase">Delete best run and pace</string>
+    <string name="milestones_erase_confirm">Delete the longest run without deleting and the best pace? The other numbers come from what Satz already counts and stay.</string>
+    <string name="milestones_footer">Stays on this phone, encrypted. Never counted in password fields, private mode or protected fields.</string>
+    <string name="kb_flow">In the flow ×%d</string>
+</resources>

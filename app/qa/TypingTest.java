@@ -454,20 +454,22 @@ public class TypingTest extends Instrumentation {
                 for(String key:keys().keySet())if(key.startsWith("Suggest ")){sentence=key;break;}
                 if(!sentence.isEmpty()){tap(sentence);String lead="Das war der satz. "+sentence.substring(8)+" ";equal(lead);tap("Space");equal(lead);}
                 type("x");tap("Space");tap("Space");if(!value().endsWith("  "))throw new AssertionError("Typed spaces must not be swallowed: "+value());
-                // Punctuation takes the place of a space Satz wrote itself (chosen suggestion, automatic correction), never of a typed one.
-                // Space out of habit after a suggestion writes nothing and changes nothing; Backspace and Space make the space a typed one.
-                // Colon and semicolon never take its place: they begin emoticons.
-                field("Wir sehen ",TEXT,0);type("un");String glued=find("Suggest ",true);tap(glued);tap("Period");equal("Wir sehen "+glued.substring(8)+".");
-                field("Wir sehen ",TEXT,0);type("un");String habit=find("Suggest ",true);tap(habit);tap("Space");tap("Period");equal("Wir sehen "+habit.substring(8)+".");
+                // Punctuation swaps with the space behind a word: one Satz wrote itself (chosen suggestion, automatic correction) or one typed
+                // right after a word ("ist ." gives "ist. "). Space out of habit after a suggestion writes nothing and changes nothing;
+                // Backspace and Space keep the space, and Delete right after the swap gives back the typed order.
+                // Colon and semicolon never swap: they begin emoticons.
+                field("Wir sehen ",TEXT,0);type("un");String glued=find("Suggest ",true);tap(glued);tap("Period");equal("Wir sehen "+glued.substring(8)+". ");
+                field("Wir sehen ",TEXT,0);type("un");String habit=find("Suggest ",true);tap(habit);tap("Space");tap("Period");equal("Wir sehen "+habit.substring(8)+". ");
                 field("Wir sehen ",TEXT,0);type("un");String kept=find("Suggest ",true);tap(kept);tap("Delete");tap("Space");tap("Period");equal("Wir sehen "+kept.substring(8)+" .");
-                field("Das ",TEXT,0);type("isz ");equal("Das ist ");tap("Comma");equal("Das ist,");
-                field("Das ",TEXT,0);type("ist ");tap("Period");equal("Das ist .");
+                field("Das ",TEXT,0);type("isz ");equal("Das ist ");tap("Comma");equal("Das ist, ");
+                field("Das ",TEXT,0);type("ist ");tap("Period");equal("Das ist. ");type("gut");equal("Das ist. Gut");
+                field("Das ",TEXT,0);type("ist ");tap("Period");tap("Delete");equal("Das ist .");
                 field("Wir sehen ",TEXT,0);type("un");String smiley=find("Suggest ",true);tap(smiley);tap("Symbols");tap(":");tap("Symbols");equal("Wir sehen "+smiley.substring(8)+" :");
                 field("Wir sehen uns",TEXT,0);runOnMainSync(()->host.editor.setSelection(10,13));SystemClock.sleep(400);
                 String marked=find("Suggest ",true);tap(marked);equal("Wir sehen "+marked.substring(8));
                 out.putString("result",new JSONObject().put("after_comma",next.substring(8)).put("after_delete",other.substring(8))
                     .put("revisited_last_word",revisit.substring(8)).put("after_period",sentence.isEmpty()?"no suggestion shown":sentence.substring(8)).put("space_not_doubled",true)
-                    .put("selected_word_no_space",true).put("punctuation_replaces_own_space",true).toString());finish(Activity.RESULT_OK,out);return;
+                    .put("selected_word_no_space",true).put("punctuation_swaps_with_space",true).toString());finish(Activity.RESULT_OK,out);return;
             }
             if(study.equals("review-060")){
                 field("Das kontingent reicht.",TEXT,0);
@@ -664,9 +666,28 @@ public class TypingTest extends Instrumentation {
             // Quick paste (holding the clipboard tool) passes the strip offer of the same clip over, as tapping the offer does (#183).
             field("",TEXT,0);clipboard("Satz QA schnell",false);find("Paste copied text",false);if(!keys().containsKey("Clipboard"))tap("Tools");press("Clipboard",700);
             equal("Satz QA schnell");SystemClock.sleep(300);if(keys().containsKey("Paste copied text"))throw new AssertionError("Offer stays after quick paste");mark("quick paste passes the strip offer over");
-            // A password field never offers copied text.
-            field("",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,0);clipboard("Satz QA geheim",false);SystemClock.sleep(600);
-            if(keys().containsKey("Paste copied text"))throw new AssertionError("Offer in password field");mark("no copied text offer in password fields");
+            // A password field offers a password copied in the last 45 seconds as dots only (SecretClip), here one a password
+            // manager marks as sensitive; its text is in no key name. Pasted, it reaches no learning: neither a word suggestion
+            // in an ordinary field nor the clipboard history knows it afterwards.
+            field("",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,0);clipboard("Zqxmurlpaket7",true);find("Paste copied password",false);
+            if(keys().containsKey("Paste copied text")||keys().keySet().stream().anyMatch(k->k.contains("Zqxmurl")))throw new AssertionError("Password text in the strip");
+            tap("Paste copied password");equal("Zqxmurlpaket7");SystemClock.sleep(300);if(keys().containsKey("Paste copied password"))throw new AssertionError("Offer stays after paste");
+            type(" zqxmurlpaket ");field("",TEXT,0);type("zqxmur");SystemClock.sleep(300);
+            if(keys().keySet().stream().anyMatch(k->k.toLowerCase(Locale.ROOT).contains("zqxmurlpaket")))throw new AssertionError("Password learned");
+            field("",TEXT,0);tool("Clipboard");find("Back",false);SystemClock.sleep(350);if(keys().keySet().stream().anyMatch(k->k.contains("Zqxmurl")))throw new AssertionError("Password in clipboard history");tap("Back");
+            // A password copied while a password field is open, not marked sensitive (from a note): dots there, never as text in
+            // an ordinary field afterwards, and not in the clipboard history.
+            field("",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,0);clipboard("Zqxnotizpass9",false);find("Paste copied password",false);
+            field("",TEXT,0);SystemClock.sleep(600);if(keys().containsKey("Paste copied text"))throw new AssertionError("Password offered as text in an ordinary field");
+            tool("Clipboard");find("Back",false);SystemClock.sleep(350);if(keys().keySet().stream().anyMatch(k->k.contains("Zqxnotiz")))throw new AssertionError("Password in clipboard history");tap("Back");
+            mark("copied password offered as dots and never learned");
+            // Not in an incognito password field, not a clip of several lines, and gone 45 seconds after the copy.
+            field("",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);clipboard("Satz QA geheim",false);SystemClock.sleep(600);
+            if(keys().containsKey("Paste copied password")||keys().containsKey("Paste copied text"))throw new AssertionError("Offer in incognito password field");
+            field("",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,0);clipboard("Zeile eins\nZeile zwei",false);SystemClock.sleep(600);
+            if(keys().containsKey("Paste copied password"))throw new AssertionError("Offer of several lines in password field");
+            clipboard("Zqx8geheim",false);find("Paste copied password",false);SystemClock.sleep(45500);
+            if(keys().containsKey("Paste copied password"))throw new AssertionError("Password offer outlives 45 seconds");mark("no password offer incognito, of several lines or after 45 seconds");
             // Copied with the keyboard hidden, as from a page's copy button or a selection's Copy: a browser selection is text/html.
             // Two copies in a row both arrive, so the history does not rely on reading the last clip when the keyboard opens.
             // The last editor is TYPE_NULL, as Chrome reports while a page has no focused field: that is not a protected field.
@@ -677,6 +698,11 @@ public class TypingTest extends Instrumentation {
             field("",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,0);type("qwertz");equal("qwertz");
             if(keys().keySet().stream().anyMatch(k->k.startsWith("Suggest ")||k.equals("Clipboard")||k.equals("Private")))throw new AssertionError("Private tools exposed");
             tap("Delete");equal("qwert");mark("password literal entry delete and privacy");
+            // Fields without suggestions offer copied text too, beside their switches: Private stays in reach (#188 follow-up).
+            field("",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI,0);clipboard("satz.example/weg",false);tap(find("Paste copied text",false));
+            equal("satz.example/weg");SystemClock.sleep(300);if(keys().containsKey("Paste copied text"))throw new AssertionError("Offer stays after paste in address field");mark("copied text offered in an address field");
+            field("",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,0);clipboard("satz-qa@example.org",false);find("Paste copied text",false);
+            if(!keys().containsKey("Private"))throw new AssertionError("Private hidden by the offer");tap("Paste copied text");equal("satz-qa@example.org");mark("copied text offered beside Private in an e-mail field");
             field("",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS,0);tool("Private");privateHint(true);type("zmailprobe");equal("zmailprobe");
             tool("Private");privateHint(false);if(!keys().containsKey("Private"))tap("Tools");find("Private",false);mark("e-mail field private mode on and off");
             field("",TEXT,EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);type("zprivatprobe x");equal("zprivatprobe x");if(keys().containsKey("Clipboard"))throw new AssertionError("No learning flag");mark("no-personalized-learning field");

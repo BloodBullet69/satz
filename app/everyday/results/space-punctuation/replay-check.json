@@ -1,0 +1,80 @@
+{
+ "part": "check",
+ "snippets_sha256": "db7fcb1fbc765ae619c5ce9e911129a26eefdbfff606ffb2c8a4107abef89cc2",
+ "seed": 20261205,
+ "baseline": "1caec64",
+ "change": "c5376fc",
+ "note": "counts only; case ignored; Robolectric, no spelling model (no automatic word corrections in either run)",
+ "sources": {
+  "omp_de": {
+   "hit": {
+    "n": 1000,
+    "baseline_changed": 0,
+    "change_changed": 998,
+    "by_kind": {
+     "sentence_end": {
+      "n": 870,
+      "unchanged": 0,
+      "swapped": 870,
+      "glued": 0,
+      "other_change": 0
+     },
+     "comma": {
+      "n": 72,
+      "unchanged": 0,
+      "swapped": 72,
+      "glued": 0,
+      "other_change": 0
+     },
+     "digit_after": {
+      "n": 1,
+      "unchanged": 1,
+      "swapped": 0,
+      "glued": 0,
+      "other_change": 0
+     },
+     "word_after_comma": {
+      "n": 13,
+      "unchanged": 0,
+      "swapped": 12,
+      "glued": 0,
+      "other_change": 1
+     },
+     "ellipsis_then_word": {
+      "n": 31,
+      "unchanged": 0,
+      "swapped": 10,
+      "glued": 21,
+      "other_change": 0
+     },
+     "other": {
+      "n": 6,
+      "unchanged": 0,
+      "swapped": 2,
+      "glued": 4,
+      "other_change": 0
+     },
+     "stuck_capital": {
+      "n": 6,
+      "unchanged": 0,
+      "swapped": 6,
+      "glued": 0,
+      "other_change": 0
+     },
+     "token_after_period": {
+      "n": 1,
+      "unchanged": 1,
+      "swapped": 0,
+      "glued": 0,
+      "other_change": 0
+     }
+    }
+   },
+   "control": {
+    "n": 300,
+    "baseline_changed": 0,
+    "change_changed": 0
+   }
+  }
+ }
+}

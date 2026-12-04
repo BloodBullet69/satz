@@ -44,7 +44,7 @@
     <string name="pred_typing">While typing</string>
     <string name="pred_autofill">Autofill in the suggestion bar</string>
     <string name="pred_clip_offer">Suggest what you copied</string>
-    <string name="pred_clip_offer_detail">For three minutes after copying or cutting, the copied text stands in the strip until you type; one tap inserts it. It is read from the clipboard and not stored. Not in password fields, incognito fields, private mode or for content an app marks as sensitive.</string>
+    <string name="pred_clip_offer_detail">For three minutes after copying or cutting, the copied text stands in the strip until you type; one tap inserts it. It is read from the clipboard and not stored. In password fields a copied password shows as dots only, for 45 seconds. Not in incognito fields or private mode, and outside password fields not for content an app marks as sensitive.</string>
     <string name="pred_autofill_detail">Suggestions of your autofill service (Google, Samsung Pass or a password manager), such as addresses or sign-ins, appear as chips; one tap fills the whole form. Satz stores and sees none of it. Never in password fields.</string>
     <string name="pred_autocorrect">Correct mistaps on space</string>
     <string name="pred_autocorrect_detail">Press Space to correct a likely one-letter slip. Press Backspace immediately to restore your spelling.</string>
@@ -554,4 +554,7 @@
     <string name="adv_reset_all_question">Reset all key changes?</string>
     <string name="adv_reset_all_detail">The keyboard goes back to its built-in assignment.</string>
     <string name="adv_reset">Reset</string>
+    <string name="context_paused_title">Context prediction paused</string>
+    <string name="context_paused_body">The context model stopped twice while starting on this device. To keep the keyboard stable, this version of Satz uses dictionary suggestions only. The next update tries again.</string>
+    <string name="context_paused_ok">Got it</string>
 </resources>

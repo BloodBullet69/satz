@@ -21,7 +21,7 @@ public final class Settings extends Activity {
     private android.content.SharedPreferences prefs;private Vault vault;private LinearLayout body;private String page="Keyboard";
     private Kit ui;private Theme t;
     /** The page "Design" keeps its filter and try-out state while it is redrawn. */
-    private DesignPage design;private AdvancedKeysPage advanced;
+    private DesignPage design;private AdvancedKeysPage advanced;private MilestonesPage milestones;
     /** Pages below the current one, oldest first: Back returns to where the user came from, not always to the home. */
     private final ArrayList<String> trail=new ArrayList<>();
     /** The page on screen (null before the first draw), whether the next draw follows a Back, and where each page was scrolled to. */
@@ -32,12 +32,12 @@ public final class Settings extends Activity {
     private final Runnable changed=()->{
         if(isFinishing())return;
         if(page.equals("Prediction and learning"))refreshLearningSummary();
-        else if(page.equals("Touch accuracy")||page.equals("Intelligence")||page.equals("Learning activity")||page.equals("Privacy"))redrawInFront();
+        else if(page.equals("Touch accuracy")||page.equals("Intelligence")||page.equals("Learning activity")||page.equals("Privacy")||page.equals("Milestones"))redrawInFront();
         else if(page.equals("Learned words"))wordsChanged();
         else if(page.equals("Learned corrections")||page.equals("Personal dictionary")||page.equals("Text shortcuts"))draw();
     };
     /** A newer snapshot of the engine's totals has arrived (Insights reads them off the main thread). */
-    private final Runnable engineChanged=()->{if(!isFinishing()&&page.equals("Intelligence"))redrawInFront();};
+    private final Runnable engineChanged=()->{if(!isFinishing()&&(page.equals("Intelligence")||page.equals("Milestones")))redrawInFront();};
     /** True when the store changed while this window was not in front: the page is drawn when the window returns. */
     private boolean stale;
     /**
@@ -46,7 +46,7 @@ public final class Settings extends Activity {
      * another app. What was missed is drawn when the window gets the focus back (onResume draws anyway).
      */
     private void redrawInFront(){if(hasWindowFocus())draw();else stale=true;}
-    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);design=new DesignPage(this,prefs,this::draw);advanced=new AdvancedKeysPage(this,prefs,this::draw);shownNight=getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK;shownOrientation=getResources().getConfiguration().orientation;
+    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);design=new DesignPage(this,prefs,this::draw);advanced=new AdvancedKeysPage(this,prefs,this::draw);milestones=new MilestonesPage(this,prefs,this::draw);design.charakter.milestones=()->go("Milestones");design.charakterPage=()->go("Charakter");shownNight=getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK;shownOrientation=getResources().getConfiguration().orientation;
         page=prefs.getBoolean("setupSeen",false)?"Keyboard":SETUP;
         // The profile chip of the autofill service opens its page; no other page can be opened from outside.
         // The dictation key opens its page when the speech model is missing.
@@ -113,6 +113,8 @@ public final class Settings extends Activity {
         else if(page.equals("Toolbar"))toolbar();
         else if(page.equals("Design"))design.build(ui,body);
         else if(page.equals(AdvancedKeysPage.PAGE))advanced.build(ui,body);
+        else if(page.equals("Milestones"))milestones.build(ui,body);
+        else if(page.equals("Charakter"))design.charakter.build(ui,body);
         else if(page.equals("About"))about();
         else if(page.startsWith(NOTICE))noticePage();
         else if(page.equals("Learned corrections"))practiceHistory();
@@ -143,6 +145,8 @@ public final class Settings extends Activity {
     private String parent(){
         switch(page){
         case "Learning activity":case "Diagnostics":return "Intelligence";
+        case "Milestones":return "Charakter";
+        case "Charakter":return "Design";
         case "Toolbar":case "Touch accuracy":case "Design":case AdvancedKeysPage.PAGE:return "Keys and appearance";
         case "Learned words":case "Learned corrections":case "Personal dictionary":case "Text shortcuts":case "Personal details":return "Prediction and learning";
         default:return page.startsWith(NOTICE)?"About":"Keyboard";
@@ -169,6 +173,8 @@ public final class Settings extends Activity {
         case "Toolbar":return getString(R.string.toolbar_title);
         case "Design":return getString(R.string.design_title);
         case AdvancedKeysPage.PAGE:return getString(R.string.adv_title);
+        case "Milestones":return getString(R.string.milestones_title);
+        case "Charakter":return getString(R.string.charakter_title);
         default:int notice=notice(page);return notice<0?page:getResources().getStringArray(R.array.about_notices)[notice];
         }
     }
@@ -286,6 +292,14 @@ public final class Settings extends Activity {
             ((LinearLayout.LayoutParams)notice.getLayoutParams()).topMargin=0;
             LinearLayout actions=ui.column();ui.add(setup,actions,16);ui.primaryButton(actions,pickerAction,()->go(SETUP));
         }
+        // The safety net of enableNeural keeps the context model off for this build: said once, quietly, here and never on
+        // the keyboard (maintainer's wish of 2026-12-04). Intelligence keeps showing "Dictionary suggestions only" until an update.
+        if(Predictor.pauseNoticeDue(this)){
+            LinearLayout paused=ui.card(body);
+            LinearLayout notice=ui.inlineNotice(paused,t.warning,getString(R.string.context_paused_title),getString(R.string.context_paused_body));
+            ((LinearLayout.LayoutParams)notice.getLayoutParams()).topMargin=0;
+            LinearLayout actions=ui.column();ui.add(paused,actions,GRID_GAP);ui.textButton(actions,getString(R.string.context_paused_ok),()->{Predictor.pauseNoticeSeen(this);draw();});
+        }
 
         personalEngineCard();
 
@@ -296,14 +310,16 @@ public final class Settings extends Activity {
 
         ui.sectionLabel(body,getString(R.string.home_typing));
         LinearLayout typing=ui.settingsGroup(body);
-        // The design has a way of its own from home (maintainer's wish of 2026-12-04); the row names the design shown now.
-        ui.navRow(typing,R.drawable.ic_lucide_palette,getString(R.string.design_title),KeyboardTheme.shown(this,prefs).name(this),()->go("Design"));
         ui.navRow(typing,R.drawable.ic_lucide_keyboard,getString(R.string.home_keys),getString(R.string.home_keys_detail),()->go("Keys and appearance"));
         ui.navRow(typing,R.drawable.ic_lucide_text_cursor_input,getString(R.string.home_prediction),getString(R.string.home_prediction_detail),()->go("Prediction and learning"));
         ui.sectionLabel(body,getString(R.string.home_app));
         LinearLayout app=ui.settingsGroup(body);
         ui.navRow(app,R.drawable.ic_lucide_shield_check,getString(R.string.home_privacy),getString(R.string.home_privacy_detail),()->go("Privacy"));
         ui.navRow(app,R.drawable.ic_lucide_info,getString(R.string.home_about),getString(R.string.home_about_detail),()->go("About"));
+        // The design as a point of its own, at the end of home and without a picture (maintainer's wish of 2026-12-04);
+        // the row names the design shown now, its page holds the previews and the Charakter page.
+        LinearLayout look=ui.settingsGroup(body);
+        ui.navRow(look,R.drawable.ic_lucide_palette,getString(R.string.design_title),KeyboardTheme.shown(this,prefs).name(this),()->go("Design"));
         ui.privacyFooter(body,getString(R.string.home_footer));
     }
 
@@ -1404,7 +1420,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.8.7";
+        String version="0.8.8";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

@@ -44,7 +44,7 @@
     <string name="pred_typing">Beim Tippen</string>
     <string name="pred_autofill">Autofill in der Leiste</string>
     <string name="pred_clip_offer">Kopiertes vorschlagen</string>
-    <string name="pred_clip_offer_detail">Drei Minuten nach dem Kopieren oder Ausschneiden steht der Text in der Leiste, bis du tippst; ein Tipp fügt ihn ein. Er wird aus der Zwischenablage gelesen und nicht gespeichert. Nicht in Passwort- und Inkognito-Feldern, im Privatmodus oder bei Inhalten, die eine App als vertraulich kennzeichnet.</string>
+    <string name="pred_clip_offer_detail">Drei Minuten nach dem Kopieren oder Ausschneiden steht der Text in der Leiste, bis du tippst; ein Tipp fügt ihn ein. Er wird aus der Zwischenablage gelesen und nicht gespeichert. In Passwortfeldern steht ein kopiertes Passwort 45 Sekunden lang nur als Punkte da. Nicht in Inkognito-Feldern, im Privatmodus und außerhalb von Passwortfeldern nicht bei Inhalten, die eine App als vertraulich kennzeichnet.</string>
     <string name="pred_autofill_detail">Vorschläge deines Autofill-Dienstes (Google, Samsung Pass oder Passwortmanager), etwa Adressen oder Anmeldedaten, erscheinen als Chips; ein Tipp füllt das ganze Formular. Satz speichert und sieht davon nichts. Nie in Passwortfeldern.</string>
     <string name="pred_autocorrect">Tippfehler beim Leerzeichen korrigieren</string>
     <string name="pred_autocorrect_detail">Die Leertaste korrigiert wahrscheinliche Einzelfehler. Drücke direkt danach die Rücktaste, um deine Schreibweise wiederherzustellen.</string>
@@ -554,4 +554,7 @@
     <string name="adv_reset_all_question">Alle Tastenänderungen zurücksetzen?</string>
     <string name="adv_reset_all_detail">Die Tastatur kehrt zu ihrer Standardbelegung zurück.</string>
     <string name="adv_reset">Zurücksetzen</string>
+    <string name="context_paused_title">Kontextvorhersage pausiert</string>
+    <string name="context_paused_body">Das Kontextmodell ist auf diesem Gerät zweimal beim Start abgebrochen. Damit die Tastatur stabil bleibt, nutzt Satz in dieser Version nur Wörterbuchvorschläge. Das nächste Update versucht es erneut.</string>
+    <string name="context_paused_ok">Verstanden</string>
 </resources>

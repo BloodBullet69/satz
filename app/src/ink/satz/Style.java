@@ -81,6 +81,16 @@ final class Style {
     /** Surface of the keyboard's dictation key in designs without a voice of their own: gradient, edge, corner and inset inside its cell (dp). */
     static final int[] VOICE_FILL={0xff625d90,0xff363956,0xff29494d};
     static final int VOICE_EDGE=0xff747192,R_VOICE=22,VOICE_INSET_H=2,VOICE_INSET_V=3;
+    /**
+     * Charakter effects on the keyboard's paint layer (EffectLayer, DECISIONS 2026-12-04): square pixels with a soft edge,
+     * as in the dictation strip. Pixel and halo (dp), the grid rings snap to (dp), the halo's share of the pixel's opacity,
+     * the longest a large moment lasts (ms), and gold for an unlocked strand (the warning hue of the app).
+     */
+    static final float FX_PIXEL=3f,FX_HALO=2f,FX_GRID=4f,FX_HALO_ALPHA=.3f;
+    static final int FX_MOMENT_MAX=700,FX_GOLD=0xffe0bb88;
+    /** Stepper (Kit.stepper): height of the rail's touch band, rail pixel, its grid, a stop and the thumb (dp). */
+    static final int MILESTONE_UNIT_DROP=3,MILESTONE_LADDER_GAP=16,MILESTONE_EDGE=2,MILESTONE_STATUS_GAP=12;
+    static final int STEPPER_GAP=12,STEPPER_H=40,STEPPER_PIXEL=3,STEPPER_GRID=7,STEPPER_STOP=7,STEPPER_THUMB=14;
     /** Gap between a row's bare lead icon, or a lead view of its own (Kit.lead), and its title (dp). */
     static final int LEAD_GAP=14;
     /** Dialog card (6.26): widest it gets on a tablet or in landscape, and the height of one of its rows. */

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lucide icon "milestone" (lucide-static 1.66.0, ISC License, see assets/lucide/LICENSE) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:pathData="M 12 13 v 8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M 12 3 v 3"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M 18.172 6 a 2 2 0 0 1 1.414 0.586 l 2.06 2.06 a 1.207 1.207 0 0 1 0 1.708 l -2.06 2.06 a 2 2 0 0 1 -1.414 0.586 H 4 a 1 1 0 0 1 -1 -1 V 7 a 1 1 0 0 1 1 -1 z"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

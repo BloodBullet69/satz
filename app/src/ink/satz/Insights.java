@@ -94,6 +94,8 @@ final class Insights {
     static final class EngineStats {
         /** Finished words counted since the memory started (typed, chosen, predicted, corrected and restored together). */
         final long observations;
+        /** Of those, words the space correction set and the writer kept (origin CORRECTED); for the milestones. */
+        final long corrected;
         /** Distinct words and word pairs the memory holds right now (pruned ones are gone). */
         final int words,pairs;
         /** Epoch day of shadow[0]. */
@@ -107,14 +109,15 @@ final class Insights {
         final int[][] shadow;
         /** True when the memory file cannot be read (null means it is still opening): pages say so instead of waiting. */
         final boolean failed;
-        EngineStats(long observations,int words,int pairs,long firstDay,int[][] shadow){this(observations,words,pairs,firstDay,shadow,false);}
-        private EngineStats(long observations,int words,int pairs,long firstDay,int[][] shadow,boolean failed){
-            this.observations=observations;this.words=words;this.pairs=pairs;this.firstDay=firstDay;this.shadow=shadow;this.failed=failed;
+        EngineStats(long observations,int words,int pairs,long firstDay,int[][] shadow){this(observations,0,words,pairs,firstDay,shadow,false);}
+        EngineStats(long observations,long corrected,int words,int pairs,long firstDay,int[][] shadow){this(observations,corrected,words,pairs,firstDay,shadow,false);}
+        private EngineStats(long observations,long corrected,int words,int pairs,long firstDay,int[][] shadow,boolean failed){
+            this.observations=observations;this.corrected=corrected;this.words=words;this.pairs=pairs;this.firstDay=firstDay;this.shadow=shadow;this.failed=failed;
         }
-        static EngineStats unreadable(){return new EngineStats(0,0,0,Vault.day(),new int[0][],true);}
+        static EngineStats unreadable(){return new EngineStats(0,0,0,0,Vault.day(),new int[0][],true);}
         static boolean same(EngineStats a,EngineStats b){
             if(a==null||b==null)return a==b;
-            return a.failed==b.failed&&a.observations==b.observations&&a.words==b.words&&a.pairs==b.pairs&&a.firstDay==b.firstDay&&Arrays.deepEquals(a.shadow,b.shadow);
+            return a.failed==b.failed&&a.observations==b.observations&&a.corrected==b.corrected&&a.words==b.words&&a.pairs==b.pairs&&a.firstDay==b.firstDay&&Arrays.deepEquals(a.shadow,b.shadow);
         }
         /** Reads the totals under the memory's lock: call it off the main thread (the real source does). */
         static EngineStats read(WordMemory memory){
@@ -123,7 +126,7 @@ final class Insights {
             if(!memory.ready())return null;
             int days=WordMemory.SHADOW_DAYS;long first=Vault.day()-days+1;int[][] shadow=new int[days][];
             for(int i=0;i<days;i++)shadow[i]=memory.shadow(first+i);
-            return new EngineStats(memory.total(),memory.words(),memory.pairs(),first,shadow);
+            return new EngineStats(memory.total(),memory.total(WordMemory.Origin.CORRECTED),memory.words(),memory.pairs(),first,shadow);
         }
         /** The effect of learning over the last {@code days} days (at most the rows held). */
         Effect effect(int days){

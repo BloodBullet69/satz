@@ -61,16 +61,34 @@ public class SettingsChecks extends Instrumentation {
         Bundle out=new Bundle();int status=Activity.RESULT_CANCELED;
         prefs=getTargetContext().getSharedPreferences("preferences",0);
         java.util.Map<String,?> original=prefs.getAll();
+        java.io.File paused=new java.io.File(getTargetContext().getNoBackupFilesDir(),"context-run.v1");
+        // A real marker (a pause of the installed build) survives the check: it is put back afterwards, byte for byte.
+        byte[] before=null;
+        if(paused.exists())try{before=java.nio.file.Files.readAllBytes(paused.toPath());}catch(java.io.IOException unreadable){}
         try{
+            // The safety net's notice: a marker that counts two unfinished starts of this build pauses the model; home says so
+            // once, "Got it" dismisses it for this build. The marker goes again before anything else runs.
+            try(java.io.FileOutputStream f=new java.io.FileOutputStream(paused)){f.write((Predictor.build(getTargetContext())+":"+Predictor.STRIKES).getBytes("US-ASCII"));}
+            prefs.edit().remove("contextPauseNoticeSeen").commit();
             activity=(Settings)startActivitySync(new Intent(getTargetContext(),Settings.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK));
             if(!prefs.getBoolean("setupSeen",false))runOnMainSync(activity::onBackPressed);
-            SystemClock.sleep(700);click(s(R.string.home_dictation));
+            SystemClock.sleep(700);
+            {View[] n={null};runOnMainSync(()->n[0]=item(activity.getWindow().getDecorView(),s(R.string.context_paused_title)));check("paused model noticed on home",n[0]!=null);}
+            click(s(R.string.context_paused_ok));
+            {View[] n={null};runOnMainSync(()->n[0]=item(activity.getWindow().getDecorView(),s(R.string.context_paused_title)));check("notice gone after dismissing",n[0]==null&&!Predictor.pauseNoticeDue(activity));}
+            paused.delete();check("no notice without the marker",!Predictor.pausedBySafetyNet(activity));
+            click(s(R.string.home_dictation));
             // Since 0.8.0 the model may be missing: then the page offers its two steps instead of the try field.
             if(ink.satz.VoiceModel.available(activity))click(s(R.string.voice_clear));
             else{View[] step={null};runOnMainSync(()->step[0]=item(activity.getWindow().getDecorView(),s(R.string.voice_model_step_download)));check("dictation without model offers the download",step[0]!=null);}
-            // The design browser also has a row of its own on home.
+            // The design browser also has a row of its own on home, in a group at the end.
             click(activity.getString(R.string.home_back_description));click(s(R.string.design_title));
             {View[] intro={null};runOnMainSync(()->intro[0]=item(activity.getWindow().getDecorView(),s(R.string.design_intro)));check("design page from home",intro[0]!=null);}
+            // The Charakter stepper has a page of its own under "Design" (maintainer's wish of 2026-12-04).
+            {View[] row={null};runOnMainSync(()->{java.util.ArrayList<View> all=new java.util.ArrayList<>();activity.getWindow().getDecorView().findViewsWithText(all,s(R.string.charakter_title),View.FIND_VIEWS_WITH_TEXT);for(View v:all)if(v.getParent() instanceof View&&"captions".equals(((View)v.getParent()).getTag(R.id.kit_role)))row[0]=v;if(row[0]!=null)row[0].performClick();});check("charakter row on design",row[0]!=null);SystemClock.sleep(120);}
+            {View[] ms={null};runOnMainSync(()->ms[0]=item(activity.getWindow().getDecorView(),s(R.string.milestones_title)));check("charakter page shows milestones",ms[0]!=null);}
+            {View[] level={null};String[] levels=activity.getResources().getStringArray(R.array.charakter_levels);runOnMainSync(()->level[0]=item(activity.getWindow().getDecorView(),levels[ink.satz.Charakter.level(prefs)]));check("charakter page from design",level[0]!=null);}
+            click(activity.getString(R.string.home_back_description));
             click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.keys_height));dialog(option(R.array.keys_heights,4));check("height dialog",prefs.getInt("height",46)==54);
             click(s(R.string.keys_height_landscape));dialog(option(R.array.keys_heights_landscape,2));check("landscape height dialog",prefs.getInt("heightLand",35)==40);
             click(s(R.string.keys_layout));dialog("QWERTY");check("layout dialog",prefs.getString("layout","").equals("QWERTY"));
@@ -119,8 +137,10 @@ public class SettingsChecks extends Instrumentation {
             out.putString("result",new JSONObject().put("passed",passed).toString());status=Activity.RESULT_OK;
         }catch(Throwable failure){out.putString("error","After "+passed+" "+android.util.Log.getStackTraceString(failure));}
         finally{
+            paused.delete();
+            if(before!=null)try(java.io.FileOutputStream f=new java.io.FileOutputStream(paused)){f.write(before);}catch(java.io.IOException unwritable){}
             SharedPreferences.Editor restore=prefs.edit();
-            for(String key:new String[]{"setupSeen","hintKeys","symbolKeys","numpad","height","heightLand","layout","accent","hapticStyle","hapticLevel","cursorStride","keyPreview","numbers","learn","tools","hints","holdMs","lift","editorContext","sentenceStarts","phrases","umlautKeys","aUmlaut","autocorrect","theme","themeAccent","themeSystem","setupDesign"}){
+            for(String key:new String[]{"contextPauseNoticeSeen","setupSeen","hintKeys","symbolKeys","numpad","height","heightLand","layout","accent","hapticStyle","hapticLevel","cursorStride","keyPreview","numbers","learn","tools","hints","holdMs","lift","editorContext","sentenceStarts","phrases","umlautKeys","aUmlaut","autocorrect","theme","themeAccent","themeSystem","setupDesign"}){
                 Object v=original.get(key);if(v==null)restore.remove(key);else if(v instanceof Integer)restore.putInt(key,(Integer)v);else if(v instanceof Boolean)restore.putBoolean(key,(Boolean)v);else restore.putString(key,(String)v);
             }
             restore.commit();

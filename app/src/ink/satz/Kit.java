@@ -587,6 +587,81 @@ final class Kit {
         captions.onStack=stacked->{for(int i=0;i<facts.getChildCount();i++)((LinearLayout.LayoutParams)facts.getChildAt(i).getLayoutParams()).gravity=stacked?Gravity.START:Gravity.END;};
         LinearLayout row=row(group,0,true,from,captions,ROW_MIN,null,onClick);row.setContentDescription(description);return row;
     }
+    /**
+     * Stepper (Stufenregler, DECISIONS 2026-12-04): a few named stops on a rail of square pixels, the language of the
+     * dictation strip. The rail fills in the accent up to the chosen stop; the stop itself is a larger pixel with a soft
+     * edge. Drag or tap snaps to a stop and ticks; each name under the rail is a button of its own. Announced as a
+     * range with the name of the stop. First used by "Charakter", later by the correction strength (roadmap M3).
+     */
+    LinearLayout stepper(ViewGroup parent,String[] names,int value,java.util.function.IntConsumer onChange){
+        LinearLayout box=column();Stepper rail=new Stepper(names,value);box.addView(rail,new LinearLayout.LayoutParams(-1,d(STEPPER_H)));
+        LinearLayout labels=line();labels.setGravity(Gravity.TOP);box.addView(labels,fill());
+        java.util.List<TextView> views=new java.util.ArrayList<>();
+        Runnable paint=()->{for(int i=0;i<views.size();i++){TextView v=views.get(i);boolean on=i==rail.value;v.setTextColor(on?t.textPrimary:t.textSecondary);v.setSelected(on);
+            if(android.os.Build.VERSION.SDK_INT>=30)v.setStateDescription(on?c.getString(R.string.design_selected):null);}};
+        for(int i=0;i<names.length;i++){
+            int stop=i;TextView v=text(names[i],Type.LABEL,t.textSecondary);v.setMinHeight(d(TOUCH_MIN));
+            v.setGravity((i==0?Gravity.START:i==names.length-1?Gravity.END:Gravity.CENTER_HORIZONTAL)|Gravity.CENTER_VERTICAL);
+            v.setBackground(pressable(c,t.surface,R_SMALL));v.setOnClickListener(x->rail.choose(stop,true));
+            labels.addView(v,new LinearLayout.LayoutParams(0,-2,1));views.add(v);
+        }
+        rail.moved=paint;rail.changed=onChange::accept;paint.run();
+        add(parent,box,STEPPER_GAP);return box;
+    }
+    private final class Stepper extends View {
+        final String[] names;int value;java.util.function.IntConsumer changed;Runnable moved;private final Paint paint=new Paint();
+        /** While a finger drags the rail only the picture follows; the choice is reported when it lifts (a redraw would take the rail away mid-drag). */
+        private boolean dragging;private int reported;
+        Stepper(String[] names,int value){
+            super(c);this.names=names;this.value=Math.max(0,Math.min(names.length-1,value));reported=this.value;setFocusable(true);setClickable(true);
+            setContentDescription(null);
+        }
+        private float x(int stop){float pad=d(STEPPER_PIXEL*2);return pad+stop*(getWidth()-2*pad)/(names.length-1);}
+        void choose(int stop,boolean touched){
+            stop=Math.max(0,Math.min(names.length-1,stop));if(stop==value)return;value=stop;if(touched)tick(this);invalidate();
+            sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SELECTED);if(moved!=null)moved.run();if(!dragging)report();
+        }
+        private void report(){if(value==reported)return;reported=value;if(changed!=null)changed.accept(value);}
+        @Override public boolean onTouchEvent(MotionEvent e){
+            int a=e.getActionMasked();
+            if(a==MotionEvent.ACTION_DOWN){getParent().requestDisallowInterceptTouchEvent(true);dragging=true;}
+            if(a==MotionEvent.ACTION_DOWN||a==MotionEvent.ACTION_MOVE||a==MotionEvent.ACTION_UP){
+                float span=(getWidth()-2*d(STEPPER_PIXEL*2))/(float)(names.length-1);choose(Math.round((e.getX()-d(STEPPER_PIXEL*2))/span),true);
+                if(a==MotionEvent.ACTION_UP){dragging=false;performClick();report();}return true;
+            }
+            if(a==MotionEvent.ACTION_CANCEL){dragging=false;report();return true;}
+            return super.onTouchEvent(e);
+        }
+        @Override public boolean performClick(){return super.performClick();}
+        @Override protected void onDraw(Canvas canvas){
+            float cy=getHeight()/2f,grid=d(STEPPER_GRID),px=d(STEPPER_PIXEL),on=x(value);
+            for(float x=x(0);x<=x(names.length-1)+.5f;x+=grid){
+                boolean lit=x<=on;paint.setColor(lit?t.accent:t.outlineStrong);canvas.drawRect(x-px/2,cy-px/2,x+px/2,cy+px/2,paint);
+            }
+            for(int i=0;i<names.length;i++){float x=x(i),s=d(STEPPER_STOP);paint.setColor(i<=value?t.accent:t.outlineStrong);canvas.drawRect(x-s/2,cy-s/2,x+s/2,cy+s/2,paint);}
+            float k=d(STEPPER_THUMB),halo=d(STEPPER_PIXEL);
+            paint.setColor(t.accent);paint.setAlpha(Math.round(255*FX_HALO_ALPHA));canvas.drawRect(on-k/2-halo,cy-k/2-halo,on+k/2+halo,cy+k/2+halo,paint);
+            paint.setAlpha(255);canvas.drawRect(on-k/2,cy-k/2,on+k/2,cy+k/2,paint);
+            if(isFocused()){paint.setColor(t.textPrimary);paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(d(SELECT_STROKE));
+                canvas.drawRect(on-k/2-halo*2,cy-k/2-halo*2,on+k/2+halo*2,cy+k/2+halo*2,paint);paint.setStyle(Paint.Style.FILL);}
+        }
+        @Override public boolean onKeyDown(int code,KeyEvent e){
+            if(code==KeyEvent.KEYCODE_DPAD_LEFT){choose(value-1,true);return true;}if(code==KeyEvent.KEYCODE_DPAD_RIGHT){choose(value+1,true);return true;}
+            return super.onKeyDown(code,e);
+        }
+        @Override public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info){
+            super.onInitializeAccessibilityNodeInfo(info);info.setClassName(SeekBar.class.getName());
+            info.setRangeInfo(AccessibilityNodeInfo.RangeInfo.obtain(AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_INT,0,names.length-1,value));
+            if(android.os.Build.VERSION.SDK_INT>=30)info.setStateDescription(names[value]);else info.setText(names[value]);
+            if(value>0)info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD);
+            if(value<names.length-1)info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD);
+        }
+        @Override public boolean performAccessibilityAction(int action,android.os.Bundle args){
+            if(action==AccessibilityNodeInfo.ACTION_SCROLL_FORWARD){choose(value+1,false);return true;}
+            if(action==AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD){choose(value-1,false);return true;}
+            return super.performAccessibilityAction(action,args);
+        }
+    }
     /** Switch styled per 6.14: on = accent track / background thumb; off = surfaceHigh track / tertiary thumb. */
     Switch satzSwitch(){
         // Material proportions: track 52×32dp; thumb 24dp when on, 16dp when off; track visible around the thumb.

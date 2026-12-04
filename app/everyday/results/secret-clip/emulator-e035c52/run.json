@@ -1,0 +1,11 @@
+﻿{
+  "level": "E",
+  "date": "2026-12-04",
+  "commit": "e035c52",
+  "change": "PR #198: a copied password is offered as dots in password fields for 45 s and never learned or stored (SecretClip), including the review fixes in bd3d8ac",
+  "build": "app/BUILD.ps1 -Install, local, versionName 0.8.7, APK SHA-256 89f73b675c63b6e3de9c66f30c09a67db81d9c7c0fe248f44d6ce33a5421e2ed, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "device": "QA emulator KeyboardLab35, API 35, QWERTZ, system language Deutsch with English second",
+  "typing": "passed, 31 of 31 marks including 'copied password offered as dots and never learned' and 'no password offer incognito, of several lines or after 45 seconds' (result-typing.json); VERIFY run took 151 s",
+  "crashes": "logcat crash buffer: no FATAL EXCEPTION",
+  "not_checked": ["the maintainer's phone (level G)", "real apps (password managers, browsers)", "other VERIFY checks"]
+}

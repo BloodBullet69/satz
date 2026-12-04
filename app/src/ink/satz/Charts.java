@@ -482,6 +482,27 @@ final class Charts {
     }
 
     // =============================================================================================
+    /** Milestone ladder (page "Milestones"): one rail of square pixels per stage, filled as far as the number has come,
+     *  and a larger pixel at each stage that lights once it is reached. Gold when the strand is complete (DECISIONS
+     *  2026-12-04). Decorative: the numbers under it and the row's text say the same in words. */
+    static final class MilestoneLadder extends View {
+        final Theme t;final float[] progress;final int reached;final boolean complete;final Paint p=new Paint();
+        MilestoneLadder(Context c,float[] progress,int reached,boolean complete){super(c);t=theme(c);this.progress=progress;this.reached=reached;this.complete=complete;setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
+        @Override protected void onMeasure(int w,int h){setMeasuredDimension(MeasureSpec.getSize(w),Math.round(dp(this,STEPPER_THUMB)));}
+        @Override protected void onDraw(Canvas c){
+            int n=progress.length;float stop=dp(this,STEPPER_STOP),px=dp(this,STEPPER_PIXEL),grid=dp(this,STEPPER_GRID),cy=getHeight()/2f;
+            float seg=(getWidth()-stop/2)/n;int lit=complete?FX_GOLD:t.accent;
+            for(int i=0;i<n;i++){
+                float from=i*seg,to=(i+1)*seg-stop/2,end=from+(to-from)*progress[i];
+                for(float x=from+grid/2;x<to-grid/2+.5f;x+=grid){p.setColor(x<=end?lit:t.outlineStrong);c.drawRect(x-px/2,cy-px/2,x+px/2,cy+px/2,p);}
+                float m=(i+1)*seg-stop/2;p.setColor(i<reached?lit:t.outlineStrong);
+                if(i<reached){p.setAlpha(Math.round(255*FX_HALO_ALPHA));c.drawRect(m-stop/2-px,cy-stop/2-px,m+stop/2+px,cy+stop/2+px,p);p.setAlpha(255);}
+                c.drawRect(m-stop/2,cy-stop/2,m+stop/2,cy+stop/2,p);
+            }
+        }
+    }
+
+    // =============================================================================================
     /** Sparkline: 2dp straight segments with 9 % area and a dot on the latest value, no axes. Height 56dp unless the
      *  layout gives one. All values equal draw a flat line; fewer than two values draw nothing. */
     static final class Sparkline extends View {

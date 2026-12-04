@@ -1,0 +1,77 @@
+<resources>
+    <string name="charakter_title">Charakter</string>
+    <string-array name="charakter_levels">
+        <item>Klassisch</item>
+        <item>Lebendig</item>
+        <item>Verspielt</item>
+    </string-array>
+    <string name="charakter_desc_0">Satz bleibt still. Nichts bewegt sich, nichts wird gezählt. So wie bisher.</string>
+    <string name="charakter_desc_1">Die Tastatur fühlt sich an: Der Punkt ist ein satter Schlag, Senden ein Doppeltick, und eine Korrektur zeigt kurz, wo sie war. Deine Meilensteine findest du in der App.</string>
+    <string name="charakter_desc_2">Die Tastatur spielt mit: Tasten leuchten nach, Satzzeichen schlagen Wellen, schnelles Tippen bringt sie zum Glühen, und manche Wörter lösen etwas aus.</string>
+    <string name="charakter_parts">Einzeln anpassen</string>
+    <string name="charakter_still">Effekte ruhen, solange das System Animationen entfernt, Akku spart oder TalkBack läuft.</string>
+    <string name="charakter_part_haptics">Haptik mit Bedeutung</string>
+    <string name="charakter_part_haptics_detail">Punkt, !, ?, Senden, ein doppeltes Wort und der Cursor fühlen sich je anders an</string>
+    <string name="charakter_part_spark">Korrektur-Funke</string>
+    <string name="charakter_part_spark_detail">Ein kurzer Funke von der Leertaste zum korrigierten Wort</string>
+    <string name="charakter_part_send">Senden</string>
+    <string name="charakter_part_send_detail">Beim Absenden hebt eine Pixelzeile ab</string>
+    <string name="charakter_part_glow">Nachleuchten</string>
+    <string name="charakter_part_glow_detail">Jede Taste glimmt in ein paar Pixeln nach</string>
+    <string name="charakter_part_waves">Wellen</string>
+    <string name="charakter_part_waves_detail">Ein blasser Ring läuft über die Nachbartasten</string>
+    <string name="charakter_part_punctuation">Satzzeichen</string>
+    <string name="charakter_part_punctuation_detail">Punkt, ! und ? haben je eine eigene kurze Bewegung</string>
+    <string name="charakter_part_heat">Glut</string>
+    <string name="charakter_part_heat_detail">Je schneller du tippst, desto wärmer leuchten die Tasten</string>
+    <string name="charakter_part_flow">Im Fluss</string>
+    <string name="charakter_part_flow_detail">Nach zehn Wörtern ohne Löschen zählt die Leiste mit</string>
+    <string name="charakter_part_delete">Löschen-Sog</string>
+    <string name="charakter_part_delete_detail">Pixel werden in die Löschtaste gezogen</string>
+    <string name="charakter_part_trail">Cursor-Spur</string>
+    <string name="charakter_part_trail_detail">Leertaste halten und schieben zieht eine kurze Spur</string>
+    <string name="charakter_part_words">Wörter, die etwas auslösen</string>
+    <string name="charakter_part_words_detail">Regen, Konfetti, haha, psst, gute Nacht, ❤️, höchstens einmal je Minute</string>
+    <string name="charakter_part_moment">Meilenstein-Moment</string>
+    <string name="charakter_part_moment_detail">Eine Welle über die Tasten, wenn du einen Meilenstein erreichst</string>
+    <string name="charakter_unlocks">Durch Meilensteine freigeschaltet</string>
+    <string name="charakter_unlock_gold">Goldene Funken</string>
+    <string name="charakter_unlock_tail">Funkenschweif</string>
+    <string name="charakter_unlock_double_ring">Doppelring für den Punkt</string>
+    <string name="charakter_unlock_cross">Nachleuchten als Kreuz</string>
+    <string name="charakter_unlock_color_waves">Wellen in Farbe</string>
+    <string name="charakter_unlock_ember">Glut in Farbe</string>
+    <string name="charakter_unlock_from">Aus dem Meilenstein „%s“</string>
+    <string name="charakter_milestones">Meilensteine</string>
+    <string name="charakter_milestones_detail">Sechs Zahlen zu deinem Tippen</string>
+
+    <string name="milestones_title">Meilensteine</string>
+    <string name="milestones_intro">Sechs Zahlen, die etwas Wirkliches über dein Tippen sagen: wie viel, wie genau, wie flüssig, wie schnell. Keine Punkte, keine Serien, keine Benachrichtigungen.</string>
+    <string name="milestone_written">Geschrieben</string>
+    <string name="milestone_written_detail">Wörter, die du mit Satz geschrieben hast</string>
+    <string name="milestone_corrected">Abgenommen</string>
+    <string name="milestone_corrected_detail">Vertipper, die Satz korrigiert hat und die du stehen gelassen hast</string>
+    <string name="milestone_learned">Eingespielt</string>
+    <string name="milestone_learned_detail">Eigene Wörter, die Satz von dir gelernt hat</string>
+    <string name="milestone_accurate">Treffsicher</string>
+    <string name="milestone_accurate_detail">Anteil deiner Anschläge, die auf ihrer Taste landen</string>
+    <string name="milestone_flow">Im Fluss</string>
+    <string name="milestone_flow_detail">Längste Strecke ohne Löschen</string>
+    <string name="milestone_tempo">Tempo</string>
+    <string name="milestone_tempo_detail">Bester Schnitt über mindestens 30 Sekunden</string>
+    <string name="milestone_unit_words">Wörter</string>
+    <string name="milestone_unit_typos">Vertipper</string>
+    <string name="milestone_unit_percent">%</string>
+    <string name="milestone_unit_wpm">Wörter pro Minute</string>
+    <string name="milestone_no_data">Noch zu wenig Daten</string>
+    <string name="milestone_off">Wird nur mit eingeschaltetem Lernen gezählt</string>
+    <string name="milestone_flow_classic">Wird ab „Lebendig“ gezählt</string>
+    <string name="milestone_complete">Abgeschlossen</string>
+    <string name="milestone_unlocked">Freigeschaltet: %s</string>
+    <string name="milestone_next">Noch %s</string>
+    <string name="milestone_reached">%1$s: %2$s</string>
+    <string name="milestones_erase">Beste Strecke und bestes Tempo löschen</string>
+    <string name="milestones_erase_confirm">Die längste Strecke ohne Löschen und das beste Tempo löschen? Die übrigen Zahlen stammen aus dem, was Satz ohnehin zählt, und bleiben.</string>
+    <string name="milestones_footer">Bleibt verschlüsselt auf diesem Telefon. Nie gezählt in Passwortfeldern, im Privatmodus und in geschützten Feldern.</string>
+    <string name="kb_flow">Im Fluss ×%d</string>
+</resources>

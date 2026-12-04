@@ -84,6 +84,23 @@ foreach($mode in $Checks){
         $stages | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 "$ResultsDirectory/result-$mode.json"
         continue
     }
+    if($mode -eq "charakter-speed"){
+        # Paired latency of Charakter on one build: the speed check alternates Classic and Playful, three rounds each (PR #190).
+        $stages=[ordered]@{};$rounds=@()
+        try{
+            $stages.fixture=touchCheck "ink.satz.AppChecks" "typing-fixture-setup"
+            foreach($round in 1..3){foreach($level in 0,2){
+                $null=touchCheck "ink.satz.AppChecks" "charakter-$level"
+                $r=touchCheck ".TypingTest" "speed";$r | Add-Member -NotePropertyName level -NotePropertyValue $level;$r | Add-Member -NotePropertyName round -NotePropertyValue $round;$rounds+=$r
+            }}
+        }finally{
+            try{$stages.restore=touchCheck "ink.satz.AppChecks" "charakter-restore"}
+            finally{$stages.fixtureRestore=touchCheck "ink.satz.AppChecks" "typing-fixture-restore"}
+        }
+        $stages.rounds=$rounds
+        $stages | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 "$ResultsDirectory/result-$mode.json"
+        continue
+    }
     if($mode -eq "key-preview"){
         $stages=[ordered]@{}
         try{

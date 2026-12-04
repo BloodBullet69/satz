@@ -9,34 +9,36 @@ Satz predicts, corrects and learns on the device. It has no network permission, 
 **[Download](https://github.com/BloodBullet69/satz/releases/latest)** · [Install](app/INSTALL.md) · [Changelog](CHANGELOG.md) · [Privacy](docs/PRIVACY.md) · [Build](docs/DEVELOPMENT.md) · [Benchmarks](app/everyday/FINDINGS.md)
 
 <p>
-<img src="app/everyday/results/keyboard.png" width="390" alt="Satz keyboard in its black theme with the toolbar, number row and German QWERTZ layout">
+<img src="docs/screenshots/keyboard.png" width="420" alt="Satz keyboard in its default design Satz Black, with suggestions, number row and German QWERTZ layout">
 </p>
 
 <p>
 <img src="docs/screenshots/start.png" width="200" alt="Start page of the Satz app">
-<img src="docs/screenshots/intelligence.png" width="200" alt="Intelligence page with the typing portrait and memory card">
 <img src="docs/screenshots/touch-accuracy.png" width="200" alt="Touch accuracy page with personal key centres">
-<img src="docs/screenshots/learning-activity.png" width="200" alt="Learning activity page with daily totals">
+<img src="docs/screenshots/intelligence.png" width="200" alt="Intelligence page with the typing portrait and memory card">
+<img src="docs/screenshots/learned-words.png" width="200" alt="Learned words list grouped by learning state">
 </p>
 
-<sub>App screens rendered from the real settings code with synthetic sample data. The app follows the phone's language, English or German; the keyboard above shows the German QWERTZ layout.</sub>
+<sub>Keyboard and app screens drawn by the app's own code on the desktop, app screens with synthetic sample data. The app follows the phone's language, English or German; the keyboard shows the German QWERTZ layout.</sub>
 
 ## What it does
 
 | | |
 | --- | --- |
 | **Bilingual prediction** | One model for German and English together, including mixed sentences. Suggestions weigh the sentence so far, the word frequency and where your fingers actually landed. QWERTZ and QWERTY layouts. |
-| **Correction on Space** | A touch decoder reads every tap against the nearby keys. Space replaces a word when a calibrated check is confident, or, for letters that are no word of the dictionary, when they are clearly not what you meant (so heavy slips with several wrong keys get repaired too). It also reads two letters typed in the wrong order, even with a slip next to them, and adds a missing umlaut when the context clearly asks for it (fur → für). Words you capitalize with Shift (nouns, names) are corrected too, under a stricter check. Backspace right after restores what you typed. A correction you take back twice is never applied again. |
+| **Correction on Space** | A touch decoder reads every tap against the nearby keys. Space replaces a word when a calibrated check is confident, or, for letters that are no word of the dictionary, when they are clearly not what you meant (so heavy slips with several wrong keys get repaired too). It also reads two letters typed in the wrong order, even with a slip next to them, and adds a missing umlaut when the context clearly asks for it (fur → für). Words you capitalize with Shift (nouns, names) are corrected too, under a stricter check. Backspace right after restores what you typed. A correction you take back twice is never applied again. Punctuation typed after a space moves next to the word ("gut ." becomes "gut. "). |
 | **Personal learning** | Satz learns the words you use, the words you tend to put after each other and how you start sentences, your own spellings, recurring corrections and where you hit each key, and ranks suggestions accordingly. Every learned word, correction and entry can be reviewed and forgotten in the app. |
 | **Remembered entries and forms** | Names, e-mail and web addresses you type yourself again and again are offered in matching fields. Optionally Satz acts as Android's autofill service for your own details entered in the app. |
 | **Dictation** | Speak German or English. Recognition runs offline with NVIDIA Parakeet, and the keys stay visible while you record. The speech model is a one-time separate download that Satz checks when you import it. |
-| **Designs** | 20 keyboard designs, plain, colourful, gradient and with character, each meeting WCAG 2.2 contrast thresholds. A design browser shows them as real small keyboards, with a field to try them out live. A design only changes how the keys look, never their size or touch areas. |
-| **Everyday tools** | Clipboard history (off by default), quick paste (hold the clipboard tool, or tap the text you just copied in the strip), emoji search, text shortcuts, cursor keys and cursor sliding on the space bar, adjustable key height (portrait and landscape), long-press delay, vibration strength and bottom spacing, a personal dictionary and a short daily typing practice that aims at your own frequent slips and least accurate keys and also calibrates touch. |
+| **Designs** | 20 keyboard designs, plain, colourful, gradient and with character, each meeting WCAG 2.2 contrast thresholds. A design browser shows them as real small keyboards, with a field to try them out live; a design pair can follow the system's dark mode. A design only changes how the keys look, never their size or touch areas. |
+| **Character** | Off by default. *Lively* adds meaningful haptics and a small spark when Space corrects a word; *Playful* adds quiet pixel effects over the keys and milestones such as your longest run without deleting. Each effect has its own switch, and nothing about your text is stored, only two numbers for the milestones. |
+| **Everyday tools** | Clipboard history (off by default), quick paste (hold the clipboard tool, or tap the text you just copied in the strip; in password fields a password copied in the last 45 seconds is offered as dots and never stored), emoji search, text shortcuts, cursor keys and cursor sliding on the space bar, second characters on letter keys, the order of the symbol layers and a calculator-style number pad, adjustable key height (portrait and landscape), long-press delay, vibration strength and bottom spacing, a personal dictionary and a short daily typing practice that aims at your own frequent slips and least accurate keys and also calibrates touch. |
 
 <p>
-<img src="docs/screenshots/learned-words.png" width="200" alt="Learned words list grouped by learning state">
-<img src="docs/screenshots/toolbar.png" width="200" alt="Toolbar settings with the strip as the keyboard draws it">
+<img src="docs/screenshots/designs.png" width="840" alt="Eight of the 20 keyboard designs: Satz Light, Aurora, Typewriter, Candy, Midnight, Sorbet, Pixel and High Contrast">
 </p>
+
+<sub>Eight of the 20 designs. Every design keeps the same keys, sizes and touch areas.</sub>
 
 ## Privacy
 

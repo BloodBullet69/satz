@@ -545,7 +545,8 @@ Dauern/Easing in `DESIGN_TOKENS.json → motion`. Umgesetzt in `Kit.enter`, `Kit
 
 **Regeln:** Systemeinstellung „Animationen entfernen“ (`ANIMATOR_DURATION_SCALE == 0`) respektieren →
 Endzustände sofort zeigen. Keine Endlos-Animationen ohne echten Prozess. Keine Parallax-, Glas- oder
-Partikeleffekte.
+Partikeleffekte. Ausnahme: die Pixel-Effekte von „Charakter“ auf der Tastatur und in der Vorführung der Karte
+„Charakter“ (DECISIONS 2026-12-04).
 
 ---
 
@@ -624,7 +625,7 @@ Welche Screens Satz tatsächlich bekommt, entscheidet die Produktplanung.
 | Referenz | Aufbau mit Komponenten |
 |---|---|
 | 07 Settings | `SatzScreen(title, action = search)` → `AppHeaderCard` → `SectionLabel` + `SettingsGroup { SettingsRow … }` (×2) |
-| Start | `SatzScreen` → `StatusStrip` (aktiv) oder Karte mit `InlineNotice` + Primär-Button (Einrichtung offen) → klickbare Hero-Karte „Personal Engine“ (`CardHeader` mit Icon-Kachel, Lernstatus und Chevron, darunter eine Zeile, was dahinter steht; zeigt nichts Erhobenes) → 2× `FeatureTile` → `SectionLabel` + `SettingsGroup` (×2) → `PrivacyFooter` |
+| Start | `SatzScreen` → `StatusStrip` (aktiv) oder Karte mit `InlineNotice` + Primär-Button (Einrichtung offen) → klickbare Hero-Karte „Personal Engine“ (`CardHeader` mit Icon-Kachel, Lernstatus und Chevron, darunter eine Zeile, was dahinter steht; zeigt nichts Erhobenes) → 2× `FeatureTile` → `SectionLabel` + `SettingsGroup` (×2) → `SettingsGroup` mit der Zeile „Design“ (Icon `palette`, Name des Designs; ohne Vorschau) → `PrivacyFooter` |
 | 05 Intelligence-Hub | `SatzScreen(title, subtitle)` → Hero-`SatzCard(hero)` mit `VisualHeader` + `TypingPortrait` + Fußzeile (Profil, n) → Karte „Gedächtnis“ (`metricHero`, 2× `MiniCount`, `LinkRow` ×2) → Karte „Was das Gelernte bringt“ (`EffectBar` ×3, Skala, Legende, Fußzeile; darunter Stand oder Einschalten) → `SectionLabel` + `SettingsGroup` der Module (`bareRow`, Icon in Bedeutungsfarbe) → `SettingsGroup` (Lernaktivität, Daten) → `PrivacyFooter` |
 | 02 Personal Intelligence | `SatzScreen(overline, title)` → `SatzCard` mit `CardHeader` + `Waveform` (Aktivitätssignatur) → 2×2 `StatTile` → `PrivacyFooter` |
 | 01 Kompaktkarte | `SatzCard` → `CardHeader` → `SatzDivider` → Label + `metricLarge` + `Sparkline` → Fußzeile → `PrivacyFooter` |

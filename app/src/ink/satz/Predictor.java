@@ -102,18 +102,9 @@ final class Predictor implements AutoCloseable {
      * Between the two brackets the file is absent, so an ordinary end of the process changes nothing either.
      */
     void enableNeural(Context ctx,String build){
-        File marker=build==null?null:new File(ctx.getNoBackupFilesDir(),"context-run.v1");
-        int strikes=0;
-        if(marker!=null&&marker.exists()){
-            String left="";
-            try(InputStream in=new FileInputStream(marker)){byte[] b=new byte[32];int n=in.read(b);left=n>0?new String(b,0,n,StandardCharsets.US_ASCII):"";}
-            catch(IOException unreadable){}
-            int colon=left.indexOf(':');
-            if(colon>0&&left.substring(0,colon).equals(build)){
-                try{strikes=Integer.parseInt(left.substring(colon+1).trim());}catch(NumberFormatException damaged){strikes=STRIKES;}
-            }
-            if(strikes>=STRIKES)return;
-        }
+        File marker=build==null?null:marker(ctx);
+        int strikes=marker==null?0:strikes(marker,build);
+        if(strikes>=STRIKES)return;
         this.build=build==null?null:build+":"+(strikes+1);
         try(InputStream f=ctx.getAssets().open("context.onnx");ByteArrayOutputStream data=new ByteArrayOutputStream();
             OrtSession.SessionOptions options=new OrtSession.SessionOptions()){
@@ -128,6 +119,36 @@ final class Predictor implements AutoCloseable {
             session=env.createSession(data.toByteArray(),options);cache=null;firstRun=marker;
         }catch(Exception|LinkageError unavailable){session=null;firstRun=null;}
         finally{if(marker!=null)marker.delete();}
+    }
+    private static File marker(Context ctx){return new File(ctx.getNoBackupFilesDir(),"context-run.v1");}
+    /** Unfinished brackets of this build the marker counts: 0 without a file or with another build's, STRIKES if damaged. */
+    private static int strikes(File marker,String build){
+        if(!marker.exists())return 0;
+        String left="";
+        try(InputStream in=new FileInputStream(marker)){byte[] b=new byte[32];int n=in.read(b);left=n>0?new String(b,0,n,StandardCharsets.US_ASCII):"";}
+        catch(IOException unreadable){}
+        int colon=left.indexOf(':');
+        if(colon<=0||!left.substring(0,colon).equals(build))return 0;
+        try{return Integer.parseInt(left.substring(colon+1).trim());}catch(NumberFormatException damaged){return STRIKES;}
+    }
+    /** The installed build as enableNeural gets it from SatzIME; null if the package manager does not answer. */
+    static String build(Context ctx){
+        try{return String.valueOf(ctx.getPackageManager().getPackageInfo(ctx.getPackageName(),0).getLongVersionCode());}
+        catch(Exception unknown){return null;}
+    }
+    /** The safety net keeps the model off for the installed build. Only reads the marker; the app shows it, the IME acts on it. */
+    static boolean pausedBySafetyNet(Context ctx){String build=build(ctx);return build!=null&&strikes(marker(ctx),build)>=STRIKES;}
+    /**
+     * The one-time notice in the app (maintainer, 04.12.2026): due while the model is paused for this build and the notice was not
+     * yet dismissed for it. An update that pauses again shows it again; the preference holds only a versionCode.
+     */
+    static boolean pauseNoticeDue(Context ctx){
+        if(!pausedBySafetyNet(ctx))return false;
+        return !build(ctx).equals(ctx.getSharedPreferences("preferences",Context.MODE_PRIVATE).getString("contextPauseNoticeSeen",""));
+    }
+    static void pauseNoticeSeen(Context ctx){
+        String build=build(ctx);
+        if(build!=null)ctx.getSharedPreferences("preferences",Context.MODE_PRIVATE).edit().putString("contextPauseNoticeSeen",build).apply();
     }
     /** Best effort: without a writable file the model still runs, only without the safety net. */
     private void mark(File marker){

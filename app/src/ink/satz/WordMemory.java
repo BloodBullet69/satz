@@ -183,6 +183,8 @@ class WordMemory {
         int slot=pairs.find(key(p,w));return slot<0?new int[2]:new int[]{pairs.manual[slot],pairs.assisted[slot]};
     }
     synchronized long total(){long n=0;for(long t:totals)n+=t;return n;}
+    /** Finished words of one origin counted since the memory started (pruned words included). */
+    synchronized long total(Origin origin){return totals[origin.ordinal()];}
     synchronized int words(){int n=0;for(int i=0;i<size;i++)if(names[i]!=null)n++;return n;}
     synchronized int pairs(){return pairs.size;}
 

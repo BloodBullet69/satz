@@ -1,0 +1,29 @@
+{
+ "checks": {
+  "password field": true,
+  "visible password field": true,
+  "web password field": true,
+  "PIN field": true,
+  "not incognito": true,
+  "not private mode": true,
+  "not without editor": true,
+  "not by placeholder only": true,
+  "no other field": true,
+  "only fields Satz treats as password fields": true,
+  "password": true,
+  "pass phrase with spaces": true,
+  "umlauts and signs": true,
+  "not empty": true,
+  "not with space at the start": true,
+  "not with line break at the end": true,
+  "not several lines": true,
+  "not with tab": true,
+  "at most 256 characters": true,
+  "PIN digits": true,
+  "mask is eight dots": true,
+  "45 seconds": true
+ },
+ "passed": 22,
+ "total": 22,
+ "commit": "22c2a76"
+}
