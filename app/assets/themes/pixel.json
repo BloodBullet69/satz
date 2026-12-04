@@ -1,0 +1,108 @@
+{
+  "format": 1,
+  "id": "pixel",
+  "name": {
+    "de": "Pixel",
+    "en": "Pixel"
+  },
+  "description": {
+    "de": "Olivgrünes Display aus der Hosentasche: eckige Tasten mit dicker Kante.",
+    "en": "An olive pocket display: square keys with a chunky edge."
+  },
+  "group": "charakter",
+  "scheme": "light",
+  "background": {
+    "type": "solid",
+    "color": "#C6CDA2"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#B0B98C",
+      "text": "#1C2710",
+      "hint": "#35421F",
+      "border": "#6A744F",
+      "edge": "#6A744F"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": "#9AA378",
+      "text": "#1C2710",
+      "border": "#6A744F",
+      "edge": "#6A744F"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": "#9AA378",
+      "text": "#1C2710",
+      "active": "#000000",
+      "border": "#6A744F",
+      "edge": "#6A744F"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": "#9AA378",
+      "text": "#1C2710",
+      "border": "#6A744F",
+      "edge": "#6A744F"
+    },
+    "space": {
+      "shape": "key",
+      "fill": "#B0B98C",
+      "text": "#35421F",
+      "border": "#6A744F",
+      "edge": "#6A744F"
+    },
+    "action": {
+      "shape": "key",
+      "fill": "accent",
+      "text": "onAccent",
+      "border": "#141C0A",
+      "edge": "#141C0A"
+    }
+  },
+  "shape": {
+    "radius": 0,
+    "pillRadius": 28,
+    "gapH": 2,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 1,
+    "edgeHeight": 2
+  },
+  "accent": {
+    "color": "#2A3618",
+    "on": "#D6DDB4"
+  },
+  "strip": {
+    "fill": "#B8C094",
+    "text": "#1C2710",
+    "muted": "#35421F",
+    "primary": "#1C2710"
+  },
+  "popup": {
+    "fill": "#2A3618",
+    "text": "#D6DDB4"
+  },
+  "panel": {
+    "key": "#B0B98C",
+    "control": "#9AA378",
+    "text": "#1C2710",
+    "muted": "#35421F"
+  },
+  "pressed": "#332A3618",
+  "font": {
+    "family": "mono",
+    "scale": 0.95
+  },
+  "voice": {
+    "fill": [
+      "#2A3618",
+      "#2A3618",
+      "#2A3618"
+    ],
+    "edge": "#141C0A",
+    "ink": "#D6DDB4"
+  }
+}

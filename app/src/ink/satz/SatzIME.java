@@ -169,6 +169,8 @@ public final class SatzIME extends InputMethodService {
         if("learn".equals(key)||"private".equals(key)||"touchPersonal".equals(key)||"touchEverydayStats".equals(key)){
             clearTouchDraft();touchModel=null;touchModelProfile="";
         }
+        // A design chosen in Settings (same process) shows at once, also while the keyboard is open under the try field.
+        if(board!=null&&(KeyboardTheme.PREF_THEME.equals(key)||KeyboardTheme.PREF_ACCENT.equals(key)||KeyboardTheme.PREF_SYSTEM.equals(key)))board.render();
     };
     private final Runnable externalSelection=()->{
         if(!active)return;
@@ -442,7 +444,7 @@ public final class SatzIME extends InputMethodService {
     }
     @Override public void onStartInputView(EditorInfo e,boolean restarting){
         super.onStartInputView(e,restarting);active=true;privateMode=prefs.getBoolean("private",false);
-        if(board!=null)board.reset();syncEditor();listen();captureClip();
+        if(board!=null)board.reset();syncEditor();listen();captureClip();clipboard.removePrimaryClipChangedListener(offerListener);clipboard.addPrimaryClipChangedListener(offerListener);
     }
     private void invalidatePending(){
         clearTouchDraft();clearDecoder();
@@ -455,12 +457,12 @@ public final class SatzIME extends InputMethodService {
     @Override public void onFinishInputView(boolean finishing){
         // Leaving the field, the app or the keyboard with the cursor still in a changed word ends its revision.
         // Hiding the keyboard does not end the field; its entry is handed over in onFinishInput.
-        keepRevision();trackRevision(null);active=false;dictation.leave(false);invalidatePending();if(board!=null)board.end();vault.flush();vault.memory.save();vault.entries.save();super.onFinishInputView(finishing);
+        clipboard.removePrimaryClipChangedListener(offerListener);keepRevision();trackRevision(null);active=false;dictation.leave(false);invalidatePending();if(board!=null)board.end();vault.flush();vault.memory.save();vault.entries.save();super.onFinishInputView(finishing);
     }
     @Override public void onFinishInput(){keepRevision();trackRevision(null);finishEntry();active=false;dictation.leave(false);invalidatePending();vault.memory.save();vault.entries.save();super.onFinishInput();}
     @Override public void onDestroy(){
         if(Insights.current==health)Insights.current=null;
-        finishEntry();destroyed=true;active=false;dictation.leave(false);unlisten();invalidatePending();vault.listeners.remove(settingsChanged);vault.setSpelling(null);vault.flush();vault.memory.save();vault.memory.release(lexicon);
+        finishEntry();destroyed=true;active=false;dictation.leave(false);unlisten();clipboard.removePrimaryClipChangedListener(offerListener);invalidatePending();vault.listeners.remove(settingsChanged);vault.setSpelling(null);vault.flush();vault.memory.save();vault.memory.release(lexicon);
         prefs.unregisterOnSharedPreferenceChangeListener(touchSettings);
         worker.post(()->{if(predictor!=null)predictor.close();});thread.quitSafely();super.onDestroy();
     }
@@ -646,6 +648,7 @@ public final class SatzIME extends InputMethodService {
         confirmedWrong="";confirmedRight="";pending="";pendingCtx="";
     }
     void letter(String value,TouchTap touch){
+        passClipOffer();
         restoredSpelling=false;
         if(board.searching){board.search(value);return;}board.typing();
         InputConnection ic=getCurrentInputConnection();if(ic==null)return;commitPending();
@@ -684,6 +687,7 @@ public final class SatzIME extends InputMethodService {
         moved(text.length());if(shift&&!locked){shift=false;board.render();}if(midword)syncEditor();else predict();
     }
     void separator(String text){
+        passClipOffer();
         if(board.searching){board.search(text);return;}InputConnection ic=getCurrentInputConnection();if(ic==null)return;
         // A Space pressed out of habit after a chosen suggestion writes nothing and leaves the space Satz's own: punctuation still
         // takes its place. A space wanted before punctuation is typed by hand (Backspace, Space), as the maintainer described.
@@ -731,10 +735,15 @@ public final class SatzIME extends InputMethodService {
         else wordTaps.clear();
         midword=false;revisited=null;
         if(!" ".equals(text))learningContext="";
-        if(BREAK.matcher(text).find()){history="";learningContext="";shift=!secret()&&prefs.getBoolean("capital",true);board.render();}
+        if(BREAK.matcher(text).find()){history="";learningContext="";}
+        // A capital follows a sentence end only with the space after it, or a new line, as syncEditor counts it:
+        // "www.google.de", "gut.und" and "z.b." go on in small letters (#177).
+        if(text.indexOf('\n')>=0||" ".equals(text)&&!secret()&&sentenceEndBefore(ic)){shift=!secret()&&prefs.getBoolean("capital",true);board.render();}
         refreshEditor(ic);
         predict();
     }
+    private static final Pattern SENTENCE_END=Pattern.compile("[.!?]\\s+$");
+    private static boolean sentenceEndBefore(InputConnection ic){CharSequence b=ic.getTextBeforeCursor(8,0);return b!=null&&SENTENCE_END.matcher(b).find();}
     private boolean applyCorrection(InputConnection ic,RevisitedWord target){
         SpaceCorrection model=spelling;
         if(model==null||!vault.ready||privateMode||(restricted&&!addressSuggestions)||!correctableField||selectionRange||restoredSpelling||target==null&&(resumed||midword||composing.isEmpty())
@@ -985,6 +994,7 @@ public final class SatzIME extends InputMethodService {
         ic.finishComposingText();ic.commitText(value,1);invalidatePending();expected=-1;board.reset();syncEditor();
     }
     void delete(){
+        passClipOffer();
         restoredSpelling=false;
         if(board.searching){board.searchBack();return;}
         InputConnection ic=getCurrentInputConnection();if(ic==null)return;pending="";learningContext="";dropObservation();
@@ -1213,6 +1223,39 @@ public final class SatzIME extends InputMethodService {
     // clipboard in the background; opening the keyboard reads the current clip once more in case a copy was missed.
     private void listen(){if(!prefs.getBoolean("clips",false)){unlisten();return;}if(!listening){clipboard.addPrimaryClipChangedListener(clipListener);listening=true;}}
     private void unlisten(){if(listening){clipboard.removePrimaryClipChangedListener(clipListener);listening=false;}}
+    // Quick paste (maintainer's wish of 2026-12-04). Holding the clipboard tool inserts what was copied last; for two minutes
+    // after a copy the copied text stands in the strip until the next key. Both read the clipboard when asked and keep no
+    // text: in memory only the time stamp of the clip whose offer was used or passed over.
+    private long clipOffered,clipPassed;static final long CLIP_OFFER_MS=120000L;
+    private final ClipboardManager.OnPrimaryClipChangedListener offerListener=()->{if(active&&composing.isEmpty()&&board!=null)board.suggestionsAgain();};
+    /** The text copied last, or null when there is none (or the clipboard cannot be read). */
+    String copied(){
+        try{ClipData clip=clipboard.getPrimaryClip();if(clip==null||clip.getItemCount()==0)return null;CharSequence t=clip.getItemAt(0).coerceToText(this);
+            return t==null||t.length()==0?null:t.toString();}catch(SecurityException e){return null;}
+    }
+    /** Inserts what was copied last and passes its strip offer over, as tapping the offer would (#183). */
+    void quickPaste(){
+        String t=copied();if(t==null)return;
+        try{ClipData clip=clipboard.getPrimaryClip();ClipDescription d=clip==null?null:clip.getDescription();if(d!=null&&d.getTimestamp()>0)clipPassed=d.getTimestamp();}catch(SecurityException e){}
+        insert(t);
+    }
+    /** The text to offer in the strip: copied in the last two minutes, plain text, not marked sensitive, not yet used or
+     * passed over, and only where nothing is being typed in a field that is not protected. */
+    String clipOffer(){
+        if(!active||!composing.isEmpty()||secret()||privateMode||prefs.getBoolean("private",false)||!prefs.getBoolean("clipOffer",true))return null;
+        try{
+            ClipData clip=clipboard.getPrimaryClip();if(clip==null||clip.getItemCount()==0)return null;
+            ClipDescription d=clip.getDescription();if(d==null||!d.hasMimeType("text/*"))return null;
+            if(d.getExtras()!=null&&d.getExtras().getBoolean("android.content.extra.IS_SENSITIVE",false))return null;
+            long stamp=d.getTimestamp(),now=System.currentTimeMillis();if(stamp<=0||stamp==clipPassed||now-stamp>CLIP_OFFER_MS||stamp>now+60000L)return null;
+            CharSequence t=clip.getItemAt(0).getText();if(t==null||t.toString().trim().isEmpty()||t.length()>2048)return null;
+            clipOffered=stamp;return t.toString();
+        }catch(SecurityException e){return null;}
+    }
+    void useClipOffer(String t){clipPassed=clipOffered;insert(t);}
+    /** A key typed while the offer shows passes it over: it does not come back, here or in another field. Moving the
+     * cursor, or the selection a copy leaves behind, does not. */
+    private void passClipOffer(){if(clipOffered!=0)clipPassed=clipOffered;}
     void enableClips(){prefs.edit().putBoolean("clips",true).apply();listen();captureClip();}
     void captureClip(){
         if(destroyed||!prefs.getBoolean("clips",false))return;

@@ -1,0 +1,91 @@
+{
+  "format": 1,
+  "id": "mitternacht",
+  "name": {
+    "de": "Mitternacht",
+    "en": "Midnight"
+  },
+  "description": {
+    "de": "Tiefes Nachtblau mit einer einzigen warmen Lichtquelle.",
+    "en": "Deep night blue with a single warm light."
+  },
+  "group": "farbe",
+  "scheme": "dark",
+  "background": {
+    "type": "linear",
+    "angle": 180,
+    "colors": [
+      "#0C1533",
+      "#060A1D"
+    ]
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#1B2749",
+      "text": "#E9EDFA",
+      "hint": "#A0ADD3"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": "#111936",
+      "text": "#E9EDFA"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": "#111936",
+      "text": "#E9EDFA",
+      "active": "accent"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": "#111936",
+      "text": "#E9EDFA"
+    },
+    "space": {
+      "shape": "key",
+      "fill": "#1B2749",
+      "text": "#A0ADD3"
+    },
+    "action": {
+      "shape": "key",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 9,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#F2C46D",
+    "on": "#2B1C00"
+  },
+  "strip": {
+    "fill": "#0C1533",
+    "text": "#E9EDFA",
+    "muted": "#A0ADD3",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#2A3866",
+    "text": "#F3F5FC"
+  },
+  "panel": {
+    "key": "#111936",
+    "control": "#1B2749",
+    "text": "#E9EDFA",
+    "muted": "#A0ADD3"
+  },
+  "pressed": "#40F2C46D",
+  "font": {
+    "family": "system",
+    "scale": 1.0
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "id": "tanne",
+  "name": {
+    "de": "Tanne",
+    "en": "Fir"
+  },
+  "description": {
+    "de": "Dunkles Waldgrün, cremefarbene Schrift, Messing als Akzent.",
+    "en": "Dark forest green, cream lettering, brass as the accent."
+  },
+  "group": "farbe",
+  "scheme": "dark",
+  "background": {
+    "type": "solid",
+    "color": "#0D1D18"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#193229",
+      "text": "#EEF2E6",
+      "hint": "#A6BBAA"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": "#12261F",
+      "text": "#EEF2E6"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": "#12261F",
+      "text": "#EEF2E6",
+      "active": "accent"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": "#12261F",
+      "text": "#EEF2E6"
+    },
+    "space": {
+      "shape": "key",
+      "fill": "#193229",
+      "text": "#A6BBAA"
+    },
+    "action": {
+      "shape": "key",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 8,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#D9B56C",
+    "on": "#2A1D04"
+  },
+  "strip": {
+    "fill": "#0A1713",
+    "text": "#EEF2E6",
+    "muted": "#A6BBAA",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#274639",
+    "text": "#F4F7EE"
+  },
+  "panel": {
+    "key": "#12261F",
+    "control": "#193229",
+    "text": "#EEF2E6",
+    "muted": "#A6BBAA"
+  },
+  "pressed": "#40D9B56C",
+  "font": {
+    "family": "system",
+    "scale": 1.0
+  }
+}

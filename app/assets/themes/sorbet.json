@@ -1,0 +1,92 @@
+{
+  "format": 1,
+  "id": "sorbet",
+  "name": {
+    "de": "Sorbet",
+    "en": "Sorbet"
+  },
+  "description": {
+    "de": "Pfirsich, Rosa und Flieder, Tasten wie Milchglas.",
+    "en": "Peach, pink and lilac, keys like frosted glass."
+  },
+  "group": "verlauf",
+  "scheme": "light",
+  "background": {
+    "type": "linear",
+    "angle": 135,
+    "colors": [
+      "#FFD9C7",
+      "#FFC9DC",
+      "#DCCBFF"
+    ]
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#B8FFFFFF",
+      "text": "#3A1F3D",
+      "hint": "#6E4A6C"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": null,
+      "text": "#3A1F3D"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": null,
+      "text": "#3A1F3D",
+      "active": "accent"
+    },
+    "switch": {
+      "shape": "pill",
+      "fill": "#73FFFFFF",
+      "text": "#3A1F3D"
+    },
+    "space": {
+      "shape": "pill",
+      "fill": "#B8FFFFFF",
+      "text": "#6E4A6C"
+    },
+    "action": {
+      "shape": "pill",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 14,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#B02A6B",
+    "on": "#FFFFFF"
+  },
+  "strip": {
+    "fill": "#66FFFFFF",
+    "text": "#3A1F3D",
+    "muted": "#6A4668",
+    "primary": "#96205A"
+  },
+  "popup": {
+    "fill": "#FFFFFF",
+    "text": "#3A1F3D"
+  },
+  "panel": {
+    "key": "#B8FFFFFF",
+    "control": "#73FFFFFF",
+    "text": "#3A1F3D",
+    "muted": "#6A4668"
+  },
+  "pressed": "#33B02A6B",
+  "font": {
+    "family": "system",
+    "scale": 1.0
+  }
+}

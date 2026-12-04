@@ -1,0 +1,91 @@
+{
+  "format": 1,
+  "id": "nebel",
+  "name": {
+    "de": "Nebel",
+    "en": "Mist"
+  },
+  "description": {
+    "de": "Kühles Hellgrau mit weichen, großen Rundungen. Sehr leise.",
+    "en": "Cool light grey with soft, generous curves. Very quiet."
+  },
+  "group": "schlicht",
+  "scheme": "light",
+  "background": {
+    "type": "linear",
+    "angle": 180,
+    "colors": [
+      "#E8EDF1",
+      "#DCE3E9"
+    ]
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#F5F8FA",
+      "text": "#22303C",
+      "hint": "#54636F"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": null,
+      "text": "#22303C"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": null,
+      "text": "#22303C",
+      "active": "accent"
+    },
+    "switch": {
+      "shape": "pill",
+      "fill": "#CAD4DC",
+      "text": "#22303C"
+    },
+    "space": {
+      "shape": "pill",
+      "fill": "#F5F8FA",
+      "text": "#54636F"
+    },
+    "action": {
+      "shape": "pill",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 14,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#3A5780",
+    "on": "#FFFFFF"
+  },
+  "strip": {
+    "fill": "#E8EDF1",
+    "text": "#22303C",
+    "muted": "#52616D",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#FFFFFF",
+    "text": "#22303C"
+  },
+  "panel": {
+    "key": "#F5F8FA",
+    "control": "#CAD4DC",
+    "text": "#22303C",
+    "muted": "#52616D"
+  },
+  "pressed": "#333A5780",
+  "font": {
+    "family": "system",
+    "scale": 1.0
+  }
+}

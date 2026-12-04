@@ -32,7 +32,7 @@ import org.robolectric.annotation.GraphicsMode;
 @Config(sdk=35)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class RenderScreens {
-    static final String[] ALL={"Keyboard","Intelligence","Learning activity","Diagnostics","Touch accuracy","Prediction and learning","Keys and appearance","Dictation","Privacy","About","Toolbar","Learned words","Learned corrections","Personal dictionary","Text shortcuts","Setup"};
+    static final String[] ALL={"Keyboard","Intelligence","Learning activity","Diagnostics","Touch accuracy","Prediction and learning","Keys and appearance","Dictation","Privacy","About","Toolbar","Design","Learned words","Learned corrections","Personal dictionary","Text shortcuts","Setup"};
 
     /** The typing practice in four moments: a sentence waiting, being typed (with one mistake when filled), typed completely, and the daily goal reached. */
     static final String[] PRACTICE={"Practice","Practice typing","Practice ready","Practice done"};

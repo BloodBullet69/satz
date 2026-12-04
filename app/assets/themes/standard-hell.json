@@ -1,0 +1,94 @@
+{
+  "format": 1,
+  "id": "standard-hell",
+  "name": {
+    "de": "Standard Hell",
+    "en": "Standard Light"
+  },
+  "description": {
+    "de": "Weiße Tasten auf hellem Grau mit feiner Kante.",
+    "en": "White keys on light grey with a fine lower edge."
+  },
+  "group": "schlicht",
+  "scheme": "light",
+  "pair": "standard-dunkel",
+  "background": {
+    "type": "solid",
+    "color": "#E4E7EB"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#FFFFFF",
+      "text": "#1D1F23",
+      "hint": "#5A606B",
+      "edge": "#C3C8D0"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": "#CBD0D8",
+      "text": "#1D1F23",
+      "edge": "#B4BAC4"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": "#CBD0D8",
+      "text": "#1D1F23",
+      "active": "accent",
+      "edge": "#B4BAC4"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": "#CBD0D8",
+      "text": "#1D1F23",
+      "edge": "#B4BAC4"
+    },
+    "space": {
+      "shape": "key",
+      "fill": "#FFFFFF",
+      "text": "#5A606B",
+      "edge": "#C3C8D0"
+    },
+    "action": {
+      "shape": "key",
+      "fill": "accent",
+      "text": "onAccent",
+      "edge": "#1B4EA8"
+    }
+  },
+  "shape": {
+    "radius": 7,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 1
+  },
+  "accent": {
+    "color": "#2462CF",
+    "on": "#FFFFFF"
+  },
+  "strip": {
+    "fill": "#E4E7EB",
+    "text": "#1D1F23",
+    "muted": "#555B66",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#FFFFFF",
+    "text": "#1D1F23"
+  },
+  "panel": {
+    "key": "#FFFFFF",
+    "control": "#CBD0D8",
+    "text": "#1D1F23",
+    "muted": "#555B66"
+  },
+  "pressed": "#332462CF",
+  "font": {
+    "family": "system",
+    "scale": 1.0
+  }
+}

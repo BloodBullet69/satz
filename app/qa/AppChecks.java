@@ -228,6 +228,28 @@ public class AppChecks extends Instrumentation {
                 }
                 out.putString("result",new JSONObject().put("mode",mode).put("ok",true).toString());finish(Activity.RESULT_OK,out);return;
             }
+            if(mode.startsWith("theme-")){
+                // Keyboard design for the design screenshots: theme-<id> chooses one (the first call keeps what was chosen
+                // before), theme-restore puts that back. The keyboard repaints at once (SatzIME listens to the setting).
+                android.content.SharedPreferences prefs=c.getSharedPreferences("preferences",0),saved=c.getSharedPreferences("qa-theme-snapshot",0);
+                String[] keys={KeyboardTheme.PREF_THEME,KeyboardTheme.PREF_ACCENT};
+                if(!mode.equals("theme-restore")){
+                    String id=mode.substring("theme-".length());require(KeyboardTheme.design(c,id).id.equals(id),"known design "+id);
+                    if(!saved.contains("active")){
+                        android.content.SharedPreferences.Editor capture=saved.edit().putBoolean("active",true);
+                        for(String key:keys)if(prefs.contains(key))capture.putString(key,prefs.getString(key,""));
+                        if(prefs.contains(KeyboardTheme.PREF_SYSTEM))capture.putBoolean(KeyboardTheme.PREF_SYSTEM,prefs.getBoolean(KeyboardTheme.PREF_SYSTEM,false));
+                        require(capture.commit(),"save design");
+                    }
+                    require(prefs.edit().putString(KeyboardTheme.PREF_THEME,id).putBoolean(KeyboardTheme.PREF_SYSTEM,false).commit(),"apply design");
+                }else if(saved.contains("active")){
+                    android.content.SharedPreferences.Editor restore=prefs.edit();
+                    for(String key:keys)if(saved.contains(key))restore.putString(key,saved.getString(key,""));else restore.remove(key);
+                    if(saved.contains(KeyboardTheme.PREF_SYSTEM))restore.putBoolean(KeyboardTheme.PREF_SYSTEM,saved.getBoolean(KeyboardTheme.PREF_SYSTEM,false));else restore.remove(KeyboardTheme.PREF_SYSTEM);
+                    require(restore.commit()&&saved.edit().clear().commit(),"restore design");
+                }
+                out.putString("result",new JSONObject().put("mode",mode).put("ok",true).toString());finish(Activity.RESULT_OK,out);return;
+            }
             if(mode.startsWith("writer-replay-")){
                 out.putString("result",WriterReplay.run(this,mode.substring("writer-replay-".length())).toString());
                 finish(Activity.RESULT_OK,out);return;

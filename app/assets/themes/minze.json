@@ -1,0 +1,93 @@
+{
+  "format": 1,
+  "id": "minze",
+  "name": {
+    "de": "Minze",
+    "en": "Mint"
+  },
+  "description": {
+    "de": "Frisches Mintgrün mit weißen Tasten und sattem Smaragd.",
+    "en": "Fresh mint green with white keys and a rich emerald."
+  },
+  "group": "farbe",
+  "scheme": "light",
+  "background": {
+    "type": "solid",
+    "color": "#D8F0E4"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#FFFFFF",
+      "text": "#0F3527",
+      "hint": "#3F6A57",
+      "edge": "#B3D9C6"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": "#B9E2CE",
+      "text": "#0F3527",
+      "edge": "#9CCDB5"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": "#B9E2CE",
+      "text": "#0F3527",
+      "active": "accent",
+      "edge": "#9CCDB5"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": "#B9E2CE",
+      "text": "#0F3527",
+      "edge": "#9CCDB5"
+    },
+    "space": {
+      "shape": "key",
+      "fill": "#FFFFFF",
+      "text": "#3F6A57",
+      "edge": "#B3D9C6"
+    },
+    "action": {
+      "shape": "key",
+      "fill": "accent",
+      "text": "onAccent",
+      "edge": "#085A3D"
+    }
+  },
+  "shape": {
+    "radius": 9,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 1
+  },
+  "accent": {
+    "color": "#0C7650",
+    "on": "#FFFFFF"
+  },
+  "strip": {
+    "fill": "#C9E9D9",
+    "text": "#0F3527",
+    "muted": "#33604C",
+    "primary": "#0A6947"
+  },
+  "popup": {
+    "fill": "#FFFFFF",
+    "text": "#0F3527"
+  },
+  "panel": {
+    "key": "#FFFFFF",
+    "control": "#B9E2CE",
+    "text": "#0F3527",
+    "muted": "#33604C"
+  },
+  "pressed": "#330C7650",
+  "font": {
+    "family": "system",
+    "scale": 1.0
+  }
+}

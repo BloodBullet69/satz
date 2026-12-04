@@ -43,6 +43,8 @@
     <string name="pred_corrections">Gelernte Korrekturen</string>
     <string name="pred_typing">Beim Tippen</string>
     <string name="pred_autofill">Autofill in der Leiste</string>
+    <string name="pred_clip_offer">Kopiertes vorschlagen</string>
+    <string name="pred_clip_offer_detail">Zwei Minuten nach dem Kopieren steht der kopierte Text in der Leiste, bis du tippst; ein Tipp fügt ihn ein. Er wird aus der Zwischenablage gelesen und nicht gespeichert. Nicht in Passwortfeldern, im Privatmodus oder bei Inhalten, die eine App als vertraulich kennzeichnet.</string>
     <string name="pred_autofill_detail">Vorschläge deines Autofill-Dienstes (Google, Samsung Pass oder Passwortmanager), etwa Adressen oder Anmeldedaten, erscheinen als Chips; ein Tipp füllt das ganze Formular. Satz speichert und sieht davon nichts. Nie in Passwortfeldern.</string>
     <string name="pred_autocorrect">Tippfehler beim Leerzeichen korrigieren</string>
     <string name="pred_autocorrect_detail">Die Leertaste korrigiert wahrscheinliche Einzelfehler. Drücke direkt danach die Rücktaste, um deine Schreibweise wiederherzustellen.</string>
@@ -503,4 +505,15 @@
     <string name="voice_model_size">Spracherkennungsmodell · TDT 0.6B v3 · %1$d MB</string>
     <string name="home_model_missing">Modell nicht geladen</string>
     <string name="module_voice_model">Optional · Sprachmodell nicht geladen</string>
+    <!-- Tastatur-Designs (Seite „Design“) -->
+    <string name="design_title">Design</string>
+    <string name="design_intro">Ein Design ändert, wie die Tasten aussehen. Größe und Berührflächen bleiben gleich.</string>
+    <string name="design_follow_system">Mit dem System wechseln</string>
+    <string name="design_follow_detail">Hell: %1$s, dunkel: %2$s</string>
+    <string name="design_all">Alle</string>
+    <string-array name="design_groups"><item>Schlicht</item><item>Farbe</item><item>Verlauf</item><item>Charakter</item></string-array>
+    <string name="design_try">Zum Ausprobieren hier tippen</string>
+    <string name="design_try_hint">Etwas tippen, dann unten ein Design wählen</string>
+    <string name="design_selected">ausgewählt</string>
+    <string-array name="design_sample_words"><item>unterwegs</item><item>unter</item><item>unterwegs.</item></string-array>
 </resources>

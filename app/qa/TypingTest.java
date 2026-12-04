@@ -138,6 +138,58 @@ public class TypingTest extends Instrumentation {
     int number(String pattern,String report){
         java.util.regex.Matcher m=java.util.regex.Pattern.compile(pattern).matcher(report);return m.find()?Integer.parseInt(m.group(1)):-1;
     }
+    /** Very fast typing (#171), injected without waiting. Taps: each key held 6 ms, 40/30/20 ms apart. Rollover: two thumbs,
+     *  each key held 70 ms and the next one landing 35 ms after the last, so every key is still down when the next lands
+     *  (the case of the automatic capital and the space after a sentence end). Every key writes in the order the fingers
+     *  lifted; no letter goes missing. The text is synthetic. */
+    JSONObject fastTyping()throws Exception{
+        String text="das ist ein langer test mit schnellem tippen und vielen worten. gut so ",expected="Das ist ein langer test mit schnellem tippen und vielen worten. Gut so ";
+        JSONObject result=new JSONObject();int failures=0;
+        for(int gap:new int[]{40,30,20,-35}){
+            JSONArray wrong=new JSONArray();int runs=4;
+            for(int run=0;run<runs;run++){
+                field("",TEXT,0);find("h",false);ui.waitForIdle(250,5000);Map<String,Rect> coords=keys();List<Rect> path=new ArrayList<>();
+                for(char c:text.toCharArray())path.add(coords.get(c==' '?"Space":c=='.'?"Period":String.valueOf(c)));
+                if(gap>0)for(Rect r:path){
+                    long down=SystemClock.uptimeMillis();
+                    for(int action:new int[]{MotionEvent.ACTION_DOWN,MotionEvent.ACTION_UP}){
+                        MotionEvent event=MotionEvent.obtain(down,SystemClock.uptimeMillis(),action,r.centerX(),r.centerY(),0);
+                        event.setSource(InputDevice.SOURCE_TOUCHSCREEN);ui.injectInputEvent(event,false);event.recycle();
+                        SystemClock.sleep(action==MotionEvent.ACTION_DOWN?6:gap-6);
+                    }
+                }else rollover(path,-gap);
+                SystemClock.sleep(1200);String got=value();if(!expected.equals(got))wrong.put(got);
+            }
+            failures+=wrong.length();
+            result.put(gap>0?"tap_"+gap+"_ms":"rollover_"+(-gap)+"_ms",new JSONObject().put("runs",runs).put("wrong",wrong.length()).put("texts",wrong));
+        }
+        if(failures>0)throw new AssertionError("Fast typing changed the text: "+result);
+        return result.put("passed",true);
+    }
+    /** Two fingers taking turns: each key goes down {@code step} ms after the last and lifts {@code step} ms after the next landed. */
+    void rollover(List<Rect> path,int step){
+        long down=SystemClock.uptimeMillis();Rect held=null;int heldId=0;
+        for(int i=0;i<=path.size();i++){
+            Rect next=i<path.size()?path.get(i):null;int nextId=1-heldId;
+            // A doubled letter is typed by one finger twice: that finger lifts before it lands again.
+            if(held!=null&&next==held){inject(down,MotionEvent.ACTION_UP,0,new int[]{heldId},held);SystemClock.sleep(step);held=null;down=SystemClock.uptimeMillis();}
+            if(held==null){inject(down,MotionEvent.ACTION_DOWN,0,new int[]{nextId},next);}
+            else if(next!=null){
+                inject(down,MotionEvent.ACTION_POINTER_DOWN,1,new int[]{heldId,nextId},held,next);
+                SystemClock.sleep(step);
+                inject(down,MotionEvent.ACTION_POINTER_UP,0,new int[]{heldId,nextId},held,next);
+            }else inject(down,MotionEvent.ACTION_UP,0,new int[]{heldId},held);
+            if(next==null)break;
+            held=next;heldId=nextId;SystemClock.sleep(step);
+        }
+    }
+    private void inject(long down,int action,int index,int[] ids,Rect... at){
+        MotionEvent.PointerProperties[] p=new MotionEvent.PointerProperties[ids.length];MotionEvent.PointerCoords[] c=new MotionEvent.PointerCoords[ids.length];
+        for(int i=0;i<ids.length;i++){p[i]=new MotionEvent.PointerProperties();p[i].id=ids[i];p[i].toolType=MotionEvent.TOOL_TYPE_FINGER;
+            c[i]=new MotionEvent.PointerCoords();c[i].x=at[i].centerX();c[i].y=at[i].centerY();c[i].pressure=1;c[i].size=1;}
+        MotionEvent e=MotionEvent.obtain(down,SystemClock.uptimeMillis(),action|(index<<MotionEvent.ACTION_POINTER_INDEX_SHIFT),ids.length,p,c,0,0,1,1,0,0,InputDevice.SOURCE_TOUCHSCREEN,0);
+        try{ui.injectInputEvent(e,false);}finally{e.recycle();}
+    }
     JSONObject speedTest()throws Exception{
         shell("dumpsys gfxinfo ink.satz.keyboard reset");
         String text="meet me am montag with sam tomorrow";Map<String,Rect> coords=keys();
@@ -570,6 +622,14 @@ public class TypingTest extends Instrumentation {
             if(study.equals("phone-feedback")){out.putString("result",PhoneChecks.run(this).toString());finish(Activity.RESULT_OK,out);return;}
             if(study.equals("chrome")){out.putString("result",PhoneChecks.chrome(this).toString());finish(Activity.RESULT_OK,out);return;}
             if(study.startsWith("everyday")){out.putString("result",(study.equals("everyday-options")?new EverydayChecks(this).options():new EverydayChecks(this).run(study.equals("everyday-reload"))).toString());finish(Activity.RESULT_OK,out);return;}
+            if(study.equals("sentence-capital")){
+                // Capital only after a sentence end and its space (#177); a new line also starts a sentence.
+                field("Seite ",TEXT,0);type("www");tap("Period");type("google");tap("Period");type("de");equal("Seite www.google.de");
+                field("Das ist ",TEXT,0);type("gut");tap("Period");type("und");equal("Das ist gut.und");
+                field("Das ist ",TEXT,0);type("gut");tap("Period");tap("Space");type("und");equal("Das ist gut. Und");
+                out.putString("result",new JSONObject().put("no_capital_after_bare_period",true).put("capital_after_period_and_space",true).toString());finish(Activity.RESULT_OK,out);return;
+            }
+            if(study.equals("fast-typing")){out.putString("result",fastTyping().toString());finish(Activity.RESULT_OK,out);return;}
             if(speed){out.putString("result",speedTest().toString());finish(Activity.RESULT_OK,out);return;}
             if(rotation){
                 try{type("hallo team");equal("Hallo team");ui.setRotation(UiAutomation.ROTATION_FREEZE_90);SystemClock.sleep(950);
@@ -601,6 +661,9 @@ public class TypingTest extends Instrumentation {
             clipboard("Satz QA clipboard",false);tap("Pin clip");find("Unpin clip",false);tap("Add to favorites");find("Remove from favorites",false);
             tap("Insert Satz QA clipboard");equal("Satz QA clipboard");mark("clipboard capture pin favorite and paste");
             field("",TEXT,0);tool("Clipboard");clipboard("Satz QA sensitive",true);if(keys().containsKey("Insert Satz QA sensitive"))throw new AssertionError("Sensitive clip stored");tap("Remove clip");tap("Back");mark("sensitive clipboard exclusion and removal");
+            // Quick paste (holding the clipboard tool) passes the strip offer of the same clip over, as tapping the offer does (#183).
+            field("",TEXT,0);clipboard("Satz QA schnell",false);find("Paste copied text",false);if(!keys().containsKey("Clipboard"))tap("Tools");press("Clipboard",700);
+            equal("Satz QA schnell");SystemClock.sleep(300);if(keys().containsKey("Paste copied text"))throw new AssertionError("Offer stays after quick paste");mark("quick paste passes the strip offer over");
             // Copied with the keyboard hidden, as from a page's copy button or a selection's Copy: a browser selection is text/html.
             // Two copies in a row both arrive, so the history does not rely on reading the last clip when the keyboard opens.
             // The last editor is TYPE_NULL, as Chrome reports while a page has no focused field: that is not a protected field.

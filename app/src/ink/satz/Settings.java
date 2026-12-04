@@ -20,6 +20,8 @@ public final class Settings extends Activity {
     };
     private android.content.SharedPreferences prefs;private Vault vault;private LinearLayout body;private String page="Keyboard";
     private Kit ui;private Theme t;
+    /** The page "Design" keeps its filter and try-out state while it is redrawn. */
+    private DesignPage design;
     /** Pages below the current one, oldest first: Back returns to where the user came from, not always to the home. */
     private final ArrayList<String> trail=new ArrayList<>();
     /** The page on screen (null before the first draw), whether the next draw follows a Back, and where each page was scrolled to. */
@@ -44,7 +46,7 @@ public final class Settings extends Activity {
      * another app. What was missed is drawn when the window gets the focus back (onResume draws anyway).
      */
     private void redrawInFront(){if(hasWindowFocus())draw();else stale=true;}
-    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);
+    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);design=new DesignPage(this,prefs,this::draw);shownNight=getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK;shownOrientation=getResources().getConfiguration().orientation;
         page=prefs.getBoolean("setupSeen",false)?"Keyboard":SETUP;
         // The profile chip of the autofill service opens its page; no other page can be opened from outside.
         // The dictation key opens its page when the speech model is missing.
@@ -72,12 +74,20 @@ public final class Settings extends Activity {
     private final Runnable modelChanged=()->{if(!isFinishing()&&(page.equals("Dictation")||page.equals("Keyboard")))redrawInFront();};
     @Override public void onDestroy(){Kit.closeCards(this);closeNotice();vault.listeners.remove(changed);Insights.engineListeners.remove(engineChanged);vault.entries.changed=null;Profile.get(this).changed=null;if(VoiceModel.changed==modelChanged)VoiceModel.changed=null;vault.flush();super.onDestroy();}
     @Override public void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putString("page",page);b.putStringArrayList("trail",trail);}
-    @Override public void onBackPressed(){if(page.equals(SETUP))finishSetup();else if(!page.equals("Keyboard"))back();else super.onBackPressed();}
+    @Override public void onBackPressed(){if(page.equals("Design")&&design.back())return;if(page.equals(SETUP))finishSetup();else if(!page.equals("Keyboard"))back();else super.onBackPressed();}
 
+    /** The Design page shows the design the keyboard shows, which can follow the system's dark mode, and lays out its
+     * try-out row by the screen's shape; so it is drawn again when either changes. Other pages keep their state. */
+    @Override public void onConfigurationChanged(android.content.res.Configuration c){
+        int night=c.uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK;boolean changed=night!=shownNight||c.orientation!=shownOrientation;
+        super.onConfigurationChanged(c);shownNight=night;shownOrientation=c.orientation;
+        if(changed&&page.equals("Design")){design.configured();draw();}
+    }
+    private int shownNight=-1,shownOrientation=-1;
     private void draw(){
         // A notice page never changes: coming back to it leaves it as it was read, with everything loaded so far.
         if(page.equals(drawn)&&page.startsWith(NOTICE)&&noticeText!=null)return;
-        closeNotice();
+        closeNotice();design.detach();if(!page.equals("Design"))design.trying=false;
         int secure=WindowManager.LayoutParams.FLAG_SECURE;
         if(page.equals("Diagnostics")||page.equals("Personal details"))getWindow().addFlags(secure);else getWindow().clearFlags(secure);
         learningState=null;wordsValue=null;correctionsValue=null;touchStatus=null;wordList=null;wordSearch=null;wordsBehind=false;stale=false;
@@ -101,6 +111,7 @@ public final class Settings extends Activity {
         else if(page.equals("Privacy"))privacyPage();
         else if(page.equals("Dictation"))voicePage();
         else if(page.equals("Toolbar"))toolbar();
+        else if(page.equals("Design"))design.build(ui,body);
         else if(page.equals("About"))about();
         else if(page.startsWith(NOTICE))noticePage();
         else if(page.equals("Learned corrections"))practiceHistory();
@@ -131,7 +142,7 @@ public final class Settings extends Activity {
     private String parent(){
         switch(page){
         case "Learning activity":case "Diagnostics":return "Intelligence";
-        case "Toolbar":case "Touch accuracy":return "Keys and appearance";
+        case "Toolbar":case "Touch accuracy":case "Design":return "Keys and appearance";
         case "Learned words":case "Learned corrections":case "Personal dictionary":case "Text shortcuts":case "Personal details":return "Prediction and learning";
         default:return page.startsWith(NOTICE)?"About":"Keyboard";
         }
@@ -155,6 +166,7 @@ public final class Settings extends Activity {
         case "About":return getString(R.string.home_about);
         case "Touch accuracy":return getString(R.string.touch_title);
         case "Toolbar":return getString(R.string.toolbar_title);
+        case "Design":return getString(R.string.design_title);
         default:int notice=notice(page);return notice<0?page:getResources().getStringArray(R.array.about_notices)[notice];
         }
     }
@@ -332,7 +344,8 @@ public final class Settings extends Activity {
             LinearLayout tryIt=ui.card(body);
             tryIt.addView(ui.text(getString(R.string.voice_try),Type.SECTION_TITLE,t.textPrimary));
             // The key to look for, drawn as the keyboard draws it.
-            LinearLayout where=ui.line();View key=toolIcon("Microphone",VOICE_INK,0);key.setBackground(voiceKey(this));
+            KeyboardTheme.Look look=KeyboardTheme.current(this,prefs);
+            LinearLayout where=ui.line();View key=toolIcon("Microphone",look.voiceInk(),0);key.setBackground(look.voiceKey(this,false));
             where.addView(key,new LinearLayout.LayoutParams(ui.d(ICON_TILE_HERO),ui.d(STRIP_H)));where.addView(ui.space(ICON_TO_TEXT));
             where.addView(ui.text(getString(R.string.voice_try_lead),Type.BODY,t.textSecondary),new LinearLayout.LayoutParams(0,-2,1));ui.add(tryIt,where,GRID_GAP);
             EditText field=ui.field(getString(R.string.voice_field_hint));field.setSaveEnabled(false);
@@ -467,11 +480,9 @@ public final class Settings extends Activity {
 
         ui.sectionLabel(body,getString(R.string.keys_section_look));
         LinearLayout look=ui.settingsGroup(body);
-        String accentName=getString(R.string.keys_accent),liftName=getString(R.string.keys_lift);
-        String[] accents=getResources().getStringArray(R.array.keys_accents);int[] accentValues={ACCENT,0xffadd9ef,0xfff0c2a2,0xffd0bfee};
-        // Keyboard accent only (the app UI stays Satz lavender): show the chosen key colour as a small dot before the value.
-        LinearLayout accentValue=ui.line();accentValue.addView(dot(prefs.getInt("accent",ACCENT)));accentValue.addView(ui.space(8));accentValue.addView(ui.statusWord(option(prefs.getInt("accent",ACCENT),accentValues,accents,accents[0])));
-        ui.valueRow(look,0,accentName,accentValue,()->pick(accentName,accents,index(prefs.getInt("accent",ACCENT),accentValues),i->dot(accentValues[i]),i->{prefs.edit().putInt("accent",accentValues[i]).apply();draw();}));
+        String liftName=getString(R.string.keys_lift);
+        // The keyboard's design and its accent have a page of their own; the row names the design the keyboard shows now.
+        ui.row(look,0,false,getString(R.string.design_title),KeyboardTheme.shown(this,prefs).name(this),ui.chevron(),()->go("Design"));
         String[] lifts=getResources().getStringArray(R.array.keys_lifts);
         int[] liftValues={0,6,12,20,28};
         ui.valueRow(look,0,liftName,brief(option(prefs.getInt("lift",0),liftValues,lifts,prefs.getInt("lift",0)+"\u00A0dp")),()->pick(liftName,lifts,index(prefs.getInt("lift",0),liftValues),i->{prefs.edit().putInt("lift",liftValues[i]).apply();draw();}));
@@ -913,6 +924,7 @@ public final class Settings extends Activity {
         toggle(typing,getString(R.string.pred_editor),getString(R.string.pred_editor_detail),"editorContext",true);
         toggle(typing,getString(R.string.pred_sentence_starts),getString(R.string.pred_sentence_starts_detail),"sentenceStarts",true);
         toggle(typing,getString(R.string.pred_phrases),getString(R.string.pred_phrases_detail),"phrases",false);
+        toggle(typing,getString(R.string.pred_clip_offer),getString(R.string.pred_clip_offer_detail),"clipOffer",true);
         if(Build.VERSION.SDK_INT>=30)toggle(typing,getString(R.string.pred_autofill),getString(R.string.pred_autofill_detail),"inlineAutofill",true);
         ui.bareRow(typing,R.drawable.ic_lucide_square_activity,getString(R.string.diag_header),null,()->go("Diagnostics"));
         ui.sectionLabel(body,getString(R.string.pred_words_shortcuts));
@@ -1045,7 +1057,6 @@ public final class Settings extends Activity {
         ui.choice(name,options,selected,lead,choice::choose,getString(android.R.string.cancel));
     }
     /** The key colour as a small dot, before its name in the accent row and the accent choice. */
-    private View dot(int color){View v=ui.statusDot(color,false);v.setLayoutParams(new LinearLayout.LayoutParams(ui.d(10),ui.d(10)));return v;}
     private static int index(int value,int[] values){for(int i=0;i<values.length;i++)if(values[i]==value)return i;return -1;}
     /** Asks before something is deleted: the question is the card's title, the answer that deletes is negative. */
     private void confirm(String question,Runnable yes){ui.confirm(question,null,getString(R.string.settings_clear),true,yes,getString(android.R.string.cancel));}
@@ -1070,10 +1081,12 @@ public final class Settings extends Activity {
         List<String> order=new ArrayList<>(Arrays.asList(prefs.getString("tools",String.join(",",all)).split(",")));order.remove("");
         ui.subtitle(body,getString(R.string.toolbar_intro));
         // The strip of an ordinary text field outside private mode, cell for cell as Board lays it out.
-        LinearLayout card=ui.card(body),strip=ui.line();strip.setBackground(bg(STRIP_FILL,R_TILE,this));
-        stripIcon(strip,"Tools",prefs.getInt("accent",ACCENT),.68f);for(String tool:order)stripIcon(strip,tool,MUTED,1);
-        stripIcon(strip,"Settings",MUTED,1);stripIcon(strip,"Private",MUTED,1);
-        View voice=toolIcon("Microphone",VOICE_INK,0);voice.setBackground(voiceKey(this));
+        // In the colours of the keyboard's design; a strip that lets the background through is shown over its first colour.
+        KeyboardTheme.Look look=KeyboardTheme.current(this,prefs);
+        LinearLayout card=ui.card(body),strip=ui.line();strip.setBackground(bg(KeyboardTheme.over(look.stripFill,look.p.background.base()),R_TILE,this));
+        stripIcon(strip,"Tools",look.stripPrimary,.68f);for(String tool:order)stripIcon(strip,tool,look.stripMuted,1);
+        stripIcon(strip,"Settings",look.stripMuted,1);stripIcon(strip,"Private",look.stripMuted,1);
+        View voice=toolIcon("Microphone",look.voiceInk(),0);voice.setBackground(look.voiceKey(this,false));
         LinearLayout.LayoutParams cell=new LinearLayout.LayoutParams(0,-1,.95f);cell.setMargins(ui.d(STRIP_CELL),ui.d(STRIP_CELL),ui.d(STRIP_CELL),ui.d(STRIP_CELL));strip.addView(voice,cell);
         List<String> names=new ArrayList<>();for(String tool:order)names.add(toolName(tool));
         strip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);strip.setContentDescription(getString(R.string.toolbar_preview_description,names.isEmpty()?getString(R.string.toolbar_none):String.join(", ",names)));
@@ -1364,7 +1377,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.8.5";
+        String version="0.8.6";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

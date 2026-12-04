@@ -1,0 +1,102 @@
+{
+  "format": 1,
+  "id": "hoher-kontrast",
+  "name": {
+    "de": "Hoher Kontrast",
+    "en": "High Contrast"
+  },
+  "description": {
+    "de": "Weiß auf Schwarz mit klaren Rahmen und größerer Schrift, Gelb für die Aktion.",
+    "en": "White on black with clear frames and larger type, yellow for the action."
+  },
+  "group": "schlicht",
+  "scheme": "dark",
+  "background": {
+    "type": "solid",
+    "color": "#000000"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": null,
+      "text": "#FFFFFF",
+      "hint": "#FFFFFF",
+      "border": "#FFFFFF"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": null,
+      "text": "#FFFFFF",
+      "border": "#FFFFFF"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": null,
+      "text": "#FFFFFF",
+      "active": "accent",
+      "border": "#FFFFFF"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": null,
+      "text": "#FFFFFF",
+      "border": "#FFFFFF"
+    },
+    "space": {
+      "shape": "key",
+      "fill": null,
+      "text": "#FFFFFF",
+      "border": "#FFFFFF"
+    },
+    "action": {
+      "shape": "key",
+      "fill": "accent",
+      "text": "onAccent",
+      "border": "#FFE600"
+    }
+  },
+  "shape": {
+    "radius": 6,
+    "pillRadius": 28,
+    "gapH": 2,
+    "gapV": 3,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 1.5,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#FFE600",
+    "on": "#000000"
+  },
+  "strip": {
+    "fill": "#000000",
+    "text": "#FFFFFF",
+    "muted": "#FFFFFF",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#FFFFFF",
+    "text": "#000000"
+  },
+  "panel": {
+    "key": "#000000",
+    "control": "#262626",
+    "text": "#FFFFFF",
+    "muted": "#FFFFFF"
+  },
+  "pressed": "#59FFFFFF",
+  "font": {
+    "family": "system-medium",
+    "scale": 1.08
+  },
+  "voice": {
+    "fill": [
+      "#000000",
+      "#000000",
+      "#000000"
+    ],
+    "edge": "#FFFFFF",
+    "ink": "#FFFFFF"
+  }
+}

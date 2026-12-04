@@ -9,7 +9,7 @@ export JAVA_TOOL_OPTIONS= _JAVA_OPTIONS=
 AALL="$CACHE/lib/android-all-15-robolectric-13954326.jar"
 B="$CACHE/build"; rm -rf "$B"; mkdir -p "$B/gen" "$B/classes" "$B/cfg/com/android/tools" "$B/assets"
 # Schriften und kleine Texte mitpacken, sonst rendert Roboto statt Inter und JetBrains Mono. Modelle bleiben draußen.
-cp -r "$APP/assets/fonts" "$B/assets/"; find "$APP/assets" -maxdepth 1 -name "*.txt" -size -5000k -exec cp {} "$B/assets/" \;
+cp -r "$APP/assets/fonts" "$B/assets/"; [ -d "$APP/assets/themes" ] && cp -r "$APP/assets/themes" "$B/assets/"; find "$APP/assets" -maxdepth 1 -name "*.txt" -size -5000k -exec cp {} "$B/assets/" \;
 aapt package -f -m -J "$B/gen" -M "$APP/AndroidManifest.xml" -S "$APP/res" -A "$B/assets" -I "$CACHE/aapt/android-all-14-robolectric-10818077.jar" -F "$B/res.apk"
 printf 'android_merged_manifest=%s\nandroid_merged_resources=%s\nandroid_resource_apk=%s\nandroid_merged_assets=%s\nandroid_custom_package=ink.satz.keyboard\n' \
   "$APP/AndroidManifest.xml" "$APP/res" "$B/res.apk" "$APP/assets" > "$B/cfg/com/android/tools/test_config.properties"

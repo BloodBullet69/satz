@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "id": "kontur",
+  "name": {
+    "de": "Kontur",
+    "en": "Outline"
+  },
+  "description": {
+    "de": "Nur Linien: feine Umrisse auf Anthrazit, Akzent in Weiß.",
+    "en": "Lines only: fine outlines on anthracite, accent in white."
+  },
+  "group": "schlicht",
+  "scheme": "dark",
+  "background": {
+    "type": "solid",
+    "color": "#101214"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": null,
+      "text": "#E8ECEF",
+      "hint": "#9CA5AD",
+      "border": "#3B4249"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": null,
+      "text": "#E8ECEF",
+      "border": "#2A3036"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": null,
+      "text": "#E8ECEF",
+      "active": "#FFFFFF",
+      "border": "#2A3036"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": null,
+      "text": "#E8ECEF",
+      "border": "#2A3036"
+    },
+    "space": {
+      "shape": "key",
+      "fill": "#191C1F",
+      "text": "#9CA5AD",
+      "border": "#3B4249"
+    },
+    "action": {
+      "shape": "key",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 11,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 3.5,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 1,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#EEF1F3",
+    "on": "#101214"
+  },
+  "strip": {
+    "fill": "#101214",
+    "text": "#B4BCC3",
+    "muted": "#9CA5AD",
+    "primary": "#FFFFFF"
+  },
+  "popup": {
+    "fill": "#2A3036",
+    "text": "#F4F6F7"
+  },
+  "panel": {
+    "key": "#191C1F",
+    "control": "#2A3036",
+    "text": "#E8ECEF",
+    "muted": "#9CA5AD"
+  },
+  "pressed": "#33FFFFFF",
+  "font": {
+    "family": "system-light",
+    "scale": 1.0
+  },
+  "voice": {
+    "fill": [
+      "#2A2E32",
+      "#1E2124",
+      "#2A2E32"
+    ],
+    "edge": "#4A5158",
+    "ink": "#E8ECEF"
+  }
+}

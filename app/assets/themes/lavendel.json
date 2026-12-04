@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "id": "lavendel",
+  "name": {
+    "de": "Lavendel",
+    "en": "Lavender"
+  },
+  "description": {
+    "de": "Die Farbe der Satz-App: Aubergine mit hellem Lavendel.",
+    "en": "The colour of the Satz app: aubergine with light lavender."
+  },
+  "group": "farbe",
+  "scheme": "dark",
+  "background": {
+    "type": "solid",
+    "color": "#13101A"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#26212F",
+      "text": "#EFEAFA",
+      "hint": "#ADA3C4"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": "#1B1723",
+      "text": "#EFEAFA"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": "#1B1723",
+      "text": "#EFEAFA",
+      "active": "accent"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": "#1B1723",
+      "text": "#EFEAFA"
+    },
+    "space": {
+      "shape": "key",
+      "fill": "#30263F",
+      "text": "#ADA3C4"
+    },
+    "action": {
+      "shape": "key",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 12,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#BCA9EF",
+    "on": "#1F1440"
+  },
+  "strip": {
+    "fill": "#1B1723",
+    "text": "#EFEAFA",
+    "muted": "#ADA3C4",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#3A2F4D",
+    "text": "#F6F2FD"
+  },
+  "panel": {
+    "key": "#1B1723",
+    "control": "#26212F",
+    "text": "#EFEAFA",
+    "muted": "#ADA3C4"
+  },
+  "pressed": "#40BCA9EF",
+  "font": {
+    "family": "system",
+    "scale": 1.0
+  }
+}

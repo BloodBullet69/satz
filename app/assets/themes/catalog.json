@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "default": "satz-schwarz",
+  "order": [
+    "satz-schwarz",
+    "satz-hell",
+    "standard-dunkel",
+    "standard-hell",
+    "kontur",
+    "nebel",
+    "hoher-kontrast",
+    "lavendel",
+    "mitternacht",
+    "tanne",
+    "glut",
+    "minze",
+    "bonbon",
+    "nordlicht",
+    "abendrot",
+    "sorbet",
+    "schreibmaschine",
+    "terminal",
+    "neon",
+    "pixel"
+  ],
+  "later": [
+    "eigenes-foto"
+  ]
+}

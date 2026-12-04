@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "id": "standard-dunkel",
+  "name": {
+    "de": "Standard Dunkel",
+    "en": "Standard Dark"
+  },
+  "description": {
+    "de": "Vertraute Tastenflächen in Graphit, wie man sie von Android kennt.",
+    "en": "Familiar key caps in graphite, the way Android keyboards look."
+  },
+  "group": "schlicht",
+  "scheme": "dark",
+  "pair": "standard-hell",
+  "background": {
+    "type": "solid",
+    "color": "#1B1C1F"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#3A3C42",
+      "text": "#F1F2F4",
+      "hint": "#B9BDC4"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": "#2A2C31",
+      "text": "#F1F2F4"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": "#2A2C31",
+      "text": "#F1F2F4",
+      "active": "accent"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": "#2A2C31",
+      "text": "#F1F2F4"
+    },
+    "space": {
+      "shape": "key",
+      "fill": "#3A3C42",
+      "text": "#C9CDD3"
+    },
+    "action": {
+      "shape": "key",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 7,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#A3C5FF",
+    "on": "#0A2347"
+  },
+  "strip": {
+    "fill": "#1B1C1F",
+    "text": "#F1F2F4",
+    "muted": "#B9BDC4",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#4B4E55",
+    "text": "#F1F2F4"
+  },
+  "panel": {
+    "key": "#2A2C31",
+    "control": "#3A3C42",
+    "text": "#F1F2F4",
+    "muted": "#B9BDC4"
+  },
+  "pressed": "#40A3C5FF",
+  "font": {
+    "family": "system",
+    "scale": 1.0
+  }
+}

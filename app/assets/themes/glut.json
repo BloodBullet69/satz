@@ -1,0 +1,92 @@
+{
+  "format": 1,
+  "id": "glut",
+  "name": {
+    "de": "Glut",
+    "en": "Ember"
+  },
+  "description": {
+    "de": "Runde Tasten wie Kiesel im Dunkeln, ein Orange, das glimmt.",
+    "en": "Rounded keys like pebbles in the dark, an orange that glows."
+  },
+  "group": "farbe",
+  "scheme": "dark",
+  "background": {
+    "type": "linear",
+    "angle": 180,
+    "colors": [
+      "#1B100D",
+      "#0C0706"
+    ]
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#2C1B16",
+      "text": "#FBEDE6",
+      "hint": "#CFA999"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": null,
+      "text": "#FBEDE6"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": null,
+      "text": "#FBEDE6",
+      "active": "accent"
+    },
+    "switch": {
+      "shape": "pill",
+      "fill": "#2C1B16",
+      "text": "#FBEDE6"
+    },
+    "space": {
+      "shape": "pill",
+      "fill": "#3A241D",
+      "text": "#CFA999"
+    },
+    "action": {
+      "shape": "pill",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 22,
+    "pillRadius": 28,
+    "gapH": 2,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 0,
+    "hint": "top"
+  },
+  "accent": {
+    "color": "#FF8A57",
+    "on": "#2E0F00"
+  },
+  "strip": {
+    "fill": "#1B100D",
+    "text": "#FBEDE6",
+    "muted": "#CFA999",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#44291F",
+    "text": "#FFF4EE"
+  },
+  "panel": {
+    "key": "#24150F",
+    "control": "#2C1B16",
+    "text": "#FBEDE6",
+    "muted": "#CFA999"
+  },
+  "pressed": "#40FF8A57",
+  "font": {
+    "family": "system",
+    "scale": 0.93
+  }
+}

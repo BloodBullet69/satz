@@ -1,0 +1,87 @@
+{
+  "format": 1,
+  "id": "bonbon",
+  "name": {
+    "de": "Bonbon",
+    "en": "Candy"
+  },
+  "description": {
+    "de": "Kräftiges Violett in ganzen Flächen, dazu Zitronengelb.",
+    "en": "Bold violet in solid blocks, with lemon yellow."
+  },
+  "group": "farbe",
+  "scheme": "dark",
+  "background": {
+    "type": "solid",
+    "color": "#3A1AA3"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#5030C4",
+      "text": "#FFFFFF",
+      "hint": "#DCD1FF"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": "#2D1285",
+      "text": "#FFFFFF"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": "#2D1285",
+      "text": "#FFFFFF",
+      "active": "accent"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": "#2D1285",
+      "text": "#FFFFFF"
+    },
+    "space": {
+      "shape": "key",
+      "fill": "#5030C4",
+      "text": "#DCD1FF"
+    },
+    "action": {
+      "shape": "key",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 14,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#FFD84A",
+    "on": "#2C1B00"
+  },
+  "strip": {
+    "fill": "#2D1285",
+    "text": "#FFFFFF",
+    "muted": "#DCD1FF",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#6A4BE0",
+    "text": "#FFFFFF"
+  },
+  "panel": {
+    "key": "#2D1285",
+    "control": "#5030C4",
+    "text": "#FFFFFF",
+    "muted": "#DCD1FF"
+  },
+  "pressed": "#40FFD84A",
+  "font": {
+    "family": "system-medium",
+    "scale": 1.0
+  }
+}

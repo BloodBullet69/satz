@@ -1,0 +1,105 @@
+{
+  "format": 1,
+  "id": "eigenes-foto",
+  "name": {
+    "de": "Eigenes Foto",
+    "en": "Your Photo"
+  },
+  "description": {
+    "de": "Ein Bild vom eigenen Gerät als Hintergrund, abgedunkelt, damit die Tasten lesbar bleiben.",
+    "en": "A picture from your own device as the background, dimmed so the keys stay readable."
+  },
+  "group": "foto",
+  "scheme": "dark",
+  "background": {
+    "type": "userImage",
+    "scrim": "#99000000",
+    "minScrimAlpha": 0.55,
+    "fallback": {
+      "type": "linear",
+      "angle": 135,
+      "colors": [
+        "#20242B",
+        "#0E1014"
+      ]
+    }
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#33000000",
+      "text": "#FFFFFF",
+      "hint": "#E4E4E4"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": null,
+      "text": "#FFFFFF"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": null,
+      "text": "#FFFFFF",
+      "active": "accent"
+    },
+    "switch": {
+      "shape": "pill",
+      "fill": "#59000000",
+      "text": "#FFFFFF"
+    },
+    "space": {
+      "shape": "pill",
+      "fill": "#59000000",
+      "text": "#E4E4E4"
+    },
+    "action": {
+      "shape": "pill",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 10,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#FFFFFF",
+    "on": "#101214"
+  },
+  "strip": {
+    "fill": "#73000000",
+    "text": "#FFFFFF",
+    "muted": "#E4E4E4",
+    "primary": "#FFFFFF"
+  },
+  "popup": {
+    "fill": "#2A2D31",
+    "text": "#FFFFFF"
+  },
+  "panel": {
+    "key": "#33000000",
+    "control": "#59000000",
+    "text": "#FFFFFF",
+    "muted": "#E4E4E4"
+  },
+  "pressed": "#40FFFFFF",
+  "font": {
+    "family": "system",
+    "scale": 1.0
+  },
+  "voice": {
+    "fill": [
+      "#33000000",
+      "#33000000",
+      "#33000000"
+    ],
+    "edge": "#99FFFFFF",
+    "ink": "#FFFFFF"
+  }
+}

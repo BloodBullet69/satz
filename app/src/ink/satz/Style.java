@@ -7,8 +7,8 @@ import android.widget.*;
 import android.content.res.ColorStateList;
 
 final class Style {
-    // Legacy keyboard palette (Board, AlternateKeys, Dictation). The keyboard surface keeps
-    // these until its own design milestone; new app UI uses the token roles below via Theme / Kit.
+    // Keyboard palette of 0.8.5: the built-in design "satz-schwarz" (KeyboardTheme.builtIn) and the dictation strip.
+    // The keyboard paints with its chosen design (KeyboardTheme); new app UI uses the token roles below via Theme / Kit.
     static final int BLACK=0xff000000, KEY=0xff232627, CTRL=0xff333837, INK=0xfff0f3f1, MUTED=0xffb3bdb8, ACCENT=0xffb0dfca,DARK=0xff12281f;
 
     // ---------------------------------------------------------------------------------------------
@@ -72,14 +72,9 @@ final class Style {
     static final int STRIP_H=42;
     /** Fill of the keyboard's strip and margin of a cell on it (dp), as Board draws them, for the same preview. */
     static final int STRIP_FILL=0xff252827,STRIP_CELL=2;
-    /** Surface of the keyboard's dictation key, as Board draws it: gradient, edge, corner and inset inside its cell (dp). */
+    /** Surface of the keyboard's dictation key in designs without a voice of their own: gradient, edge, corner and inset inside its cell (dp). */
     static final int[] VOICE_FILL={0xff625d90,0xff363956,0xff29494d};
     static final int VOICE_EDGE=0xff747192,R_VOICE=22,VOICE_INSET_H=2,VOICE_INSET_V=3;
-    /** The dictation key's surface for the app pages that show the key (toolbar preview, dictation page). Not pressable there. */
-    static Drawable voiceKey(Context c){
-        GradientDrawable surface=new GradientDrawable(GradientDrawable.Orientation.TL_BR,VOICE_FILL);surface.setCornerRadius(dp(c,R_VOICE));surface.setStroke(dp(c,1),VOICE_EDGE);
-        return new InsetDrawable(surface,dp(c,VOICE_INSET_H),dp(c,VOICE_INSET_V),dp(c,VOICE_INSET_H),dp(c,VOICE_INSET_V));
-    }
     /** Gap between a row's bare lead icon, or a lead view of its own (Kit.lead), and its title (dp). */
     static final int LEAD_GAP=14;
     /** Dialog card (6.26): widest it gets on a tablet or in landscape, and the height of one of its rows. */

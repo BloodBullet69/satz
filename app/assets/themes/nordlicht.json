@@ -1,0 +1,117 @@
+{
+  "format": 1,
+  "id": "nordlicht",
+  "name": {
+    "de": "Nordlicht",
+    "en": "Aurora"
+  },
+  "description": {
+    "de": "Polarlicht über dunklem Wasser, Tasten wie dünnes Eis.",
+    "en": "Northern lights over dark water, keys like thin ice."
+  },
+  "group": "verlauf",
+  "scheme": "dark",
+  "background": {
+    "type": "layers",
+    "layers": [
+      {
+        "type": "linear",
+        "angle": 135,
+        "colors": [
+          "#06141B",
+          "#0A1D2A",
+          "#1A1438"
+        ]
+      },
+      {
+        "type": "radial",
+        "centerX": 0.12,
+        "centerY": 0.05,
+        "radius": 0.75,
+        "colors": [
+          "#381FD1A5",
+          "#001FD1A5"
+        ]
+      },
+      {
+        "type": "radial",
+        "centerX": 0.95,
+        "centerY": 0.9,
+        "radius": 0.8,
+        "colors": [
+          "#387B5CFF",
+          "#007B5CFF"
+        ]
+      }
+    ]
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#12FFFFFF",
+      "text": "#F2FBF8",
+      "hint": "#CFE6E2"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": null,
+      "text": "#F2FBF8"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": null,
+      "text": "#F2FBF8",
+      "active": "accent"
+    },
+    "switch": {
+      "shape": "pill",
+      "fill": "#1FFFFFFF",
+      "text": "#F2FBF8"
+    },
+    "space": {
+      "shape": "pill",
+      "fill": "#1FFFFFFF",
+      "text": "#F2FBF8"
+    },
+    "action": {
+      "shape": "pill",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 10,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#8AF5CF",
+    "on": "#04261C"
+  },
+  "strip": {
+    "fill": "#59000000",
+    "text": "#F2FBF8",
+    "muted": "#CFE6E2",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#1F3A45",
+    "text": "#F2FBF8"
+  },
+  "panel": {
+    "key": "#12FFFFFF",
+    "control": "#1FFFFFFF",
+    "text": "#F2FBF8",
+    "muted": "#CFE6E2"
+  },
+  "pressed": "#408AF5CF",
+  "font": {
+    "family": "system",
+    "scale": 1.0
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "baseline_commit": "37eed2e",
+  "tests_from": "8f61fb2",
+  "fast-typing": {
+    "passed": false,
+    "tap_40_ms": {
+      "runs": 4,
+      "wrong": 0
+    },
+    "tap_30_ms": {
+      "runs": 4,
+      "wrong": 0
+    },
+    "tap_20_ms": {
+      "runs": 4,
+      "wrong": 0
+    },
+    "rollover_35_ms": {
+      "runs": 4,
+      "wrong": 4,
+      "texts": [
+        "Dle tipe un viele worte.",
+        "Dle tipe un viele worte.",
+        "Dle tipe un viele worte.",
+        "Dle tipe un viele worte."
+      ]
+    }
+  },
+  "sentence-capital": {
+    "passed": false,
+    "error": "Expected Seite www.google.de; got Seite www.Google.De"
+  }
+}

@@ -11,16 +11,38 @@ import static ink.satz.Style.*;
 import ink.satz.keyboard.R;
 
 final class Board {
-    private static final int TOOLBAR=0xff252827, SPACE_FILL=0xff454b48;
+    /**
+     * What a key or a panel cell is painted as. Typing rows take the cap of their key class from the design
+     * (KeyboardTheme); rows outside the typing area (panels, strip) take the panel colours of the design.
+     */
+    private static final int NONE=0,PANEL=1,CONTROL=2,SPACE=3,ACTION=4;
     final SatzIME s;final LinearLayout root;private LinearLayout strip;
     String panel="";boolean searching;private String query="";
     private final AlternateKeys alternates=new AlternateKeys(this);
     private boolean tools,moreSymbols;private List<String> candidates=Collections.emptyList();
     private String category=EmojiCatalog.GROUPS[0],family="";private int tabOffset;private final Handler timer=new Handler(Looper.getMainLooper());
-    private long lastShift;private int accent;
-    Board(SatzIME service){s=service;root=new LinearLayout(s);root.setOrientation(LinearLayout.VERTICAL);root.setBackgroundColor(BLACK);root.setPadding(dp(s,2),0,dp(s,2),dp(s,3));root.setClipToPadding(false);
+    private long lastShift;
+    /** The design the keyboard paints with (Settings, page "Design"); read again on every full render. */
+    KeyboardTheme.Look look;private KeyboardTheme.Look painted;
+    Board(SatzIME service){s=service;root=new Surface(s);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(s,2),0,dp(s,2),dp(s,3));root.setClipToPadding(false);
         root.getViewTreeObserver().addOnGlobalLayoutListener(this::fitNavigation);render();}
     private View microphone;
+    /** Fingers on the keyboard window, and keys to rebuild once the last one lifts (#171). */
+    private int fingers;private boolean renderLater;
+    /**
+     * The keyboard window counts the fingers on it. Keys are not rebuilt under a finger that is still down: taking them away
+     * cancelled its touch, and with overlapping taps the next letter was lost ("Hy" for "Hey" after the automatic capital,
+     * "gut. N" after a sentence end). Only the keys' faces wait; what a key writes follows the state at once.
+     */
+    private final class Surface extends LinearLayout{
+        Surface(android.content.Context c){super(c);}
+        @Override public boolean dispatchTouchEvent(MotionEvent e){
+            int a=e.getActionMasked();
+            fingers=a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL?0:a==MotionEvent.ACTION_POINTER_UP?e.getPointerCount()-1:e.getPointerCount();
+            try{return super.dispatchTouchEvent(e);}
+            finally{if(fingers==0&&renderLater){renderLater=false;render();}}
+        }
+    }
     /**
      * The toolbar reaches both edges of the screen: it takes back the side padding that keeps the keys off the edge, so no
      * thin black seam remains left and right of it (maintainer's wish of 2026-12-03). The root draws into its padding for it.
@@ -43,12 +65,13 @@ final class Board {
         int bottom=dp(s,3)+Math.max(dp(s,s.prefs.getInt("lift",0)),overlap);
         if(root.getPaddingBottom()!=bottom)root.setPadding(dp(s,2),0,dp(s,2),bottom);
     }
-    void reset(){panel="";searching=false;query="";family="";tools=false;moreSymbols=false;candidates=Collections.emptyList();render();}
-    void end(){autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.close();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
+    void reset(){fingers=0;renderLater=false;panel="";searching=false;query="";family="";tools=false;moreSymbols=false;candidates=Collections.emptyList();render();}
+    void end(){fingers=0;renderLater=false;autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.close();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
     /** Key height: in landscape its own setting (35 dp before it existed, when landscape took at most 35 dp). */
     int height(){return s.getResources().getConfiguration().orientation==2?s.prefs.getInt("heightLand",35):s.prefs.getInt("height",46);}
     void render(){
-        alternates.cancel();timer.removeCallbacksAndMessages(null);accent=s.prefs.getInt("accent",ACCENT);
+        if(fingers>0&&panel.isEmpty()&&!s.dictation.showing()){renderLater=true;return;}
+        renderLater=false;alternates.cancel();timer.removeCallbacksAndMessages(null);paintRoot();
         if(s.dictation.showing()){panel="";searching=false;microphone=null;}
         if(panel.equals("Cursor")){cursorPanel();return;}
         voiceReady=VoiceModel.available(s)||VoiceDraft.file(s).exists();
@@ -65,7 +88,7 @@ final class Board {
             letters(moreSymbols?"§±≠≈∞µ†…‰":"_=[]{}<>/",height(),false);
             // "?" stands where the letter layer has m, whose long press gives "?" too; "/" took its old place (maintainer's wish of 2026-12-03).
             // The switch key takes Shift's width plus one letter, so the six keys after it line up with x to m.
-            LinearLayout r=keyRow(height());key(r,moreSymbols?"123":"=\\<","More symbols",LetterGeometry.CONTROL_WEIGHT+LetterGeometry.LETTER_WEIGHT,CTRL,()->{moreSymbols=!moreSymbols;render();});
+            LinearLayout r=keyRow(height());key(r,moreSymbols?"123":"=\\<","More symbols",LetterGeometry.CONTROL_WEIGHT+LetterGeometry.LETTER_WEIGHT,CONTROL,()->{moreSymbols=!moreSymbols;render();});
             for(char ch:(moreSymbols?"{}[]<>":"!\"':;?").toCharArray())character(r,String.valueOf(ch),LetterGeometry.LETTER_WEIGHT,false);
             deleteKey(r);
         }else{
@@ -74,23 +97,34 @@ final class Board {
             LinearLayout r=keyRow(height());if(layout.middle.sideWeight>0)spacer(r,layout.middle.sideWeight);
             for(char ch:layout.middle.letters.toCharArray())character(r,String.valueOf(ch),LetterGeometry.LETTER_WEIGHT,false);
             if(layout.middle.sideWeight>0)spacer(r,layout.middle.sideWeight);
-            r=keyRow(height());View sh=icon(r,"Shift",layout.bottom.sideWeight,BLACK,s.shift||s.locked?accent:INK,()->{
+            r=keyRow(height());View sh=icon(r,"Shift",layout.bottom.sideWeight,NONE,s.shift||s.locked?look.active:look.text(KeyboardTheme.Part.MODIFIER),()->{
                 s.changeShift();long now=SystemClock.uptimeMillis();if(now-lastShift<360){s.locked=true;s.shift=true;}else{s.locked=false;s.shift=!s.shift;}lastShift=now;render();});
             sh.setSelected(s.locked);
             if(Build.VERSION.SDK_INT>=30)sh.setStateDescription(str(s.locked?R.string.kb_a11y_shift_caps_lock:s.shift?R.string.kb_a11y_shift_upper:R.string.kb_a11y_shift_lower));
-            sh.setOnLongClickListener(v->{s.locked=!s.locked;s.shift=s.locked;render();return true;});
+            hold(sh,v->{s.locked=!s.locked;s.shift=s.locked;render();return true;});
             for(char ch:layout.bottom.letters.toCharArray())character(r,String.valueOf(ch),LetterGeometry.LETTER_WEIGHT,false);deleteKey(r);
         }
         LinearLayout bottom=keyRow(height());
-        key(bottom,s.symbols?"ABC":"?123","Symbols",1.4f,CTRL,()->{s.symbols=!s.symbols;render();});
-        key(bottom,",","Comma",.8f,CTRL,()->s.separator(","));
-        if(!s.secret())icon(bottom,"Emoji",.9f,CTRL,INK,()->open("Emoji"));
-        View space=key(bottom,searching?str(R.string.kb_space):s.de()?"DE · EN":"EN · DE","Space",4.2f,SPACE_FILL,()->s.separator(" "));
+        key(bottom,s.symbols?"ABC":"?123","Symbols",1.4f,CONTROL,()->{s.symbols=!s.symbols;render();});
+        key(bottom,",","Comma",.8f,CONTROL,()->s.separator(","));
+        if(!s.secret())icon(bottom,"Emoji",.9f,CONTROL,look.text(KeyboardTheme.Part.PUNCT),()->open("Emoji"));
+        View space=key(bottom,searching?str(R.string.kb_space):s.de()?"DE · EN":"EN · DE","Space",4.2f,SPACE,()->s.separator(" "));
         if(!searching)cursorGesture(space);
-        key(bottom,".","Period",.8f,CTRL,()->s.separator("."));
+        key(bottom,".","Period",.8f,CONTROL,()->s.separator("."));
         String action=actionLabel();
-        if(action.isEmpty())icon(bottom,"Enter",1.4f,accent,DARK,s::enter);
-        else fitText((TextView)key(bottom,actionText(action),action,1.4f,accent,s::enter),14,8);
+        if(action.isEmpty())icon(bottom,"Enter",1.4f,ACTION,look.text(KeyboardTheme.Part.ACTION),s::enter);
+        else fitText((TextView)key(bottom,actionText(action),action,1.4f,ACTION,s::enter),14*look.scale(),8);
+        placeNow();
+    }
+    /**
+     * Keys rebuilt while typing (Shift let go after a capital, a sentence end) take their places at once, not with the next
+     * frame: a touch already waiting is handled before that frame and met keys without a size, so its letter was lost (#171).
+     * Only when the keyboard keeps its height; otherwise the window lays it out as before.
+     */
+    private void placeNow(){
+        int w=root.getWidth(),h=root.getHeight();if(w<=0||h<=0||!root.isAttachedToWindow())return;
+        root.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+        if(root.getMeasuredHeight()==h)root.layout(root.getLeft(),root.getTop(),root.getRight(),root.getBottom());
     }
     private void cursorGesture(View space){
         class Scrub implements View.OnTouchListener,View.OnLongClickListener{
@@ -98,7 +132,7 @@ final class Board {
             public boolean onLongClick(View v){held=true;s.feedback(v);return true;}
             public boolean onTouch(View v,MotionEvent event){
                 switch(event.getActionMasked()){
-                    case MotionEvent.ACTION_DOWN:pressed(v,event);origin=event.getRawX();position=0;held=false;lastTick=0;break;
+                    case MotionEvent.ACTION_DOWN:origin=event.getRawX();position=0;held=false;lastTick=0;break;
                     case MotionEvent.ACTION_MOVE:
                         if(held){
                             int stride=dp(s,Math.max(4,s.prefs.getInt("cursorStride",14)));
@@ -118,7 +152,7 @@ final class Board {
                 return false;
             }
         }
-        Scrub scrub=new Scrub();space.setOnTouchListener(scrub);space.setOnLongClickListener(scrub);
+        Scrub scrub=new Scrub();space.setOnTouchListener(new Release(scrub));hold(space,scrub);
     }
     private String actionLabel(){
         android.view.inputmethod.EditorInfo e=s.getCurrentInputEditorInfo();if(e==null||(e.imeOptions&0x40000000)!=0)return "";
@@ -131,35 +165,98 @@ final class Board {
     }
     private LinearLayout keyRow(int h){LinearLayout r=row(s);root.addView(r,-1,dp(s,h));return r;}
     private void spacer(LinearLayout r,float w){r.addView(new View(s),new LinearLayout.LayoutParams(0,1,w));}
-    private void fit(LinearLayout r,View v,float w,int color,int radius,Runnable run){
+    /** Paints the design's background behind strip and keys, and the system's navigation signs to match it. */
+    private void paintRoot(){
+        look=KeyboardTheme.current(s,s.prefs);if(look==painted)return;
+        boolean first=painted==null;painted=look;root.setBackground(look.backdrop());
+        if(!first||!look.dark())navigationSigns(!look.dark());
+    }
+    /** Dark navigation signs over a light design, light ones over a dark design (the system's default). */
+    private void navigationSigns(boolean light){
+        try{
+            Window w=s.getWindow()==null?null:s.getWindow().getWindow();if(w==null)return;
+            if(Build.VERSION.SDK_INT>=30){WindowInsetsController c=w.getInsetsController();if(c!=null)c.setSystemBarsAppearance(light?WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS:0,WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);}
+            else{View d=w.getDecorView();int f=d.getSystemUiVisibility();d.setSystemUiVisibility(light?f|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR:f&~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);}
+        }catch(RuntimeException notYet){} // the window is not there yet: the next render sets it
+    }
+    /** A row of the typing area (letters, symbols, number pad), painted with the caps of the design. */
+    private boolean typing(LinearLayout r){return r.getParent()==root&&r!=strip&&(panel.isEmpty()||searching);}
+    /** Key class (FORMAT.md, "Tastenklassen") of a key in a typing row, by its id. */
+    private static KeyboardTheme.Part part(View v,int role){
+        if(v instanceof AlternateKeys.KeyFace)return KeyboardTheme.Part.LETTER;
+        if(role==ACTION)return KeyboardTheme.Part.ACTION;
+        switch(KeyNames.id(v)){
+        case "Space":return KeyboardTheme.Part.SPACE;case "Symbols":return KeyboardTheme.Part.SWITCH;
+        case "Shift":case "Delete":case "More symbols":return KeyboardTheme.Part.MODIFIER;
+        case "Comma":case "Period":case "Emoji":case "Minus":case "Decimal":return KeyboardTheme.Part.PUNCT;
+        default:return KeyboardTheme.Part.LETTER;
+        }
+    }
+    /** Fill of a cell outside the typing rows; NONE lets strip or background show through. */
+    private int panelFill(int role){return role==PANEL?look.panelKey:role==CONTROL?look.panelControl:role==ACTION?look.accentColor:0;}
+    /** Pressable surface of a panel cell or strip button: the press ripple keeps to its shape, also where it has no fill. */
+    private void surface(View v,int color,int radius){
+        android.graphics.drawable.Drawable mask=color==0?bg(0xffffffff,radius,s):null;
+        v.setBackground(new android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(look.pressed),bg(color,radius,s),mask));v.setClickable(true);v.setFocusable(true);
+    }
+    private void fit(LinearLayout r,View v,float w,int role,int radius,Runnable run){
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,w);
-        boolean typingRow=r.getParent()==root&&r!=strip&&(panel.isEmpty()||searching);
-        if(typingRow){
-            String name=KeyNames.id(v);
-            boolean pill=name.equals("Space")||name.equals("Symbols")||color==accent;
-            int fill=name.equals("Space")?SPACE_FILL:color==accent?accent:CTRL;
-            button(v,pill?fill:BLACK,pill?28:6);
-            if(pill){
-                int x=dp(s,3),y=dp(s,5);
-                v.setBackground(new android.graphics.drawable.InsetDrawable(v.getBackground(),x,y,x,y));
-            }
+        if(typing(r)){
+            v.setBackground(look.cap(part(v,role),s.getResources().getDisplayMetrics().density));v.setClickable(true);v.setFocusable(true);
         }else{
-            button(v,r==strip&&color==BLACK?TOOLBAR:color,radius);
+            surface(v,panelFill(role),radius);
             lp.setMargins(dp(s,2),dp(s,2),dp(s,2),dp(s,2));
         }
         r.addView(v,lp);
         // Keys and the strip answer the finger as it lands, like the system keyboards; a release, or a key the finger
         // slid off, gives no second pulse. Rows in a scrolling list keep it on the click, so a scroll does not buzz.
-        if(r.getParent()==root){v.setOnTouchListener(this::pressed);v.setOnClickListener(clicked->run.run());}
+        if(r.getParent()==root){v.setOnTouchListener(new Release(null));v.setOnClickListener(clicked->run.run());}
         else v.setOnClickListener(clicked->{s.feedback(clicked);run.run();});
     }
+    /**
+     * A key of the keyboard window acts as the finger lifts (#171). Android's own click is posted behind the touches already
+     * waiting, so in fast typing a letter typed after Space, Shift, a period or Delete arrived before it ("schnellemt ippen").
+     * As with Android's click, a key the finger slid off, or held until its long press acted, does nothing on release.
+     * Accessibility services still click through the click listener.
+     */
+    private final class Release implements View.OnTouchListener{
+        private final View.OnTouchListener also;private boolean inside;private long since;
+        Release(View.OnTouchListener also){this.also=also;}
+        @Override public boolean onTouch(View v,MotionEvent e){
+            if(also!=null)also.onTouch(v,e);
+            switch(e.getActionMasked()){
+                case MotionEvent.ACTION_DOWN:pressed(v,e);inside=true;since=e.getEventTime();if(held==v)held=null;return false;
+                case MotionEvent.ACTION_MOVE:
+                    float slop=ViewConfiguration.get(s).getScaledTouchSlop();
+                    if(e.getX()<-slop||e.getY()<-slop||e.getX()>=v.getWidth()+slop||e.getY()>=v.getHeight()+slop)inside=false;
+                    return false;
+                case MotionEvent.ACTION_UP:
+                    // Timed from this key's own landing: with two fingers the event's down time is when the first finger landed.
+                    boolean longPress=held==v||v.isLongClickable()&&e.getEventTime()-since>=ViewConfiguration.getLongPressTimeout();
+                    if(!inside||longPress||!v.isEnabled()){inside=false;return false;} // Android's own handling: no click
+                    inside=false;
+                    // Ends the view's own press (state, pending long press) without the click it would post.
+                    MotionEvent end=MotionEvent.obtain(e);end.setAction(MotionEvent.ACTION_CANCEL);v.onTouchEvent(end);end.recycle();
+                    v.performClick();return true;
+                default:inside=false;return false;
+            }
+        }
+    }
+    /** The key whose long press acted in the current touch: its release clicks nothing. */
+    private View held;
+    private void hold(View v,View.OnLongClickListener action){v.setOnLongClickListener(x->{boolean done=action.onLongClick(x);if(done)held=x;return done;});}
     /** Haptic pulse on touch down; a key with its own touch handling calls this from its ACTION_DOWN. */
     boolean pressed(View v,MotionEvent e){if(e.getActionMasked()==MotionEvent.ACTION_DOWN)s.feedback(v);return false;}
-    private View key(LinearLayout r,String text,String desc,float w,int color,Runnable run){
-        TextView v=label(s,text,desc.equals("Space")?12:text.length()>2?14:22,color==accent?DARK:INK);v.setSingleLine(true);KeyNames.name(v,desc);fit(r,v,w,color,7,run);return v;
+    private View key(LinearLayout r,String text,String desc,float w,int role,Runnable run){
+        int size=desc.equals("Space")?12:text.length()>2?14:22;TextView v=label(s,text,size,INK);v.setSingleLine(true);KeyNames.name(v,desc);
+        if(typing(r)){
+            v.setTextColor(look.text(part(v,role)));if(look.scale()!=1)v.setTextSize(size*look.scale());
+            android.graphics.Typeface face=look.typeface(s);if(face!=null)v.setTypeface(face);
+        }else v.setTextColor(role==ACTION?look.onAccent:r==strip?look.stripText:look.panelText);
+        fit(r,v,w,role,7,run);return v;
     }
-    private View icon(LinearLayout r,String desc,float w,int color,int tint,Runnable run){
-        Icon v=KeyNames.name(new Icon(s,desc,tint),desc);fit(r,v,w,color,9,run);return v;
+    private View icon(LinearLayout r,String desc,float w,int role,int tint,Runnable run){
+        Icon v=KeyNames.name(new Icon(s,desc,tint),desc);fit(r,v,w,role,9,run);return v;
     }
     private void letters(String letters,int h,boolean small){LinearLayout r=keyRow(h);for(char c:letters.toCharArray())character(r,String.valueOf(c),LetterGeometry.LETTER_WEIGHT,small);}
     private void character(LinearLayout r,String c,float w,boolean small){
@@ -168,8 +265,8 @@ final class Board {
         String hint=word?AlternateKeys.symbol(c,s.de()):"";
         String options=AlternateKeys.options(c,hint,s.shift,s.prefs.getBoolean("aUmlaut",false));
         String preview=!options.isEmpty()&&s.prefs.getBoolean("hints",true)?options.substring(0,1):"";
-        AlternateKeys.KeyFace v=new AlternateKeys.KeyFace(s,text,preview,small?17:22);
-        KeyNames.name(v,c,c);fit(r,v,w,KEY,7,()->alternate(c));
+        AlternateKeys.KeyFace v=new AlternateKeys.KeyFace(s,look,text,preview,small?17:22);
+        KeyNames.name(v,c,c);fit(r,v,w,PANEL,7,()->alternate(c));
 
 
         if(word||!options.isEmpty())alternates.bind(v,options);
@@ -214,15 +311,15 @@ final class Board {
         if(Character.isLetter(c.codePointAt(0))||c.equals("'")||searching)s.letter(c,letterTouch);else s.separator(c);
     }
     private void deleteKey(LinearLayout r){
-        View del=icon(r,"Delete",LetterGeometry.CONTROL_WEIGHT,CTRL,INK,s::delete);
+        View del=icon(r,"Delete",LetterGeometry.CONTROL_WEIGHT,CONTROL,look.text(KeyboardTheme.Part.MODIFIER),s::delete);
         Runnable repeat=new Runnable(){public void run(){if(del.isPressed()&&s.active){s.delete();timer.postDelayed(this,68);}}};
-        del.setOnLongClickListener(v->{repeat.run();return true;});
-        del.setOnTouchListener((v,e)->{pressed(v,e);if(e.getActionMasked()==MotionEvent.ACTION_UP||e.getActionMasked()==MotionEvent.ACTION_CANCEL)timer.removeCallbacks(repeat);return false;});
+        hold(del,v->{repeat.run();return true;});
+        del.setOnTouchListener(new Release((v,e)->{if(e.getActionMasked()==MotionEvent.ACTION_UP||e.getActionMasked()==MotionEvent.ACTION_CANCEL)timer.removeCallbacks(repeat);return false;}));
     }
     private void numberPad(){
         for(String row:new String[]{"123","456","789"})letters(row,height(),false);
-        LinearLayout r=keyRow(height());key(r,"−","Minus",1,CTRL,()->s.separator("-"));key(r,"0","0",1,KEY,()->s.separator("0"));key(r,".","Decimal",1,KEY,()->s.separator("."));deleteKey(r);
-        r=keyRow(height());key(r,"#+=","Symbols",1,CTRL,()->{s.symbols=true;render();});key(r,str(R.string.kb_space),"Space",2,KEY,()->s.separator(" "));icon(r,"Enter",1,accent,DARK,s::enter);
+        LinearLayout r=keyRow(height());key(r,"−","Minus",1,CONTROL,()->s.separator("-"));key(r,"0","0",1,PANEL,()->s.separator("0"));key(r,".","Decimal",1,PANEL,()->s.separator("."));deleteKey(r);
+        r=keyRow(height());key(r,"#+=","Symbols",1,CONTROL,()->{s.symbols=true;render();});key(r,str(R.string.kb_space),"Space",2,SPACE,()->s.separator(" "));icon(r,"Enter",1,ACTION,look.text(KeyboardTheme.Part.ACTION),s::enter);
     }
     private String candidatePrefix="",candidateHistory="";
     private SatzIME.RevisitedWord candidateTarget;
@@ -244,13 +341,14 @@ final class Board {
     // The style travels as the bundle androidx.autofill.inline reads (UI version 1; same keys as its Style builders, Apache-2.0),
     // written here because Satz has no AndroidX. Without a valid style the renderer draws nothing.
     private static Bundle autofillStyle(android.content.Context s){
+        KeyboardTheme.Look look=KeyboardTheme.current(s);
         Bundle chip=new Bundle();chip.putBoolean("view_style",true);
-        chip.putParcelable("background",android.graphics.drawable.Icon.createWithResource(s,R.drawable.autofill_chip).setTint(CTRL));
+        chip.putParcelable("background",android.graphics.drawable.Icon.createWithResource(s,R.drawable.autofill_chip).setTint(look.panelControl));
         chip.putIntArray("padding",new int[]{dp(s,12),0,dp(s,12),0});chip.putIntArray("layout_margin",new int[]{dp(s,3),0,dp(s,3),0});
         Bundle title=new Bundle();title.putBoolean("text_view_style",true);title.putInt("text_size_unit",android.util.TypedValue.COMPLEX_UNIT_SP);
-        title.putFloat("text_size",14);title.putInt("text_color",INK);
+        title.putFloat("text_size",14);title.putInt("text_color",look.panelText);
         Bundle subtitle=new Bundle();subtitle.putBoolean("text_view_style",true);subtitle.putInt("text_size_unit",android.util.TypedValue.COMPLEX_UNIT_SP);
-        subtitle.putFloat("text_size",12);subtitle.putInt("text_color",MUTED);
+        subtitle.putFloat("text_size",12);subtitle.putInt("text_color",look.panelMuted);
         Bundle icon=new Bundle();icon.putBoolean("image_view_style",true);icon.putInt("image_max_width",dp(s,20));icon.putInt("image_max_height",dp(s,20));
         icon.putIntArray("layout_margin",new int[]{0,0,dp(s,6),0});
         Bundle v1=new Bundle();v1.putBoolean("style_v1",true);v1.putBundle("chip_style",chip);v1.putBundle("title_style",title);
@@ -306,14 +404,20 @@ final class Board {
         if(autofillEntries==null)return;autofillEntries.removeAllViews();
         String p=candidatePrefix,h=candidateHistory;SatzIME.RevisitedWord target=candidateTarget;
         for(String word:s.entriesBesideChips(candidates)){
-            TextView v=label(s,word,14,INK);v.setSingleLine(true);v.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            TextView v=label(s,word,14,look.panelText);v.setSingleLine(true);v.setEllipsize(android.text.TextUtils.TruncateAt.END);
             v.setMaxWidth(s.getResources().getDisplayMetrics().widthPixels*3/4);v.setPadding(dp(s,12),0,dp(s,12),0);KeyNames.name(v,"Suggest "+word,s.getString(R.string.kb_a11y_suggest,word));
-            button(v,CTRL,12);
+            surface(v,look.panelControl,12);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(s,32));lp.setMargins(dp(s,3),0,dp(s,3),0);autofillEntries.addView(v,lp);
             v.setOnClickListener(clicked->{s.feedback(clicked);if(p.equals(s.composing)&&h.equals(s.history)&&target==s.revisited)s.choose(word);});
         }
     }
-    private void tool(LinearLayout r,String name,Runnable action){Icon v=KeyNames.name(new Icon(s,name,MUTED),name);fit(r,v,1,BLACK,10,action);}
+    private void tool(LinearLayout r,String name,Runnable action){
+        Icon v=KeyNames.name(new Icon(s,name,look.stripMuted),name);fit(r,v,1,NONE,10,action);
+        // Holding the clipboard tool inserts what was copied last, at the cursor (maintainer's wish of 2026-12-04).
+        if(name.equals("Clipboard"))hold(v,x->{x.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);s.quickPaste();return true;});
+    }
+    /** The strip again, for a clip copied while the keyboard shows. */
+    void suggestionsAgain(){if(panel.isEmpty()&&!tools)paintStrip();}
     /** Whether the microphone key is offered: the speech model is in place, or a saved recording waits. Read on each full render. */
     private boolean voiceReady;
     private void paintStrip(){
@@ -321,14 +425,9 @@ final class Board {
         paintContents();
         // Without the speech model there is no dictation, so no key for it (maintainer's wish of 2026-12-03); a recording
         // saved before the model was removed keeps the key, so it can still be reached.
-        microphone=!s.dictationAllowed()||!voiceReady?null:icon(strip,"Microphone",.95f,CTRL,0xffe6e3ff,s.dictation::start);
+        microphone=!s.dictationAllowed()||!voiceReady?null:icon(strip,"Microphone",.95f,CONTROL,look.voiceInk(),s.dictation::start);
         if(microphone!=null){
-            android.graphics.drawable.GradientDrawable surface=new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,new int[]{0xff625d90,0xff363956,0xff29494d});
-            surface.setCornerRadius(dp(s,22));surface.setStroke(dp(s,1),0xff747192);
-            android.graphics.drawable.RippleDrawable ripple=new android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf(0x557fd4e0),surface,null);
-            microphone.setBackground(new android.graphics.drawable.InsetDrawable(ripple,dp(s,2),dp(s,3),dp(s,2),dp(s,3)));
+            microphone.setBackground(look.voiceKey(s,true));
             // A tap starts dictation; the key gives a little under the finger, as before. Holding or sliding does nothing more.
             View key=microphone;
             key.setOnTouchListener((v,e)->{
@@ -340,16 +439,26 @@ final class Board {
         }
     }
     private void paintContents(){
-        if(strip==null)return;strip.removeAllViews();strip.setBackgroundColor(TOOLBAR);
+        if(strip==null)return;strip.removeAllViews();strip.setBackgroundColor(look.stripFill);
         if(!panel.isEmpty()){
-            icon(strip,"Back",.75f,BLACK,accent,()->{reset();s.predict();});
-            TextView title=label(s,searching?(query.isEmpty()?str(R.string.kb_search_emoji):query):panelTitle(),16,INK);strip.addView(title,new LinearLayout.LayoutParams(0,-1,3));
-            if(panel.equals("Emoji")){Icon search=KeyNames.name(new Icon(s,"Search",MUTED),searching?"Browse emoji":"Search emoji");fit(strip,search,1,BLACK,10,()->{searching=!searching;query="";family="";render();});}
+            icon(strip,"Back",.75f,NONE,look.stripPrimary,()->{reset();s.predict();});
+            TextView title=label(s,searching?(query.isEmpty()?str(R.string.kb_search_emoji):query):panelTitle(),16,look.stripText);strip.addView(title,new LinearLayout.LayoutParams(0,-1,3));
+            if(panel.equals("Emoji")){Icon search=KeyNames.name(new Icon(s,"Search",look.stripMuted),searching?"Browse emoji":"Search emoji");fit(strip,search,1,NONE,10,()->{searching=!searching;query="";family="";render();});}
             else if(panel.equals("Snippets"))tool(strip,"Settings",s::settings);
             return;
         }
-        icon(strip,"Tools",.68f,BLACK,accent,()->{tools=!tools;paintStrip();});
+        icon(strip,"Tools",.68f,NONE,look.stripPrimary,()->{tools=!tools;paintStrip();});
         if(autofillShown()){autofillChips();return;}
+        // Copied a moment ago: the copied text in place of the words, until the next edit (SatzIME.clipOffer).
+        String offer=tools?null:s.clipOffer();
+        if(offer!=null){
+            LinearLayout cell=row(s);cell.setGravity(Gravity.CENTER_VERTICAL);cell.setPadding(dp(s,10),0,dp(s,10),0);
+            Icon sign=new Icon(s,"Clipboard",look.stripPrimary);sign.setContentDescription(null);sign.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);cell.addView(sign,new LinearLayout.LayoutParams(dp(s,20),dp(s,20)));
+            TextView text=label(s,offer.trim().replaceAll("\\s+"," "),15,look.stripText);text.setSingleLine(true);text.setEllipsize(android.text.TextUtils.TruncateAt.END);text.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);text.setPadding(dp(s,8),0,0,0);
+            text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);cell.addView(text,new LinearLayout.LayoutParams(0,-1,1));
+            KeyNames.name(cell,"Paste copied text",s.getString(R.string.kb_a11y_paste_copied,offer));
+            fit(strip,cell,6,NONE,10,()->s.useClipOffer(offer));return;
+        }
         boolean noStrip=candidates.isEmpty()||s.secret()&&!s.addressSuggestions;
         if(noStrip&&tools){
             tool(strip,"Layout",s::switchLayout);
@@ -363,7 +472,7 @@ final class Board {
                     if(name.isEmpty())continue;tool(strip,name,()->open(name));
                 }
             }else{
-                TextView hint=label(s,str(s.privateMode?R.string.kb_hint_private_input:s.addressField?R.string.kb_hint_address:s.learnsEntries()?R.string.kb_hint_email:s.optionalFieldSuggestions?R.string.kb_hint_learning_off:R.string.kb_hint_private_field),13,MUTED);strip.addView(hint,new LinearLayout.LayoutParams(0,-1,3));
+                TextView hint=label(s,str(s.privateMode?R.string.kb_hint_private_input:s.addressField?R.string.kb_hint_address:s.learnsEntries()?R.string.kb_hint_email:s.optionalFieldSuggestions?R.string.kb_hint_learning_off:R.string.kb_hint_private_field),13,look.stripMuted);strip.addView(hint,new LinearLayout.LayoutParams(0,-1,3));
                 if(s.optionalFieldSuggestions&&!s.privateMode)addressToggle();else tool(strip,"Layout",s::switchLayout);
             }
             tool(strip,"Settings",s::settings);if(s.privacyOffered())tool(strip,"Private",s::privacy);return;
@@ -375,15 +484,15 @@ final class Board {
         float share=Math.max(2,(toolCount+1+(s.privacyOffered()?1:0))/3f);
         for(int i=0;i<3;i++){
             String word=i<candidates.size()?candidates.get(i):"";
-            TextView v=label(s,word,word.length()>12?13:16,i==0?accent:INK);v.setSingleLine(true);v.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            TextView v=label(s,word,word.length()>12?13:16,i==0?look.stripPrimary:look.stripText);v.setSingleLine(true);v.setEllipsize(android.text.TextUtils.TruncateAt.END);
             if(word.isEmpty())KeyNames.name(v,"Empty suggestion");else KeyNames.name(v,"Suggest "+word,s.getString(R.string.kb_a11y_suggest,word));
-            fit(strip,v,share,BLACK,6,()->{if(!word.isEmpty()&&p.equals(s.composing)&&h.equals(s.history)&&target==s.revisited)s.choose(word);});
+            fit(strip,v,share,NONE,6,()->{if(!word.isEmpty()&&p.equals(s.composing)&&h.equals(s.history)&&target==s.revisited)s.choose(word);});
             if(!word.isEmpty())fitText(v,word.length()>12?13:16,4);
         }
     }
     private String str(int id){return s.getString(id);}
     /** A word on a key shrinks to stay on one line (large system font, longer German words); at normal size it stays as it is. */
-    static void fitText(TextView v,int size,int sideDp){
+    static void fitText(TextView v,float size,int sideDp){
         // Measured by hand against the key's drawn shape (inset and round ends, narrower than the view): autosize on a single
         // line either never shrinks (horizontal scrolling) or drops letters that wrap into a hidden second line.
         float most=android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,size,v.getResources().getDisplayMetrics());
@@ -412,8 +521,8 @@ final class Board {
     }
     private void addressToggle(){
         String title=str(s.addressSuggestions?R.string.kb_hide_suggestions:R.string.kb_suggest_words);
-        TextView toggle=KeyNames.name(label(s,title,12,INK),s.addressSuggestions?"Hide suggestions":"Suggest words");
-        fit(strip,toggle,2.4f,CTRL,12,s::toggleAddressSuggestions);
+        TextView toggle=KeyNames.name(label(s,title,12,look.panelText),s.addressSuggestions?"Hide suggestions":"Suggest words");
+        fit(strip,toggle,2.4f,CONTROL,12,s::toggleAddressSuggestions);
     }
     void open(String name){
         tools=false;
@@ -425,35 +534,35 @@ final class Board {
     private void cursorPanel(){
         root.removeAllViews();addStrip();paintStrip();
         LinearLayout r=keyRow(height()*2);String[] labels={"←","↑","↓","→"};int[] keys={21,19,20,22};
-        for(int i=0;i<keys.length;i++){final int k=keys[i];key(r,labels[i],"Move "+new String[]{"left","up","down","right"}[i],1,KEY,()->s.cursor(k));}
-        r=keyRow(height()*2);key(r,str(R.string.kb_return_to_keys),"Return to keys",1,CTRL,()->{reset();s.predict();});
+        for(int i=0;i<keys.length;i++){final int k=keys[i];key(r,labels[i],"Move "+new String[]{"left","up","down","right"}[i],1,PANEL,()->s.cursor(k));}
+        r=keyRow(height()*2);key(r,str(R.string.kb_return_to_keys),"Return to keys",1,CONTROL,()->{reset();s.predict();});
     }
     private void listPanel(){
         ScrollView scroll=new ScrollView(s);root.addView(scroll,-1,dp(s,height()*4));LinearLayout items=col(s);scroll.addView(items);
         boolean clips=panel.equals("Clipboard");JSONArray a=s.vault().list(clips?"clips":"shortcuts");
         if(clips&&!s.prefs.getBoolean("clips",false)){
-            LinearLayout r=row(s);items.addView(r,-1,dp(s,52));key(r,str(R.string.kb_enable_clips),"Enable clipboard history",1,CTRL,()->{s.enableClips();render();});return;
+            LinearLayout r=row(s);items.addView(r,-1,dp(s,52));key(r,str(R.string.kb_enable_clips),"Enable clipboard history",1,CONTROL,()->{s.enableClips();render();});return;
         }
-        if(a.length()==0){TextView empty=label(s,str(clips?R.string.kb_clips_empty:R.string.kb_snippets_empty),15,MUTED);items.addView(empty,-1,dp(s,75));
-            if(clips){TextView hint=label(s,str(R.string.kb_clips_empty_hint),12,MUTED);hint.setPadding(dp(s,24),0,dp(s,24),0);items.addView(hint,-1,-2);}}
+        if(a.length()==0){TextView empty=label(s,str(clips?R.string.kb_clips_empty:R.string.kb_snippets_empty),15,look.panelMuted);items.addView(empty,-1,dp(s,75));
+            if(clips){TextView hint=label(s,str(R.string.kb_clips_empty_hint),12,look.panelMuted);hint.setPadding(dp(s,24),0,dp(s,24),0);items.addView(hint,-1,-2);}}
         List<Integer> order=new ArrayList<>();for(int i=a.length()-1;i>=0;i--)order.add(i);
         if(clips)order.sort((x,y)->Integer.compare(clipRank(a.optJSONObject(y)),clipRank(a.optJSONObject(x))));
         for(int i:order){
             JSONObject o=a.optJSONObject(i);String text=o.optString("text");LinearLayout r=row(s);
-            if(!clips){items.addView(r,-1,dp(s,46));TextView v=label(s,text,14,INK);v.setSingleLine(true);v.setEllipsize(android.text.TextUtils.TruncateAt.END);KeyNames.name(v,"Insert "+text,s.getString(R.string.kb_a11y_insert,text));fit(r,v,4,KEY,8,()->s.insert(text));continue;}
+            if(!clips){items.addView(r,-1,dp(s,46));TextView v=label(s,text,14,look.panelText);v.setSingleLine(true);v.setEllipsize(android.text.TextUtils.TruncateAt.END);KeyNames.name(v,"Insert "+text,s.getString(R.string.kb_a11y_insert,text));fit(r,v,4,PANEL,8,()->s.insert(text));continue;}
             // A clip shows up to two lines, read from the start, with line breaks and runs of spaces folded into one space,
             // and under it how long ago it was copied: a code block or a long answer is recognisable before it is inserted.
             items.addView(r,-1,-2);r.setMinimumHeight(dp(s,62));LinearLayout cell=col(s);cell.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);cell.setPadding(dp(s,12),dp(s,8),dp(s,10),dp(s,8));
-            TextView preview=label(s,text.trim().replaceAll("\\s+"," "),14,INK);preview.setGravity(Gravity.START);preview.setMaxLines(2);preview.setEllipsize(android.text.TextUtils.TruncateAt.END);preview.setLineSpacing(0,1.1f);
+            TextView preview=label(s,text.trim().replaceAll("\\s+"," "),14,look.panelText);preview.setGravity(Gravity.START);preview.setMaxLines(2);preview.setEllipsize(android.text.TextUtils.TruncateAt.END);preview.setLineSpacing(0,1.1f);
             long copied=o.optLong("time"),now=System.currentTimeMillis();
-            TextView age=label(s,now-copied<60000L?str(R.string.kb_clip_just_now):android.text.format.DateUtils.getRelativeTimeSpanString(copied,now,android.text.format.DateUtils.MINUTE_IN_MILLIS,android.text.format.DateUtils.FORMAT_ABBREV_RELATIVE).toString(),11,MUTED);age.setGravity(Gravity.START);age.setPadding(0,dp(s,3),0,0);
+            TextView age=label(s,now-copied<60000L?str(R.string.kb_clip_just_now):android.text.format.DateUtils.getRelativeTimeSpanString(copied,now,android.text.format.DateUtils.MINUTE_IN_MILLIS,android.text.format.DateUtils.FORMAT_ABBREV_RELATIVE).toString(),11,look.panelMuted);age.setGravity(Gravity.START);age.setPadding(0,dp(s,3),0,0);
             preview.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);age.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            cell.addView(preview,-1,-2);cell.addView(age,-1,-2);KeyNames.name(cell,"Insert "+text,s.getString(R.string.kb_a11y_insert,text));fit(r,cell,4,KEY,8,()->s.insert(text));
+            cell.addView(preview,-1,-2);cell.addView(age,-1,-2);KeyNames.name(cell,"Insert "+text,s.getString(R.string.kb_a11y_insert,text));fit(r,cell,4,PANEL,8,()->s.insert(text));
             {
                 boolean pinned=o.optBoolean("pin"),favorite=o.optBoolean("favorite");
-                key(r,pinned?"●":"○",pinned?"Unpin clip":"Pin clip",1,CTRL,()->{s.vault().flag(i,"pin");render();});
-                key(r,favorite?"★":"☆",favorite?"Remove from favorites":"Add to favorites",1,CTRL,()->{s.vault().flag(i,"favorite");render();});
-                key(r,"×","Remove clip",.85f,CTRL,()->{s.vault().remove("clips",i);render();});
+                key(r,pinned?"●":"○",pinned?"Unpin clip":"Pin clip",1,CONTROL,()->{s.vault().flag(i,"pin");render();});
+                key(r,favorite?"★":"☆",favorite?"Remove from favorites":"Add to favorites",1,CONTROL,()->{s.vault().flag(i,"favorite");render();});
+                key(r,"×","Remove clip",.85f,CONTROL,()->{s.vault().remove("clips",i);render();});
             }
         }
     }
@@ -468,13 +577,13 @@ final class Board {
             for(int i=0;i<EmojiCatalog.GROUPS.length;i++)tab(tabs,nav,groupTitle(EmojiCatalog.GROUPS[i]),ENGLISH_GROUPS[i],EmojiCatalog.GROUPS[i],false);
         }
         int offset=tabOffset;nav.post(()->nav.scrollTo(offset,0));
-        if(s.emojis==null){root.addView(label(s,str(s.emojiFailed?R.string.kb_emoji_unavailable:R.string.kb_emoji_loading),15,MUTED),-1,dp(s,height()*4));return;}
+        if(s.emojis==null){root.addView(label(s,str(s.emojiFailed?R.string.kb_emoji_unavailable:R.string.kb_emoji_loading),15,look.panelMuted),-1,dp(s,height()*4));return;}
         List<EmojiCatalog.Item> items;
         if(!family.isEmpty())items=s.emojis.families.get(family);
         else if(category.equals("Recent")||category.equals("Frequent"))items=s.emojis.history(s.vault().list("emoji"),category.equals("Frequent"));
         else items=s.emojis.categories.get(category);
         if(items==null||items.isEmpty()){
-            root.addView(label(s,str(category.equals("Frequent")?R.string.kb_emoji_frequent_empty:R.string.kb_emoji_recent_empty),15,MUTED),-1,dp(s,height()*4));return;
+            root.addView(label(s,str(category.equals("Frequent")?R.string.kb_emoji_frequent_empty:R.string.kb_emoji_recent_empty),15,look.panelMuted),-1,dp(s,height()*4));return;
         }
         ScrollView scroll=new ScrollView(s);LinearLayout rows=col(s);scroll.addView(rows);
         root.addView(scroll,-1,dp(s,height()*4));
@@ -489,8 +598,8 @@ final class Board {
                     for(int col=0;col<columns;col++){
                         if(index>=end){spacer(line,1);continue;}
                         EmojiCatalog.Item item=items.get(index++);
-                        TextView cell=label(s,item.glyph,25,INK);KeyNames.name(cell,item.name,item.name);
-                        button(cell,BLACK,8);line.addView(cell,new LinearLayout.LayoutParams(0,-1,1));
+                        TextView cell=label(s,item.glyph,25,look.panelText);KeyNames.name(cell,item.name,item.name);
+                        surface(cell,0,8);line.addView(cell,new LinearLayout.LayoutParams(0,-1,1));
                         cell.setOnClickListener(v->{s.feedback(v);s.chooseEmoji(item);
                             if(family.isEmpty()&&(category.equals("Recent")||category.equals("Frequent")))render();});
                         if(family.isEmpty()&&s.emojis.families.get(item.base).size()>1)cell.setOnLongClickListener(v->{
@@ -506,20 +615,20 @@ final class Board {
         });
     }
     private void tab(LinearLayout tabs,HorizontalScrollView nav,String title,String description,String group,boolean back){
-        boolean selected=group.equals(category)&&!back;TextView v=label(s,title,14,selected?accent:MUTED);
-        v.setPadding(dp(s,11),0,dp(s,11),0);button(v,selected?CTRL:BLACK,12);v.setSelected(selected);KeyNames.name(v,description,title);
+        boolean selected=group.equals(category)&&!back;TextView v=label(s,title,14,selected?look.panelChosen:look.panelMuted);
+        v.setPadding(dp(s,11),0,dp(s,11),0);surface(v,selected?look.panelControl:0,12);v.setSelected(selected);KeyNames.name(v,description,title);
         tabs.addView(v,-2,-1);v.setOnClickListener(clicked->{s.feedback(v);category=group;family="";tabOffset=nav.getScrollX();render();});
     }
     private void emojiResults(){
         HorizontalScrollView scroll=new HorizontalScrollView(s);scroll.setHorizontalScrollBarEnabled(false);
         root.addView(scroll,-1,dp(s,height()));LinearLayout r=row(s);scroll.addView(r);
-        if(s.emojis==null){r.addView(label(s,str(R.string.kb_emoji_loading),14,MUTED));return;}
+        if(s.emojis==null){r.addView(label(s,str(R.string.kb_emoji_loading),14,look.panelMuted));return;}
         List<EmojiCatalog.Item> results=s.emojis.search(query);
         for(EmojiCatalog.Item item:results){
-            View v=key(r,item.glyph,item.name,1,KEY,()->s.chooseEmoji(item));
+            View v=key(r,item.glyph,item.name,1,PANEL,()->s.chooseEmoji(item));
             LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)v.getLayoutParams();lp.weight=0;lp.width=dp(s,44);lp.height=dp(s,height()-4);v.setLayoutParams(lp);
         }
-        if(results.isEmpty())r.addView(label(s,str(R.string.kb_emoji_none),14,MUTED),dp(s,110),dp(s,height()));
+        if(results.isEmpty())r.addView(label(s,str(R.string.kb_emoji_none),14,look.panelMuted),dp(s,110),dp(s,height()));
     }
     void search(String text){if(query.length()<48)query+=text.toLowerCase(Locale.ROOT);render();}
     void searchBack(){if(!query.isEmpty())query=query.substring(0,SatzIME.previous(query));render();}

@@ -14,16 +14,23 @@ final class AlternateKeys {
     private View anchor;
     private String[] choices;
     private int selected,cellWidth,left;
-    private boolean down,opened;
-    private float startX,startY,localX,localY;
+    private boolean opened;
+    private float startX,startY;
+    /**
+     * One touch on one key. Each key keeps its own, so a finger landing on the next key before the last one lifted
+     * (fast typing, two thumbs) no longer ends the first touch: before, the first key wrote with the second key's spot
+     * and the second key wrote nothing (#171). The picker belongs to the touch of {@link #anchor}.
+     */
+    private static final class Touch{boolean down;float localX,localY;}
+    private Touch current;
     private int preferredIndex;
-    private final Runnable show=()->{if(down&&anchor!=null&&anchor.isAttachedToWindow()){open(false);opened=popup!=null;}};
+    private final Runnable show=()->{if(current!=null&&current.down&&anchor!=null&&anchor.isAttachedToWindow()){open(false);opened=popup!=null;}};
     /** Key preview above the finger (setting "keyPreview", off by default): one window, moved from key to key, never touchable.
      *  A release only hides its content; the window itself stays until the keyboard closes or no key was touched for a while.
      *  Adding a window takes the system several frames, longer than a quick tap lasts, so a window added on each press and
      *  removed on each release was never seen (the setting looked like it did nothing). */
     private PopupWindow bubble;
-    private TextView bubbleText;
+    private TextView bubbleText;private KeyboardTheme.Look bubbleLook;
     private static final long BUBBLE_IDLE_MS=2000;
     private final android.os.Handler bubbleTimer=new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable retire=this::dismissPreview;
@@ -51,46 +58,79 @@ final class AlternateKeys {
         if("ous".contains(c)&&!accents.isEmpty())return accents.substring(0,1)+hint+accents.substring(1);
         return hint+accents;
     }
+    /**
+     * A letter key as the design paints it: the letter in the middle of its cap, the second sign in the cap's corner
+     * (moving inwards on strongly rounded caps) or, with the hint placement "top", centred above the letter, which then
+     * sits 4 dp lower (FORMAT.md, "Zweitzeichen"). The cap itself is the view's background (KeyboardTheme.Cap).
+     */
     static final class KeyFace extends View {
         private final String letter,alternate;
         private final Paint label=new Paint(Paint.ANTI_ALIAS_FLAG),hint=new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final float centerBaseline,hintBaseline,hintInset;
-        KeyFace(SatzIME s,String text,String alternate,int labelSize){
+        private final float centerBaseline,hintAscent,capHeight,below,rim,density;private final boolean top;
+        private final KeyboardTheme.Cap cap;private final RectF capRect=new RectF();private final Rect bounds=new Rect();
+        KeyFace(android.content.Context s,KeyboardTheme.Look look,String text,String alternate,int labelSize){
             super(s);letter=text;this.alternate=alternate;setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
-            android.util.DisplayMetrics metrics=s.getResources().getDisplayMetrics();
-            label.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,labelSize,metrics));
-            label.setColor(INK);label.setTextAlign(Paint.Align.CENTER);centerBaseline=-(label.ascent()+label.descent())/2;
-            hint.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,10,metrics));
-            hint.setColor(MUTED);hint.setTextAlign(Paint.Align.RIGHT);hintBaseline=dp(s,2)-hint.ascent();hintInset=dp(s,3);
+            android.util.DisplayMetrics metrics=s.getResources().getDisplayMetrics();density=metrics.density;
+            top=look.f.hintTop&&!alternate.isEmpty();cap=new KeyboardTheme.Cap(look,KeyboardTheme.Part.LETTER,density,true);
+            Typeface face=look.typeface(s);if(face!=null){label.setTypeface(face);hint.setTypeface(face);}
+            label.setTextSize(capped(labelSize*look.scale(),metrics));
+            label.setColor(look.text(KeyboardTheme.Part.LETTER));label.setTextAlign(Paint.Align.CENTER);centerBaseline=-(label.ascent()+label.descent())/2;
+            hint.setTextSize(capped(look.f.hintTop?9:10,metrics));
+            hint.setColor(look.hint);hint.setTextAlign(look.f.hintTop?Paint.Align.CENTER:Paint.Align.RIGHT);hintAscent=hint.ascent();
+            Rect h=new Rect();label.getTextBounds("H",0,1,h);capHeight=-h.top;label.getTextBounds("gjpqy",0,5,h);below=h.bottom;
+            // A rim lies inside the cap, so a sign in the corner keeps its distance from the rim, not from the cap's edge.
+            rim=look.border(KeyboardTheme.Part.LETTER)==0?0:KeyboardTheme.px(density,look.f.borderWidth)+Math.round(1*density);
         }
+        /** A size in sp that grows with the system's font size only up to 130 %: beyond that letter and sign no longer
+         * fit beside each other on a key. Up to 130 % it is exactly the size in sp. */
+        static float capped(float sp,android.util.DisplayMetrics metrics){
+            float v=android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,sp,metrics),cap=sp*metrics.density*MAX_FONT;return v>cap+.01f?cap:v;
+        }
+        static final float MAX_FONT=1.3f;
         @Override protected void onDraw(Canvas canvas){
-            canvas.drawText(letter,getWidth()/2f,getHeight()/2f+centerBaseline,label);
-            if(!alternate.isEmpty())canvas.drawText(alternate,getWidth()-hintInset,hintBaseline,hint);
+            bounds.set(0,0,getWidth(),getHeight());cap.cap(bounds,capRect);
+            // The sign above the letter needs a tall cap. In a flat one (landscape) the letter would leave the cap at the
+            // bottom and touch the sign, so there the sign moves to the corner and the letter back to the middle.
+            float baseline=getHeight()/2f+centerBaseline,hintBaseline=capRect.top+Math.round(3*density)-hintAscent;
+            boolean above=top&&baseline+Math.round(4*density)+below<=capRect.bottom
+                    &&hintBaseline+hint.descent()<=baseline+Math.round(4*density)-capHeight+Math.round(1*density);
+            canvas.drawText(letter,getWidth()/2f,baseline+(above?Math.round(4*density):0),label);
+            if(alternate.isEmpty())return;
+            hint.setTextAlign(above?Paint.Align.CENTER:Paint.Align.RIGHT);
+            if(above){canvas.drawText(alternate,capRect.centerX(),hintBaseline,hint);return;}
+            // Up to a rounding of 8 dp the sign stands 3 dp from the right and 2 dp from the top of the cap, as before designs.
+            float e=Math.max(0,cap.corner(capRect)-8*density);
+            canvas.drawText(alternate,capRect.right-(Math.round(3*density)+.4f*e+rim),capRect.top+Math.round(2*density)+.2f*e+rim-hintAscent,hint);
         }
         @Override public CharSequence getAccessibilityClassName(){return android.widget.Button.class.getName();}
     }
     void bind(View key,String options){
         if(!options.isEmpty())key.setOnLongClickListener(v->{cancel();anchor=v;choices=options.split("(?!^)");open(true);return true;});
+        Touch t=new Touch();
         key.setOnTouchListener((v,e)->{
             switch(e.getActionMasked()){
                 case MotionEvent.ACTION_DOWN:
-                    cancel();anchor=v;choices=options.split("(?!^)");down=true;startX=e.getRawX();startY=e.getRawY();localX=e.getX();localY=e.getY();v.setPressed(true);board.pressed(v,e);preview(v);
+                    // An open picker ends when another finger lands; a key only pressed keeps its touch and writes on release.
+                    if(current!=null&&current!=t&&opened)current.down=false;
+                    cancel();anchor=v;current=t;choices=options.split("(?!^)");t.down=true;startX=e.getRawX();startY=e.getRawY();t.localX=e.getX();t.localY=e.getY();v.setPressed(true);board.pressed(v,e);preview(v);
                     if(!options.isEmpty())v.postDelayed(show,board.s.prefs.getInt("holdMs",ViewConfiguration.getLongPressTimeout()));return true;
                 case MotionEvent.ACTION_MOVE:
-                    if(!down)return true;
-                    if(opened)highlight(index(e));
-                    else if(Math.abs(e.getY()-v.getHeight()/2f)>v.getHeight()||e.getX() < -v.getWidth()/2f||e.getX()>1.5f*v.getWidth())cancel();
+                    if(!t.down)return true;
+                    if(opened&&current==t)highlight(index(e));
+                    else if(Math.abs(e.getY()-v.getHeight()/2f)>v.getHeight()||e.getX() < -v.getWidth()/2f||e.getX()>1.5f*v.getWidth())end(t,v);
                     return true;
                 case MotionEvent.ACTION_UP:
-                    if(!down)return true;
-                    boolean wasOpen=opened;String chosen=null;
+                    if(!t.down)return true;
+                    boolean wasOpen=opened&&current==t;String chosen=null;
                     if(wasOpen){int i=index(e);if(i>=0)chosen=choices[i];}
-                    cancel();if(chosen!=null)board.alternate(chosen);else if(!wasOpen)board.tapKey(v,localX,localY);return true;
-                case MotionEvent.ACTION_CANCEL:cancel();return true;
+                    end(t,v);if(chosen!=null)board.alternate(chosen);else if(!wasOpen)board.tapKey(v,t.localX,t.localY);return true;
+                case MotionEvent.ACTION_CANCEL:end(t,v);return true;
                 default:return false;
             }
         });
     }
+    /** Ends one key's touch: with the picker and preview when it is the latest touch, otherwise only its pressed look. */
+    private void end(Touch t,View v){t.down=false;if(current==t)cancel();else v.setPressed(false);}
     private int index(MotionEvent e){
         if(e.getRawY()>startY+dp(board.s,32)||e.getRawY()<startY-dp(board.s,140))return -1;
         // A stationary hold anywhere on the key chooses its indicated primary alternate.
@@ -101,10 +141,12 @@ final class AlternateKeys {
     /** Shows the pressed key's letter above it. Not in password fields or private mode, where the letter would be readable from aside. */
     private void preview(View key){
         if(!(key instanceof KeyFace)||!board.s.prefs.getBoolean("keyPreview",false)||board.s.secret()||key.getWindowToken()==null||key.getWidth()<=0)return;
+        if(bubble!=null&&bubbleLook!=board.look){dismissPreview();bubble=null;bubbleText=null;}
         if(bubble==null){
-            bubbleText=label(board.s,"",26,INK);
+            bubbleLook=board.look;bubbleText=label(board.s,"",26,board.look.popupText);
+            Typeface face=board.look.typeface(board.s);if(face!=null)bubbleText.setTypeface(face);
             bubble=new PopupWindow(bubbleText,1,1,false);bubble.setTouchable(false);bubble.setFocusable(false);
-            bubble.setBackgroundDrawable(bg(CTRL,10,board.s));bubble.setElevation(dp(board.s,4));bubble.setAnimationStyle(0);
+            bubble.setBackgroundDrawable(bg(board.look.popupFill,10,board.s));bubble.setElevation(dp(board.s,4));bubble.setAnimationStyle(0);
         }
         bubbleTimer.removeCallbacks(retire);
         bubbleText.setText(((KeyFace)key).letter);
@@ -135,24 +177,24 @@ final class AlternateKeys {
         int preferred=Math.max(0,Math.min(choices.length-1,(center-left)/cellWidth));
         preferredIndex=preferred;
         String first=choices[0];System.arraycopy(choices,1,choices,0,preferred);choices[preferred]=first;
-        cells=row(board.s);cells.setBackground(bg(CTRL,10,board.s));int h=dp(board.s,46);
+        cells=row(board.s);cells.setBackground(bg(board.look.popupFill,10,board.s));int h=dp(board.s,46);
         for(String choice:choices){
-            TextView item=label(board.s,choice,20,INK);KeyNames.name(item,choice,choice);cells.addView(item,cellWidth,h);
+            TextView item=label(board.s,choice,20,board.look.popupText);KeyNames.name(item,choice,choice);cells.addView(item,cellWidth,h);
             if(accessible)item.setOnClickListener(v->{cancel();board.alternate(choice);});
         }
         popup=new PopupWindow(cells,total,h,accessible);popup.setTouchable(accessible);popup.setOutsideTouchable(accessible);
-        popup.setBackgroundDrawable(bg(CTRL,10,board.s));popup.setElevation(dp(board.s,4));
+        popup.setBackgroundDrawable(bg(board.look.popupFill,10,board.s));popup.setElevation(dp(board.s,4));
         popup.showAsDropDown(anchor,left-pos[0],-anchor.getHeight()-h,Gravity.LEFT);
         highlight(preferred);
     }
     private void highlight(int next){
         if(cells==null)return;selected=next;
         for(int i=0;i<cells.getChildCount();i++){TextView v=(TextView)cells.getChildAt(i);
-            v.setBackground(bg(i==selected?board.s.prefs.getInt("accent",ACCENT):CTRL,10,board.s));v.setTextColor(i==selected?DARK:INK);}
+            v.setBackground(bg(i==selected?board.look.chosenFill:board.look.popupFill,10,board.s));v.setTextColor(i==selected?board.look.chosenText:board.look.popupText);}
     }
     void cancel(){
         hidePreview();
         if(anchor!=null){anchor.removeCallbacks(show);anchor.setPressed(false);}
-        if(popup!=null)popup.dismiss();popup=null;cells=null;anchor=null;down=false;opened=false;
+        if(popup!=null)popup.dismiss();popup=null;cells=null;anchor=null;current=null;opened=false;
     }
 }

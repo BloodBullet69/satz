@@ -87,12 +87,15 @@ foreach($mode in $Checks){
     if($mode -eq "key-preview"){
         $stages=[ordered]@{}
         try{
+            # The bubble check counts bright pixels over a dark keyboard, so the check runs with satz-schwarz (#184).
+            $stages.theme=touchCheck "ink.satz.AppChecks" "theme-satz-schwarz"
             $stages.on=touchCheck "ink.satz.AppChecks" "key-preview-on"
             $stages.shown=touchCheck ".TypingTest" "key-preview-shown"
             $stages.off=touchCheck "ink.satz.AppChecks" "key-preview-off"
             $stages.hidden=touchCheck ".TypingTest" "key-preview-hidden"
         }finally{
-            $stages.restore=touchCheck "ink.satz.AppChecks" "key-preview-restore"
+            try{$stages.restore=touchCheck "ink.satz.AppChecks" "key-preview-restore"}
+            finally{$stages.themeRestore=touchCheck "ink.satz.AppChecks" "theme-restore"}
         }
         $stages | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 "$ResultsDirectory/result-$mode.json"
         continue
@@ -146,7 +149,7 @@ foreach($mode in $Checks){
         & $adb -s $Serial shell ime enable ink.satz.keyboard/ink.satz.SatzIME
         & $adb -s $Serial shell ime set ink.satz.keyboard/ink.satz.SatzIME
     }
-    $runner=if($mode -in "typing","speed","outside","rotation","everyday","everyday-reload","everyday-options","phone-feedback","repair-touch","accepted-context","sent-endings","chrome","touch-on","touch-off","decision-diagnostics","relative-editor","selected-word","review-060","missing-spaces","fuzzy-repair","editor-switch-cue","phrase-prefix","voice-gestures","web-editor","voice-retry"){".TypingTest"}elseif($mode -eq "practice"){"ink.satz.PracticeChecks"}elseif($mode -eq "settings"){"ink.satz.SettingsChecks"}else{"ink.satz.AppChecks"}
+    $runner=if($mode -in "typing","speed","outside","rotation","everyday","everyday-reload","everyday-options","phone-feedback","repair-touch","accepted-context","sent-endings","chrome","touch-on","touch-off","decision-diagnostics","relative-editor","selected-word","review-060","missing-spaces","fuzzy-repair","editor-switch-cue","phrase-prefix","voice-gestures","web-editor","voice-retry","fast-typing","sentence-capital"){".TypingTest"}elseif($mode -eq "practice"){"ink.satz.PracticeChecks"}elseif($mode -eq "settings"){"ink.satz.SettingsChecks"}else{"ink.satz.AppChecks"}
     $temporaryMic=$mode -eq 'voice-gestures' -and !((& $adb -s $Serial shell dumpsys package ink.satz.keyboard) -match 'android.permission.RECORD_AUDIO: granted=true')
     if($temporaryMic){& $adb -s $Serial shell pm grant ink.satz.keyboard android.permission.RECORD_AUDIO;check "Test microphone permission"}
     if($mode -in "everyday","everyday-options","touch-on","touch-off"){

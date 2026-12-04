@@ -1,0 +1,22 @@
+{
+  "commit": "8f61fb2",
+  "field": "multi-line text (inputType 0x20001)",
+  "fast_taps": {
+    "text": "das ist ein langer test mit schnellem tippen und vielen worten ",
+    "sleep_between_taps_ms": 30,
+    "measured_ms_per_tap": [
+      62,
+      59,
+      60,
+      59,
+      60
+    ],
+    "runs": 5,
+    "correct": 5,
+    "result": "Das ist ein langer test mit schnellem tippen und vielen worten "
+  },
+  "shift_hold_900_ms": "caps lock on, 'ab' -> 'AB', no extra keystroke on release",
+  "space_hold_drag_900_ms": "text unchanged, cursor moved 3 characters left, no space inserted",
+  "delete_hold_1500_ms": "repeat deleted 15 characters, text stable after release, nothing inserted",
+  "clipboard_toolbar_hold_900_ms": "quick paste inserted the copied text once, panel did not open, no extra keystroke"
+}

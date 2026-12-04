@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "id": "neon",
+  "name": {
+    "de": "Neon",
+    "en": "Neon"
+  },
+  "description": {
+    "de": "Leuchtröhren bei Nacht: Linien in Cyan, Akzent in Magenta.",
+    "en": "Tube lights at night: lines in cyan, accent in magenta."
+  },
+  "group": "charakter",
+  "scheme": "dark",
+  "background": {
+    "type": "solid",
+    "color": "#07060D"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#0D0C17",
+      "text": "#EAFDFF",
+      "hint": "#86DDE1",
+      "border": "#1E8A91"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": null,
+      "text": "#EAFDFF",
+      "border": "#7C2A6C"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": null,
+      "text": "#EAFDFF",
+      "active": "accent",
+      "border": "#7C2A6C"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": null,
+      "text": "#FFB8EE",
+      "border": "#7C2A6C"
+    },
+    "space": {
+      "shape": "key",
+      "fill": "#0D0C17",
+      "text": "#86DDE1",
+      "border": "#1E8A91"
+    },
+    "action": {
+      "shape": "key",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 6,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 1,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#FF4FD0",
+    "on": "#26001D"
+  },
+  "strip": {
+    "fill": "#0D0C17",
+    "text": "#EAFDFF",
+    "muted": "#86DDE1",
+    "primary": "#FF7FDD"
+  },
+  "popup": {
+    "fill": "#1B1930",
+    "text": "#EAFDFF"
+  },
+  "panel": {
+    "key": "#0D0C17",
+    "control": "#1B1930",
+    "text": "#EAFDFF",
+    "muted": "#86DDE1"
+  },
+  "pressed": "#402DE2E6",
+  "font": {
+    "family": "system-medium",
+    "scale": 1.0
+  },
+  "voice": {
+    "fill": [
+      "#2A0B3D",
+      "#12163A",
+      "#06303A"
+    ],
+    "edge": "#2DE2E6",
+    "ink": "#EAFDFF"
+  }
+}

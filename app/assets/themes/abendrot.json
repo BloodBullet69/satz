@@ -1,0 +1,93 @@
+{
+  "format": 1,
+  "id": "abendrot",
+  "name": {
+    "de": "Abendrot",
+    "en": "Afterglow"
+  },
+  "description": {
+    "de": "Vom Nachtviolett oben bis zur Glut am Horizont.",
+    "en": "From night violet at the top to embers on the horizon."
+  },
+  "group": "verlauf",
+  "scheme": "dark",
+  "background": {
+    "type": "linear",
+    "angle": 180,
+    "colors": [
+      "#1A1540",
+      "#47287A",
+      "#8E3468",
+      "#B4483C"
+    ]
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#38000000",
+      "text": "#FFF6EE",
+      "hint": "#F3D5C8"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": null,
+      "text": "#FFF6EE"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": null,
+      "text": "#FFF6EE",
+      "active": "accent"
+    },
+    "switch": {
+      "shape": "pill",
+      "fill": "#4D000000",
+      "text": "#FFF6EE"
+    },
+    "space": {
+      "shape": "pill",
+      "fill": "#4D000000",
+      "text": "#F3D5C8"
+    },
+    "action": {
+      "shape": "pill",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 12,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#FFE2A8",
+    "on": "#3B1E00"
+  },
+  "strip": {
+    "fill": "#66000000",
+    "text": "#FFF6EE",
+    "muted": "#E5CFE0",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#2B1A4F",
+    "text": "#FFF6EE"
+  },
+  "panel": {
+    "key": "#38000000",
+    "control": "#59000000",
+    "text": "#FFF6EE",
+    "muted": "#FFEDE4"
+  },
+  "pressed": "#40FFE2A8",
+  "font": {
+    "family": "system",
+    "scale": 1.0
+  }
+}

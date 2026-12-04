@@ -1,0 +1,103 @@
+{
+  "format": 1,
+  "id": "schreibmaschine",
+  "name": {
+    "de": "Schreibmaschine",
+    "en": "Typewriter"
+  },
+  "description": {
+    "de": "Runde dunkle Tasten mit Messingring auf Papier, Serifenschrift, rotes Farbband.",
+    "en": "Round dark keys with a brass ring on paper, serif type, a red ribbon."
+  },
+  "group": "charakter",
+  "scheme": "light",
+  "background": {
+    "type": "solid",
+    "color": "#E8E0CE"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#2A2521",
+      "text": "#F3EBDD",
+      "hint": "#CDBFA7",
+      "border": "#9A8767"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": "#2A2521",
+      "text": "#F3EBDD",
+      "border": "#9A8767"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": "#3B342E",
+      "text": "#F3EBDD",
+      "active": "#FF9D8F",
+      "border": "#9A8767"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": "#3B342E",
+      "text": "#F3EBDD",
+      "border": "#9A8767"
+    },
+    "space": {
+      "shape": "pill",
+      "fill": "#2A2521",
+      "text": "#CDBFA7",
+      "border": "#9A8767"
+    },
+    "action": {
+      "shape": "pill",
+      "fill": "accent",
+      "text": "onAccent",
+      "border": "#7A1711"
+    }
+  },
+  "shape": {
+    "radius": 23,
+    "pillRadius": 28,
+    "gapH": 2,
+    "gapV": 5,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 1.5,
+    "edgeHeight": 0,
+    "hint": "top"
+  },
+  "accent": {
+    "color": "#A8231B",
+    "on": "#FFFFFF"
+  },
+  "strip": {
+    "fill": "#E8E0CE",
+    "text": "#2A2521",
+    "muted": "#5F5342",
+    "primary": "#8F1C15"
+  },
+  "popup": {
+    "fill": "#2A2521",
+    "text": "#F3EBDD"
+  },
+  "panel": {
+    "key": "#DCD2BC",
+    "control": "#CFC4AB",
+    "text": "#2A2521",
+    "muted": "#5F5342"
+  },
+  "pressed": "#33A8231B",
+  "font": {
+    "family": "serif",
+    "scale": 0.9
+  },
+  "voice": {
+    "fill": [
+      "#2A2521",
+      "#3B342E",
+      "#2A2521"
+    ],
+    "edge": "#9A8767",
+    "ink": "#F3EBDD"
+  }
+}

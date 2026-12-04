@@ -43,6 +43,8 @@
     <string name="pred_corrections">Learned corrections</string>
     <string name="pred_typing">While typing</string>
     <string name="pred_autofill">Autofill in the suggestion bar</string>
+    <string name="pred_clip_offer">Suggest what you copied</string>
+    <string name="pred_clip_offer_detail">For two minutes after copying, the copied text stands in the strip until you type; one tap inserts it. It is read from the clipboard and not stored. Not in password fields, in private mode or for content an app marks as sensitive.</string>
     <string name="pred_autofill_detail">Suggestions of your autofill service (Google, Samsung Pass or a password manager), such as addresses or sign-ins, appear as chips; one tap fills the whole form. Satz stores and sees none of it. Never in password fields.</string>
     <string name="pred_autocorrect">Correct mistaps on space</string>
     <string name="pred_autocorrect_detail">Press Space to correct a likely one-letter slip. Press Backspace immediately to restore your spelling.</string>
@@ -503,4 +505,15 @@
     <string name="voice_model_size">Speech recognition model · TDT 0.6B v3 · %1$d MB</string>
     <string name="home_model_missing">Model not loaded</string>
     <string name="module_voice_model">Optional · speech model not loaded</string>
+    <!-- Keyboard designs (page "Design") -->
+    <string name="design_title">Design</string>
+    <string name="design_intro">A design changes how the keys look. Their size and touch areas stay the same.</string>
+    <string name="design_follow_system">Switch with the system</string>
+    <string name="design_follow_detail">Light: %1$s, dark: %2$s</string>
+    <string name="design_all">All</string>
+    <string-array name="design_groups"><item>Simple</item><item>Colour</item><item>Gradient</item><item>Character</item></string-array>
+    <string name="design_try">Tap here to try it out</string>
+    <string name="design_try_hint">Type something, then pick a design below</string>
+    <string name="design_selected">selected</string>
+    <string-array name="design_sample_words"><item>way</item><item>with</item><item>way.</item></string-array>
 </resources>

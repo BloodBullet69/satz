@@ -1,0 +1,110 @@
+{
+  "format": 1,
+  "id": "satz-schwarz",
+  "name": {
+    "de": "Satz Schwarz",
+    "en": "Satz Black"
+  },
+  "description": {
+    "de": "Das Original: Buchstaben direkt auf Schwarz, nur Leertaste und Aktionstaste tragen Fläche.",
+    "en": "The original: letters straight on black, only space and action carry a surface."
+  },
+  "group": "schlicht",
+  "scheme": "dark",
+  "pair": "satz-hell",
+  "background": {
+    "type": "solid",
+    "color": "#000000"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": null,
+      "text": "#F0F3F1",
+      "hint": "#B3BDB8"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": null,
+      "text": "#F0F3F1"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": null,
+      "text": "#F0F3F1",
+      "active": "accent"
+    },
+    "switch": {
+      "shape": "pill",
+      "fill": "#333837",
+      "text": "#F0F3F1"
+    },
+    "space": {
+      "shape": "pill",
+      "fill": "#454B48",
+      "text": "#F0F3F1"
+    },
+    "action": {
+      "shape": "pill",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 6,
+    "pillRadius": 28,
+    "gapH": 0,
+    "gapV": 0,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#B0DFCA",
+    "on": "#12281F",
+    "options": [
+      {
+        "id": "sage",
+        "color": "#B0DFCA",
+        "on": "#12281F"
+      },
+      {
+        "id": "ice",
+        "color": "#ADD9EF",
+        "on": "#12281F"
+      },
+      {
+        "id": "apricot",
+        "color": "#F0C2A2",
+        "on": "#12281F"
+      },
+      {
+        "id": "lavender",
+        "color": "#D0BFEE",
+        "on": "#12281F"
+      }
+    ]
+  },
+  "strip": {
+    "fill": "#252827",
+    "text": "#F0F3F1",
+    "muted": "#B3BDB8",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#333837",
+    "text": "#F0F3F1"
+  },
+  "panel": {
+    "key": "#232627",
+    "control": "#333837",
+    "text": "#F0F3F1",
+    "muted": "#B3BDB8"
+  },
+  "pressed": "#407CA392",
+  "font": {
+    "family": "system",
+    "scale": 1.0
+  }
+}

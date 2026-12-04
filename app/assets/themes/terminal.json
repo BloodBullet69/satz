@@ -1,0 +1,98 @@
+{
+  "format": 1,
+  "id": "terminal",
+  "name": {
+    "de": "Terminal",
+    "en": "Terminal"
+  },
+  "description": {
+    "de": "Mintgrüne Festbreitenschrift auf Schwarz, kantig und technisch.",
+    "en": "Mint monospace on black, angular and technical."
+  },
+  "group": "charakter",
+  "scheme": "dark",
+  "background": {
+    "type": "solid",
+    "color": "#000000"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": null,
+      "text": "#B8FFCA",
+      "hint": "#7FAD8A"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": null,
+      "text": "#B8FFCA"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": null,
+      "text": "#B8FFCA",
+      "active": "#FFFFFF"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": "#0E130F",
+      "text": "#B8FFCA",
+      "border": "#2F4A39"
+    },
+    "space": {
+      "shape": "key",
+      "fill": "#0E130F",
+      "text": "#7FAD8A",
+      "border": "#2F4A39"
+    },
+    "action": {
+      "shape": "key",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 2,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 5,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 1,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#B8FFCA",
+    "on": "#03140A"
+  },
+  "strip": {
+    "fill": "#0A0F0B",
+    "text": "#8FC29C",
+    "muted": "#7FAD8A",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#121A14",
+    "text": "#B8FFCA"
+  },
+  "panel": {
+    "key": "#0E130F",
+    "control": "#121A14",
+    "text": "#B8FFCA",
+    "muted": "#7FAD8A"
+  },
+  "pressed": "#40B8FFCA",
+  "font": {
+    "family": "mono",
+    "scale": 0.95
+  },
+  "voice": {
+    "fill": [
+      "#121A14",
+      "#0E130F",
+      "#121A14"
+    ],
+    "edge": "#2F4A39",
+    "ink": "#B8FFCA"
+  }
+}
