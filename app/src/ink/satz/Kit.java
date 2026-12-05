@@ -616,7 +616,9 @@ final class Kit {
             super(c);this.names=names;this.value=Math.max(0,Math.min(names.length-1,value));reported=this.value;setFocusable(true);setClickable(true);
             setContentDescription(null);
         }
-        private float x(int stop){float pad=d(STEPPER_PIXEL*2);return pad+stop*(getWidth()-2*pad)/(names.length-1);}
+        /** Inset of the end stops: half the thumb, its halo and the focus ring with its stroke, so the thumb at either end stays whole (seen cut on the phone, 0.8.8). */
+        private float pad(){return d(STEPPER_THUMB)/2f+2*d(STEPPER_PIXEL)+d(SELECT_STROKE);}
+        private float x(int stop){float pad=pad();return pad+stop*(getWidth()-2*pad)/(names.length-1);}
         void choose(int stop,boolean touched){
             stop=Math.max(0,Math.min(names.length-1,stop));if(stop==value)return;value=stop;if(touched)tick(this);invalidate();
             sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SELECTED);if(moved!=null)moved.run();if(!dragging)report();
@@ -626,7 +628,7 @@ final class Kit {
             int a=e.getActionMasked();
             if(a==MotionEvent.ACTION_DOWN){getParent().requestDisallowInterceptTouchEvent(true);dragging=true;}
             if(a==MotionEvent.ACTION_DOWN||a==MotionEvent.ACTION_MOVE||a==MotionEvent.ACTION_UP){
-                float span=(getWidth()-2*d(STEPPER_PIXEL*2))/(float)(names.length-1);choose(Math.round((e.getX()-d(STEPPER_PIXEL*2))/span),true);
+                float span=(getWidth()-2*pad())/(names.length-1);choose(Math.round((e.getX()-pad())/span),true);
                 if(a==MotionEvent.ACTION_UP){dragging=false;performClick();report();}return true;
             }
             if(a==MotionEvent.ACTION_CANCEL){dragging=false;report();return true;}

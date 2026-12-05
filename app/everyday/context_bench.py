@@ -22,7 +22,7 @@ Variants replay the same panel: a named commit, the working tree, the working tr
 model, another context model file, or system properties read by experimental code.
 Only aggregate counts are written; no typed or target text is recorded.
 Usage: python context_bench.py --split dev8|test8e --baseline <commit> [--variant name:key=value,...] out.json
-       variant keys: ref=<commit>, neural=0, assets=<dir with context.onnx and lex.pack>, start=1 (ask the
+       variant keys: ref=<commit>, neural=0, english=1 (typing language English only), assets=<dir with context.onnx and lex.pack>, start=1 (ask the
        predictor at the first word of a sentence too), top=N (count the target anywhere in the first N
        candidates); any other key is passed as -D<key>=<value> to the JVM.
 """
@@ -59,10 +59,13 @@ SOURCES = {
                "en": ("xquad", "held8/xquad.en.json", "e4c57d1c9143aaa1c5d265ba5987a65f4e69528d2a98f29d6e75019b10344f29"),
                "chat": ("tweets", "held8/germeval2018.test.txt", "45f31510b305d080a933d4087b8d34f7a5e4087141718955b90357ca730074f2"),
                "chat-en": ("taskmaster", "held8/taskmaster-self-dialogs.json", "1e590ed0ccee279e40c2fb9e083d3b9417477c6bfe35ce5b2277167698dd858d")},
+    # Typing language "English only" (variant english=1): the user turns of Taskmaster-3 data_01 (google-research-datasets/Taskmaster
+    # at d92cb6a), also touch_space.py's test16s. Held out; measured once.
+    "test16s": {"en": ("taskmaster", "t16/tm3-01.json", "a4fef75ec7824bb3fb29b8afe9ed63f3354b81077bb9b6f58f2349bb60d660fc")},
 }
 # Texts another held-out panel has used: their articles and sentences are dropped from the group.
 EXCLUDE = {("test8e", "de"): ("gnad", "held8/gnad-test.csv", "68ba71a01919261f36b362b6a31e7fa34255dde102a5586db23d72eae2e41514")}
-WRITERS = {"dev8": [f"user{i:02d}" for i in range(1, 9)], "test8e": [f"user{i:02d}" for i in range(9, 17)]}
+WRITERS = {"dev8": [f"user{i:02d}" for i in range(1, 9)], "test8e": [f"user{i:02d}" for i in range(9, 17)], "test16s": [f"user{i:02d}" for i in range(9, 17)]}
 WORDS_PER_GROUP = 3000
 SALT = "satz-context-bench-2026-11-30:"
 LAYOUT = {"de": "de", "en": "en", "chat": "de", "chat-en": "en"}
@@ -118,7 +121,8 @@ public class RepairReplay {
 ASSETS = ('package android.content.res; public class AssetManager {public java.io.InputStream open(String name)throws java.io.IOException{'
           'java.io.File f=new java.io.File(System.getProperty("bench.assets","app/assets"),name);'
           'return new java.io.FileInputStream(f.exists()?f:new java.io.File("app/assets",name));}}')
-CLASSES = ("Predictor", "EditorMemory", "SpaceCorrection", "SpaceGate", "FuzzyRepair", "TouchDecoder", "TouchModel", "LetterGeometry")
+CLASSES = ("Predictor", "EditorMemory", "SpaceCorrection", "SpaceGate", "SpaceGateContext", "SpaceGateClean", "SpaceGateCleanContext",
+           "FuzzyRepair", "TouchDecoder", "TouchModel", "LetterGeometry", "WordMemory")
 
 
 def denglisch(path):
@@ -168,7 +172,7 @@ def raw_texts(kind, path):
         return [t for article in json.loads(path.read_text(encoding="utf-8"))["data"] for p in article["paragraphs"]
                 for t in [p["context"], *[q["question"] for q in p["qas"]]]]
     if kind == "taskmaster":
-        return [u["text"] for dialog in json.loads(path.read_text(encoding="utf-8")) for u in dialog["utterances"] if u["speaker"] == "USER"]
+        return [u["text"] for dialog in json.loads(path.read_text(encoding="utf-8")) for u in dialog["utterances"] if u["speaker"].upper() == "USER"]
     raise ValueError(kind)
 
 
@@ -188,10 +192,10 @@ def sentences(split, group):
     return sorted(unique.values(), key=lambda s: hashlib.sha256((SALT + " ".join(s)).encode()).digest())
 
 
-def panel(split, pools, words=WORDS_PER_GROUP):
+def panel(split, pools, words=WORDS_PER_GROUP, groups=None):
     """Running words of real sentences. Each sentence is typed by one writer under each condition."""
     rows = []
-    for group in SOURCES[split]:
+    for group in groups or SOURCES[split]:
         lang = LAYOUT[group]
         geo, count = bench.Geometry(lang), 0
         for sentence in sentences(split, group):
@@ -226,8 +230,9 @@ def serialize(row):
     return ";".join(parts)
 
 
-def replay(rows, ref=None, neural=True, assets=None, props=None, patch=None):
-    """Strip suggestions of one variant. ref: commit or None for the working tree; patch edits the copied sources."""
+def replay(rows, ref=None, neural=True, assets=None, props=None, patch=None, english=False):
+    """Strip suggestions of one variant. ref: commit or None for the working tree; patch edits the copied sources;
+    english loads the lexicon for the typing language "English only"."""
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
         path = tmp / "panel.tsv"
@@ -242,8 +247,10 @@ def replay(rows, ref=None, neural=True, assets=None, props=None, patch=None):
                 (tmp / source.name).write_bytes(code)
         if patch:
             patch(tmp)
-        (tmp / "RepairReplay.java").write_text(HARNESS, encoding="utf-8")
-        (tmp / "Context.java").write_text("package android.content; public class Context {public android.content.res.AssetManager getAssets(){return new android.content.res.AssetManager();}}")
+        harness = HARNESS.replace("new Predictor(new android.content.Context())", "new Predictor(new android.content.Context(),true)") if english else HARNESS
+        (tmp / "RepairReplay.java").write_text(harness, encoding="utf-8")
+        base.android_stubs(tmp)
+        base.memory_stubs(tmp)
         (tmp / "AssetManager.java").write_text(ASSETS)
         cp = os.pathsep.join(map(str, [tmp, CACHE / "phase3/build/satz.jar", CACHE / "phase2/ort/classes.jar"]))
         subprocess.run(["javac", "--release", "11", "-nowarn", "-encoding", "UTF-8", "-cp", cp, "-d", tmp, *tmp.glob("*.java")], cwd=ROOT, check=True)
@@ -332,9 +339,10 @@ def run_variant(rows, options):
     ref = options.pop("ref", None)
     neural = options.pop("neural", "1") != "0"
     assets = options.pop("assets", None)
+    english = options.pop("english", "0") == "1"
     if "top" in options: options["bench.top"] = options.pop("top")  # oracle: is the target anywhere in the first N
     if "start" in options: options["bench.start"] = options.pop("start")
-    return replay(rows, ref, neural, assets, options)
+    return replay(rows, ref, neural, assets, options, english=english)
 
 
 def main():
@@ -344,18 +352,19 @@ def main():
     parser.add_argument("--variant", action="append", default=[], help="name:key=value,... (default: the working tree)")
     parser.add_argument("--words", type=int, default=WORDS_PER_GROUP, help="running words per group (smaller for dev sweeps)")
     parser.add_argument("--jobs", type=int, default=1, help="variants replayed in parallel (latencies are then not comparable)")
+    parser.add_argument("--groups", help="only these groups, comma separated (e.g. en for the typing language English only)")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     if args.split != "dev8" and (args.words != WORDS_PER_GROUP or args.jobs != 1):
         raise SystemExit("the held-out split is measured whole and one variant at a time")
-    rows = panel(args.split, bench.offsets(WRITERS[args.split]), args.words)
+    rows = panel(args.split, bench.offsets(WRITERS[args.split]), args.words, args.groups.split(",") if args.groups else None)
     before = replay(rows, args.baseline)
     variants = [parse_variant(v) for v in args.variant] or [("worktree", {})]
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain", "app/src"], cwd=ROOT, text=True).strip())
     panel_text = "".join(f"{r['group']}\t{r['condition']}\t{r['typed']}\t{r['target']}\t{r['history']}\n" for r in rows)
     result = dict(split=args.split, baseline=args.baseline, candidate_parent=head, worktree_dirty=dirty,
-                  writers=WRITERS[args.split], words_per_group=args.words, parallel_jobs=args.jobs,
+                  writers=WRITERS[args.split], words_per_group=args.words, groups=args.groups or "all", parallel_jobs=args.jobs,
                   panel_sha256=hashlib.sha256(panel_text.encode()).hexdigest(), variants={})
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         outputs = list(pool.map(lambda v: run_variant(rows, v[1]), variants))

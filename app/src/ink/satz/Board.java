@@ -19,7 +19,7 @@ final class Board implements CharakterPlay.Stage {
     final SatzIME s;final LinearLayout root;private LinearLayout strip;
     String panel="";boolean searching;private String query="";
     private final AlternateKeys alternates=new AlternateKeys(this);
-    private boolean tools,moreSymbols;private List<String> candidates=Collections.emptyList();
+    private boolean offerShown,tools,moreSymbols;private List<String> candidates=Collections.emptyList();
     private String category=EmojiCatalog.GROUPS[0],family="";private int tabOffset;private final Handler timer=new Handler(Looper.getMainLooper());
     private long lastShift;
     /** The design the keyboard paints with (Settings, page "Design"); read again on every full render. */
@@ -291,7 +291,7 @@ final class Board implements CharakterPlay.Stage {
     private String spaceLabel(){
         if(note!=null&&SystemClock.uptimeMillis()<noteUntil)return note.toString();
         if(flowWords>0)return s.getString(R.string.kb_flow,flowWords);
-        return s.de()?"DE · EN":"EN · DE";
+        return s.englishOnly()?"EN":s.de()?"DE · EN":"EN · DE";
     }
     private void spaceText(){View v=key("Space");if(v instanceof TextView&&!searching)((TextView)v).setText(spaceLabel());}
     private View key(LinearLayout r,String text,String desc,float w,int role,Runnable run){
@@ -311,6 +311,7 @@ final class Board implements CharakterPlay.Stage {
         String text=word&&s.shift?c.toUpperCase(Locale.ROOT):c;
         String hint=word?custom.hint(c,s.de()):"";
         String options=AlternateKeys.options(c,hint,s.shift,s.prefs.getBoolean("aUmlaut",false),word&&custom.chosen(c));
+        if(s.englishOnly())options=AlternateKeys.withoutUmlauts(options);
         String preview=!options.isEmpty()&&s.prefs.getBoolean("hints",true)?options.substring(0,1):"";
         AlternateKeys.KeyFace v=new AlternateKeys.KeyFace(s,look,text,preview,small?17:22);
         KeyNames.name(v,c,c);fit(r,v,w,PANEL,7,()->alternate(c));
@@ -486,7 +487,7 @@ final class Board implements CharakterPlay.Stage {
         }
     }
     private void paintContents(){
-        if(strip==null)return;strip.removeAllViews();strip.setBackgroundColor(look.stripFill);
+        if(strip==null)return;strip.removeAllViews();strip.setBackgroundColor(look.stripFill);offerShown=false;
         if(!panel.isEmpty()){
             icon(strip,"Back",.75f,NONE,look.stripPrimary,()->{reset();s.predict();});
             TextView title=label(s,searching?(query.isEmpty()?str(R.string.kb_search_emoji):query):panelTitle(),16,look.stripText);strip.addView(title,new LinearLayout.LayoutParams(0,-1,3));
@@ -494,19 +495,22 @@ final class Board implements CharakterPlay.Stage {
             else if(panel.equals("Snippets"))tool(strip,"Settings",s::settings);
             return;
         }
-        icon(strip,"Tools",.68f,NONE,look.stripPrimary,()->{tools=!tools;paintStrip();});
+        // While the copy offer stands in place of the tools, Tools passes it over and shows the tools it hid (#202).
+        icon(strip,"Tools",.68f,NONE,look.stripPrimary,()->{if(offerShown){offerShown=false;tools=true;s.passClipOffer();paintStrip();return;}tools=!tools;paintStrip();});
         if(autofillShown()){autofillChips();return;}
         // Copied a moment ago: the copied text in place of the words, until the next edit (SatzIME.clipOffer).
-        String offer=tools?null:s.clipOffer();
+        String offer=tools?null:s.clipOffer();offerShown=offer!=null;
         if(offer!=null){
             LinearLayout cell=row(s);cell.setGravity(Gravity.CENTER_VERTICAL);cell.setPadding(dp(s,10),0,dp(s,10),0);
             Icon sign=new Icon(s,"Clipboard",look.stripPrimary);sign.setContentDescription(null);sign.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);cell.addView(sign,new LinearLayout.LayoutParams(dp(s,20),dp(s,20)));
             // A copied password shows as eight dots and is named without its text, also to TalkBack (SecretClip).
             boolean secret=s.secretClipField();
-            TextView text=label(s,secret?SecretClip.MASK:offer.trim().replaceAll("\\s+"," "),15,look.stripText);text.setSingleLine(true);text.setEllipsize(android.text.TextUtils.TruncateAt.END);text.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);text.setPadding(dp(s,8),0,0,0);
+            // Only the start is shown and read out: a copied code block can be long.
+            String shown=offer.length()>240?offer.substring(0,Character.isHighSurrogate(offer.charAt(239))?239:240):offer;
+            TextView text=label(s,secret?SecretClip.MASK:shown.trim().replaceAll("\\s+"," "),15,look.stripText);text.setSingleLine(true);text.setEllipsize(android.text.TextUtils.TruncateAt.END);text.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);text.setPadding(dp(s,8),0,0,0);
             text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);cell.addView(text,new LinearLayout.LayoutParams(0,-1,1));
             if(secret)KeyNames.name(cell,"Paste copied password",s.getString(R.string.kb_a11y_paste_password));
-            else KeyNames.name(cell,"Paste copied text",s.getString(R.string.kb_a11y_paste_copied,offer));
+            else KeyNames.name(cell,"Paste copied text",s.getString(R.string.kb_a11y_paste_copied,shown.trim()));
             // A field without suggestions (an address, an e-mail) keeps its switches beside the offer: Tools does not lead to
             // Private there (maintainer's decision of 2026-12-04). The field's hint gives way while the offer shows.
             // Also with "Suggest words" on (the default in e-mail and address fields): Tools there does not lead to Private either.
@@ -519,7 +523,7 @@ final class Board implements CharakterPlay.Stage {
         }
         boolean noStrip=candidates.isEmpty()||s.secret()&&!s.addressSuggestions;
         if(noStrip&&tools){
-            tool(strip,"Layout",s::switchLayout);
+            if(!s.englishOnly())tool(strip,"Layout",s::switchLayout);
             if(s.optionalFieldSuggestions&&!s.privateMode)addressToggle();
             tool(strip,"Settings",s::settings);return;
         }
@@ -527,11 +531,11 @@ final class Board implements CharakterPlay.Stage {
         if(showTools){
             if(!s.secret()){
                 for(String name:s.prefs.getString("tools","Clipboard,Emoji,Snippets,Layout,Cursor").split(",")){
-                    if(name.isEmpty())continue;tool(strip,name,()->open(name));
+                    if(name.isEmpty()||name.equals("Layout")&&s.englishOnly())continue;tool(strip,name,()->open(name));
                 }
             }else{
                 TextView hint=label(s,str(s.privateMode?R.string.kb_hint_private_input:s.addressField?R.string.kb_hint_address:s.learnsEntries()?R.string.kb_hint_email:s.optionalFieldSuggestions?R.string.kb_hint_learning_off:R.string.kb_hint_private_field),13,look.stripMuted);strip.addView(hint,new LinearLayout.LayoutParams(0,-1,3));
-                if(s.optionalFieldSuggestions&&!s.privateMode)addressToggle();else tool(strip,"Layout",s::switchLayout);
+                if(s.optionalFieldSuggestions&&!s.privateMode)addressToggle();else if(!s.englishOnly())tool(strip,"Layout",s::switchLayout);
             }
             tool(strip,"Settings",s::settings);if(s.privacyOffered())tool(strip,"Private",s::privacy);return;
         }
@@ -617,14 +621,15 @@ final class Board implements CharakterPlay.Stage {
             preview.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);age.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             cell.addView(preview,-1,-2);cell.addView(age,-1,-2);KeyNames.name(cell,"Insert "+text,s.getString(R.string.kb_a11y_insert,text));fit(r,cell,4,PANEL,8,()->s.insert(text));
             {
-                boolean pinned=o.optBoolean("pin"),favorite=o.optBoolean("favorite");
-                key(r,pinned?"●":"○",pinned?"Unpin clip":"Pin clip",1,CONTROL,()->{s.vault().flag(i,"pin");render();});
-                key(r,favorite?"★":"☆",favorite?"Remove from favorites":"Add to favorites",1,CONTROL,()->{s.vault().flag(i,"favorite");render();});
+                // One way to keep a clip (maintainer's wish of 2026-12-05): the star. The pin did the same and is gone; a clip
+                // pinned before counts as a favorite, and taking the star away undoes both.
+                boolean favorite=o.optBoolean("favorite")||o.optBoolean("pin");
+                key(r,favorite?"★":"☆",favorite?"Remove from favorites":"Add to favorites",1,CONTROL,()->{s.vault().keep(i,!favorite);render();});
                 key(r,"×","Remove clip",.85f,CONTROL,()->{s.vault().remove("clips",i);render();});
             }
         }
     }
-    private int clipRank(JSONObject o){return (o.optBoolean("pin")?2:0)+(o.optBoolean("favorite")?1:0);}
+    private int clipRank(JSONObject o){return o.optBoolean("pin")||o.optBoolean("favorite")?1:0;}
     private void emojiGrid(){
         HorizontalScrollView nav=new HorizontalScrollView(s);nav.setHorizontalScrollBarEnabled(false);
         LinearLayout tabs=row(s);nav.addView(tabs);root.addView(nav,-1,dp(s,38));

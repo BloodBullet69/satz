@@ -128,9 +128,12 @@ public class SettingsChecks extends Instrumentation {
             }
             check("dictionary dialog editing",written);dialog(s(R.string.settings_save));click("Satzdialogprobe");dialog(s(R.string.settings_remove));
             check("dictionary removal",Vault.get(activity).explicit("Satzdialogprobe").isEmpty());
-            // Setup step 3 "Choose a design" (shown while Satz is the keyboard in use): skipping it moves on to the microphone.
-            prefs.edit().remove("setupDesign").commit();
+            // Setup step 3 "Choose languages" and step 4 "Choose a design" (shown while Satz is the keyboard in use): English only
+            // sets the typing language and QWERTY and moves on to the design; skipping that moves on to the microphone.
+            prefs.edit().remove("setupLanguages").remove("setupDesign").putString("layout","QWERTZ").commit();
             click(activity.getString(R.string.home_back_description));click(activity.getString(R.string.home_back_description));click(s(R.string.home_about));click(s(R.string.setup_title));
+            View[] english={null};runOnMainSync(()->english[0]=item(activity.getWindow().getDecorView(),s(R.string.languages_english)));
+            if(english[0]!=null){click(s(R.string.languages_english));check("setup languages step: English only",prefs.getBoolean("setupLanguages",false)&&"en".equals(prefs.getString("languages",""))&&"QWERTY".equals(prefs.getString("layout","")));}
             View[] skip={null};runOnMainSync(()->skip[0]=item(activity.getWindow().getDecorView(),s(R.string.setup_design_later)));
             if(skip[0]!=null){click(s(R.string.setup_design_later));check("setup design step skipped",prefs.getBoolean("setupDesign",false));}
             runOnMainSync(activity::onBackPressed);SystemClock.sleep(400);
@@ -140,7 +143,7 @@ public class SettingsChecks extends Instrumentation {
             paused.delete();
             if(before!=null)try(java.io.FileOutputStream f=new java.io.FileOutputStream(paused)){f.write(before);}catch(java.io.IOException unwritable){}
             SharedPreferences.Editor restore=prefs.edit();
-            for(String key:new String[]{"contextPauseNoticeSeen","setupSeen","hintKeys","symbolKeys","numpad","height","heightLand","layout","accent","hapticStyle","hapticLevel","cursorStride","keyPreview","numbers","learn","tools","hints","holdMs","lift","editorContext","sentenceStarts","phrases","umlautKeys","aUmlaut","autocorrect","theme","themeAccent","themeSystem","setupDesign"}){
+            for(String key:new String[]{"contextPauseNoticeSeen","setupSeen","hintKeys","symbolKeys","numpad","height","heightLand","layout","layoutBefore","accent","hapticStyle","hapticLevel","cursorStride","keyPreview","numbers","learn","tools","hints","holdMs","lift","editorContext","sentenceStarts","phrases","umlautKeys","aUmlaut","autocorrect","theme","themeAccent","themeSystem","setupDesign","setupLanguages","languages"}){
                 Object v=original.get(key);if(v==null)restore.remove(key);else if(v instanceof Integer)restore.putInt(key,(Integer)v);else if(v instanceof Boolean)restore.putBoolean(key,(Boolean)v);else restore.putString(key,(String)v);
             }
             restore.commit();

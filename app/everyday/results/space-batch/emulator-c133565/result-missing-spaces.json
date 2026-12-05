@@ -1,0 +1,9 @@
+﻿{
+    "after_comma":  "team",
+    "after_delete":  "uns",
+    "revisited_last_word":  "unsere",
+    "after_period":  "hallo",
+    "space_not_doubled":  true,
+    "selected_word_no_space":  true,
+    "punctuation_swaps_with_space":  true
+}

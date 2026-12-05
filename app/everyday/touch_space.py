@@ -26,6 +26,8 @@ Splits are frozen by file hash. Writers and texts are disjoint between them:
          writers 09-16 again (held out for the neural context at Space, touch_space_neural.py; measured once with --neural).
   test15s: GermEval-2014 NER train and the user turns of Taskmaster-3 data_00 (each sentence once), TSI writers 09-16 again
          (held out for swaps in the tap decoder, TouchDecoder.swapped, issue #61; measured once with the tables refitted on dev).
+  test16s: the user turns of Taskmaster-3 data_01 (each sentence once), English only, TSI writers 09-16 again (held out for the
+         typing language "English only", --english; measured once against 0.8.8 with ENGLISH_MIN chosen on dev before the run).
   test14s: GermEval-2014 NER dev (Wikipedia and news) and the WNUT-17 dev and train parts (social media), TSI writers
          09-16 again (held out for the second question of the Space decision, touch_space_clean.py; measured once with the
          three pairs of costs fixed on dev before the run, one --clean per pair; entity tokens count as names).
@@ -104,11 +106,15 @@ SOURCES = {
     # TM-3-2020/data/data_00.json, CC BY 4.0), each sentence once. Typed as running words like dev. New to every Satz panel.
     "test15s": {"de": [("t15/germeval14-train.tsv", "98682c21700e5bd7959ac361150679929e4af5d91e4dd7c379cc89133a810994")],
                 "en": [("t15/tm3-00.json", "4edf97557e1aa7f654bf97994b5eae42653ef6d4f5e50136f7664d7e5cdff7b6")]},
+    # For the typing language "English only" (--english): the user turns of the second Taskmaster-3 file (same repository and
+    # licence, TM-3-2020/data/data_01.json at d92cb6a), each sentence once. English only; no German rows. New to every Satz panel.
+    "test16s": {"de": [],
+                "en": [("t16/tm3-01.json", "a4fef75ec7824bb3fb29b8afe9ed63f3354b81077bb9b6f58f2349bb60d660fc")]},
 }
 WRITERS = {"dev": bench.WRITERS["dev"], "test6": bench.WRITERS["test5"], "test7": bench.WRITERS["test5"], "test10s": bench.WRITERS["test5"], "test11s": bench.WRITERS["test5"],
            "test12s": bench.WRITERS["test5"], "test13s": bench.WRITERS["test5"], "test14s": bench.WRITERS["test5"],
-           "test15s": bench.WRITERS["test5"]}
-WORDS_PER_LANG = {"dev": 30000, "test6": 15000, "test7": 15000, "test10s": 15000, "test11s": 15000, "test12s": 15000, "test13s": 15000, "test14s": 15000, "test15s": 15000}
+           "test15s": bench.WRITERS["test5"], "test16s": bench.WRITERS["test5"]}
+WORDS_PER_LANG = {"dev": 30000, "test6": 15000, "test7": 15000, "test10s": 15000, "test11s": 15000, "test12s": 15000, "test13s": 15000, "test14s": 15000, "test15s": 15000, "test16s": 15000}
 SWAP = .002
 SALT = "satz-touch-space-2026-11-30:"
 FEATURES = ("spatial", "missing", "extra", "swap", "edits", "prior", "context", "margin", "known", "literal_margin",
@@ -232,7 +238,7 @@ def sentences(split, lang):
             out.extend(dialogues(name, digest))
             continue
         if name.endswith(".json"):
-            out.extend(plain(name, digest, unique=name.startswith("t15/")))
+            out.extend(plain(name, digest, unique=name.startswith(("t15/", "t16/"))))
             continue
         if name.startswith(("t13/", "t14/")) or name.endswith(".tsv"):
             out.extend(tagged(name, digest))
@@ -619,10 +625,11 @@ def serialize(row):
     return ";".join(parts)
 
 
-def replay(rows, ref, call, gate=None, neural=False, clean=None):
+def replay(rows, ref, call, gate=None, neural=False, clean=None, english=False):
     """One output line per row: the call's result and its host time in nanoseconds. gate = (strict, threshold) or None.
     neural runs the neural context model for each row's history first (outside the timed part).
-    clean = (FALSE_COST, WRONG_COST) for SpaceGateClean instead of its own, or None."""
+    clean = (FALSE_COST, WRONG_COST) for SpaceGateClean instead of its own, or None. english loads the lexicon for the
+    typing language "English only" (Predictor(context, true))."""
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
         path = tmp / "panel.tsv"
@@ -647,7 +654,10 @@ def replay(rows, ref, call, gate=None, neural=False, clean=None):
                     raise ValueError("SpaceGateClean costs not found")
             if code:
                 (tmp / source.name).write_bytes(code)
-        return [line.split("\t") for line in base.run_panel(tmp, path, (NEURAL_HARNESS if neural else HARNESS).replace("CALL", call), ref)]
+        harness = (NEURAL_HARNESS if neural else HARNESS).replace("CALL", call)
+        if english:
+            harness = harness.replace("new Predictor(new android.content.Context())", "new Predictor(new android.content.Context(),true)")
+        return [line.split("\t") for line in base.run_panel(tmp, path, harness, ref)]
 
 
 def aggregate(rows, before, after):
@@ -704,18 +714,22 @@ def main():
     parser.add_argument("--clean", help="FALSE_COST,WRONG_COST for the candidate side instead of SpaceGateClean's own, or off")
     parser.add_argument("--neural", action="store_true", help="run the neural context model before each word on the candidate side")
     parser.add_argument("--neural-baseline", action="store_true", help="with --neural: on the baseline side too (a baseline that has the neural Space context)")
+    parser.add_argument("--english", action="store_true", help="candidate side with the typing language English only; only the English rows are replayed")
+    parser.add_argument("--keep-german", action="store_true", help="with --english: replay the German rows too (German words typed by someone who chose English only)")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     gate = tuple(float(v) for v in args.gate.split(",")) if args.gate else None
     clean = ("Double.POSITIVE_INFINITY", 0.) if args.clean == "off" else tuple(float(v) for v in args.clean.split(",")) if args.clean else None
     rows = misspelled() if args.split == "crate" else chat() if args.split == "chat" else chat(context=True) if args.split == "chat-context" else swaps() if args.split == "swap" else swap_slips() if args.split == "swap-slip" else swaps(split="test15s") if args.split == "test15s-swap" else swap_slips(split="test15s") if args.split == "test15s-swapslip" else umlauts() if args.split == "umlaut" else umlauts(split="test15s") if args.split == "test15s-umlaut" else shifted() if args.split == "shift" else capitals() if args.split == "capitals" else shifted(args.split) if args.split == "test13s" else panel(args.split)
+    if args.english and not args.keep_german:
+        rows = [r for r in rows if r["lang"] == "en"]
     before = replay(rows, args.baseline, TAPS if args.taps_baseline else LETTERS, None, args.neural and args.neural_baseline)
-    after = replay(rows, None, TAPS, gate, args.neural, clean)
+    after = replay(rows, None, TAPS, gate, args.neural, clean, args.english)
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     dirty = bool(subprocess.check_output(["git", "status", "--porcelain", "app/src"], cwd=ROOT, text=True).strip())
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(dict(
-        split=args.split, baseline=args.baseline, baseline_side=("taps" if args.taps_baseline else "letters") + (" + neural" if args.neural and args.neural_baseline else ""),
+        split=args.split, baseline=args.baseline, candidate_languages=("English only" + (", German rows kept" if args.keep_german else "")) if args.english else "German and English", baseline_side=("taps" if args.taps_baseline else "letters") + (" + neural" if args.neural and args.neural_baseline else ""),
         candidate_gate=dict(zip(("strict", "threshold", "capitalized"), gate)) if gate else "as in SpaceGate.java",
         candidate_clean=("off" if args.clean == "off" else dict(zip(("false_cost", "wrong_cost"), clean))) if clean else "as in SpaceGateClean.java", candidate_parent=head, worktree_dirty=dirty, writers=WRITERS.get(args.split.split("-")[0], WRITERS["dev"]),
         words_per_language=WORDS_PER_LANG.get(args.split), swap_rate=SWAP if args.split in SOURCES or args.split == "shift" else 0, context="candidate: n-gram share and the neural context model's shares for the same history" if args.neural else "n-gram share only (as SpaceCorrection uses it), no neural scorer",

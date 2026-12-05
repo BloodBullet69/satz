@@ -59,17 +59,19 @@ final class KeyboardPreview extends ViewGroup {
         for(int i=0;i<3&&i<words.length;i++){TextView w=label(c,words[i],16,i==0?look.stripPrimary:look.stripText);w.setSingleLine(true);cell(c,strip,w,2);}
         // The dictation key only where the keyboard shows one too, that is once the speech model is there.
         if(VoiceModel.available(c)||VoiceDraft.file(c).exists()){View mic=new Icon(c,"Microphone",look.voiceInk());cell(c,strip,mic,.95f);mic.setBackground(look.voiceKey(c,false));}
-        // Number row and letters (German layout, as the sketch shows), then the bottom row.
+        // Number row and letters in the layout and typing language the keyboard has (as Board and SatzIME.de()), then the bottom row.
+        android.content.SharedPreferences prefs=c.getSharedPreferences("preferences",Context.MODE_PRIVATE);
+        boolean english=Lang.englishOnly(prefs),german=!english&&prefs.getString("layout","QWERTZ").equals("QWERTZ");
         LinearLayout r=keys(c,root,35);for(char ch:"1234567890".toCharArray())letter(c,look,r,String.valueOf(ch),"",17);
-        LetterGeometry g=LetterGeometry.of(true,false);
-        r=keys(c,root,46);for(char ch:g.top.letters.toCharArray())letter(c,look,r,ch);
-        r=keys(c,root,46);spacer(c,r,g.middle.sideWeight);for(char ch:g.middle.letters.toCharArray())letter(c,look,r,ch);spacer(c,r,g.middle.sideWeight);
+        LetterGeometry g=LetterGeometry.of(german,false);
+        r=keys(c,root,46);for(char ch:g.top.letters.toCharArray())letter(c,look,r,ch,german,english);
+        r=keys(c,root,46);spacer(c,r,g.middle.sideWeight);for(char ch:g.middle.letters.toCharArray())letter(c,look,r,ch,german,english);spacer(c,r,g.middle.sideWeight);
         r=keys(c,root,46);sign(c,look,r,"Shift",KeyboardTheme.Part.MODIFIER,g.bottom.sideWeight,look.text(KeyboardTheme.Part.MODIFIER));
-        for(char ch:g.bottom.letters.toCharArray())letter(c,look,r,ch);
+        for(char ch:g.bottom.letters.toCharArray())letter(c,look,r,ch,german,english);
         sign(c,look,r,"Delete",KeyboardTheme.Part.MODIFIER,LetterGeometry.CONTROL_WEIGHT,look.text(KeyboardTheme.Part.MODIFIER));
         r=keys(c,root,46);
         text(c,look,r,"?123",KeyboardTheme.Part.SWITCH,1.4f,14);text(c,look,r,",",KeyboardTheme.Part.PUNCT,.8f,22);
-        sign(c,look,r,"Emoji",KeyboardTheme.Part.PUNCT,.9f,look.text(KeyboardTheme.Part.PUNCT));text(c,look,r,"DE · EN",KeyboardTheme.Part.SPACE,4.2f,12);
+        sign(c,look,r,"Emoji",KeyboardTheme.Part.PUNCT,.9f,look.text(KeyboardTheme.Part.PUNCT));text(c,look,r,english?"EN":german?"DE · EN":"EN · DE",KeyboardTheme.Part.SPACE,4.2f,12);
         text(c,look,r,".",KeyboardTheme.Part.PUNCT,.8f,22);sign(c,look,r,"Enter",KeyboardTheme.Part.ACTION,1.4f,look.text(KeyboardTheme.Part.ACTION));
         return root;
     }
@@ -81,8 +83,9 @@ final class KeyboardPreview extends ViewGroup {
     private static void key(Context c,KeyboardTheme.Look look,LinearLayout r,View v,KeyboardTheme.Part part,float w){
         v.setBackground(look.cap(part,c.getResources().getDisplayMetrics().density));r.addView(v,new LinearLayout.LayoutParams(0,-1,w));
     }
-    private static void letter(Context c,KeyboardTheme.Look look,LinearLayout r,char ch){
-        String s=String.valueOf(ch),hint=AlternateKeys.symbol(s,true),options=AlternateKeys.options(s,hint,false,false);
+    private static void letter(Context c,KeyboardTheme.Look look,LinearLayout r,char ch,boolean german,boolean english){
+        String s=String.valueOf(ch),hint=AlternateKeys.symbol(s,german),options=AlternateKeys.options(s,hint,false,false);
+        if(english)options=AlternateKeys.withoutUmlauts(options);
         letter(c,look,r,s,options.isEmpty()?"":options.substring(0,1),22);
     }
     private static void letter(Context c,KeyboardTheme.Look look,LinearLayout r,String s,String hint,int size){

@@ -79,6 +79,37 @@ def simulated_panel(lang):
         yield ("synthetic-ud",lang,"".join(chars),word)
 
 
+def android_stubs(tmp):
+    """The parts of android.content a desktop replay compiles Predictor against: assets from app/assets, nothing else works."""
+    (tmp/"Context.java").write_text("package android.content; public class Context {public android.content.res.AssetManager getAssets(){return new android.content.res.AssetManager();}"
+                                    "public java.io.File getNoBackupFilesDir(){return new java.io.File(\".\");}"
+                                    # What Predictor's safety net (0.8.7) asks of a real Context; the replays never call it.
+                                    "public static final int MODE_PRIVATE=0;public String getPackageName(){return \"ink.satz\";}"
+                                    "public android.content.pm.PackageManager getPackageManager(){throw new UnsupportedOperationException();}"
+                                    "public SharedPreferences getSharedPreferences(String name,int mode){throw new UnsupportedOperationException();}}")
+    (tmp/"SharedPreferences.java").write_text("package android.content; public interface SharedPreferences {String getString(String k,String d);Editor edit();"
+                                              "interface Editor {Editor putString(String k,String v);void apply();}}")
+    (tmp/"PackageManager.java").write_text("package android.content.pm; public class PackageManager {public PackageInfo getPackageInfo(String p,int f)throws Exception{throw new Exception();}}")
+    (tmp/"PackageInfo.java").write_text("package android.content.pm; public class PackageInfo {public long getLongVersionCode(){return 0;}}")
+
+
+def memory_stubs(tmp):
+    """What WordMemory needs from Vault and android.util, when it is among the copied sources."""
+    if (tmp/"WordMemory.java").exists():  # what WordMemory needs from Vault and android.util; the replays never construct it
+        (tmp/"AtomicFile.java").write_text("package android.util; public class AtomicFile {public AtomicFile(java.io.File f){}"
+            "public java.io.File getBaseFile(){throw new UnsupportedOperationException();}public java.io.FileOutputStream startWrite(){throw new UnsupportedOperationException();}"
+            "public void finishWrite(java.io.FileOutputStream o){}public void failWrite(java.io.FileOutputStream o){}"
+            "public byte[] readFully()throws java.io.IOException{throw new java.io.FileNotFoundException();}public void delete(){}}")
+        (tmp/"Vault.java").write_text("""package ink.satz;
+final class Vault {
+    static final String ALIAS="replay";
+    static javax.crypto.SecretKey key(String alias){throw new IllegalStateException("no vault in the replay");}
+    static long day(){return java.time.LocalDate.now().toEpochDay();}
+    static String last(String h){int i=h.lastIndexOf(' ');return Predictor.norm(h.substring(i+1));}
+}
+""",encoding="utf-8")
+
+
 def run_panel(tmp, panel, harness, ref=None):
     for name in ("Predictor","EditorMemory","SpaceCorrection","FuzzyRepair","WordMemory"):  # Predictor needs WordMemory since stage 1
         path=SRC/(name+".java")
@@ -93,21 +124,8 @@ def run_panel(tmp, panel, harness, ref=None):
             continue
         (tmp/path.name).write_bytes(code)
     (tmp/"RepairReplay.java").write_text(harness,encoding="utf-8")
-    (tmp/"Context.java").write_text("package android.content; public class Context {public android.content.res.AssetManager getAssets(){return new android.content.res.AssetManager();}"
-                                    "public java.io.File getNoBackupFilesDir(){return new java.io.File(\".\");}}")
-    if (tmp/"WordMemory.java").exists():  # what WordMemory needs from Vault and android.util; the replays never construct it
-        (tmp/"AtomicFile.java").write_text("package android.util; public class AtomicFile {public AtomicFile(java.io.File f){}"
-            "public java.io.File getBaseFile(){throw new UnsupportedOperationException();}public java.io.FileOutputStream startWrite(){throw new UnsupportedOperationException();}"
-            "public void finishWrite(java.io.FileOutputStream o){}public void failWrite(java.io.FileOutputStream o){}"
-            "public byte[] readFully()throws java.io.IOException{throw new java.io.FileNotFoundException();}public void delete(){}}")
-        (tmp/"Vault.java").write_text("""package ink.satz;
-final class Vault {
-    static final String ALIAS="replay";
-    static javax.crypto.SecretKey key(String alias){throw new IllegalStateException("no vault in the replay");}
-    static long day(){return java.time.LocalDate.now().toEpochDay();}
-    static String last(String h){int i=h.lastIndexOf(' ');return Predictor.norm(h.substring(i+1));}
-}
-""",encoding="utf-8")
+    android_stubs(tmp)
+    memory_stubs(tmp)
     (tmp/"AssetManager.java").write_text('package android.content.res; public class AssetManager {public java.io.InputStream open(String name)throws java.io.IOException{return new java.io.FileInputStream("app/assets/"+name);}}')
     cp=os.pathsep.join(map(str,[tmp,CACHE/"phase3/build/satz.jar",CACHE/"phase2/ort/classes.jar",CACHE/"phase2/sdk/platforms/android-35/android.jar"]))
     subprocess.run(["javac","--release","11","-encoding","UTF-8","-cp",cp,"-d",tmp,*tmp.glob("*.java")],cwd=ROOT,check=True)

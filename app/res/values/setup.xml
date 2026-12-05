@@ -1,10 +1,12 @@
 <resources>
     <string name="setup_title">Set up Satz</string>
-    <string name="setup_progress">Step %1$d of 4</string>
+    <string name="setup_progress">Step %1$d of 5</string>
     <string name="setup_enable">Enable Satz Keyboard</string>
     <string name="setup_enable_help">Open the Android keyboard list, turn on Satz Keyboard, then return here.</string>
     <string name="setup_choose">Choose Satz Keyboard</string>
     <string name="setup_choose_help">Select Satz Keyboard in the Android keyboard picker to use it in your apps.</string>
+    <string name="setup_languages">Choose languages</string>
+    <string name="setup_languages_help">Satz suggests and corrects words in the languages you type. With English only, the app and the keyboard are in English too and the layout is QWERTY. You can change this any time under Keys and appearance.</string>
     <string name="setup_design">Choose a design</string>
     <string name="setup_design_help">Pick how your keys look. Their size and touch areas stay the same, and you can change the design any time under Design.</string>
     <string name="setup_design_next">Continue with %1$s</string>

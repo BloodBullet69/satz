@@ -425,8 +425,10 @@ final class Vault {
      * fixed before today (in practice and while typing; corrections taken back do not count) and the touch histogram of
      * the keyboard profile with the most taps. Nothing is stored for it.
      */
-    PracticeSet.Focus practiceFocus(long today){
-        if(!ready)return PracticeSet.Focus.NONE;
+    PracticeSet.Focus practiceFocus(long today){return practiceFocus(today,false);}
+    /** As above, among the English sentences only when english (Lang). */
+    PracticeSet.Focus practiceFocus(long today,boolean english){
+        if(!ready)return PracticeSet.Focus.none(english);
         Map<String,Set<Long>> days=new HashMap<>();
         JSONArray pairs=list("practice");
         for(int i=0;i<pairs.length();i++){
@@ -441,7 +443,7 @@ final class Vault {
         if(stats!=null)for(Map.Entry<String,Insights.KeyStats> e:stats.keys.entrySet()){
             Insights.KeyStats k=e.getValue();keys.put(e.getKey(),new double[]{k.n,k.meanX,k.meanY,k.varX,k.varY});
         }
-        return PracticeSet.focus(mistakes,keys);
+        return PracticeSet.focus(mistakes,keys,english);
     }
     boolean keepsSpelling(String word,boolean useLearning){
         String key=Predictor.norm(word);
@@ -757,6 +759,9 @@ final class Vault {
         for(int i=a.length()-1;i>=0;i--){JSONObject o=a.optJSONObject(i);if(!kept(o)&&System.currentTimeMillis()-o.optLong("time")>86400000L){a.remove(i);removed=true;}}
         if(removed)changed();
     }
+    /** Keeps a clip as a favorite or lets it expire again; a pin from before counts as a favorite and goes with it. */
+    /** Toggles a clip's flag; the keyboard uses keep, the migration check still seeds a pin from before with it. */
     void flag(int i,String key){if(ready){JSONObject o=list("clips").optJSONObject(i);if(o!=null){put(o,key,!o.optBoolean(key));changed();}}}
+    void keep(int i,boolean on){if(ready){JSONObject o=list("clips").optJSONObject(i);if(o!=null){put(o,"favorite",on);o.remove("pin");changed();}}}
 }
 

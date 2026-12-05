@@ -317,6 +317,10 @@
     <string name="privacy_clear_emoji">Zuletzt und häufig genutzte Emoji löschen</string>
     <string name="privacy_clear_emoji_confirm">Emoji-Verlauf löschen?</string>
     <string name="keys_intro">Halte die Leertaste und wische, um den Cursor zu bewegen. Jedes Layout schlägt deutsche und englische Wörter vor.</string>
+    <string name="keys_intro_english">Halte die Leertaste und wische, um den Cursor zu bewegen. Satz schlägt nur englische Wörter vor und korrigiert nur auf Englisch.</string>
+    <string name="languages_title">Sprachen beim Tippen</string>
+    <string name="languages_both">Englisch und Deutsch</string>
+    <string name="languages_english">Nur Englisch</string>
     <string name="keys_layout">Layout</string>
     <string name="keys_height">Tastenhöhe</string>
     <string-array name="keys_heights"><item>Sehr kompakt · 36 dp</item><item>Kompakt · 40 dp</item><item>Standard · 46 dp</item><item>Hoch · 50 dp</item><item>Sehr hoch · 54 dp</item></string-array>

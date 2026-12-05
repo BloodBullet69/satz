@@ -10,6 +10,9 @@ import java.util.*;
 import java.util.regex.*;
 
 public final class SatzIME extends InputMethodService {
+    /** English only shows every text in English (Lang). */
+    private final Lang.Texts texts=new Lang.Texts();
+    @Override public android.content.res.Resources getResources(){return texts.of(this,super.getResources());}
     static final Pattern WORD=Pattern.compile("[\\p{L}\\p{M}]+(?:['’][\\p{L}\\p{M}]+)*");
     private static final Pattern BREAK=Pattern.compile("[.!?\\n]");
     private final Handler ui=new Handler(Looper.getMainLooper());
@@ -125,7 +128,7 @@ public final class SatzIME extends InputMethodService {
     private int glueEnd=-1;private String glueMark="";private boolean glueSpaced;
     /** Cursor right after a swap given back by Delete (" ." again): a further Delete there lets the space take the next mark. */
     private int reglue=-1;
-    /** Cursor between a replaced word and its space while the two commits reach the editor (SPACE_APART); that report is Satz's own. */
+    /** Cursor between a replaced word and its space, should an editor report it inside the batch (SPACE_IN_BATCH); that report is Satz's own. */
     private int halfway=-1;
     private boolean reusedUndoSpace;
     private org.json.JSONObject countedCorrectionDay;
@@ -178,6 +181,9 @@ public final class SatzIME extends InputMethodService {
         }
         // A design chosen in Settings (same process) shows at once, also while the keyboard is open under the try field.
         if(board!=null&&(KeyboardTheme.PREF_THEME.equals(key)||KeyboardTheme.PREF_ACCENT.equals(key)||KeyboardTheme.PREF_SYSTEM.equals(key)))board.render();
+        // Typing languages chosen in Settings: the keyboard's texts follow at once, the lexicon on the prediction worker.
+        // Posted: every listener of this change, Lang.Texts among them, has run before the board draws its texts again (review N1 of #209).
+        if(Lang.PREF.equals(key)){ui.post(()->{if(board!=null)board.render();});if(worker!=null)worker.post(this::loadModel);}
     };
     private final Runnable externalSelection=()->{
         if(!active)return;
@@ -192,16 +198,27 @@ public final class SatzIME extends InputMethodService {
         prefs.registerOnSharedPreferenceChangeListener(touchSettings);
         vault.listeners.add(settingsChanged);clipboard=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
         thread=new HandlerThread("Satz prediction",android.os.Process.THREAD_PRIORITY_BACKGROUND);thread.start();worker=new Handler(thread.getLooper());
-        worker.post(()->{try{
-            predictor=new Predictor(this);SpaceCorrection model=predictor.spellModel();java.util.function.ToIntFunction<String> index=predictor::lexiconId;lexicon=index;vault.memory.lexicon(index);if(destroyed)vault.memory.release(index);
+        worker.post(this::loadModel);
+    }
+    /**
+     * On the prediction worker: the lexicon and the neural model, for the typing languages chosen (Lang). Runs again when
+     * they change; the new index replaces the old one in the memory (the lexicon's words and ids are the same).
+     */
+    private void loadModel(){try{
+            boolean english=Lang.englishOnly(prefs);
+            if(predictor!=null){if(predictor.englishOnly()==english)return;predictor.close();}
+            predictor=new Predictor(this,english);SpaceCorrection model=predictor.spellModel();java.util.function.ToIntFunction<String> index=predictor::lexiconId;
+            lexicon=index;vault.memory.lexicon(index);if(destroyed)vault.memory.release(index);
             ui.post(()->{if(!destroyed){spelling=model;vault.setSpelling(model);if(active)predict();}});
             predictor.enableNeural(this,String.valueOf(getPackageManager().getPackageInfo(getPackageName(),0).getLongVersionCode()));updatePredictionHealth();ui.post(()->{if(active)predict();});
-        }catch(Exception ignored){health.prediction=Insights.RuntimeHealth.Prediction.UNAVAILABLE;}});
+        }catch(Exception ignored){health.prediction=Insights.RuntimeHealth.Prediction.UNAVAILABLE;}
     }
     private void updatePredictionHealth(){
         health.prediction=predictor.neural()?Insights.RuntimeHealth.Prediction.HYBRID:Insights.RuntimeHealth.Prediction.LEXICAL;
     }
-    boolean de(){return prefs.getString("layout","QWERTZ").equals("QWERTZ");}
+    /** QWERTZ, the German layout; never with the typing language English only, which is always QWERTY (maintainer, 05.12.2026). */
+    boolean de(){return !englishOnly()&&prefs.getString("layout","QWERTZ").equals("QWERTZ");}
+    boolean englishOnly(){return Lang.englishOnly(prefs);}
     // The stored switch also counts, in case Settings changed it before the listener ran.
     boolean secret(){return restricted||privateMode||prefs.getBoolean("private",false);}
     boolean practiceEditor(){
@@ -611,8 +628,8 @@ public final class SatzIME extends InputMethodService {
         CharSequence after=ic.getTextAfterCursor(1,0);boolean existingSpace=after!=null&&after.length()>0&&after.charAt(0)==' ';
         String end=existingSpace||after==null||after.length()==0||Character.isLetterOrDigit(after.charAt(0))?" ":"";
         int old=composing.length();ic.beginBatchEdit();
-        try{if(existingSpace)ic.deleteSurroundingText(0,1);if(!ic.commitText(value,1))return;ic.finishComposingText();}finally{ic.endBatchEdit();}
-        if(!end.isEmpty())ic.commitText(end,1); // the space on its own, as Space writes it (see SPACE_APART)
+        try{if(existingSpace)ic.deleteSurroundingText(0,1);if(!ic.commitText(value,1))return;ic.finishComposingText();
+            if(!end.isEmpty())ic.commitText(end,1);}finally{ic.endBatchEdit();} // the space on its own, in the same batch (see SPACE_IN_BATCH)
         countActivity(Vault.ActivityCount.ACCEPTED);
         commitPending();learningContext="";restoredWord="";
         if(memoryLearning()&&entriesOn())vault.entries.observe(value.indexOf('@')>=0?EntryMemory.Kind.EMAIL:EntryMemory.Kind.NAME,value);
@@ -744,13 +761,14 @@ public final class SatzIME extends InputMethodService {
         else if(glue){
             // The punctuation swaps with the space before it ("gut ." becomes "gut. "); one edit, so the app sees no step in between.
             // A space or line break already after the cursor serves as the one after the punctuation.
-            CharSequence after=ic.getTextAfterCursor(1,0);boolean spaced=after==null||after.length()==0||!Character.isWhitespace(after.charAt(0)),removed=false;
+            CharSequence after=ic.getTextAfterCursor(1,0);boolean spaced=after==null||after.length()==0||!Character.isWhitespace(after.charAt(0)),removed=false,spaceWritten=false;
             ic.beginBatchEdit();
-            try{removed=ic.deleteSurroundingText(1,0);if(removed)moved(-1);written=ic.commitText(text,1);}
+            try{removed=ic.deleteSurroundingText(1,0);if(removed)moved(-1);written=ic.commitText(text,1);
+                // The space on its own, in the same batch (see SPACE_IN_BATCH).
+                if(written&&removed&&spaced)spaceWritten=ic.commitText(" ",1);}
             finally{ic.endBatchEdit();}
             moved(text.length());
-            // The space on its own after the batch, as Space writes it (see SPACE_APART).
-            if(written&&removed&&spaced&&ic.commitText(" ",1)){moved(1);halfway=expected-1;glued=true;glueEnd=expected;glueMark=run+text;glueSpaced=true;autoSpaceEnd=expected;ownSpaceEnd=expected;}
+            if(spaceWritten){moved(1);halfway=expected-1;glued=true;glueEnd=expected;glueMark=run+text;glueSpaced=true;autoSpaceEnd=expected;ownSpaceEnd=expected;}
             else if(written&&removed&&!spaced){glueEnd=expected;glueMark=run+text;glueSpaced=false;} // Delete still gives back the typed order
         }else{
             if(raw)legacyText(ic,text);else written=ic.commitText(text,1);
@@ -796,7 +814,7 @@ public final class SatzIME extends InputMethodService {
         boolean learned=fixed!=null;
         // Tap positions exist only for a word typed in one go; a revisited word and a protected field are judged by letters alone.
         List<float[]> taps=target==null&&!secret()&&decoderWord.equals(literal)&&decoderTaps.size()==literal.length()?decoderTaps:null;
-        if(!learned)fixed=model.correct(literal,de(),autoCapital,personal?vault.practicePatterns():Collections.emptySet(),secret()?"":target==null?history:target.context,trace,taps,prefs.getBoolean("umlautKeys",false),taps==null?null:touchModel);
+        if(!learned)fixed=model.correct(literal,de(),autoCapital,personal?vault.practicePatterns():Collections.emptySet(),secret()?"":target==null?history:target.context,trace,taps,de()&&prefs.getBoolean("umlautKeys",false),taps==null?null:touchModel);
         String outcome=null;
         if(fixed!=null){
             if(!secret()&&(vault.keepsSpelling(literal,personal)||previouslyTyped(literal,target!=null)||personal&&vault.declined(literal,fixed,Vault.day())))outcome="protected-spelling";
@@ -806,25 +824,28 @@ public final class SatzIME extends InputMethodService {
         return "applied".equals(outcome);
     }
     /**
-     * SPACE_APART: a replaced word and the space behind it go to the editor as two commits, the word first (in its batch),
-     * then the space on its own, exactly as a typed word and a typed Space do. Sent as one "word " commit, the space was
-     * missing afterwards in WhatsApp, after corrections and chosen suggestions alike, while a typed Space never was
-     * (maintainer's report of 2026-12-03; the editor's handling of the joint commit is presumed, not observed).
+     * SPACE_IN_BATCH: a replaced word and the space behind it go to the editor as two commits, the word first, then the space
+     * on its own, both in one batch edit, as one key of AOSP LatinIME (Gboard) does. Sent as one "word " commit, the space was
+     * missing in WhatsApp (maintainer's report of 2026-12-03, so two commits since 0.8.1). Sent as two commits in two batches,
+     * an app saw two quick changes of the text, and the space was missing after a correction while editing a sent message in
+     * a chat app (report of 2026-12-05): a field that hands each change to app state and writes that state back can drop
+     * the second one. In one batch the app sees one change; an editor without batches gets the same two commits as before.
+     * Neither editor's handling was observed directly. CheckSpaceBatch (app/qa/render) holds one app-visible change per key.
      */
     private boolean commitCorrection(InputConnection ic,RevisitedWord target,String literal,String fixed){
         CharSequence after=ic.getTextAfterCursor(1,0);
         if(after==null||after.length()>0&&!Character.isWhitespace(after.charAt(0)))return false;
         CharSequence before=ic.getTextBeforeCursor(literal.length(),0);
         if(before==null||!literal.contentEquals(before))return false;
-        boolean reuse=target!=null&&after.length()>0&&after.charAt(0)==' ';
+        boolean reuse=target!=null&&after.length()>0&&after.charAt(0)==' ',spaced;
         ic.beginBatchEdit();
         try{
             if(target!=null){
                 if(!target.same(wordAtCursor(ic))||!ic.setComposingRegion(target.start,target.cursor+(reuse?1:0)))return false;
             }
             if(!ic.commitText(fixed,1)){ic.finishComposingText();return false;}
+            spaced=ic.commitText(" ",1); // the space on its own, in the same batch (see SPACE_IN_BATCH)
         }finally{ic.endBatchEdit();}
-        boolean spaced=ic.commitText(" ",1); // the space on its own, as Space writes it (see SPACE_APART)
         confirmTouchWord();
         if(target==null)stageTouchWord(literal,fixed);
         else wordTaps.clear();
@@ -904,7 +925,7 @@ public final class SatzIME extends InputMethodService {
                     ||target.cursor!=target.start+target.word.length()))){syncEditor();return;}
             // A replaced last word gets the same trailing space as a freshly accepted suggestion, so the next word does not stick to it.
             boolean closes=!target.selected&&atFieldEnd(ic,target);
-            ic.beginBatchEdit();boolean replaced=false;
+            ic.beginBatchEdit();boolean replaced=false,spaced=false;
             try{
                 if((target.selected||resumed||ic.setComposingRegion(target.start,target.start+target.word.length()))&&ic.commitText(value,1)){
                     replaced=true;countActivity(Vault.ActivityCount.ACCEPTED);
@@ -917,9 +938,10 @@ public final class SatzIME extends InputMethodService {
                     }
                 }
                 ic.finishComposingText();
+                // The space on its own, in the same batch (see SPACE_IN_BATCH).
+                if(replaced&&closes)spaced=ic.commitText(" ",1);
             }finally{ic.endBatchEdit();}
-            // The space on its own after the batch, as Space writes it (see SPACE_APART).
-            if(replaced&&closes&&ic.commitText(" ",1)){expected++;halfway=expected-1;editedWordStart=-1;autoSpaceEnd=expected;ownSpaceEnd=expected;}
+            if(spaced){expected++;halfway=expected-1;editedWordStart=-1;autoSpaceEnd=expected;ownSpaceEnd=expected;}
             syncEditor();return;
         }
         restoredSpelling=false;
@@ -929,8 +951,8 @@ public final class SatzIME extends InputMethodService {
         // A next-word suggestion right after "Hallo," or "Satz." needs its own leading space.
         String lead=composing.isEmpty()?gapBefore(ic.getTextBeforeCursor(1,0)):"";
         int old=composing.length();ic.beginBatchEdit();
-        try{if(existingSpace)ic.deleteSurroundingText(0,1);if(!ic.commitText(lead+value,1))return;ic.finishComposingText();}finally{ic.endBatchEdit();}
-        if(!end.isEmpty())ic.commitText(end,1); // the space on its own, as Space writes it (see SPACE_APART)
+        try{if(existingSpace)ic.deleteSurroundingText(0,1);if(!ic.commitText(lead+value,1))return;ic.finishComposingText();
+            if(!end.isEmpty())ic.commitText(end,1);}finally{ic.endBatchEdit();} // the space on its own, in the same batch (see SPACE_IN_BATCH)
         confirmTouchWord();
         // A phrase of several words (Predictor.phrase or the learned one of the Vault); its first word is what was typed toward.
         String[] parts=value.indexOf(' ')>0&&!vault.isShortcutExpansion(composing,value)?value.split(" "):null;
@@ -1159,7 +1181,7 @@ public final class SatzIME extends InputMethodService {
         if(events==null){ic.commitText(text,1);return;}
         for(KeyEvent event:events)ic.sendKeyEvent(event);
     }
-    void switchLayout(){prefs.edit().putString("layout",de()?"QWERTY":"QWERTZ").apply();board.render();predict();}
+    void switchLayout(){if(englishOnly())return;prefs.edit().putString("layout",de()?"QWERTY":"QWERTZ").apply();board.render();predict();}
     void privacy(){
         privateMode=!privateMode;if(privateMode){CorrectionDiagnostics.clear();entryVisit.forget();entryLearning=false;entryWasPrivate=true;}
         // Turned off: offers return; readEntry keeps this field out.
@@ -1209,7 +1231,7 @@ public final class SatzIME extends InputMethodService {
         boolean reviewing=target!=null||resumed&&!restoredSpelling&&!secret();
         boolean manualCapitalOffer=!reviewing&&!secret()&&!autoCapital&&composing.length()>=4
             &&Character.isUpperCase(composing.codePointAt(0));
-        String h=generic?"":history,p=target==null?composing:target.word;boolean german=de(),upper=shift,umlautKeys=prefs.getBoolean("umlautKeys",false);
+        String h=generic?"":history,p=target==null?composing:target.word;boolean german=de(),upper=shift,umlautKeys=german&&prefs.getBoolean("umlautKeys",false);
         String document=useEditor()?editorText:"";
         List<float[]> taps=!generic&&target==null&&!reviewing&&!secret()&&decoderWord.equals(p)&&decoderTaps.size()==p.length()?new ArrayList<>(decoderTaps):null;
         TouchModel keys=taps==null?null:touchModel;
@@ -1309,7 +1331,7 @@ public final class SatzIME extends InputMethodService {
     // after a copy or a cut the copied text stands in the strip until the next key, and leaves it by itself when the time is up.
     // Both read the clipboard when asked and keep no text: in memory only the time stamps of the clip whose offer was used
     // (gone everywhere) and of the clip whose offer a key passed over (gone in that field; another field offers it again).
-    private long clipOffered,clipUsed,clipPassed,clipSecret;private boolean offeredSecret;static final long CLIP_OFFER_MS=180000L;
+    private long clipOffered,clipUsed,clipPassed,clipSecret;private boolean offeredSecret;static final long CLIP_OFFER_MS=180000L;static final int CLIP_OFFER_CHARS=65536;
     private final ClipboardManager.OnPrimaryClipChangedListener offerListener=()->{if(active&&composing.isEmpty()&&board!=null)board.suggestionsAgain();};
     private final Runnable clipOfferEnds=()->{if(active&&board!=null)board.suggestionsAgain();};
     /** Where copied text may be pasted: every field that takes text, also those without suggestions (an address, an email, a
@@ -1346,8 +1368,10 @@ public final class SatzIME extends InputMethodService {
             // A clip offered once as a password never shows as text in another field (the user name before it, or the same
             // field after "show password" makes it an ordinary one).
             if(!secretField&&stamp==clipSecret)return null;
+            // A copy button (a code block in a chat app) often gives long text: offered too (maintainer's finding of 2026-12-05).
+            // The 2048 limit of the history does not apply here; nothing is stored.
             CharSequence t=clip.getItemAt(0).getText();
-            if(secretField?!SecretClip.text(t,numeric):t==null||t.toString().trim().isEmpty()||t.length()>2048||!clipField(t))return null;
+            if(secretField?!SecretClip.text(t,numeric):t==null||t.toString().trim().isEmpty()||t.length()>CLIP_OFFER_CHARS||!clipField(t))return null;
             // The strip is drawn again when the time is up, so the offer does not wait for the next key to leave.
             ui.removeCallbacks(clipOfferEnds);ui.postDelayed(clipOfferEnds,stamp+limit-now+50);
             if(secretField)clipSecret=stamp;clipOffered=stamp;offeredSecret=secretField;return t.toString();
@@ -1365,7 +1389,7 @@ public final class SatzIME extends InputMethodService {
     }
     /** A key typed while the offer shows passes it over in this field; it comes back in another field until its time is up.
      * Moving the cursor, or the selection a copy leaves behind, does not pass it over. */
-    private void passClipOffer(){if(clipOffered!=0&&clipOffered!=clipPassed&&clipOffered!=clipUsed){clipPassed=clipOffered;if(board!=null)board.suggestionsAgain();}}
+    void passClipOffer(){if(clipOffered!=0&&clipOffered!=clipPassed&&clipOffered!=clipUsed){clipPassed=clipOffered;if(board!=null)board.suggestionsAgain();}}
     void enableClips(){prefs.edit().putBoolean("clips",true).apply();listen();captureClip();}
     void captureClip(){
         if(destroyed||!prefs.getBoolean("clips",false))return;

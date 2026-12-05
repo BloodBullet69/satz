@@ -45,7 +45,19 @@ final class Predictor implements AutoCloseable {
     /** The switch "Suggestions at sentence start": off, the sentence start is no cue (the strip there is as in stage 1). */
     private boolean sentenceStarts=true;
     static String norm(String text){return java.text.Normalizer.normalize(text,java.text.Normalizer.Form.NFC).toLowerCase(Locale.ROOT);}
-    Predictor(Context context) throws IOException {
+    /**
+     * Typing language "English only" (pref languages, Lang.java): a word's weight in the lexicon prior, the training counts
+     * and the neural model's shares is multiplied by its English share from assets/lang.share (app/tools/language_share.py).
+     * The prior then holds exactly the English part of the German plus English wordfreq frequency the pack was built from.
+     * Below ENGLISH_MIN a word counts as German only and gets weight 0, so it is never suggested or put in by a correction;
+     * typed as it is, it stays a known word and is left alone. Chosen on dev (UD English-EWT and German-GSD train): 0.02 % of
+     * the English tokens fall below it (weil, vom, spiel in English text), 76 % of the German ones.
+     * Null with both languages: every array keeps the values of the pack, nothing else changes.
+     */
+    static final double ENGLISH_MIN=.002;
+    private final float[] english;
+    Predictor(Context context) throws IOException {this(context,false);}
+    Predictor(Context context,boolean englishOnly) throws IOException {
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(context.getAssets().open("lex.pack"),131072))){
             int n=in.readInt();words=new String[n];capitalize=new boolean[n];scores=new float[n];
             neuralId=new int[n];Arrays.fill(neuralId,1);
@@ -70,9 +82,27 @@ final class Predictor implements AutoCloseable {
                 for(int j=offsets[i];j<end;j++)mass[j]=in.readFloat();
             }
         }
+        english=englishOnly?englishShares(context,words.length):null;
+        if(english!=null){
+            for(int i=0;i<english.length;i++){base[i]*=english[i];prior[i]*=english[i];}
+            for(int j=0;j<successors.length;j++)mass[j]*=english[successors[j]];
+            try(DataInputStream in=new DataInputStream(new BufferedInputStream(context.getAssets().open("lang.share")))){
+                in.skipBytes(4+words.length);int m=in.readInt();for(int k=0;k<m;k++)capitalize[in.readInt()]=false;
+            }
+        }
     }
+    /** The English share of every word (0 below ENGLISH_MIN); lang.share must belong to this lex.pack. */
+    private static float[] englishShares(Context context,int n)throws IOException{
+        try(DataInputStream in=new DataInputStream(new BufferedInputStream(context.getAssets().open("lang.share")))){
+            if(in.readInt()!=n)throw new IOException("lang.share does not match lex.pack");
+            float[] share=new float[n];
+            for(int i=0;i<n;i++){int q=in.readUnsignedByte();double v=q==0?0:Math.pow(2,(q-255)/16.0);share[i]=v<ENGLISH_MIN?0:(float)v;}
+            return share;
+        }
+    }
+    boolean englishOnly(){return english!=null;}
     // Built on the loading thread before the model is handed to the IME, so both threads share one immutable index.
-    SpaceCorrection spellModel(){spell=new SpaceCorrection(words,prior,capitalize,keys,offsets,successors,mass,fuzzy(),touch(),base,decay,neuralId);return spell;}
+    SpaceCorrection spellModel(){spell=new SpaceCorrection(words,prior,capitalize,keys,offsets,successors,mass,fuzzy(),touch(),base,decay,neuralId);spell.englishOnly=english!=null;spell.english=english;return spell;}
     /** The Space decision of the model handed out last; each run of the neural model leaves its word shares there (#59). */
     private SpaceCorrection spell;
     /** The neural model's input for a history: the ids of its last WINDOW words, unknown words hashed by their last letters. */
@@ -220,7 +250,7 @@ final class Predictor implements AutoCloseable {
             for(int i=2;i<logits.length;i++)max=Math.max(max,logits[i]);
             for(int i=2;i<logits.length;i++){logits[i]=(float)Math.exp(logits[i]-max);sum+=logits[i];}
             float[] share=new float[surface.length];
-            for(int i=0;i<surface.length;i++){scores[surface[i]]+=(float)(1.2*logits[i+2]/sum);share[i]=(float)(logits[i+2]/sum);}
+            for(int i=0;i<surface.length;i++){float w=english==null?1:english[surface[i]];scores[surface[i]]+=(float)(1.2*w*logits[i+2]/sum);share[i]=(float)(w*logits[i+2]/sum);}
             if(spell!=null)spell.neural(seq,share);
             slow=System.nanoTime()-start>60000000L?slow+1:0;
             if(slow>=3)close();
@@ -368,7 +398,7 @@ final class Predictor implements AutoCloseable {
             float[] logits=((float[][])r.get(0).getValue())[0];float max=-Float.MAX_VALUE;double sum=0;
             for(int i=2;i<logits.length;i++)max=Math.max(max,logits[i]);
             for(int i=2;i<logits.length;i++){logits[i]=(float)Math.exp(logits[i]-max);sum+=logits[i];}
-            float[] share=new float[surface.length];for(int i=0;i<surface.length;i++)share[i]=(float)(logits[i+2]/sum);
+            float[] share=new float[surface.length];for(int i=0;i<surface.length;i++)share[i]=(float)((english==null?1:english[surface[i]])*logits[i+2]/sum);
             neuralText=text;neuralShare=share;return share;
         }catch(OrtException failure){return null;}
     }
@@ -478,7 +508,7 @@ final class Predictor implements AutoCloseable {
                     collect(left+right,i>0&&p.charAt(i)==p.charAt(i-1)?.045:.015,best);
                     if(i>=1)for(char c:INSERT)collect(left+c+p.substring(i),.014,best);
                 }
-                for(int j=0;j<FROM.length;j++)if(p.startsWith(FROM[j],i))collect(left+TO[j]+p.substring(i+FROM[j].length()),.42,best);
+                if(english==null)for(int j=0;j<FROM.length;j++)if(p.startsWith(FROM[j],i))collect(left+TO[j]+p.substring(i+FROM[j].length()),.42,best);
                 if(i+1<p.length() && p.charAt(i)!=p.charAt(i+1))collect(p.substring(0,i)+p.charAt(i+1)+p.charAt(i)+p.substring(i+2),.075,best);
             }
         }
@@ -580,7 +610,7 @@ final class Predictor implements AutoCloseable {
         for(String w:base)out.putIfAbsent(norm(w),w);
         return new ArrayList<>(out.values());
     }
-    FuzzyRepair fuzzy(){if(fuzzy==null)fuzzy=new FuzzyRepair(words,prior);return fuzzy;}
+    FuzzyRepair fuzzy(){if(fuzzy==null)fuzzy=new FuzzyRepair(words,prior,english);return fuzzy;}
     static boolean personalTwoEdits(String typed,String word){
         return typed.length()>=6&&typed.length()<=24&&Math.abs(typed.length()-word.length())<=2&&
             typed.regionMatches(0,word,0,2)&&editingCost(typed,2,word,2,2)==2;

@@ -119,7 +119,7 @@ public class AppChecks extends Instrumentation {
         final String backupGroup=personal?"qaPersonalRepairFixture":"qaTypingFixture";
         android.content.SharedPreferences prefs=c.getSharedPreferences("preferences",0);
         JSONArray backup=vault.list(backupGroup);
-        // Clips are part of the fixture: a pinned "Satz QA clipboard" left by an aborted run shows "Unpin clip" and every later run fails.
+        // Clips are part of the fixture: a favorite "Satz QA clipboard" left by an aborted run shows "Remove from favorites" and every later run fails.
         String[] groups=personal?new String[]{"practice"}:new String[]{"shortcuts","dictionary","clips"};
         if(restore){
             if(backup.length()==0)return;

@@ -317,6 +317,10 @@
     <string name="privacy_clear_emoji">Clear recent and frequent emoji</string>
     <string name="privacy_clear_emoji_confirm">Clear emoji usage?</string>
     <string name="keys_intro">Hold Space and slide to move the cursor. Your chosen layout suggests both German and English words.</string>
+    <string name="keys_intro_english">Hold Space and slide to move the cursor. Satz suggests and corrects English words only.</string>
+    <string name="languages_title">Typing languages</string>
+    <string name="languages_both">English and German</string>
+    <string name="languages_english">English only</string>
     <string name="keys_layout">Layout</string>
     <string name="keys_height">Key height</string>
     <string-array name="keys_heights"><item>Very compact · 36 dp</item><item>Compact · 40 dp</item><item>Standard · 46 dp</item><item>Tall · 50 dp</item><item>Very tall · 54 dp</item></string-array>

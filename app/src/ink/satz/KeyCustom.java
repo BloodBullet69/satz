@@ -31,6 +31,8 @@ final class KeyCustom {
     final boolean calculator;
     /** The setting "aUmlaut": holding a gives ä first. Needed to tell whether a chosen sign changes what holding gives. */
     private final boolean aUmlaut;
+    /** Typing language English only: holding a letter offers no umlauts (Board.character). */
+    private boolean english;
 
     private KeyCustom(String symbols, String hintKeys, boolean calculator) {this(symbols, hintKeys, calculator, false);}
 
@@ -47,7 +49,9 @@ final class KeyCustom {
 
     static KeyCustom of(SharedPreferences prefs) {
         if (prefs == null) return new KeyCustom(SYMBOLS, "", false);
-        return new KeyCustom(prefs.getString("symbolKeys", SYMBOLS), prefs.getString("hintKeys", ""), "calc".equals(prefs.getString("numpad", "")), prefs.getBoolean("aUmlaut", false));
+        KeyCustom k = new KeyCustom(prefs.getString("symbolKeys", SYMBOLS), prefs.getString("hintKeys", ""), "calc".equals(prefs.getString("numpad", "")), prefs.getBoolean("aUmlaut", false));
+        k.english = Lang.englishOnly(prefs);
+        return k;
     }
 
     /** A sign a letter may carry: any sign of the symbol layers, all of them single UTF-16 units. */
@@ -88,12 +92,16 @@ final class KeyCustom {
     /** What holding the letter gives first and what its corner shows, as the keyboard draws it (Board.character). */
     String primary(String letter, boolean german, boolean aUmlaut) {
         String o = AlternateKeys.options(letter, hint(letter, german), false, aUmlaut, chosen(letter));
+        if (english) o = AlternateKeys.withoutUmlauts(o);
         return o.isEmpty() ? "" : o.substring(0, 1);
     }
 
     /** The same without any chosen sign: the built-in first choice the change list compares with. */
-    static String builtInPrimary(String letter, boolean german, boolean aUmlaut) {
+    static String builtInPrimary(String letter, boolean german, boolean aUmlaut) {return builtInPrimary(letter, german, aUmlaut, false);}
+
+    static String builtInPrimary(String letter, boolean german, boolean aUmlaut, boolean english) {
         String o = AlternateKeys.options(letter, AlternateKeys.symbol(letter, german), false, aUmlaut, false);
+        if (english) o = AlternateKeys.withoutUmlauts(o);
         return o.isEmpty() ? "" : o.substring(0, 1);
     }
 

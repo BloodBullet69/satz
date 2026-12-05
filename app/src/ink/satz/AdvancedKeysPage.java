@@ -51,7 +51,7 @@ final class AdvancedKeysPage {
         changes(body,custom,german);
     }
 
-    private boolean german(){return prefs.getString("layout","QWERTZ").equals("QWERTZ");}
+    private boolean german(){return !Lang.englishOnly(prefs)&&prefs.getString("layout","QWERTZ").equals("QWERTZ");}
 
     // ---- layer chips ------------------------------------------------------------------------------
 
@@ -151,7 +151,7 @@ final class AdvancedKeysPage {
 
     /** The card for one letter: every sign of the symbol layers as a button, the current one in the accent. */
     private void chooseHint(String letter,KeyCustom custom,boolean german){
-        Theme t=ui.t;boolean aUmlaut=prefs.getBoolean("aUmlaut",false);String current=custom.primary(letter,german,aUmlaut),builtIn=KeyCustom.builtInPrimary(letter,german,aUmlaut);
+        Theme t=ui.t;boolean aUmlaut=prefs.getBoolean("aUmlaut",false);String current=custom.primary(letter,german,aUmlaut),builtIn=KeyCustom.builtInPrimary(letter,german,aUmlaut,Lang.englishOnly(prefs));
         Kit.Ask ask=ui.ask(a.getString(R.string.adv_letter_title,letter),a.getString(R.string.adv_letter_body));
         ViewGroup grid=ui.legend(INLINE_GAP);ask.inset().addView(grid,Kit.fill());
         for(String s:KeyCustom.choices()){
@@ -193,7 +193,7 @@ final class AdvancedKeysPage {
         if(count==0){ui.row(group,0,false,a.getString(R.string.adv_none),a.getString(R.string.adv_none_detail),null,null);if(!stored)return;}
         boolean aUmlaut=prefs.getBoolean("aUmlaut",false);
         for(String l:custom.changedHints(german)){
-            String title=a.getString(R.string.adv_change_hint,l),detail=a.getString(R.string.adv_change_hint_detail,custom.primary(l,german,aUmlaut),KeyCustom.builtInPrimary(l,german,aUmlaut));
+            String title=a.getString(R.string.adv_change_hint,l),detail=a.getString(R.string.adv_change_hint_detail,custom.primary(l,german,aUmlaut),KeyCustom.builtInPrimary(l,german,aUmlaut,Lang.englishOnly(prefs)));
             undoRow(group,title,detail,()->store("hintKeys",custom.withHint(l,null,german)));
         }
         String[] layerNames=a.getResources().getStringArray(R.array.adv_layers);

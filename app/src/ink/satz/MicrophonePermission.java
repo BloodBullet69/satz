@@ -7,6 +7,9 @@ import android.content.pm.PackageManager;
 import android.widget.Toast;
 
 public final class MicrophonePermission extends Activity {
+    /** English only shows every text in English (Lang). */
+    private final Lang.Texts texts=new Lang.Texts();
+    @Override public android.content.res.Resources getResources(){return texts.of(this,super.getResources());}
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
         if(checkSelfPermission(Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED){finish();return;}

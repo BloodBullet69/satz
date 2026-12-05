@@ -660,12 +660,15 @@ public class TypingTest extends Instrumentation {
             tap("Search emoji");find("Browse emoji",false);find("s",false);type("sonnenblume");tap("sunflower");equal("1@🌻");mark("German emoji search and insert");
             // A clip the history refuses (digits only) as the current one, so opening or enabling the history takes in no clip left by an earlier run.
             clipboard("0000",false);field("",TEXT,0);tool("Clipboard");find("Back",false);SystemClock.sleep(350);if(keys().containsKey("Enable clipboard history"))tap("Enable clipboard history");
-            clipboard("Satz QA clipboard",false);tap("Pin clip");find("Unpin clip",false);tap("Add to favorites");find("Remove from favorites",false);
+            clipboard("Satz QA clipboard",false);tap("Add to favorites");find("Remove from favorites",false);
             tap("Insert Satz QA clipboard");equal("Satz QA clipboard");mark("clipboard capture pin favorite and paste");
             field("",TEXT,0);tool("Clipboard");clipboard("Satz QA sensitive",true);if(keys().containsKey("Insert Satz QA sensitive"))throw new AssertionError("Sensitive clip stored");tap("Remove clip");tap("Back");mark("sensitive clipboard exclusion and removal");
             // Quick paste (holding the clipboard tool) passes the strip offer of the same clip over, as tapping the offer does (#183).
             field("",TEXT,0);clipboard("Satz QA schnell",false);find("Paste copied text",false);if(!keys().containsKey("Clipboard"))tap("Tools");press("Clipboard",700);
             equal("Satz QA schnell");SystemClock.sleep(300);if(keys().containsKey("Paste copied text"))throw new AssertionError("Offer stays after quick paste");mark("quick paste passes the strip offer over");
+            // A copy button (a code block in a chat app) gives long text: it is offered and pasted whole.
+            StringBuilder block=new StringBuilder();for(int i=1;i<=150;i++)block.append("Satz QA Block Zeile ").append(i).append('\n');String longClip=block.toString();
+            field("",TEXT,0);clipboard(longClip,false);tap(find("Paste copied text",false));equal(longClip);mark("long copied block offered and pasted whole");
             // A password field offers a password copied in the last 45 seconds as dots only (SecretClip), here one a password
             // manager marks as sensitive; its text is in no key name. Pasted, it reaches no learning: neither a word suggestion
             // in an ordinary field nor the clipboard history knows it afterwards.

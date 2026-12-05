@@ -41,6 +41,8 @@ final class AlternateKeys {
         String symbols=german?"%\\|=[]<>{}@#€_&-+()*\"':;!?":"@#$%&-+()!~*\"':;/?=\\|<>_[]";
         int pos=keys.indexOf(key);return pos<0?"":symbols.substring(pos,pos+1);
     }
+    /** The choices without ä, ö, ü and ß: the typing language English only has no umlauts (maintainer, 05.12.2026). */
+    static String withoutUmlauts(String options){return options.replaceAll("[äöüßÄÖÜẞ]","");}
     static String options(String c,String hint,boolean uppercase,boolean aUmlaut){return options(c,hint,uppercase,aUmlaut,false);}
     /**
      * chosen: the person picked this key's sign on the page "Advanced keys" (KeyCustom). Then that sign is what holding

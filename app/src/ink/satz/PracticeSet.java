@@ -56,12 +56,19 @@ final class PracticeSet {
         final Kind kind;final String pattern,text;
         Target(Kind kind,String pattern,String text){this.kind=kind;this.pattern=pattern;this.text=text;}
     }
-    /** What one day's practice aims at, strongest first. Empty: random sentences as before. */
+    /** The frames of English sentences, by index in FRAMES (typing language "English only", Lang). */
+    private static final int[] ENGLISH_FRAMES={12,13,14,15,16,17,18,19,20,21,22,28,29};
+    private static final String[][] ENGLISH=new String[ENGLISH_FRAMES.length][];
+    static{for(int i=0;i<ENGLISH_FRAMES.length;i++)ENGLISH[i]=FRAMES[ENGLISH_FRAMES[i]];}
+    private static String[][] frames(boolean english){return english?ENGLISH:FRAMES;}
+    /** What one day's practice aims at, strongest first, and in which sentences: English only or both languages. Empty: random sentences as before. */
     static final class Focus {
-        static final Focus NONE=new Focus(Collections.emptyList());
-        final List<Target> targets;
-        Focus(List<Target> targets){this.targets=Collections.unmodifiableList(new ArrayList<>(targets));}
+        static final Focus NONE=new Focus(Collections.emptyList(),false),NONE_ENGLISH=new Focus(Collections.emptyList(),true);
+        final List<Target> targets;final boolean english;
+        Focus(List<Target> targets){this(targets,false);}
+        Focus(List<Target> targets,boolean english){this.targets=Collections.unmodifiableList(new ArrayList<>(targets));this.english=english;}
         boolean isEmpty(){return targets.isEmpty();}
+        static Focus none(boolean english){return english?NONE_ENGLISH:NONE;}
     }
     /**
      * The text a sentence needs to practise a slip signature: the letter or the pair that was meant (r for e>r, ei for
@@ -80,14 +87,17 @@ final class PracticeSet {
      * lie further from its centre (offset and scatter together) than KEY_SPREAD times the median key's, worst first.
      * Weak spots no sentence frame can practise are left out.
      */
-    static Focus focus(Map<String,Integer> mistakeDays,Map<String,double[]> keys){
+    static Focus focus(Map<String,Integer> mistakeDays,Map<String,double[]> keys){return focus(mistakeDays,keys,false);}
+    /** As above, among the English sentences only when english. */
+    static Focus focus(Map<String,Integer> mistakeDays,Map<String,double[]> keys,boolean english){
+        String[][] set=frames(english);
         List<Target> targets=new ArrayList<>();Set<String> texts=new HashSet<>();
         List<Map.Entry<String,Integer>> slips=new ArrayList<>(mistakeDays.entrySet());
         slips.sort((a,b)->a.getValue().equals(b.getValue())?a.getKey().compareTo(b.getKey()):b.getValue()-a.getValue());
         int mistakes=0;
         for(Map.Entry<String,Integer> slip:slips){
             String text=practiseText(slip.getKey());
-            if(mistakes>=MAX_MISTAKES||slip.getValue()<MISTAKE_DAYS||text.isEmpty()||frames(text)<2||!texts.add(text))continue;
+            if(mistakes>=MAX_MISTAKES||slip.getValue()<MISTAKE_DAYS||text.isEmpty()||frames(set,text)<2||!texts.add(text))continue;
             targets.add(new Target(Target.Kind.MISTAKE,slip.getKey(),text));mistakes++;
         }
         Map<String,Double> spread=new TreeMap<>();
@@ -105,23 +115,23 @@ final class PracticeSet {
             for(Map.Entry<String,Double> key:worst){
                 if(weakKeys>=MAX_KEYS||targets.size()>=MAX_TARGETS||key.getValue()<KEY_SPREAD*median)break;
                 String letter=key.getKey().toLowerCase(Locale.ROOT);
-                if(frames(letter)<2||!texts.add(letter))continue;
+                if(frames(set,letter)<2||!texts.add(letter))continue;
                 targets.add(new Target(Target.Kind.KEY,letter,letter));weakKeys++;
             }
         }
         while(targets.size()>MAX_TARGETS)targets.remove(targets.size()-1);
-        return targets.isEmpty()?Focus.NONE:new Focus(targets);
+        return targets.isEmpty()?Focus.none(english):new Focus(targets,english);
     }
-    private static String sentence(int frame,int variant){return FRAMES[frame][0].replace("%s",FRAMES[frame][variant]);}
+    private static String sentence(String[][] set,int frame,int variant){return set[frame][0].replace("%s",set[frame][variant]);}
     private static int occurrences(String sentence,String text){
         String lower=sentence.toLowerCase(Locale.ROOT);int n=0;
         for(int at=lower.indexOf(text);at>=0;at=lower.indexOf(text,at+1))n++;
         return n;
     }
     /** Sentence frames with at least one variant that contains text. */
-    private static int frames(String text){
+    private static int frames(String[][] set,String text){
         int n=0;
-        for(int f=0;f<FRAMES.length;f++)for(int v=1;v<FRAMES[f].length;v++)if(occurrences(sentence(f,v),text)>0){n++;break;}
+        for(int f=0;f<set.length;f++)for(int v=1;v<set[f].length;v++)if(occurrences(sentence(set,f,v),text)>0){n++;break;}
         return n;
     }
     /** Which weak spot each sentence of today(day,focus) practises, by sentence; sentences drawn at random are missing. */
@@ -135,20 +145,21 @@ final class PracticeSet {
     static List<String> today(long day,Focus focus){return new ArrayList<>(draw(day,focus).sentences);}
     private static Day draw(long day,Focus focus){
         Random random=new Random(day*1000003L+413);
-        Day today=new Day();boolean[] used=new boolean[FRAMES.length];
+        String[][] set=frames(focus.english);
+        Day today=new Day();boolean[] used=new boolean[set.length];
         for(int slot=0;slot<FOCUSED&&!focus.isEmpty();slot++){
             Target target=focus.targets.get(slot%focus.targets.size());
             List<int[]> hits=new ArrayList<>();
-            for(int f=0;f<FRAMES.length;f++)if(!used[f])for(int v=1;v<FRAMES[f].length;v++){
-                int n=occurrences(sentence(f,v),target.text);
+            for(int f=0;f<set.length;f++)if(!used[f])for(int v=1;v<set[f].length;v++){
+                int n=occurrences(sentence(set,f,v),target.text);
                 for(int i=0;i<n;i++)hits.add(new int[]{f,v});
             }
             if(hits.isEmpty())continue;
             int[] hit=hits.get(random.nextInt(hits.size()));used[hit[0]]=true;
-            String chosen=sentence(hit[0],hit[1]);today.sentences.add(chosen);today.aims.put(chosen,target);
+            String chosen=sentence(set,hit[0],hit[1]);today.sentences.add(chosen);today.aims.put(chosen,target);
         }
         List<String> rest=new ArrayList<>();
-        for(int f=0;f<FRAMES.length;f++){String chosen=sentence(f,1+random.nextInt(FRAMES[f].length-1));if(!used[f])rest.add(chosen);}
+        for(int f=0;f<set.length;f++){String chosen=sentence(set,f,1+random.nextInt(set[f].length-1));if(!used[f])rest.add(chosen);}
         Collections.shuffle(rest,random);
         today.sentences.addAll(rest.subList(0,DAILY-today.sentences.size()));
         Collections.shuffle(today.sentences,random);return today;
@@ -159,7 +170,7 @@ final class PracticeSet {
         List<String> daily=today(day,focus);
         if(index<daily.size())return daily.get(index);
         List<String> extra=new ArrayList<>();
-        for(String[] frame:FRAMES)for(int i=1;i<frame.length;i++){
+        for(String[] frame:frames(focus.english))for(int i=1;i<frame.length;i++){
             String sentence=frame[0].replace("%s",frame[i]);
             if(!daily.contains(sentence))extra.add(sentence);
         }

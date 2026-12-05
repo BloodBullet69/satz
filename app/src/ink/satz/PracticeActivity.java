@@ -14,6 +14,9 @@ import static ink.satz.Style.*;
 
 /** Prompted local practice. Only confirmed single-edit pairs enter the encrypted store. */
 public final class PracticeActivity extends Activity {
+    /** English only shows every text in English (Lang). */
+    private final Lang.Texts texts=new Lang.Texts();
+    @Override public android.content.res.Resources getResources(){return texts.of(this,super.getResources());}
     private static final Pattern WORD=Pattern.compile("[\\p{L}]+");
     /** Sentences of the daily goal: one segment of the rail each. */
     private static final int DAILY=PracticeSet.DAILY;
@@ -84,11 +87,12 @@ public final class PracticeActivity extends Activity {
     @Override public void onDestroy(){prefs.unregisterOnSharedPreferenceChangeListener(touchSettings);vault.listeners.remove(vaultLoaded);super.onDestroy();}
     /** Weak spots only while personal learning is on: practice then aims at what Satz learned, otherwise it stays mixed. */
     private PracticeSet.Focus focusFor(long day){
-        if(!capture())return PracticeSet.Focus.NONE;
-        if(dayFocusDay!=day){dayFocus=vault.practiceFocus(day);dayFocusDay=day;}
+        boolean english=Lang.englishOnly(prefs);
+        if(!capture())return PracticeSet.Focus.none(english);
+        if(dayFocusDay!=day||dayFocus.english!=english){dayFocus=vault.practiceFocus(day,english);dayFocusDay=day;}
         return dayFocus;
     }
-    private PracticeSet.Focus focus(boolean known){return draft.focus!=null?draft.focus:known?null:PracticeSet.Focus.NONE;}
+    private PracticeSet.Focus focus(boolean known){return draft.focus!=null&&draft.focus.english==Lang.englishOnly(prefs)?draft.focus:known?null:PracticeSet.Focus.none(Lang.englishOnly(prefs));}
     private void startDay(){
         long day=Vault.day();int index=prefs.getLong("practiceDay",-1)==day?prefs.getInt("practiceIndex",0):0;
         if(draft.day!=day||draft.index!=index){

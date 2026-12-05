@@ -65,6 +65,10 @@ final class SpaceCorrection {
         Neural(long[] seq,float[] share){this.seq=seq;this.share=share;}
     }
     private volatile Neural neural;
+    /** Typing language "English only" (set by Predictor.spellModel): no German rules (und, nicht, ist) and no umlaut repairs. */
+    boolean englishOnly;
+    /** With englishOnly the English share of each lexicon word (Predictor), 0 for a word that is no English word. */
+    float[] english;
     SpaceCorrection(String[] words,float[] frequency,boolean[] capital,long[] histories,int[] offsets,int[] successors,float[] mass){
         this(words,frequency,capital,histories,offsets,successors,mass,null);
     }
@@ -406,7 +410,7 @@ final class SpaceCorrection {
                 second=Math.max(second,weight);
             }
         }
-        if(german&&p.equals("isz")){
+        if(german&&!englishOnly&&p.equals("isz")){
             // A shared noun is weak evidence of a language switch, even with a strong English bigram.
             boolean englishSubject=last.equals("this")||last.equals("that")||last.equals("it")
                     ||last.equals("he")||last.equals("she")||last.equals("there")||last.equals("what")||last.equals("who");
@@ -469,9 +473,12 @@ final class SpaceCorrection {
         String fixed=correct(typed,german,autoCapital||shifted,patterns,history,rules,false);
         // A Shift word that is a known word without its umlaut (Kurze for Kürze, Geraten for Geräten) may still become its umlaut
         // form under the umlaut rule's own margin and only when the lexicon capitalizes that form (docs/research/grossschreibung.md).
-        if(shifted&&rules.reason==Reason.KNOWN_WORD&&!umlautKeys){int u=umlaut(p,true,history,neuralShares(history));
+        if(shifted&&rules.reason==Reason.KNOWN_WORD&&!umlautKeys&&!englishOnly){int u=umlaut(p,true,history,neuralShares(history));
             if(u>=0){rules.first=new Candidate(words[u],null,(double)frequency[u],null,null,null,false);return finish(rules,Reason.UMLAUT_ACCEPTED,Predictor.upper(words[u]));}}
         if(shifted&&(rules.reason==Reason.KNOWN_WORD||!open(typed,true,rules)))return finish(rules,Reason.CASING,null);
+        // English only: a German word typed exactly as spelled (Haus, nicht) stays as it is. It is no word of this mode, so its
+        // context falls to unseen and the gate would replace it far more often than in both languages (review of PR #209).
+        if(englishOnly&&english!=null&&rules.reason==Reason.KNOWN_WORD){int own=Arrays.binarySearch(words,p);if(own>=0&&english[own]==0)return fixed;}
         if(!open(typed,autoCapital,rules))return fixed;
         double[] f=new double[FEATURES];
         // With the neural model's shares for this history, they join the context of the candidate search and its own gate;
@@ -502,7 +509,7 @@ final class SpaceCorrection {
         // an English word in a title or name), written with the capital as typed; a final s is still never dropped.
         if(id<0||!agreed&&!pays&&sure<bar||shifted&&p.equals(words[id]+"s")){
             // Missing umlauts (issue #60): the letters were tapped as meant but without the long press (fur for für).
-            int u=umlautKeys?-1:umlaut(p,shifted,history,share);
+            int u=umlautKeys||englishOnly?-1:umlaut(p,shifted,history,share);
             if(u>=0){rules.first=new Candidate(words[u],null,(double)frequency[u],null,null,null,false);
                 return finish(rules,Reason.UMLAUT_ACCEPTED,capital[u]||!p.equals(typed)?Predictor.upper(words[u]):words[u]);}
             return finish(rules,Reason.TOUCH_DECLINED,null);
@@ -586,8 +593,8 @@ final class SpaceCorrection {
         String common=null;
         switch(p){
             case "teh":common="the";break;
-            case "udn":common="und";break;
-            case "nciht":common="nicht";break;
+            case "udn":common=englishOnly?null:"und";break;
+            case "nciht":common=englishOnly?null:"nicht";break;
             case "cna":common="can";break;
         }
         if(common!=null){
@@ -625,7 +632,7 @@ final class SpaceCorrection {
         if(!accepted(match,p.length())){
             // Try uncommon orthographic errors only when the ordinary first pass abstains.
             // Keep the original competitors in the margin calculation.
-            for(int i=0;i<p.length();i++){
+            if(!englishOnly)for(int i=0;i<p.length();i++){
                 int vowel="aou".indexOf(p.charAt(i));
                 if(vowel<0)continue;
                 String stem=p.substring(0,i)+"\u00e4\u00f6\u00fc".charAt(vowel);

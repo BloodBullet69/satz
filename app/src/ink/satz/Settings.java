@@ -13,6 +13,9 @@ import static ink.satz.Style.*;
 import ink.satz.keyboard.R;
 
 public final class Settings extends Activity {
+    /** English only shows every text in English (Lang). */
+    private final Lang.Texts texts=new Lang.Texts();
+    @Override public android.content.res.Resources getResources(){return texts.of(this,super.getResources());}
     private static final String SETUP="Setup";
     private int displayedStep;
     private final android.database.ContentObserver inputMethodChanged=new android.database.ContentObserver(new Handler(Looper.getMainLooper())){
@@ -196,10 +199,12 @@ public final class Settings extends Activity {
 
     // ---- setup ---------------------------------------------------------------------------------
 
-    /** Where setup stands: 1 enable, 2 choose (both read from Android), 3 design, 4 microphone. */
+    /** Where setup stands: 1 enable, 2 choose (both read from Android), 3 languages, 4 design, 5 microphone. */
     private int setupStep(){
-        int keyboard=keyboardStep();return keyboard<3?keyboard:prefs.getBoolean(SETUP_DESIGN,false)?4:3;
+        int keyboard=keyboardStep();return keyboard<3?keyboard:!prefs.getBoolean(SETUP_LANGUAGES,false)?3:prefs.getBoolean(SETUP_DESIGN,false)?5:4;
     }
+    /** Pref: the setup step "Choose languages" was passed with a choice. */
+    private static final String SETUP_LANGUAGES="setupLanguages";
     /** Pref: the setup step "Choose a design" was passed, with a design or skipped. */
     private static final String SETUP_DESIGN="setupDesign";
     /** 1: Satz is not enabled in Android, 2: enabled but not the keyboard in use, 3: in use. */
@@ -216,6 +221,17 @@ public final class Settings extends Activity {
     private void finishSetup(){prefs.edit().putBoolean("setupSeen",true).apply();go("Keyboard");}
     /** The design step is passed: the chosen design (or the default) stays, setup goes on with the microphone. */
     private void designDone(){prefs.edit().putBoolean(SETUP_DESIGN,true).apply();draw();}
+    /** The typing languages (Lang). English only sets QWERTY and keeps the layout chosen before ("layoutBefore");
+     *  going back to both languages brings that layout back, so QWERTZ and its umlaut keys return as they were. */
+    private void languages(boolean english){
+        boolean was=Lang.englishOnly(prefs);
+        SharedPreferences.Editor e=prefs.edit().putString(Lang.PREF,english?Lang.ENGLISH:Lang.BOTH);
+        if(english&&!was)e.putString("layoutBefore",prefs.getString("layout","QWERTZ")).putString("layout","QWERTY");
+        if(!english&&prefs.contains("layoutBefore"))e.putString("layout",prefs.getString("layoutBefore","QWERTZ")).remove("layoutBefore");
+        e.apply();
+    }
+    /** The languages step is passed with a choice; setup goes on with the design. */
+    private void languagesDone(boolean english){languages(english);prefs.edit().putBoolean(SETUP_LANGUAGES,true).apply();draw();}
     /** Touch statistics of the keyboard profile with the most counted touches, or null. */
     private Insights.TouchStats portraitStats(){
         List<String> profiles=Insights.source.touchProfiles(this);return profiles.isEmpty()?null:Insights.source.touchStats(this,profiles.get(0));
@@ -246,31 +262,40 @@ public final class Settings extends Activity {
         ui.subtitle(body,getString(R.string.setup_progress,step));
         // All steps stay visible: what is done, what is next, what follows. Only the current one explains itself and carries the buttons.
         LinearLayout card=ui.card(body);
-        int[] titles={R.string.setup_enable,R.string.setup_choose,R.string.setup_design,R.string.setup_mic};
-        int[] help={R.string.setup_enable_help,R.string.setup_choose_help,R.string.setup_design_help,!voice?R.string.setup_mic_optional:granted?R.string.setup_mic_granted:R.string.setup_mic_help};
-        boolean systemPermissions=step==4&&!granted&&prefs.getBoolean("micRequested",false)&&!shouldShowRequestPermissionRationale(android.Manifest.permission.RECORD_AUDIO);
-        int primary=step<3?titles[step-1]:step==3?0:granted||!voice?R.string.setup_finish:systemPermissions?R.string.setup_app_settings:R.string.setup_allow;
+        int[] titles={R.string.setup_enable,R.string.setup_choose,R.string.setup_languages,R.string.setup_design,R.string.setup_mic};
+        int[] help={R.string.setup_enable_help,R.string.setup_choose_help,R.string.setup_languages_help,R.string.setup_design_help,!voice?R.string.setup_mic_optional:granted?R.string.setup_mic_granted:R.string.setup_mic_help};
+        boolean systemPermissions=step==5&&!granted&&prefs.getBoolean("micRequested",false)&&!shouldShowRequestPermissionRationale(android.Manifest.permission.RECORD_AUDIO);
+        int primary=step<3?titles[step-1]:step<5?0:granted||!voice?R.string.setup_finish:systemPermissions?R.string.setup_app_settings:R.string.setup_allow;
         for(int i=1;i<=titles.length;i++){
             LinearLayout slot=ui.step(card,i,i<step?Kit.STEP_DONE:i==step?Kit.STEP_NOW:Kit.STEP_LATER,getString(titles[i-1]),getString(help[i-1]));
             if(i!=step)continue;
+            // The languages step: one tap on a language choice chooses it and goes on. The choice that fits the system's
+            // language comes first as the main button (English only unless the phone is set to German).
+            if(step==3){
+                boolean german="de".equals(android.content.res.Resources.getSystem().getConfiguration().getLocales().get(0).getLanguage());
+                LinearLayout actions=ui.column();ui.add(slot,actions,16);
+                ui.primaryButton(actions,getString(german?R.string.languages_both:R.string.languages_english),()->{if(step==setupStep())languagesDone(!german);else draw();});
+                ui.tonalButton(actions,getString(german?R.string.languages_english:R.string.languages_both),()->{if(step==setupStep())languagesDone(german);else draw();});
+                continue;
+            }
             // The design step shows the designs themselves: a tap on a tile chooses, the button names the one that stays.
             // The picture and the row take the card's whole width under the step, and the buttons follow them there.
             TextView[] next=new TextView[1];
-            if(step==3)design.picker(ui,card,()->next[0].setText(getString(R.string.setup_design_next,KeyboardTheme.shown(this,prefs).name(this))));
-            LinearLayout actions=ui.column();ui.add(step==3?card:slot,actions,16);
-            next[0]=ui.primaryButton(actions,step==3?getString(R.string.setup_design_next,KeyboardTheme.shown(this,prefs).name(this)):getString(primary),()->{
+            if(step==4)design.picker(ui,card,()->next[0].setText(getString(R.string.setup_design_next,KeyboardTheme.shown(this,prefs).name(this))));
+            LinearLayout actions=ui.column();ui.add(step==4?card:slot,actions,16);
+            next[0]=ui.primaryButton(actions,step==4?getString(R.string.setup_design_next,KeyboardTheme.shown(this,prefs).name(this)):getString(primary),()->{
                 if(step!=setupStep()){draw();return;}
                 if(step==1)startActivity(new Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS));
                 else if(step==2)((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).showInputMethodPicker();
-                else if(step==3)designDone();
+                else if(step==4)designDone();
                 else if(granted||!voice)finishSetup();
                 else if(systemPermissions)startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:"+getPackageName())));
                 else startActivity(new Intent(this,MicrophonePermission.class));
             });
             // Skipping keeps the design as it is (the default unless one was tapped); it stands right under the button, in view with the designs.
-            if(step==3)ui.textButton(actions,getString(R.string.setup_design_later),this::designDone);
+            if(step==4)ui.textButton(actions,getString(R.string.setup_design_later),this::designDone);
         }
-        if(step<3||step==4&&!granted&&voice){LinearLayout later=ui.column();ui.add(body,later,GRID_GAP);ui.textButton(later,getString(step==4?R.string.setup_typing:R.string.setup_later),this::finishSetup);}
+        if(step<3||step==5&&!granted&&voice){LinearLayout later=ui.column();ui.add(body,later,GRID_GAP);ui.textButton(later,getString(step==5?R.string.setup_typing:R.string.setup_later),this::finishSetup);}
         ui.privacyFooter(body,getString(R.string.home_footer));
     }
 
@@ -483,19 +508,25 @@ public final class Settings extends Activity {
         for(int i=0;i<values.length;i++)if(values[i]==value)return names[i];return fallback;
     }
     private void keysPage(){
-        ui.subtitle(body,getString(R.string.keys_intro));
+        boolean english=Lang.englishOnly(prefs);
+        ui.subtitle(body,getString(english?R.string.keys_intro_english:R.string.keys_intro));
         ui.sectionLabel(body,getString(R.string.keys_section_keys));
         LinearLayout keys=ui.settingsGroup(body);
+        String languagesName=getString(R.string.languages_title);
+        String[] languageNames={getString(R.string.languages_both),getString(R.string.languages_english)};
+        ui.valueRow(keys,0,languagesName,languageNames[english?1:0],()->pick(languagesName,languageNames,english?1:0,i->{languages(i==1);draw();}));
         String layoutName=getString(R.string.keys_layout),heightName=getString(R.string.keys_height),holdAName=getString(R.string.keys_hold_a);
-        ui.valueRow(keys,0,layoutName,prefs.getString("layout","QWERTZ"),()->pick(layoutName,new String[]{"QWERTZ","QWERTY"},prefs.getString("layout","QWERTZ").equals("QWERTZ")?0:1,i->{prefs.edit().putString("layout",i==0?"QWERTZ":"QWERTY").apply();draw();}));
+        if(!english)ui.valueRow(keys,0,layoutName,prefs.getString("layout","QWERTZ"),()->pick(layoutName,new String[]{"QWERTZ","QWERTY"},prefs.getString("layout","QWERTZ").equals("QWERTZ")?0:1,i->{prefs.edit().putString("layout",i==0?"QWERTZ":"QWERTY").apply();draw();}));
         // Each list keeps the values of the earlier, shorter lists, so a stored choice stays as it was.
         int[] heights={36,40,46,50,54},landHeights={30,35,40,46};
         ui.valueRow(keys,0,heightName,prefs.getInt("height",46)+"\u00A0dp",()->pick(heightName,getResources().getStringArray(R.array.keys_heights),index(prefs.getInt("height",46),heights),i->{prefs.edit().putInt("height",heights[i]).apply();draw();}));
         String landName=getString(R.string.keys_height_landscape);
         ui.valueRow(keys,0,landName,prefs.getInt("heightLand",35)+"\u00A0dp",()->pick(landName,getResources().getStringArray(R.array.keys_heights_landscape),index(prefs.getInt("heightLand",35),landHeights),i->{prefs.edit().putInt("heightLand",landHeights[i]).apply();draw();}));
         toggle(keys,getString(R.string.keys_numbers),null,"numbers",true);
-        toggle(keys,getString(R.string.keys_umlauts),null,"umlautKeys",false);
-        ui.valueRow(keys,0,holdAName,prefs.getBoolean("aUmlaut",false)?"ä":"@",()->pick(holdAName,new String[]{"@","ä / Ä"},prefs.getBoolean("aUmlaut",false)?1:0,i->{prefs.edit().putBoolean("aUmlaut",i==1).apply();draw();}));
+        // With English only the keyboard is always QWERTY and offers no umlauts (SatzIME.de, Board.character), so the layout, umlaut keys
+        // and "hold a" rows are hidden; their stored choices do nothing there and stay for a return to both languages.
+        if(!english)toggle(keys,getString(R.string.keys_umlauts),null,"umlautKeys",false);
+        if(!english)ui.valueRow(keys,0,holdAName,prefs.getBoolean("aUmlaut",false)?"ä":"@",()->pick(holdAName,new String[]{"@","ä / Ä"},prefs.getBoolean("aUmlaut",false)?1:0,i->{prefs.edit().putBoolean("aUmlaut",i==1).apply();draw();}));
         toggle(keys,getString(R.string.keys_hints),null,"hints",true);
         toggle(keys,getString(R.string.keys_preview),null,"keyPreview",false);
         toggle(keys,getString(R.string.keys_capital),null,"capital",true);
@@ -551,7 +582,7 @@ public final class Settings extends Activity {
         String[] p=profile.split("/");if(p.length<4)return profile;
         return (p[0].startsWith("DE")?(p[0].endsWith("+")?"QWERTZ + ÄÖÜ":"QWERTZ"):"QWERTY")+", "+getString("2".equals(p[2])?R.string.touch_landscape:R.string.touch_portrait);
     }
-    private static String percent(double v){long p=Math.round(v*100);return p==0?"0\u00A0%":String.format(Locale.getDefault(),"%+d\u00A0%%",p);}
+    private String percent(double v){long p=Math.round(v*100);return p==0?"0\u00A0%":String.format(Lang.locale(this),"%+d\u00A0%%",p);}
     private boolean touchDetailsOpen;private String touchFocus;private TextView touchStatus;private int touchKeyCount,touchApplied;
     /** Header status of the touch map; follows the "touchPersonal" switch without rebuilding the page. */
     private void refreshTouchStatus(){
@@ -589,7 +620,7 @@ public final class Settings extends Activity {
         else{
             ui.divider(heat,14);
             heat.addView(ui.text(getString(R.string.touch_heatmap_caption_a),Type.LABEL,t.textSecondary));
-            ui.add(heat,ui.text(profileLabel(stats.profile)+" · n\u00A0=\u00A0"+String.format(Locale.getDefault(),"%,d",stats.samples()),Type.DATA_SMALL,t.textTertiary),4);
+            ui.add(heat,ui.text(profileLabel(stats.profile)+" · n\u00A0=\u00A0"+String.format(Lang.locale(this),"%,d",stats.samples()),Type.DATA_SMALL,t.textTertiary),4);
             LinearLayout foot=ui.line();foot.addView(ui.space(0),new LinearLayout.LayoutParams(0,1,1));
             for(int i=1;i<=5;i++){Charts.LegendDot dotView=new Charts.LegendDot(this,t.heatGlow,false);dotView.setAlpha(.2f*i);foot.addView(dotView);foot.addView(ui.space(2));}
             foot.addView(ui.space(4));foot.addView(ui.text(getString(R.string.touch_density),Type.LABEL,t.textSecondary));ui.add(heat,foot,8);
@@ -622,7 +653,7 @@ public final class Settings extends Activity {
             ui.add(map,new Charts.KeyOffsetMap(this,layout,keys),20);
             ui.divider(map,14);
             map.addView(ui.text(getString(R.string.touch_caption_a,(int)Charts.KeyOffsetMap.ENLARGE),Type.LABEL,t.textSecondary));
-            ui.add(map,ui.text(profileLabel(shown)+" · n\u00A0=\u00A0"+String.format(Locale.getDefault(),"%,d",taps.get(shown)),Type.DATA_SMALL,t.textTertiary),4);
+            ui.add(map,ui.text(profileLabel(shown)+" · n\u00A0=\u00A0"+String.format(Lang.locale(this),"%,d",taps.get(shown)),Type.DATA_SMALL,t.textTertiary),4);
             ViewGroup keyLine=ui.legend(16);
             keyLine.addView(legendItem(new Charts.LegendDot(this,t.positive,false),getString(R.string.touch_legend_applied)));
             keyLine.addView(legendItem(new Charts.LegendDot(this,t.textTertiary,false),getString(R.string.touch_legend_calibrating)));
@@ -695,7 +726,7 @@ public final class Settings extends Activity {
         analysis.addView(leg);
         String key=letter.toUpperCase(Locale.GERMAN);LinearLayout offsets=ui.grid(panel);
         ui.statTile(offsets,R.drawable.ic_lucide_crosshair,t.accent,percent(focus.meanX),getString(R.string.touch_h_offset)+" · "+key,true,false);
-        ui.statTile(offsets,R.drawable.ic_lucide_database,t.accent,String.format(Locale.getDefault(),"%,d",focus.n),getString(R.string.touch_samples_legend)+" · "+key,true,false);
+        ui.statTile(offsets,R.drawable.ic_lucide_database,t.accent,String.format(Lang.locale(this),"%,d",focus.n),getString(R.string.touch_samples_legend)+" · "+key,true,false);
     }
 
     /** The key and its left/right neighbours in the same row (edges repeat the inner neighbour side). */
@@ -838,7 +869,7 @@ public final class Settings extends Activity {
             LinearLayout head=ui.metricHeader(chartCard,getString(R.string.activity_metric),Kit.number(week),null,true);
             ui.count((TextView)((ViewGroup)head.getChildAt(1)).getChildAt(0),week);
             int span=Math.min(14,n);float[] values=tail(log.acceptedSuggestions,span);
-            java.time.format.DateTimeFormatter f=java.time.format.DateTimeFormatter.ofPattern("EEE",Locale.getDefault());
+            java.time.format.DateTimeFormatter f=java.time.format.DateTimeFormatter.ofPattern("EEE",Lang.locale(this));
             String[] shown={java.time.LocalDate.ofEpochDay(log.firstDay+n-span).format(f),"",java.time.LocalDate.ofEpochDay(log.firstDay+n-1).format(f)};
             Charts.AreaChart chart=ui.add(chartCard,new Charts.AreaChart(this,values,shown),16);
             int total=0,peak=0;for(float v:values){total+=Math.round(v);peak=Math.max(peak,Math.round(v));}
@@ -921,7 +952,7 @@ public final class Settings extends Activity {
             ((LinearLayout.LayoutParams)verdict.getLayoutParams()).topMargin=0;
             boolean calibrated=false;for(Vault.TouchKey k:vault.touchKeys())if(k.bias!=0){calibrated=true;break;}
             ui.divider(words,16);
-            View time=ui.factRow(words,getString(R.string.diag_time),String.format(Locale.getDefault(),"%.1f\u00A0ms",d.millis));
+            View time=ui.factRow(words,getString(R.string.diag_time),String.format(Lang.locale(this),"%.1f\u00A0ms",d.millis));
             ((LinearLayout.LayoutParams)time.getLayoutParams()).topMargin=0;
             ui.factRow(words,getString(R.string.diag_touch_model),getString(calibrated?R.string.diag_available:R.string.diag_not_calibrated));
             if(!d.candidates.isEmpty()){
@@ -1420,7 +1451,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.8.8";
+        String version="0.8.9";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

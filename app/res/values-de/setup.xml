@@ -1,10 +1,12 @@
 <resources>
     <string name="setup_title">Satz einrichten</string>
-    <string name="setup_progress">Schritt %1$d von 4</string>
+    <string name="setup_progress">Schritt %1$d von 5</string>
     <string name="setup_enable">Satz Keyboard aktivieren</string>
     <string name="setup_enable_help">Öffne die Android-Tastaturliste, aktiviere Satz Keyboard und kehre hierher zurück.</string>
     <string name="setup_choose">Satz Keyboard auswählen</string>
     <string name="setup_choose_help">Wähle Satz Keyboard in der Android-Tastaturauswahl. Danach kannst du in deinen Apps damit schreiben.</string>
+    <string name="setup_languages">Sprachen wählen</string>
+    <string name="setup_languages_help">Satz schlägt Wörter in den Sprachen vor, in denen du schreibst, und korrigiert sie. Mit „Nur Englisch“ sind auch App und Tastatur auf Englisch und das Layout ist QWERTY. Unter Tasten und Darstellung kannst du das jederzeit ändern.</string>
     <string name="setup_design">Design wählen</string>
     <string name="setup_design_help">Such dir aus, wie deine Tasten aussehen. Größe und Berührflächen bleiben gleich, und unter Design kannst du jederzeit wechseln.</string>
     <string name="setup_design_next">Weiter mit %1$s</string>

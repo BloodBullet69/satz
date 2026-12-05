@@ -20,6 +20,9 @@ import java.util.*;
  * never offers to save (no SaveInfo), never fills passwords, codes or cards. Off with learning, personal details or private mode.
  */
 public final class SatzAutofill extends AutofillService {
+    /** English only shows every text in English (Lang). */
+    private final Lang.Texts texts=new Lang.Texts();
+    @Override public android.content.res.Resources getResources(){return texts.of(this,super.getResources());}
     /** One field of the form: its id, its slot, whether it may be filled (sure, or in focus) and whether it has the focus. */
     private static final class Found {
         final AutofillId id;final ProfileFields.Slot slot;final String section;final boolean offered,focused;

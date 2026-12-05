@@ -23,17 +23,22 @@ final class FuzzyRepair {
     private final LengthGroup[] groups = new LengthGroup[MAX_LENGTH + MAX_CHANGES + 1];
 
     FuzzyRepair(String[] words, float[] frequencies) {
+        this(words, frequencies, null);
+    }
+
+    /** As above; with English shares (Predictor, English only) a word whose share is 0 is never a repair. */
+    FuzzyRepair(String[] words, float[] frequencies, float[] english) {
         this.words = words;
         this.priorCosts = new double[frequencies.length];
         int[] counts = new int[groups.length];
-        for (String word : words) if (indexable(word)) counts[word.length()]++;
+        for (int id = 0; id < words.length; id++) if (indexable(words[id]) && (english == null || english[id] > 0)) counts[words[id].length()]++;
         for (int length = MIN_LENGTH - SHORT_WORD_EDITS; length < groups.length; length++) {
             if (counts[length] > 0) groups[length] = new LengthGroup(counts[length]);
         }
         Arrays.fill(counts, 0);
         for (int id = 0; id < words.length; id++) {
             String word = words[id];
-            if (indexable(word)) {
+            if (indexable(word) && (english == null || english[id] > 0)) {
                 groups[word.length()].add(counts[word.length()]++, id, word);
                 priorCosts[id] = -8 * Math.log(Math.max(1e-10, frequencies[id]));
             }
