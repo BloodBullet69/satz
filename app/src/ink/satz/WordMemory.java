@@ -110,7 +110,7 @@ class WordMemory {
         String key=Predictor.norm(word);
         int id=id(key,true),base=id*STRIDE;
         counts[base+origin.ordinal()]++;counts[base+ORIGINS+field.ordinal()]++;totals[origin.ordinal()]++;
-        inflate*=STEP;double w=WEIGHT[origin.ordinal()]*inflate;recent[id]+=w;recentTotal+=w;
+        inflate*=STEP;double w=WEIGHT[origin.ordinal()]*inflate;recent[id]=(float)(recent[id]+w);recentTotal+=w;
         if(inflate>1e6)fold();
         boolean known=cue!=null&&(START.equals(cue)||WORD.matcher(cue).matches());
         // Capitals mid-sentence say how the word is written; at the start of a sentence they come from the shift.

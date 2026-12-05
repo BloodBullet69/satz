@@ -1383,9 +1383,11 @@ public final class Settings extends Activity {
 
     private static final int[] PROFILE_LABELS={R.string.profile_given,R.string.profile_family,R.string.profile_company,R.string.profile_street,
         R.string.profile_house,R.string.profile_extra,R.string.profile_postal,R.string.profile_city,R.string.profile_country,R.string.profile_email,R.string.profile_phone};
-    /** How many details are given, for the rows that lead to the page; a dash while the file is unreadable. */
+    /** How many details are given, for the rows that lead to the page; a dash while the file is unreadable.
+     *  Right after the process starts the file may still be loading: the page redraws once it is read (#215). */
     private String profileSummary(){
-        String[] values=Profile.get(this).values();if(values==null)return "—";
+        Profile profile=Profile.get(this);String[] values=profile.values();
+        if(values==null){if(!profile.failed()){String at=page;profile.read(v->{if(v!=null)runOnUiThread(()->{if(!isDestroyed()&&page.equals(at))draw();});});}return "—";}
         int n=0;for(String v:values)if(!v.isEmpty())n++;
         return n==0?getString(R.string.profile_none):Kit.number(n);
     }
@@ -1455,7 +1457,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.8.9";
+        String version="0.8.10";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

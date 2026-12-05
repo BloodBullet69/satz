@@ -228,7 +228,7 @@ public class TypingTest extends Instrumentation {
                 find("w",false);ui.waitForIdle(300,6000);if(hardwareControl){for(char ch:"wlan".toCharArray()){sendStringSync(String.valueOf(ch));SystemClock.sleep(90);}}else type("wlan");
             }
             verifyExternalText("wlan");SystemClock.sleep(600);verifyExternalText("wlan");ui.setRotation(UiAutomation.ROTATION_FREEZE_90);SystemClock.sleep(1100);
-            ui.clearCache();AccessibilityNodeInfo root=ui.getRootInActiveWindow();
+            if(Build.VERSION.SDK_INT>=33)ui.clearCache();AccessibilityNodeInfo root=ui.getRootInActiveWindow();
             String rotated=editableText(root);if(rotated==null)throw new AssertionError("Lost editor");
             JSONObject result=new JSONObject().put("application","Android Settings search").put("portrait_query","wlan").put("restored_query",rotated)
                 .put("rotation_preserved_query","wlan".equalsIgnoreCase(rotated));
@@ -241,7 +241,7 @@ public class TypingTest extends Instrumentation {
     }
     void verifyExternalText(String value){
         for(int i=0;i<22;i++){
-            ui.clearCache();AccessibilityNodeInfo root=ui.getRootInActiveWindow();
+            if(Build.VERSION.SDK_INT>=33)ui.clearCache();AccessibilityNodeInfo root=ui.getRootInActiveWindow();
             if(root!=null)for(AccessibilityNodeInfo n:root.findAccessibilityNodeInfosByText(value))
                 if(n.isEditable()&&value.equalsIgnoreCase(String.valueOf(n.getText())))return;
             SystemClock.sleep(75);

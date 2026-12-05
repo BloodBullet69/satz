@@ -5,7 +5,7 @@ $ErrorActionPreference="Stop"
 $repo=Split-Path $PSScriptRoot
 $cache=if($env:KEYBOARD_CACHE){$env:KEYBOARD_CACHE}else{Join-Path (Split-Path (Split-Path $repo)) work}
 $lab="$cache/phase2";$build="$cache/phase3/build";$bt="$lab/sdk/build-tools/35.0.0";$platform="$lab/sdk/platforms/android-35/android.jar"
-$apk=Join-Path (Split-Path $repo) 'Satz-Keyboard-0.8.9.apk'
+$apk=Join-Path (Split-Path $repo) 'Satz-Keyboard-0.8.10.apk'
 if($Variant){$apk=$apk -replace '\.apk$',"-$Variant.apk"}
 & "$PSScriptRoot/tools/VOICE-ASSETS.ps1" -Cache $cache
 $voice="$cache/047"
@@ -33,7 +33,7 @@ if($Variant){
     if(([regex]::Matches($base,'</application>')).Count -ne 1){throw "Manifest must contain exactly one </application>"}
     if(!$frag -or $frag -match '<(manifest|application|uses-permission|uses-sdk|permission)\b'){throw "manifest-fragment.xml may only hold elements inside <application>"}
     $i=$base.IndexOf('</application>');$manifest="$build/AndroidManifest.xml";$base=$base.Substring(0,$i)+"  "+$frag+"`n  "+$base.Substring($i)
-    # Optional manifest-queries.xml: which named apps the variant may see as installed. Packages by name only, no permission.
+    # Optional manifest-queries.xml: one <queries> element with <package> entries only, no permission.
     if(Test-Path "$v/manifest-queries.xml"){
         $q=([IO.File]::ReadAllText("$v/manifest-queries.xml") -replace '^\uFEFF?\s*<\?xml[^>]*\?>','').Trim()
         if(([regex]::Matches($base,'<application')).Count -ne 1 -or $q -cnotmatch '^<queries>\s*(<package android:name="[A-Za-z0-9_.]+"\s*/>\s*)+</queries>$'){throw "manifest-queries.xml may only hold one <queries> with <package android:name=.../> entries"}

@@ -449,12 +449,18 @@ final class Predictor implements AutoCloseable {
         for(;i<extraKeys.length&&extraKeys[i].startsWith(p);i++){if(p.length()<minimumPrefix[i])continue;all+=extraWeights[i];if(id<0&&extraKeys[i].equals(key))word=extraWeights[i];}
         return all<=0?0:word/all;
     }
-    private static final class Best{
+    /** A word with the typographic apostrophe folded to the straight one: the lexicon holds both spellings of many words
+     *  (geht's and geht’s), and the strip shows only one of them (#170). */
+    static String fold(String w){return w.indexOf('\u2019')<0?w:w.replace('\u2019','\'');}
+    private String foldKey(int id){return fold(id<words.length?words[id]:extraKeys[id-words.length]);}
+    /** The three best ids. Spellings that differ only in the apostrophe count as one word, the higher weight keeps the slot. */
+    private final class Best{
         int[] ids={-1,-1,-1};double[] weights=new double[3];
         void put(int id,double w){
             if(w<=weights[2])return;
+            String key=null;
             for(int j=0;j<3;j++){
-                if(ids[j]==id){if(w<=weights[j])return;for(int k=j;k<2;k++){ids[k]=ids[k+1];weights[k]=weights[k+1];}ids[2]=-1;weights[2]=0;break;}
+                if(ids[j]==id||ids[j]>=0&&(key==null?key=foldKey(id):key).equals(foldKey(ids[j]))){if(w<=weights[j])return;for(int k=j;k<2;k++){ids[k]=ids[k+1];weights[k]=weights[k+1];}ids[2]=-1;weights[2]=0;break;}
             }
             for(int j=0;j<3;j++)if(w>weights[j]){
                 for(int k=2;k>j;k--){ids[k]=ids[k-1];weights[k]=weights[k-1];}
@@ -467,7 +473,7 @@ final class Predictor implements AutoCloseable {
         ArrayList<String> novel=new ArrayList<>();
         for(Map.Entry<String,EditorMemory.Entry> e:entries.entrySet()){
             int i=Arrays.binarySearch(words,e.getKey());
-            if(i<0)novel.add(e.getKey());else scores[i]+=e.getValue().weight;
+            if(i<0)novel.add(e.getKey());else scores[i]=(float)(scores[i]+e.getValue().weight);
         }
         extraKeys=novel.toArray(new String[0]);extraDisplay=new String[novel.size()];
         extraWeights=new double[novel.size()];minimumPrefix=new int[novel.size()];
@@ -518,12 +524,13 @@ final class Predictor implements AutoCloseable {
             out.add(w);}
         if(repairEmptySlots&&out.size()<3){
             for(String candidate:wholeWordRepairs(prefix,german)){
-                if(!out.contains(candidate))out.add(candidate);
+                if(!containsFolded(out,candidate))out.add(candidate);
                 if(out.size()==3)break;
             }
         }
         return out;
     }
+    private static boolean containsFolded(List<String> words,String w){String k=fold(norm(w));for(String o:words)if(fold(norm(o)).equals(k))return true;return false;}
     List<String> wholeWordRepairs(String prefix){return wholeWordRepairs(prefix,true);}
     List<String> wholeWordRepairs(String prefix,boolean german){
         String p=norm(prefix);
@@ -547,7 +554,7 @@ final class Predictor implements AutoCloseable {
         if(out.size()<3){
             for(int id:fuzzy().suggest(p,german)){
                 String display=capitalize[id]||uppercase?upper(words[id]):words[id];
-                if(!out.contains(display))out.add(display);
+                if(!containsFolded(out,display))out.add(display);
                 if(out.size()==3)break;
             }
         }
@@ -598,16 +605,16 @@ final class Predictor implements AutoCloseable {
         for(Map.Entry<String,Double> e:ranked)if(e.getKey().startsWith(p)){literal=e.getValue();break;}
         boolean upper=Character.isUpperCase(prefix.codePointAt(0));
         LinkedHashMap<String,String> out=new LinkedHashMap<>();
-        if(!base.isEmpty())out.put(norm(base.get(0)),base.get(0));
+        if(!base.isEmpty())out.put(fold(norm(base.get(0))),base.get(0));
         int next=0;
         for(int b=out.size();b<3;b++){
             // A word outside the lexicon (it can only come from the text field) has no joint cost and keeps its place.
-            if(b<base.size()&&Arrays.binarySearch(words,norm(base.get(b)))<0){out.putIfAbsent(norm(base.get(b)),base.get(b));continue;}
+            if(b<base.size()&&Arrays.binarySearch(words,norm(base.get(b)))<0){out.putIfAbsent(fold(norm(base.get(b))),base.get(b));continue;}
             while(next<ranked.size()){String w=ranked.get(next).getKey();double c=ranked.get(next++).getValue();
                 if(!(w.startsWith(p)&&!w.equals(p))&&c>literal+CORRECTION_MARGIN)continue;
-                int id=Arrays.binarySearch(words,w);if(out.putIfAbsent(w,upper||id>=0&&capitalize[id]?upper(w):w)==null)break;}
+                int id=Arrays.binarySearch(words,w);if(out.putIfAbsent(fold(w),upper||id>=0&&capitalize[id]?upper(w):w)==null)break;}
         }
-        for(String w:base)out.putIfAbsent(norm(w),w);
+        for(String w:base)out.putIfAbsent(fold(norm(w)),w);
         return new ArrayList<>(out.values());
     }
     FuzzyRepair fuzzy(){if(fuzzy==null)fuzzy=new FuzzyRepair(words,prior,english);return fuzzy;}

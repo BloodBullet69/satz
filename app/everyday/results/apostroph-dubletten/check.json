@@ -1,0 +1,43 @@
+{
+  "baseline": "origin/main",
+  "head": "6213e15",
+  "groups": {
+    "twin-plain": {
+      "n": 680,
+      "changed": 111,
+      "dups_before": 111,
+      "dups_after": 0
+    },
+    "twin-touch": {
+      "n": 680,
+      "changed": 111,
+      "dups_before": 111,
+      "dups_after": 0
+    },
+    "rand-plain": {
+      "n": 1500,
+      "changed": 1,
+      "dups_before": 1,
+      "dups_after": 0
+    },
+    "rand-touch": {
+      "n": 1500,
+      "changed": 1,
+      "dups_before": 1,
+      "dups_after": 0
+    },
+    "cap-plain": {
+      "n": 2,
+      "changed": 0,
+      "dups_before": 0,
+      "dups_after": 0
+    },
+    "cap-touch": {
+      "n": 2,
+      "changed": 0,
+      "dups_before": 0,
+      "dups_after": 0
+    },
+    "changed_without_duplicate_before": 0
+  }
+}

@@ -41,7 +41,7 @@ final class PhoneChecks {
             .put("default_dictionary_completion","tomorrow").put("private_clipboard_hidden",true);
     }
     private static android.view.accessibility.AccessibilityNodeInfo chromeAddress(TypingTest t){
-        t.ui.clearCache();
+        if(android.os.Build.VERSION.SDK_INT>=33)t.ui.clearCache();
         for(android.view.accessibility.AccessibilityWindowInfo window:t.ui.getWindows()){
             android.view.accessibility.AccessibilityNodeInfo root=window.getRoot();
             if(root==null)continue;

@@ -34,7 +34,7 @@ public class PanelTest extends TypingTest {
         for(int i=0;i<node.getChildCount();i++)capture(node.getChild(i),strip);
     }
     Map<String,Rect> strip(){
-        ui.clearCache();Map<String,Rect> out=new LinkedHashMap<>();
+        if(Build.VERSION.SDK_INT>=33)ui.clearCache();Map<String,Rect> out=new LinkedHashMap<>();
         for(AccessibilityWindowInfo window:ui.getWindows())if(window.getType()==AccessibilityWindowInfo.TYPE_INPUT_METHOD)capture(window.getRoot(),out);
         if(opticalFrames!=null){
             android.graphics.Bitmap whole=ui.takeScreenshot(),row=null;

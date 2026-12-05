@@ -121,7 +121,7 @@ public class SettingsChecks extends Instrumentation {
             // Back returns to where the page was opened from: Toolbar → Keys and appearance → home.
             click(activity.getString(R.string.home_back_description));click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));click(s(R.string.pred_dictionary));click(s(R.string.pred_add_word));
             boolean written=false;for(int tries=0;tries<25&&!written;tries++){
-                getUiAutomation().clearCache();AccessibilityNodeInfo entry=editable(getUiAutomation().getRootInActiveWindow());
+                if(Build.VERSION.SDK_INT>=33)getUiAutomation().clearCache();AccessibilityNodeInfo entry=editable(getUiAutomation().getRootInActiveWindow());
                 if(entry==null){SystemClock.sleep(120);continue;}
                 Bundle arg=new Bundle();arg.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,"Satzdialogprobe");
                 written=entry.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,arg);SystemClock.sleep(120);

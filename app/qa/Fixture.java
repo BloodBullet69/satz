@@ -31,7 +31,8 @@ public class Fixture extends Activity {
         terminal.postDelayed(()->((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(terminal,InputMethodManager.SHOW_IMPLICIT),200);
     }
     void browser(){
-        web=new android.webkit.WebView(this);web.getSettings().setJavaScriptEnabled(true);setContentView(web);
+        // JavaScript stays on: TypingTest reads the textarea with evaluateJavascript. The page is a fixed snippet; no content or file access (#137).
+        web=new android.webkit.WebView(this);web.getSettings().setJavaScriptEnabled(true);web.getSettings().setAllowContentAccess(false);web.getSettings().setAllowFileAccess(false);setContentView(web);
         web.loadDataWithBaseURL(null,"<meta name='viewport' content='width=device-width, initial-scale=1'><textarea aria-label='Message' style='position:fixed;top:30%;left:5%;width:90%;height:100px;font-size:24px'></textarea>","text/html","UTF-8",null);
     }
     public void onCreate(Bundle b){

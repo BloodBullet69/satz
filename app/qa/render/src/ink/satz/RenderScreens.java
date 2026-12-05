@@ -70,7 +70,7 @@ public class RenderScreens {
             else edit.putStringSet(key,new java.util.HashSet<>(Arrays.asList(value.split("\\+"))));
             edit.commit();
         }
-        // Other apps a page should find installed: -Drender.installed=<package>=<label>+<package>=<label>
+        // Packages the render environment reports as installed: -Drender.installed=<package>=<label>+<package>=<label>
         for(String pair:System.getProperty("render.installed","").split("\\+")){
             int eq=pair.indexOf('=');if(eq<0)continue;
             android.content.pm.PackageInfo info=new android.content.pm.PackageInfo();info.packageName=pair.substring(0,eq);info.applicationInfo=new android.content.pm.ApplicationInfo();
