@@ -12,12 +12,15 @@ B="$CACHE/build"; rm -rf "$B"; mkdir -p "$B/gen" "$B/classes" "$B/cfg/com/androi
 cp -r "$APP/assets/fonts" "$B/assets/"; [ -d "$APP/assets/themes" ] && cp -r "$APP/assets/themes" "$B/assets/"; find "$APP/assets" -maxdepth 1 -name "*.txt" -size -5000k -exec cp {} "$B/assets/" \;
 # Eingabe-Prüfungen mit Autokorrektur brauchen das Lexikon (SATZ_RENDER_LEX=1, 55 MB, nur dann).
 [ -n "${SATZ_RENDER_LEX:-}" ] && cp "$APP/assets/lex.pack" "$B/assets/"
-aapt package -f -m -J "$B/gen" -M "$APP/AndroidManifest.xml" -S "$APP/res" -A "$B/assets" -I "$CACHE/aapt/android-all-14-robolectric-10818077.jar" -F "$B/res.apk"
+# Bauvariante (SATZ_VARIANT=<name>, Ordner app/<name>/): ihre Ressourcen als Overlay und ihre Quellen dazu, wie scripts/release/build.sh.
+RES=(-S "$APP/res"); SRC=("$APP/src")
+if [ -n "${SATZ_VARIANT:-}" ]; then RES+=(-S "$APP/$SATZ_VARIANT/res" --auto-add-overlay); SRC+=("$APP/$SATZ_VARIANT/src"); fi
+aapt package -f -m -J "$B/gen" -M "$APP/AndroidManifest.xml" "${RES[@]}" -A "$B/assets" -I "$CACHE/aapt/android-all-14-robolectric-10818077.jar" -F "$B/res.apk"
 printf 'android_merged_manifest=%s\nandroid_merged_resources=%s\nandroid_resource_apk=%s\nandroid_merged_assets=%s\nandroid_custom_package=ink.satz.keyboard\n' \
   "$APP/AndroidManifest.xml" "$APP/res" "$B/res.apk" "$APP/assets" > "$B/cfg/com/android/tools/test_config.properties"
 CP=$(ls "$CACHE"/lib/*.jar | grep -v "android-all" | tr '\n' ':')
 # Die ganze App wird übersetzt (zugleich Compile-Check, Stufe K); nur der Sprachdienst ist durch einen leeren Dienst ersetzt.
-find "$APP/src" -name "*.java" ! -name "SpeechService.java" > "$B/files.txt"
+find "${SRC[@]}" -name "*.java" ! -name "SpeechService.java" > "$B/files.txt"
 find "$B/gen" "$HERE/src" -name "*.java" >> "$B/files.txt"; echo "$APP/qa/DesignFixtures.java" >> "$B/files.txt"
 javac -nowarn -encoding UTF-8 -proc:none -cp "$AALL:$CP$CACHE/stubs" -d "$B/classes" @"$B/files.txt" 2>&1 | grep -v "^Note:" || true
 [ -f "$B/classes/ink/satz/RenderScreens.class" ] || { echo "Compile fehlgeschlagen" >&2; exit 1; }

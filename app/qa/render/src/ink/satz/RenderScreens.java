@@ -60,6 +60,23 @@ public class RenderScreens {
         for(String pair:System.getProperty("render.prefs","").split("&&")){int eq=pair.indexOf('=');if(eq>0)prefs.edit().putString(pair.substring(0,eq),pair.substring(eq+1)).commit();}
         idle();
         List<String> known=new ArrayList<>(Arrays.asList(ALL));known.addAll(Arrays.asList(PRACTICE));
+        // A build variant's page (SATZ_VARIANT=<name>) and values for a settings file of its own: -Drender.store=<file>:on=true,form=1,list=a+b
+        if(Variant.PAGE!=null)known.add(Variant.PAGE.name());
+        String store=System.getProperty("render.store","");int colon=store.indexOf(':');
+        for(String pair:colon<0?new String[0]:store.substring(colon+1).split(",")){
+            int eq=pair.indexOf('=');if(eq<0)continue;
+            String key=pair.substring(0,eq),value=pair.substring(eq+1);SharedPreferences.Editor edit=app.getSharedPreferences(store.substring(0,colon),0).edit();
+            if(value.equals("true")||value.equals("false"))edit.putBoolean(key,value.equals("true"));else if(value.matches("\\d+"))edit.putInt(key,Integer.parseInt(value));
+            else edit.putStringSet(key,new java.util.HashSet<>(Arrays.asList(value.split("\\+"))));
+            edit.commit();
+        }
+        // Other apps a page should find installed: -Drender.installed=<package>=<label>+<package>=<label>
+        for(String pair:System.getProperty("render.installed","").split("\\+")){
+            int eq=pair.indexOf('=');if(eq<0)continue;
+            android.content.pm.PackageInfo info=new android.content.pm.PackageInfo();info.packageName=pair.substring(0,eq);info.applicationInfo=new android.content.pm.ApplicationInfo();
+            info.applicationInfo.packageName=info.packageName;info.applicationInfo.name=pair.substring(eq+1);info.applicationInfo.nonLocalizedLabel=info.applicationInfo.name;
+            org.robolectric.Shadows.shadowOf(app.getPackageManager()).installPackage(info);
+        }
         String[] pages=pagesArg.equals("all")?known.toArray(new String[0]):pagesArg.split(",");
         for(String page:pages)if(!known.contains(page))throw new IllegalArgumentException("unknown page \""+page+"\", use one of "+known);
         new File(outDir).mkdirs();

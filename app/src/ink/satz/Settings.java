@@ -117,6 +117,7 @@ public final class Settings extends Activity {
         else if(page.equals("Design"))design.build(ui,body);
         else if(page.equals(AdvancedKeysPage.PAGE))advanced.build(ui,body);
         else if(page.equals("Milestones"))milestones.build(ui,body);
+        else if(Variant.PAGE!=null&&page.equals(Variant.PAGE.name()))Variant.PAGE.build(this,ui,body,this::draw);
         else if(page.equals("Charakter"))design.charakter.build(ui,body);
         else if(page.equals("About"))about();
         else if(page.startsWith(NOTICE))noticePage();
@@ -178,7 +179,8 @@ public final class Settings extends Activity {
         case AdvancedKeysPage.PAGE:return getString(R.string.adv_title);
         case "Milestones":return getString(R.string.milestones_title);
         case "Charakter":return getString(R.string.charakter_title);
-        default:int notice=notice(page);return notice<0?page:getResources().getStringArray(R.array.about_notices)[notice];
+        default:if(Variant.PAGE!=null&&page.equals(Variant.PAGE.name()))return Variant.PAGE.title(this);
+            int notice=notice(page);return notice<0?page:getResources().getStringArray(R.array.about_notices)[notice];
         }
     }
     /** Switch row bound to a boolean preference (same keys and defaults as before). */
@@ -340,6 +342,8 @@ public final class Settings extends Activity {
         ui.sectionLabel(body,getString(R.string.home_app));
         LinearLayout app=ui.settingsGroup(body);
         ui.navRow(app,R.drawable.ic_lucide_shield_check,getString(R.string.home_privacy),getString(R.string.home_privacy_detail),()->go("Privacy"));
+        // A build variant's page (Variant): only in a build that compiled it in.
+        if(Variant.PAGE!=null)ui.navRow(app,Variant.PAGE.icon(),Variant.PAGE.title(this),Variant.PAGE.detail(this),()->go(Variant.PAGE.name()));
         ui.navRow(app,R.drawable.ic_lucide_info,getString(R.string.home_about),getString(R.string.home_about_detail),()->go("About"));
         // The design as a point of its own, at the end of home and without a picture (maintainer's wish of 2026-12-04);
         // the row names the design shown now, its page holds the previews and the Charakter page.

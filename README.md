@@ -1,3 +1,7 @@
+<p>
+<img src="docs/screenshots/banner.jpg" alt="Satz, the offline keyboard for German and English: app screens in front of a wall of keyboard designs, with offline dictation">
+</p>
+
 # Satz Keyboard
 
 **An offline keyboard for Android that writes German and English at the same time.**

@@ -1,9 +1,12 @@
-param([switch]$Install,[string]$Serial="emulator-5576")
+param([switch]$Install,[string]$Serial="emulator-5576",[string]$Variant="")
+# -Variant <name>: optional build variant from app/<name>/ (manifest-fragment.xml, optional manifest-queries.xml, src/, res/), same package, versionCode and key.
+# Without -Variant every step is exactly the normal build.
 $ErrorActionPreference="Stop"
 $repo=Split-Path $PSScriptRoot
 $cache=if($env:KEYBOARD_CACHE){$env:KEYBOARD_CACHE}else{Join-Path (Split-Path (Split-Path $repo)) work}
 $lab="$cache/phase2";$build="$cache/phase3/build";$bt="$lab/sdk/build-tools/35.0.0";$platform="$lab/sdk/platforms/android-35/android.jar"
 $apk=Join-Path (Split-Path $repo) 'Satz-Keyboard-0.8.9.apk'
+if($Variant){$apk=$apk -replace '\.apk$',"-$Variant.apk"}
 & "$PSScriptRoot/tools/VOICE-ASSETS.ps1" -Cache $cache
 $voice="$cache/047"
 New-Item -ItemType Directory -Force "$build/classes","$build/dex","$build/key" | Out-Null
@@ -21,8 +24,28 @@ if(!(Test-Path "$lab/ort/classes.jar") -or !(Test-Path $stamp) -or (Get-Content 
 Get-ChildItem -LiteralPath "$build/classes" -Filter *.class -Recurse -File | ForEach-Object {Remove-Item -LiteralPath $_.FullName}
 if(!(Test-Path "$PSScriptRoot/assets/context.onnx") -or !(Test-Path "$PSScriptRoot/assets/lex.pack")){throw "Restore the release assets from Git or regenerate them using app/engine2/REPRODUCE.md"}
 $files=Get-ChildItem "$PSScriptRoot/src" -Recurse -Filter *.java | Select-Object -ExpandProperty FullName
+$manifest="$PSScriptRoot/AndroidManifest.xml";$res=@("-S","$PSScriptRoot/res")
+if($Variant){
+    if($Variant -cnotmatch '^[a-z][a-z0-9-]*$'){throw "Invalid variant '$Variant'"}
+    $v=Join-Path $PSScriptRoot $Variant
+    if(!(Test-Path "$v/manifest-fragment.xml") -or !(Test-Path "$v/src") -or !(Test-Path "$v/res")){throw "Variant $Variant needs app/$Variant/manifest-fragment.xml, src/ and res/"}
+    $base=[IO.File]::ReadAllText($manifest);$frag=([IO.File]::ReadAllText("$v/manifest-fragment.xml") -replace '^\uFEFF?\s*<\?xml[^>]*\?>','').Trim()
+    if(([regex]::Matches($base,'</application>')).Count -ne 1){throw "Manifest must contain exactly one </application>"}
+    if(!$frag -or $frag -match '<(manifest|application|uses-permission|uses-sdk|permission)\b'){throw "manifest-fragment.xml may only hold elements inside <application>"}
+    $i=$base.IndexOf('</application>');$manifest="$build/AndroidManifest.xml";$base=$base.Substring(0,$i)+"  "+$frag+"`n  "+$base.Substring($i)
+    # Optional manifest-queries.xml: which named apps the variant may see as installed. Packages by name only, no permission.
+    if(Test-Path "$v/manifest-queries.xml"){
+        $q=([IO.File]::ReadAllText("$v/manifest-queries.xml") -replace '^\uFEFF?\s*<\?xml[^>]*\?>','').Trim()
+        if(([regex]::Matches($base,'<application')).Count -ne 1 -or $q -cnotmatch '^<queries>\s*(<package android:name="[A-Za-z0-9_.]+"\s*/>\s*)+</queries>$'){throw "manifest-queries.xml may only hold one <queries> with <package android:name=.../> entries"}
+        $i=$base.IndexOf('<application');$base=$base.Substring(0,$i)+$q+"`n  "+$base.Substring($i)
+    }
+    [IO.File]::WriteAllText($manifest,$base,(New-Object Text.UTF8Encoding $false))
+    $res+=@("-S","$v/res","--auto-add-overlay")
+    $files+=Get-ChildItem "$v/src" -Recurse -Filter *.java | Select-Object -ExpandProperty FullName
+    Write-Host "Variant $Variant"
+}
 $generated=New-Item -ItemType Directory -Force "$build/generated"
-& "$bt/aapt.exe" package -f -m -J $generated.FullName -M "$PSScriptRoot/AndroidManifest.xml" -S "$PSScriptRoot/res" -I $platform
+& "$bt/aapt.exe" package -f -m -J $generated.FullName -M $manifest @res -I $platform
 if($LASTEXITCODE){throw "Resource ID generation failed"}
 $files+=Join-Path $generated.FullName 'ink/satz/keyboard/R.java'
 & javac -encoding UTF-8 --release 11 -classpath "$platform;$lab/ort/classes.jar;$voice/sherpa/classes.jar;$voice/kotlin-stdlib.jar" -d "$build/classes" @files
@@ -31,7 +54,7 @@ if($LASTEXITCODE){throw "Java compilation failed"}
 if($LASTEXITCODE){throw "JAR packaging failed"}
 & "$bt/d8.bat" --min-api 28 --release --lib $platform --output "$build/dex" "$build/satz.jar" "$lab/ort/classes.jar" "$voice/sherpa/classes.jar" "$voice/kotlin-stdlib.jar"
 if($LASTEXITCODE){throw "DEX compilation failed"}
-& "$bt/aapt.exe" package -f -M "$PSScriptRoot/AndroidManifest.xml" -S "$PSScriptRoot/res" -A "$PSScriptRoot/assets" -I $platform -F "$build/unsigned.apk"
+& "$bt/aapt.exe" package -f -M $manifest @res -A "$PSScriptRoot/assets" -I $platform -F "$build/unsigned.apk"
 if($LASTEXITCODE){throw "Resource packaging failed"}
 foreach($abi in @("arm64-v8a","x86_64")){
     New-Item -ItemType Directory -Force "$build/lib/$abi" | Out-Null
