@@ -58,6 +58,21 @@ What exactly is stored, and for how long, is listed in [docs/PRIVACY.md](docs/PR
 
 Satz runs on Android 9 (API 28) and newer. Download the APK from the [latest release](https://github.com/BloodBullet69/satz/releases/latest), check the SHA-256 given in the release notes, install it and enable Satz as described in the [installation guide](app/INSTALL.md). Updates install over the previous version and keep everything Satz has learned.
 
+**Updates with Obtainium.** Satz is not in an app store yet. If you use [Obtainium](https://github.com/ImranR98/Obtainium), add `https://github.com/BloodBullet69/satz` as an app source and it follows the releases page. The APKs are signed with one fixed key, so updates install over the previous version. Compare the SHA-256 and the signing certificate fingerprint in the release notes before the first install.
+
+## Known limitations
+
+Satz is young and checked mostly on emulators and in desktop replays; the release notes mark every claim with how it was checked (phone, emulator, replay, compiled, theoretical, unchecked) and list what is not checked yet. Things you may notice:
+
+- **Correction is cautious on purpose.** A wrong automatic replacement costs more than a missed one, so Satz leaves unsure words alone. A typo directly before a full stop or comma is not corrected yet.
+- **English only is a trade-off.** It repairs German slips hardly at all and replaces slightly more correctly typed English words than the bilingual mode. Words and sentence starts learned earlier in German can still be suggested.
+- **Apps differ.** Some apps handle text changes from a keyboard in their own way, for example when you edit a sent message in a chat app. Please report such cases with a made-up example.
+- **Dictation** needs a one-time speech model download that you import yourself,.
+- **No swipe typing, no cloud sync, no network.** Sync and network are left out by design; swipe typing is simply not available.
+- **Sideloaded APK.** Android will not update Satz by itself; use the releases page or Obtainium.
+
+Found something else? [Open an issue](https://github.com/BloodBullet69/satz/issues/new/choose) without real text you typed.
+
 ## Build from source
 
 The app is plain Java with programmatic views: no Gradle, no AndroidX and no Kotlin. It builds with JDK 17, Android platform 35 and build-tools 35.0.0. See [building from a clean clone](docs/DEVELOPMENT.md) for the steps, and [the emulator suite](app/everyday/REPRODUCE.md) for the instrumentation checks.

@@ -17,4 +17,5 @@ Aufbau:
 - …
 
 Installation über die bestehende Satz-Installation behält die verschlüsselten persönlichen Daten.
+Wer Obtainium nutzt, bekommt die Version über die Release-Seite des Repos; SHA-256 und Zertifikat vor der ersten Installation vergleichen.
 ~~~
