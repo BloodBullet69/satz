@@ -67,7 +67,7 @@ Satz is young and checked mostly on emulators and in desktop replays; the releas
 - **Correction is cautious on purpose.** A wrong automatic replacement costs more than a missed one, so Satz leaves unsure words alone. A typo directly before a full stop or comma is not corrected yet.
 - **English only is a trade-off.** It repairs German slips hardly at all and replaces slightly more correctly typed English words than the bilingual mode. Words and sentence starts learned earlier in German can still be suggested.
 - **Apps differ.** Some apps handle text changes from a keyboard in their own way, for example when you edit a sent message in a chat app. Please report such cases with a made-up example.
-- **Dictation** needs a one-time speech model download that you import yourself,.
+- **Dictation** needs a one-time speech model download that you import yourself.
 - **No swipe typing, no cloud sync, no network.** Sync and network are left out by design; swipe typing is simply not available.
 - **Sideloaded APK.** Android will not update Satz by itself; use the releases page or Obtainium.
 
