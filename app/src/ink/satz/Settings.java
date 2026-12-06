@@ -1457,7 +1457,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.8.10";
+        String version="0.8.11";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

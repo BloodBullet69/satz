@@ -694,7 +694,8 @@ public final class SatzIME extends InputMethodService {
         }
         String text=shift?value.toUpperCase(Locale.ROOT):value;
         boolean written=false;int touchIndex=-1;
-        if((!secret()||addressSuggestions)&&!midword&&!symbols&&(Character.isLetter(text.codePointAt(0))||(!composing.isEmpty()&&text.equals("'")))){
+        // An apostrophe joins the word being typed on either layer: committed outside it, it would replace that word (#241).
+        if((!secret()||addressSuggestions)&&!midword&&((!symbols&&Character.isLetter(text.codePointAt(0)))||(!composing.isEmpty()&&text.equals("'")))){
             if(composing.length()+text.length()>64){ic.finishComposingText();composing="";midword=true;wordTaps.clear();}
             if(!midword){
                 String next=composing+text;

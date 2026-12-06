@@ -5,7 +5,7 @@ $ErrorActionPreference="Stop"
 $repo=Split-Path $PSScriptRoot
 $cache=if($env:KEYBOARD_CACHE){$env:KEYBOARD_CACHE}else{Join-Path (Split-Path (Split-Path $repo)) work}
 $lab="$cache/phase2";$build="$cache/phase3/build";$bt="$lab/sdk/build-tools/35.0.0";$platform="$lab/sdk/platforms/android-35/android.jar"
-$apk=Join-Path (Split-Path $repo) 'Satz-Keyboard-0.8.10.apk'
+$apk=Join-Path (Split-Path $repo) 'Satz-Keyboard-0.8.11.apk'
 if($Variant){$apk=$apk -replace '\.apk$',"-$Variant.apk"}
 & "$PSScriptRoot/tools/VOICE-ASSETS.ps1" -Cache $cache
 $voice="$cache/047"

@@ -658,6 +658,8 @@ public class TypingTest extends Instrumentation {
             // that rebuild can be lost (#95). Wait until the index is there, then until the search mode and its keys are shown.
             tap("Emoji");find("Search emoji",false);showing(keyboardText("kb_emoji_loading"),false,10000);
             tap("Search emoji");find("Browse emoji",false);find("s",false);type("sonnenblume");tap("sunflower");equal("1@🌻");mark("German emoji search and insert");
+            // #241: an apostrophe from the symbol layer joins the word being typed instead of replacing it.
+            field("",TEXT,0);type("es geht");tap("Symbols");tap("'");tap("Symbols");equal("Es geht'");mark("symbol apostrophe keeps the word");
             // A clip the history refuses (digits only) as the current one, so opening or enabling the history takes in no clip left by an earlier run.
             clipboard("0000",false);field("",TEXT,0);tool("Clipboard");find("Back",false);SystemClock.sleep(350);if(keys().containsKey("Enable clipboard history"))tap("Enable clipboard history");
             clipboard("Satz QA clipboard",false);tap("Add to favorites");find("Remove from favorites",false);

@@ -2,9 +2,13 @@
 
 What changed in each version of Satz, newest first. Detailed notes and known limitations are in [docs/releases](docs/releases). Signed APKs are on the [releases page](https://github.com/BloodBullet69/satz/releases). Numbers like PR #63 or Issue #58 in these notes refer to the development history, which is not public.
 
+## Version 0.8.11
+
+Fixed: an apostrophe typed from the symbols page right after a word no longer replaces that word; it is attached to the word as on the letters page ("geht'" and on to "geht's"). Everything else is as in 0.8.10. Known limitations: "English only" replaces correctly typed English words slightly more often; slips right before a period or comma are not corrected. [Release note](docs/releases/0.8.11.md)
+
 ## Version 0.8.10
 
-A maintenance release with small fixes. The suggestion strip no longer shows a word twice when it differs only in its apostrophe ("it's" and "it’s"), and "My details" shows its count on the first open after a start. Space correction, dictation, the keyboard and what is stored are the same as in 0.8.9. The project page now opens with a picture, explains updates with Obtainium and lists the known limitations, and the release page now says correctly that the dictation model is a separate download that you import in Satz under Dictation. Known limitations: an apostrophe typed from the symbols page right after a word replaces that word; "English only" replaces correctly typed English words slightly more often; slips right before a period or comma are not corrected. [Release note](docs/releases/0.8.10.md)
+A maintenance release with small fixes. The suggestion strip no longer shows a word twice when it differs only in its apostrophe ("it's" and "it’s"), and "My details" shows its count on the first open after a start. Space correction, dictation, the keyboard and what is stored are the same as in 0.8.9. The project page now opens with a picture, explains updates with Obtainium and lists the known limitations, and the release page now says correctly that the dictation model is a separate download that you import in Satz under Dictation. Known limitations: "English only" replaces correctly typed English words slightly more often; slips right before a period or comma are not corrected. [Release note](docs/releases/0.8.10.md)
 
 ## Version 0.8.9
 
