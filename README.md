@@ -84,7 +84,7 @@ The app is plain Java with programmatic views: no Gradle, no AndroidX and no Kot
 | [`app/everyday`](app/everyday), [`app/engine2`](app/engine2) | Replays, benchmarks and their results |
 | [`docs/research`](docs/research) | Design papers and measurements behind each feature |
 | [`docs/design`](docs/design) | The design system of the app |
-| [`docs/releases`](docs/releases) | Release notes with evidence levels |
+| [`docs/releases`](docs/releases) | Release notes |
 | [`scripts`](scripts), [`assets.lock.json`](assets.lock.json) | Setup, asset download with pinned checksums, and build helpers |
 | [`PHASE-2.md`](PHASE-2.md), [`src`](src), [`android`](android), [`results`](results) | The earlier research phase that selected the prediction engine: Python prototypes, the first Android harness and their measurements |
 

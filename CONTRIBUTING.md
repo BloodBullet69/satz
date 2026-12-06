@@ -18,7 +18,7 @@ Ideas are welcome as issues. Satz stays offline: features that need a network co
 
 ## Pull requests
 
-Small, focused pull requests are easiest to review. Please describe the behaviour before and after and how you checked it. The documents in this repository mark every claim with an evidence level:
+Small, focused pull requests are easiest to review. Please describe the behaviour before and after and how you checked it. Pull requests, measurements and design papers mark claims with an evidence level:
 
 | Level | Meaning |
 | --- | --- |
