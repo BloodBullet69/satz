@@ -140,7 +140,7 @@ final class VoiceModel {
                 if(index<0)continue; // licence notice and anything else: not copied
                 if(seen[index]||entry.getSize()>=0&&entry.getSize()!=BYTES[index])return Result.NOT_MODEL;
                 MessageDigest sha=MessageDigest.getInstance("SHA-256");long written=0;
-                try(OutputStream out=new FileOutputStream(new File(part,name))){
+                try(OutputStream out=new FileOutputStream(new File(part,FILES[index]))){
                     int n;while((n=zip.read(buffer))>0){
                         written+=n;if(written>BYTES[index])return Result.NOT_MODEL;
                         sha.update(buffer,0,n);out.write(buffer,0,n);

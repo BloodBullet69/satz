@@ -1,0 +1,1027 @@
+{
+ "pr": 250,
+ "baseline": "main e0150cf",
+ "verify_runs": [
+  {
+   "run": "big17-fix-kp1",
+   "avd": "Android 17 (API 37), 1080x2340 @450 dpi, 3-Tasten-Navigation",
+   "build": "Branch 3c63446 (mit Korrektur)",
+   "checks": "kp1",
+   "exit_ok": false,
+   "stages": [
+    {
+     "result": {
+      "mode": "theme-satz-schwarz",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-on",
+      "ok": true
+     }
+    },
+    {
+     "note": "INSTRUMENTATION_ABORTED: System has crashed."
+    },
+    {
+     "result": {
+      "mode": "key-preview-restore",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "theme-restore",
+      "ok": true
+     }
+    },
+    {
+     "note": "Check key-preview-shown (.TypingTest) failed"
+    },
+    {
+     "note": "+ FullyQualifiedErrorId : Check key-preview-shown (.TypingTest) failed"
+    }
+   ]
+  },
+  {
+   "run": "big17-fix-kp2",
+   "avd": "Android 17 (API 37), 1080x2340 @450 dpi, 3-Tasten-Navigation",
+   "build": "Branch 3c63446 (mit Korrektur)",
+   "checks": "kp2",
+   "exit_ok": false,
+   "stages": [
+    {
+     "result": {
+      "mode": "theme-satz-schwarz",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-on",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "expected": true,
+      "first": true,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": true,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": true,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-off",
+      "ok": true
+     }
+    },
+    {
+     "note": "INSTRUMENTATION_ABORTED: System has crashed."
+    },
+    {
+     "note": "Check theme-restore (ink.satz.AppChecks) failed"
+    },
+    {
+     "note": "+ FullyQualifiedErrorId : Check theme-restore (ink.satz.AppChecks) failed"
+    }
+   ]
+  },
+  {
+   "run": "big17-main-kp1",
+   "avd": "Android 17 (API 37), 1080x2340 @450 dpi, 3-Tasten-Navigation",
+   "build": "main e0150cf",
+   "checks": "kp1",
+   "exit_ok": false,
+   "stages": [
+    {
+     "result": {
+      "mode": "theme-satz-schwarz",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-on",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "expected": true,
+      "first": true,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": true,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": true,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-off",
+      "ok": true
+     }
+    },
+    {
+     "note": "INSTRUMENTATION_ABORTED: System has crashed."
+    },
+    {
+     "note": "Check theme-restore (ink.satz.AppChecks) failed"
+    },
+    {
+     "note": "+ FullyQualifiedErrorId : Check theme-restore (ink.satz.AppChecks) failed"
+    }
+   ]
+  },
+  {
+   "run": "big17-main-kp2",
+   "avd": "Android 17 (API 37), 1080x2340 @450 dpi, 3-Tasten-Navigation",
+   "build": "main e0150cf",
+   "checks": "kp2",
+   "exit_ok": false,
+   "stages": [
+    {
+     "result": {
+      "mode": "theme-satz-schwarz",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-on",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "expected": true,
+      "first": true,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": true,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": true,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-off",
+      "ok": true
+     }
+    },
+    {
+     "note": "INSTRUMENTATION_ABORTED: System has crashed."
+    },
+    {
+     "note": "Check theme-restore (ink.satz.AppChecks) failed"
+    },
+    {
+     "note": "+ FullyQualifiedErrorId : Check theme-restore (ink.satz.AppChecks) failed"
+    }
+   ]
+  },
+  {
+   "run": "big17-pr-kp1",
+   "avd": "Android 17 (API 37), 1080x2340 @450 dpi, 3-Tasten-Navigation",
+   "build": "Branch 4a8b9ff (PR-Stand vor Korrektur)",
+   "checks": "kp1",
+   "exit_ok": false,
+   "stages": [
+    {
+     "result": {
+      "mode": "theme-satz-schwarz",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-on",
+      "ok": true
+     }
+    },
+    {
+     "error": "After [] java.lang.AssertionError: Key preview {\"expected\":true,\"first\":false,\"cleared_on_release\":true,\"popups_after_release\":1,\"second\":false,\"only_above_second\":true,\"cleared_again\":true,\"third\":false,\"letter_follows_key\":true,\"popups_after_pause\":0}"
+    },
+    {
+     "result": {
+      "mode": "key-preview-restore",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "theme-restore",
+      "ok": true
+     }
+    },
+    {
+     "note": "Check key-preview-shown (.TypingTest) failed"
+    },
+    {
+     "note": "+ FullyQualifiedErrorId : Check key-preview-shown (.TypingTest) failed"
+    }
+   ]
+  },
+  {
+   "run": "mid14-fix-kp1",
+   "avd": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation",
+   "build": "Branch 3c63446 (mit Korrektur)",
+   "checks": "kp1",
+   "exit_ok": true,
+   "stages": [
+    {
+     "result": {
+      "mode": "theme-satz-schwarz",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-on",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "expected": true,
+      "first": true,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": true,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": true,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-off",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "expected": false,
+      "first": false,
+      "cleared_on_release": true,
+      "popups_after_release": 0,
+      "second": false,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": false,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-restore",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "theme-restore",
+      "ok": true
+     }
+    }
+   ]
+  },
+  {
+   "run": "mid14-fix-typing",
+   "avd": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation",
+   "build": "Branch 3c63446 (mit Korrektur)",
+   "checks": "typing",
+   "exit_ok": false,
+   "stages": [
+    {
+     "error": "After [\"composing span and sentence capitalization\",\"mixed literal typing and boundary strip\",\"stored shortcut via suggestion\",\"personal dictionary completion\"] java.lang.AssertionError: Expected Grüße; got Gr+*e"
+    },
+    {
+     "note": "typing verification failed"
+    },
+    {
+     "note": "+ FullyQualifiedErrorId : typing verification failed"
+    }
+   ]
+  },
+  {
+   "run": "mid14-main-kp1",
+   "avd": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation",
+   "build": "main e0150cf",
+   "checks": "kp1",
+   "exit_ok": true,
+   "stages": [
+    {
+     "result": {
+      "mode": "theme-satz-schwarz",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-on",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "expected": true,
+      "first": true,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": true,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": true,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-off",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "expected": false,
+      "first": false,
+      "cleared_on_release": true,
+      "popups_after_release": 0,
+      "second": false,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": false,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-restore",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "theme-restore",
+      "ok": true
+     }
+    }
+   ]
+  },
+  {
+   "run": "mid14-main-typing",
+   "avd": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation",
+   "build": "main e0150cf",
+   "checks": "typing",
+   "exit_ok": false,
+   "stages": [
+    {
+     "error": "After [\"composing span and sentence capitalization\",\"mixed literal typing and boundary strip\",\"stored shortcut via suggestion\",\"personal dictionary completion\"] java.lang.AssertionError: Expected Grüße; got Gr+*e"
+    },
+    {
+     "note": "typing verification failed"
+    },
+    {
+     "note": "+ FullyQualifiedErrorId : typing verification failed"
+    }
+   ]
+  },
+  {
+   "run": "mid14-pr-kp1",
+   "avd": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation",
+   "build": "Branch 4a8b9ff (PR-Stand vor Korrektur)",
+   "checks": "kp1",
+   "exit_ok": false,
+   "stages": [
+    {
+     "result": {
+      "mode": "theme-satz-schwarz",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-on",
+      "ok": true
+     }
+    },
+    {
+     "error": "After [] java.lang.AssertionError: Key preview {\"expected\":true,\"first\":false,\"cleared_on_release\":true,\"popups_after_release\":1,\"second\":false,\"only_above_second\":true,\"cleared_again\":true,\"third\":false,\"letter_follows_key\":true,\"popups_after_pause\":0}"
+    },
+    {
+     "result": {
+      "mode": "key-preview-restore",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "theme-restore",
+      "ok": true
+     }
+    },
+    {
+     "note": "Check key-preview-shown (.TypingTest) failed"
+    },
+    {
+     "note": "+ FullyQualifiedErrorId : Check key-preview-shown (.TypingTest) failed"
+    }
+   ]
+  },
+  {
+   "run": "small11-fix-kptyping",
+   "avd": "Android 11 (API 30), 720x1440 @320 dpi",
+   "build": "Branch 3c63446 (mit Korrektur)",
+   "checks": "kptyping",
+   "exit_ok": true,
+   "stages": [
+    {
+     "result": {
+      "mode": "theme-satz-schwarz",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-on",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "expected": true,
+      "first": true,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": true,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": true,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-off",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "expected": false,
+      "first": false,
+      "cleared_on_release": true,
+      "popups_after_release": 0,
+      "second": false,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": false,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-restore",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "theme-restore",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "passed_count": 33,
+      "visible_ime_process_pss_kib": 181711
+     }
+    }
+   ]
+  },
+  {
+   "run": "small11-main-kptyping",
+   "avd": "Android 11 (API 30), 720x1440 @320 dpi",
+   "build": "main e0150cf",
+   "checks": "kptyping",
+   "exit_ok": true,
+   "stages": [
+    {
+     "result": {
+      "mode": "theme-satz-schwarz",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-on",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "expected": true,
+      "first": true,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": true,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": true,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-off",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "expected": false,
+      "first": false,
+      "cleared_on_release": true,
+      "popups_after_release": 0,
+      "second": false,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": false,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     }
+    },
+    {
+     "result": {
+      "mode": "key-preview-restore",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "mode": "theme-restore",
+      "ok": true
+     }
+    },
+    {
+     "result": {
+      "passed_count": 33,
+      "visible_ime_process_pss_kib": 178714
+     }
+    }
+   ]
+  }
+ ],
+ "flicker_runs": [
+  {
+   "run": "mid14-fix-r1",
+   "avd": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation",
+   "build": "Branch 3c63446 (mit Korrektur)",
+   "frames": 1507,
+   "frames_with_bubble": 610,
+   "frames_two_or_more": 0,
+   "bubble_off_position": 0,
+   "letter_not_matching_place": 0,
+   "bubble_without_pressed_key": 65,
+   "bubble_not_over_pressed_key": 1,
+   "keys_seen": [
+    "h",
+    "o",
+    "p",
+    "q",
+    "s",
+    "v"
+   ],
+   "max_offset_px_video": 1.4,
+   "examples": []
+  },
+  {
+   "run": "mid14-fix-r2",
+   "avd": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation",
+   "build": "Branch 3c63446 (mit Korrektur)",
+   "frames": 1227,
+   "frames_with_bubble": 535,
+   "frames_two_or_more": 0,
+   "bubble_off_position": 0,
+   "letter_not_matching_place": 0,
+   "bubble_without_pressed_key": 69,
+   "bubble_not_over_pressed_key": 4,
+   "keys_seen": [
+    "h",
+    "o",
+    "p",
+    "q",
+    "s",
+    "v"
+   ],
+   "max_offset_px_video": 1.4,
+   "examples": []
+  },
+  {
+   "run": "mid14-fix-r3",
+   "avd": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation",
+   "build": "Branch 3c63446 (mit Korrektur)",
+   "frames": 1077,
+   "frames_with_bubble": 426,
+   "frames_two_or_more": 0,
+   "bubble_off_position": 0,
+   "letter_not_matching_place": 0,
+   "bubble_without_pressed_key": 73,
+   "bubble_not_over_pressed_key": 7,
+   "keys_seen": [
+    "h",
+    "o",
+    "p",
+    "q",
+    "s",
+    "v"
+   ],
+   "max_offset_px_video": 1.4,
+   "examples": []
+  },
+  {
+   "run": "mid14-fix-r5",
+   "avd": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation",
+   "build": "Branch 3c63446 (mit Korrektur)",
+   "frames": 823,
+   "frames_with_bubble": 397,
+   "frames_two_or_more": 0,
+   "bubble_off_position": 0,
+   "letter_not_matching_place": 0,
+   "bubble_without_pressed_key": 79,
+   "bubble_not_over_pressed_key": 42,
+   "keys_seen": [
+    "h",
+    "o",
+    "p",
+    "q",
+    "s",
+    "v"
+   ],
+   "max_offset_px_video": 1.4,
+   "examples": []
+  },
+  {
+   "run": "mid14-main-r1",
+   "avd": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation",
+   "build": "main e0150cf",
+   "frames": 1440,
+   "frames_with_bubble": 551,
+   "frames_two_or_more": 0,
+   "bubble_off_position": 0,
+   "letter_not_matching_place": 0,
+   "bubble_without_pressed_key": 55,
+   "bubble_not_over_pressed_key": 8,
+   "keys_seen": [
+    "h",
+    "o",
+    "p",
+    "q",
+    "s",
+    "v"
+   ],
+   "max_offset_px_video": 1.4,
+   "examples": []
+  },
+  {
+   "run": "mid14-main-r2",
+   "avd": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation",
+   "build": "main e0150cf",
+   "frames": 1159,
+   "frames_with_bubble": 475,
+   "frames_two_or_more": 0,
+   "bubble_off_position": 0,
+   "letter_not_matching_place": 5,
+   "bubble_without_pressed_key": 79,
+   "bubble_not_over_pressed_key": 19,
+   "keys_seen": [
+    "h",
+    "o",
+    "p",
+    "q",
+    "s",
+    "v"
+   ],
+   "max_offset_px_video": 1.4,
+   "examples": [
+    [
+     9,
+     "letter",
+     "q",
+     "v",
+     15,
+     4
+    ],
+    [
+     10,
+     "letter",
+     "q",
+     "v",
+     15,
+     4
+    ],
+    [
+     11,
+     "letter",
+     "q",
+     "v",
+     15,
+     4
+    ],
+    [
+     116,
+     "letter",
+     "v",
+     "o",
+     14,
+     5
+    ],
+    [
+     138,
+     "letter",
+     "v",
+     "o",
+     14,
+     5
+    ]
+   ]
+  },
+  {
+   "run": "mid14-main-r3",
+   "avd": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation",
+   "build": "main e0150cf",
+   "frames": 1017,
+   "frames_with_bubble": 405,
+   "frames_two_or_more": 0,
+   "bubble_off_position": 0,
+   "letter_not_matching_place": 5,
+   "bubble_without_pressed_key": 72,
+   "bubble_not_over_pressed_key": 15,
+   "keys_seen": [
+    "h",
+    "o",
+    "p",
+    "q",
+    "s",
+    "v"
+   ],
+   "max_offset_px_video": 1.4,
+   "examples": [
+    [
+     7,
+     "letter",
+     "q",
+     "v",
+     15,
+     4
+    ],
+    [
+     8,
+     "letter",
+     "q",
+     "v",
+     15,
+     4
+    ],
+    [
+     9,
+     "letter",
+     "q",
+     "v",
+     15,
+     4
+    ],
+    [
+     457,
+     "letter",
+     "v",
+     "o",
+     11,
+     2
+    ],
+    [
+     458,
+     "letter",
+     "v",
+     "o",
+     11,
+     2
+    ]
+   ]
+  },
+  {
+   "run": "mid14-main-r4",
+   "avd": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation",
+   "build": "main e0150cf",
+   "frames": 661,
+   "frames_with_bubble": 254,
+   "frames_two_or_more": 0,
+   "bubble_off_position": 0,
+   "letter_not_matching_place": 3,
+   "bubble_without_pressed_key": 35,
+   "bubble_not_over_pressed_key": 19,
+   "keys_seen": [
+    "h",
+    "o",
+    "p",
+    "q",
+    "s",
+    "v"
+   ],
+   "max_offset_px_video": 1.4,
+   "examples": [
+    [
+     10,
+     "letter",
+     "q",
+     "v",
+     15,
+     4
+    ],
+    [
+     11,
+     "letter",
+     "q",
+     "v",
+     15,
+     4
+    ],
+    [
+     12,
+     "letter",
+     "q",
+     "v",
+     15,
+     4
+    ]
+   ]
+  },
+  {
+   "run": "mid14-main-r5",
+   "avd": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation",
+   "build": "main e0150cf",
+   "frames": 783,
+   "frames_with_bubble": 384,
+   "frames_two_or_more": 0,
+   "bubble_off_position": 0,
+   "letter_not_matching_place": 8,
+   "bubble_without_pressed_key": 76,
+   "bubble_not_over_pressed_key": 57,
+   "keys_seen": [
+    "h",
+    "o",
+    "p",
+    "q",
+    "s",
+    "v"
+   ],
+   "max_offset_px_video": 1.4,
+   "examples": [
+    [
+     93,
+     "letter",
+     "v",
+     "o",
+     14,
+     5
+    ],
+    [
+     94,
+     "letter",
+     "v",
+     "o",
+     14,
+     5
+    ],
+    [
+     95,
+     "letter",
+     "v",
+     "o",
+     14,
+     5
+    ],
+    [
+     350,
+     "letter",
+     "v",
+     "o",
+     14,
+     5
+    ],
+    [
+     356,
+     "letter",
+     "v",
+     "o",
+     14,
+     5
+    ],
+    [
+     357,
+     "letter",
+     "v",
+     "o",
+     14,
+     5
+    ],
+    [
+     358,
+     "letter",
+     "v",
+     "o",
+     14,
+     5
+    ],
+    [
+     676,
+     "letter",
+     "v",
+     "o",
+     14,
+     5
+    ]
+   ]
+  }
+ ],
+ "extra_checks": {
+  "avd": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation",
+  "build": "Branch 3c63446 (mit Korrektur)",
+  "keys_portrait": {
+   "s": [
+    165,
+    1903,
+    272,
+    2024
+   ],
+   "q": [
+    5,
+    1782,
+    112,
+    1903
+   ],
+   "v": [
+    485,
+    2024,
+    593,
+    2145
+   ],
+   "1": [
+    5,
+    1690,
+    112,
+    1782
+   ],
+   "h": [
+    593,
+    1903,
+    700,
+    2024
+   ]
+  },
+  "checks": {
+   "number_row_1": 0,
+   "top_row_q": 1,
+   "bottom_row_v": 1,
+   "popups_right_after_tap": 1,
+   "popups_after_2_6s_pause": 0,
+   "popups_after_theme_switch": 0,
+   "kb_after_theme": true,
+   "theme_mitternacht_hold_s": 1,
+   "popups_after_keyboard_hidden": 0,
+   "keyboard_reopened": true,
+   "reopened_hold_s": 1,
+   "popups_in_emoji_panel": 1,
+   "emoji_back_key": [],
+   "after_emoji_hold_s": 1,
+   "landscape_keys_found": true,
+   "landscape_hold_s": 1,
+   "landscape_hold_1": 1,
+   "landscape_popups_after_pause": 0,
+   "portrait_again_hold_s": 1
+  }
+ }
+}

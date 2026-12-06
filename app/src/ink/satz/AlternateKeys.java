@@ -25,12 +25,19 @@ final class AlternateKeys {
     private Touch current;
     private int preferredIndex;
     private final Runnable show=()->{if(current!=null&&current.down&&anchor!=null&&anchor.isAttachedToWindow()){open(false);opened=popup!=null;}};
-    /** Key preview above the finger (setting "keyPreview", off by default): one window, moved from key to key, never touchable.
-     *  A release only hides its content; the window itself stays until the keyboard closes or no key was touched for a while.
+    /** Key preview above the finger (setting "keyPreview", off by default): one transparent, untouchable window over the keys
+     *  that stays where it is while typing; only the letter inside moves from key to key.
+     *  A release only hides the letter; the window itself stays until the keyboard closes or no key was touched for a while.
      *  Adding a window takes the system several frames, longer than a quick tap lasts, so a window added on each press and
-     *  removed on each release was never seen (the setting looked like it did nothing). */
+     *  removed on each release was never seen (the setting looked like it did nothing).
+     *  A window moved on each press flickered on some phones (seen on a Galaxy S26 Ultra, 06.12.2026): the system places a
+     *  moved window in a step of its own, apart from the frame with the new letter, so for one frame the new letter stood
+     *  above the previous key, or the previous letter above the new one. Letter and place now change in the same frame. */
     private PopupWindow bubble;
-    private TextView bubbleText;private KeyboardTheme.Look bubbleLook;
+    private FrameLayout bubbleLayer;private TextView bubbleText;private KeyboardTheme.Look bubbleLook;
+    /** Where the window stands: board size and position when it was shown, the room it reaches above the board and how far
+     *  down into the board it reaches (only to above the lowest keys, never into the navigation area below them). */
+    private int bubbleLeft,bubbleTop,bubbleWidth,bubbleHeight,bubbleRoom,bubbleReach;
     private static final long BUBBLE_IDLE_MS=2000;
     private final android.os.Handler bubbleTimer=new android.os.Handler(android.os.Looper.getMainLooper());
     private final Runnable retire=this::dismissPreview;
@@ -154,25 +161,39 @@ final class AlternateKeys {
     /** Shows the pressed key's letter above it. Not in password fields or private mode, where the letter would be readable from aside. */
     private void preview(View key){
         if(!(key instanceof KeyFace)||!board.s.prefs.getBoolean("keyPreview",false)||board.s.secret()||key.getWindowToken()==null||key.getWidth()<=0)return;
-        if(bubble!=null&&bubbleLook!=board.look){dismissPreview();bubble=null;bubbleText=null;}
+        View root=board.root;if(root.getWindowToken()==null||root.getWidth()<=0)return;
+        if(bubble!=null&&bubbleLook!=board.look){dismissPreview();bubble=null;bubbleLayer=null;bubbleText=null;}
         if(bubble==null){
             bubbleLook=board.look;bubbleText=label(board.s,"",26,board.look.popupText);
             Typeface face=board.look.typeface(board.s);if(face!=null)bubbleText.setTypeface(face);
-            bubble=new PopupWindow(bubbleText,1,1,false);bubble.setTouchable(false);bubble.setFocusable(false);
-            bubble.setBackgroundDrawable(bg(board.look.popupFill,10,board.s));bubble.setElevation(dp(board.s,4));bubble.setAnimationStyle(0);
+            bubbleText.setBackground(bg(board.look.popupFill,10,board.s));bubbleText.setElevation(dp(board.s,4));bubbleText.setAlpha(0);
+            bubbleLayer=new FrameLayout(board.s);bubbleLayer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);bubbleLayer.addView(bubbleText,new FrameLayout.LayoutParams(1,1));
+            bubble=new PopupWindow(bubbleLayer,1,1,false);bubble.setTouchable(false);bubble.setFocusable(false);
+            bubble.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));bubble.setAnimationStyle(0);
         }
         bubbleTimer.removeCallbacks(retire);
-        bubbleText.setText(((KeyFace)key).letter);
         int w=Math.max(key.getWidth(),dp(board.s,40)),h=dp(board.s,52),x=(key.getWidth()-w)/2,y=-key.getHeight()-h+dp(board.s,4);
-        // A showing window only moves and shows its content again: no window is added to or removed from the system while typing.
-        if(bubble.isShowing()){bubble.update(key,x,y,w,h);bubbleText.getRootView().setAlpha(1);return;}
-        bubble.setWidth(w);bubble.setHeight(h);
-        try{bubble.showAsDropDown(key,x,y,Gravity.LEFT);bubbleText.getRootView().setAlpha(1);}catch(RuntimeException closed){bubble=null;bubbleText=null;}
+        int[] at=new int[2],base=new int[2];key.getLocationInWindow(at);root.getLocationInWindow(base);
+        int left=at[0]-base[0]+x,top=at[1]-base[1]+key.getHeight()+y; // y counts from the key's bottom edge, like the former drop-down offset
+        // The window is only shown again (never moved) when the board itself changed or a letter would not fit in it.
+        boolean fits=bubble.isShowing()&&base[0]==bubbleLeft&&base[1]==bubbleTop&&root.getWidth()==bubbleWidth&&root.getHeight()==bubbleHeight&&top+bubbleRoom>=0&&top+h<=bubbleReach;
+        if(!fits){
+            if(bubble.isShowing())bubble.dismiss();
+            bubbleLeft=base[0];bubbleTop=base[1];bubbleWidth=root.getWidth();bubbleHeight=root.getHeight();bubbleRoom=Math.max(0,-top);
+            bubbleReach=Math.max(top+h,bubbleHeight-root.getPaddingBottom()-key.getHeight()+dp(board.s,4)); // the root's bottom padding is the navigation area
+            bubble.setWidth(bubbleWidth);bubble.setHeight(bubbleRoom+bubbleReach);
+        }
+        // Letter, size and place in one frame of the window's own content.
+        FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)bubbleText.getLayoutParams();
+        if(p.width!=w||p.height!=h){p.width=w;p.height=h;bubbleText.setLayoutParams(p);}
+        bubbleText.setText(((KeyFace)key).letter);bubbleText.setTranslationX(left);bubbleText.setTranslationY(top+bubbleRoom);bubbleText.setAlpha(1);
+        if(fits)return;
+        try{bubble.showAsDropDown(root,0,-bubbleHeight-bubbleRoom,Gravity.LEFT);}catch(RuntimeException closed){bubble=null;bubbleLayer=null;bubbleText=null;}
     }
     /** Hides the letter at once (release, slide-off, accent picker); the empty, untouchable window goes after a pause in typing. */
     private void hidePreview(){
         if(bubble==null||!bubble.isShowing())return;
-        bubbleText.getRootView().setAlpha(0);
+        bubbleText.setAlpha(0);
         bubbleTimer.removeCallbacks(retire);bubbleTimer.postDelayed(retire,BUBBLE_IDLE_MS);
     }
     private void dismissPreview(){bubbleTimer.removeCallbacks(retire);if(bubble!=null&&bubble.isShowing())bubble.dismiss();}

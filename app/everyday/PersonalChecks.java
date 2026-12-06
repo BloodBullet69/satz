@@ -12,10 +12,14 @@ public class PersonalChecks {
     static final Map<String,Boolean> checks=new LinkedHashMap<>();
     static void check(String name,boolean ok){checks.put(name,ok);if(!ok)System.err.println("FAILED "+name);}
     static int rank(List<String> strip,String word){for(int i=0;i<strip.size();i++)if(strip.get(i).equalsIgnoreCase(word))return i;return 99;}
+    /** A memory file that does not exist yet, in a new temp directory only this user can read. */
+    static java.io.File scratch(String name)throws java.io.IOException{
+        return java.nio.file.Files.createTempDirectory("satz-"+name).resolve(name+".v1").toFile();
+    }
     /** Stage 2 on a real WordMemory: word pairs and sentence starts reach the strip before the first letter, only after
      *  their cue, and go with the word when it is forgotten. */
     static void stage2(Predictor p)throws Exception{
-        java.io.File file=java.io.File.createTempFile("checks",".v1");file.delete();
+        java.io.File file=scratch("checks");
         PersonalReplay.Memory m=new PersonalReplay.Memory(file);m.lexicon(p::lexiconId);
         for(int i=0;i<8;i++){
             m.observe(WordMemory.START,"Servus",WordMemory.Origin.TYPED,WordMemory.Field.CHAT);
@@ -41,12 +45,12 @@ public class PersonalChecks {
         check("pair_forgotten_with_word",rank(p.suggest("",true,false,false),"kaktus")>=3&&rank(p.suggest("ka",true,false,false),"kaktus")>=3);
         m.clear();m.drain();p.personal(m.view(),Collections.emptySet(),false);p.context("","");
         check("no_starts_after_clear",!p.knowsSentenceStarts());
-        file.delete();
+        file.delete();file.getParentFile().delete();
     }
     /** Multi-word phrases (mehrwort-wendungen.md): a word pair the writer always uses carries the first word on, the
      *  general n-grams alone do so only where they are sure, the switch turns it off, and a known typo never follows. */
     static void phrases(Predictor p)throws Exception{
-        java.io.File file=java.io.File.createTempFile("phrases",".v1");file.delete();
+        java.io.File file=scratch("phrases");
         PersonalReplay.Memory m=new PersonalReplay.Memory(file);m.lexicon(p::lexiconId);
         for(int i=0;i<20;i++){
             m.observe("mit","liebe",WordMemory.Origin.TYPED,WordMemory.Field.CHAT);
@@ -71,7 +75,7 @@ public class PersonalChecks {
         p.personal(null,null,false);p.context("das ist auf","");String general=p.phrase(Arrays.asList("jeden"),"je");
         check("phrase_general_ngram",general!=null&&Predictor.norm(general).equals("jeden fall"));
         p.context("ich","");check("no_phrase_for_open_word",p.phrase(Arrays.asList("habe"),"ha")==null);
-        file.delete();
+        file.delete();file.getParentFile().delete();
     }
     public static void main(String[] args)throws Exception{
         try(Predictor p=new Predictor(new android.content.Context())){

@@ -2,6 +2,10 @@
 
 What changed in each version of Satz, newest first. Detailed notes and known limitations are in [docs/releases](docs/releases). Signed APKs are on the [releases page](https://github.com/BloodBullet69/satz/releases). Numbers like PR #63 or Issue #58 in these notes refer to the development history, which is not public.
 
+## Version 0.8.12
+
+Fixed: the key preview no longer flickers while typing fast; the letter always stands above the pressed key. Small hardening of the speech model import. Everything else is as in 0.8.11.
+
 ## Version 0.8.11
 
 Fixed: an apostrophe typed from the symbols page right after a word no longer replaces that word; it is attached to the word as on the letters page ("geht'" and on to "geht's"). Everything else is as in 0.8.10. Known limitations: "English only" replaces correctly typed English words slightly more often; slips right before a period or comma are not corrected. [Release note](docs/releases/0.8.11.md)
