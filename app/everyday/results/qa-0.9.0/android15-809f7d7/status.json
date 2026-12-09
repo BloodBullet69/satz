@@ -1,0 +1,21 @@
+{
+ "decision-diagnostics": {
+  "passed": false,
+  "error": "After [] java.lang.AssertionError: Expected Das ist ; got Das isz"
+ },
+ "key-preview": {
+  "passed": true
+ },
+ "mark-correction": {
+  "passed": true
+ },
+ "settings": {
+  "passed": true
+ },
+ "swipe": {
+  "passed": true
+ },
+ "typing": {
+  "passed": true
+ }
+}

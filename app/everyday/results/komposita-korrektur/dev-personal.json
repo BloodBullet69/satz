@@ -1,0 +1,68 @@
+{
+  "commit": "a5e2544",
+  "rows": 30000,
+  "mistyped": 20028,
+  "writers": [
+    "user01",
+    "user02",
+    "user03",
+    "user04",
+    "user05",
+    "user06",
+    "user07",
+    "user08"
+  ],
+  "note": "dev, German Shift words, written table; compound_* are the rows CompoundGate accepted on that side",
+  "none": {
+    "all_harm": 126,
+    "all_repaired": 9405,
+    "compound_accepted": 445,
+    "compound_harm": 15,
+    "compound_readings": 4857,
+    "compound_repaired": 430
+  },
+  "own": {
+    "all_harm": 133,
+    "all_repaired": 9907,
+    "compound_accepted": 507,
+    "compound_harm": 15,
+    "compound_readings": 4653,
+    "compound_repaired": 492
+  },
+  "foreign": {
+    "all_harm": 134,
+    "all_repaired": 9449,
+    "compound_accepted": 453,
+    "compound_harm": 12,
+    "compound_readings": 4856,
+    "compound_repaired": 441
+  },
+  "none_to_own": {
+    "gained": 82,
+    "gained_harm": 6,
+    "gained_right": 76,
+    "lost": 20,
+    "lost_no_or_other_reading": 6,
+    "lost_right": 14,
+    "lost_same_reading_below_threshold": 14,
+    "lost_then_other_output": 5,
+    "same_reading_rows": 3732,
+    "probability_change_p05": -0.04,
+    "probability_change_median": 0.0,
+    "probability_change_p95": 0.1241
+  },
+  "none_to_foreign": {
+    "gained": 43,
+    "gained_harm": 3,
+    "gained_right": 40,
+    "lost": 35,
+    "lost_no_or_other_reading": 3,
+    "lost_right": 29,
+    "lost_same_reading_below_threshold": 32,
+    "lost_then_other_output": 1,
+    "same_reading_rows": 3850,
+    "probability_change_p05": -0.0781,
+    "probability_change_median": 0.0,
+    "probability_change_p95": 0.0778
+  }
+}

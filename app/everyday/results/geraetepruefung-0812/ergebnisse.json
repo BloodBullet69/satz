@@ -1,0 +1,96 @@
+{
+ "datum": "2026-12-08",
+ "stand": "main 6ee31c7 (lokal gebaut, Zertifikat 052c9c04…d78f)",
+ "geraet": "Android 14 (API 34), 1080x2400 @420 dpi, Systemsprache Englisch",
+ "nachweis": "E",
+ "1_update": {
+  "ergebnis": "grün",
+  "von": "Release 0.8.12 (GitHub, SHA-256 3315b9c6…610e)",
+  "nach": "main 6ee31c7 per adb install -r",
+  "einstellungen_vorher_nachher_gleich": true,
+  "einstellungen": {
+   "theme": "mitternacht",
+   "keyPreview": true,
+   "height": 52
+  },
+  "tastatur_danach_aktiv": true,
+  "vorschau_fenster_beim_ersten_halten": 1,
+  "gelerntes_wort": "„zorblat“ (3× getippt) nach dem Update in Gelernte Wörter: „zorblat · 1 of 3 days“",
+  "fatal": 0,
+  "absturz_hauptlog": 0
+ },
+ "2_englisches_I": {
+  "ergebnis": "grün",
+  "beide_sprachen": {
+   "yes_and_i": "Yes and I ",
+   "i_think_so_i": "I think so I ",
+   "das_war_so_i": "Das war so i ",
+   "i_paren": "Yes i) ",
+   "backspace_after": "Yes and i",
+   "gut_punkt": "Das ist gut. ",
+   "gut_punkt_backspace": "Das ist gut ."
+  },
+  "nur_englisch": {
+   "en_ok_i": "Ok I ",
+   "en_backspace": "Ok i"
+  },
+  "hinweis": "Erster EN-only-Lauf ohne Änderung („Ok i “): Grund war die Rücktaste im Fall backspace_after davor, die die Korrektur ablehnt; sie ruht dann 7 Tage. Nach frischer Installation: „Ok I “."
+ },
+ "3_nur_englisch": {
+  "ergebnis": "grün",
+  "umschalten": "Tasten und Darstellung > Typing languages > English only",
+  "prefs": {
+   "layout": "QWERTY",
+   "languages": "en",
+   "layoutBefore": "QWERTZ"
+  },
+  "leertaste": "EN",
+  "z_unten_y_oben": true,
+  "vertipper": "„I think teh “ → „I think the “",
+  "zurueck": {
+   "layout": "QWERTZ",
+   "leertaste": "DE · EN",
+   "z_oben": true
+  },
+  "app_englisch": "nicht unterscheidbar: Systemsprache des Emulators ist Englisch"
+ },
+ "4_satzzeichen": {
+  "ergebnis": "grün",
+  "gut_punkt": "Das ist gut. ",
+  "ruecktaste": "Das ist gut ."
+ },
+ "5_regler_charakter": {
+  "ergebnis": "grün",
+  "links": "Classic, Kasten ganz sichtbar (charakter-links.png)",
+  "rechts": "Playful, Kasten ganz sichtbar (charakter-rechts.png)"
+ },
+ "6_zwischenablage": {
+  "ergebnis": "grün",
+  "hinweis": "Verlauf ist nach frischer Installation aus; „Enable clipboard history“ in der Liste eingeschaltet",
+  "ablauf": {
+   "before": [
+    "Beta words (☆)",
+    "Alpha test (☆)",
+    "Beta (☆)"
+   ],
+   "after_star_alpha": [
+    "Alpha test (★, oben)",
+    "Beta words (☆)",
+    "Beta (☆)"
+   ],
+   "after_remove_beta": [
+    "Alpha test (★)",
+    "Beta words (☆)"
+   ],
+   "after_reopen": [
+    "Alpha test (★)",
+    "Beta words (☆)"
+   ]
+  }
+ },
+ "nicht_geprueft": [
+  "Kopier-Vorschlag (ändert sich mit #264)",
+  "Android 11/17",
+  "Telefon (G)"
+ ]
+}

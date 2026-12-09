@@ -1,0 +1,32 @@
+{
+ "split": "swipe-1-dev",
+ "groups": {
+  "all": {
+   "n": 53373,
+   "gain": 14,
+   "loss": 3,
+   "top3_gain": 20,
+   "top3_loss": 3,
+   "extra_wrong_first": 16,
+   "extra_wrong_in_top3": 283
+  },
+  "other A": {
+   "n": 27444,
+   "gain": 6,
+   "loss": 2,
+   "top3_gain": 11,
+   "top3_loss": 2,
+   "extra_wrong_first": 8,
+   "extra_wrong_in_top3": 144
+  },
+  "other B": {
+   "n": 25929,
+   "gain": 8,
+   "loss": 1,
+   "top3_gain": 9,
+   "top3_loss": 1,
+   "extra_wrong_first": 8,
+   "extra_wrong_in_top3": 139
+  }
+ }
+}

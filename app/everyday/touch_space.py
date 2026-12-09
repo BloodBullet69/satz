@@ -31,6 +31,12 @@ Splits are frozen by file hash. Writers and texts are disjoint between them:
   test14s: GermEval-2014 NER dev (Wikipedia and news) and the WNUT-17 dev and train parts (social media), TSI writers
          09-16 again (held out for the second question of the Space decision, touch_space_clean.py; measured once with the
          three pairs of costs fixed on dev before the run, one --clean per pair; entity tokens count as names).
+  test20s: the test parts of WikiNEuRal de and en (Wikipedia sentences with entity tags), TSI writers 09-16 again (held out
+         for the Shift gate, touch_space_shift.py; Shift words only: --split test20s reads the even sentences as natural
+         Shift words, --split test20s-capitals the odd ones with planted mistakes; measured once per variant fixed on dev).
+  test22c: the train parts of WikiNEuRal de and en, TSI writers 09-16 again (held out for the compounds read from lexicon
+         parts, touch_space_compound.py heldout; Shift words only, even sentences natural, odd ones planted, the odd English
+         ones typed on the German layout; measured once with the rule and the threshold fixed on dev before the download).
 
 The baseline replays SpaceCorrection.correct() of a named commit on the resolved letters. The candidate replays
 the working tree's correct(..., taps) with the tap positions SatzIME passes on. Both see the true previous words.
@@ -110,11 +116,30 @@ SOURCES = {
     # licence, TM-3-2020/data/data_01.json at d92cb6a), each sentence once. English only; no German rows. New to every Satz panel.
     "test16s": {"de": [],
                 "en": [("t16/tm3-01.json", "a4fef75ec7824bb3fb29b8afe9ed63f3354b81077bb9b6f58f2349bb60d660fc")]},
+    # For the Shift gate (touch_space_shift.py): the test parts of WikiNEuRal (Babelscape/wikineural, data/wikineural/de and en,
+    # test.conllu; Wikipedia sentences, index, token and entity tag per line; CC BY-NC-SA 4.0, only counted, never in the
+    # repository). The entity tags mark names. Shift words only. New to every Satz panel.
+    "test20s": {"de": [("t20/wikineural-de-test.conllu", "b1c57d8825bee42c707f0f804b41557ffc475f031ce5a0f25cd13c5a1604bf0d")],
+                "en": [("t20/wikineural-en-test.conllu", "088187d12574de9120f31fce908ce3c626b349b6b93f20886d5351b936ed0849")]},
+    # For the compounds read from lexicon parts (touch_space_compound.py): the train parts of WikiNEuRal (same repository and
+    # licence as test20s, train.conllu). Shift words only. New to every Satz panel.
+    "test22c": {"de": [("t22/wikineural-de-train.conllu", "831e0169aa7406a03f3f34ab5c0541541bccf75c6c527bfcffc5e9b4a9c30bab")],
+                "en": [("t22/wikineural-en-train.conllu", "c4f02c600bf89e61992da16dabc3153f002891cd9cceb1a76a4df70674e5bdd2")]},
+    # For the rest of the gap on capitalized words (grossschreibung_rest.py): the German sentences of Mozilla Common Voice
+    # (common-voice/common-voice at 7bcc6ce7, server/data/de/sentence-collector.txt, CC0), one per line, each once. German only.
+    "test23u": {"de": [("t23/cv-de-sentence-collector.txt", "de6bd33fc5742350690fa4be6197aafd9be2c6c9fe4b70b8c5c8670971acc117")], "en": []},
+    # For the correction before punctuation (punct_replay.py, issue #179): the validation parts of WikiNEuRal (same repository and
+    # licence as test20s, val.conllu) and the user turns of the fifth Taskmaster-3 file (TM-3-2020/data/data_04.json, CC BY 4.0),
+    # each sentence once. Only words a mark follows are typed. New to every Satz panel.
+    "test21m": {"de": [("t21/wikineural-de-val.conllu", "061e57750c6a93d95f43bb85d9010cfdcb64c1e1c7dcac76ee7a9bddf0dfc3ab")],
+                "en": [("t21/wikineural-en-val.conllu", "d5c2bbcbfd7092ab46057befabe071ee8c68b5b3a0623ca319874c019b6d560d"),
+                       ("t21/tm3-04.json", "17d8deb3bc6c3551c564cb9003a47202a835e011477b1e3c81711b083bf4064b")]},
 }
 WRITERS = {"dev": bench.WRITERS["dev"], "test6": bench.WRITERS["test5"], "test7": bench.WRITERS["test5"], "test10s": bench.WRITERS["test5"], "test11s": bench.WRITERS["test5"],
            "test12s": bench.WRITERS["test5"], "test13s": bench.WRITERS["test5"], "test14s": bench.WRITERS["test5"],
-           "test15s": bench.WRITERS["test5"], "test16s": bench.WRITERS["test5"]}
-WORDS_PER_LANG = {"dev": 30000, "test6": 15000, "test7": 15000, "test10s": 15000, "test11s": 15000, "test12s": 15000, "test13s": 15000, "test14s": 15000, "test15s": 15000, "test16s": 15000}
+           "test15s": bench.WRITERS["test5"], "test16s": bench.WRITERS["test5"], "test20s": bench.WRITERS["test5"], "test21m": bench.WRITERS["test5"],
+           "test22c": bench.WRITERS["test5"], "test23u": bench.WRITERS["test5"]}
+WORDS_PER_LANG = {"dev": 30000, "test6": 15000, "test7": 15000, "test10s": 15000, "test11s": 15000, "test12s": 15000, "test13s": 15000, "test14s": 15000, "test15s": 15000, "test16s": 15000, "test20s": 15000, "test22c": 30000, "test23u": 30000}
 SWAP = .002
 SALT = "satz-touch-space-2026-11-30:"
 FEATURES = ("spatial", "missing", "extra", "swap", "edits", "prior", "context", "margin", "known", "literal_margin",
@@ -210,14 +235,17 @@ def dialogues(name, digest):
 
 
 def tagged(name, digest):
-    """Sentences of a named-entity file (GermEval-2014 or WNUT-17): a token per line, its tag in the next column, blank
-    lines between sentences. A token inside an entity counts as a name; nothing is marked as a typo or foreign."""
+    """Sentences of a named-entity file (GermEval-2014, WNUT-17 or WikiNEuRal): a token per line, its tag in the next column,
+    blank lines between sentences (GermEval-2014 and WikiNEuRal with the token's index first). A token inside an entity
+    counts as a name; nothing is marked as a typo or foreign."""
     out, words = [], []
     for line in bench.read(name, digest).read_text(encoding="utf-8").splitlines():
         cells = line.split("\t")
         if name.endswith(".tsv"):
             if line.startswith("#"):
                 continue
+            cells = cells[1:]
+        elif name.startswith(("t20/", "t21/", "t22/")):
             cells = cells[1:]
         if not line.strip():
             if words: out.append(words)
@@ -237,10 +265,18 @@ def sentences(split, lang):
         if name == "t12/sgd":
             out.extend(dialogues(name, digest))
             continue
-        if name.endswith(".json"):
-            out.extend(plain(name, digest, unique=name.startswith(("t15/", "t16/"))))
+        if name.startswith("t23/"):
+            seen = set()
+            for line in bench.read(name, digest).read_text(encoding="utf-8").splitlines():
+                tokens = re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)*|\S", line)
+                if tokens and " ".join(tokens) not in seen:
+                    seen.add(" ".join(tokens))
+                    out.append([(t, "_", False, False) for t in tokens])
             continue
-        if name.startswith(("t13/", "t14/")) or name.endswith(".tsv"):
+        if name.endswith(".json"):
+            out.extend(plain(name, digest, unique=name.startswith(("t15/", "t16/", "t21/"))))
+            continue
+        if name.startswith(("t13/", "t14/", "t20/", "t21/", "t22/")) or name.endswith(".tsv"):
             out.extend(tagged(name, digest))
             continue
         words = []
@@ -491,13 +527,14 @@ def shifted(split="dev", pools=None):
     names, English names) is typed like the main panel (real tap noise, conditions "normal" and "fuzzy", swaps), then
     the first typed letter is upper-cased as Shift would; autoCapital stays false, as in SatzIME for a manual Shift.
     Targets are compared in lower case. PROPN tokens count as names, the main risk: a correctly typed name the lexicon
-    lacks must stay. A dev-type check on dev sentences (every other one, so the rows stay near 2 x 15,000).
+    lacks must stay. A dev-type check on dev sentences (every other one, so the rows stay near 2 x 15,000); test20s reads
+    every other sentence too and leaves the rest to capitals(), test22c likewise.
     """
     pools = pools or bench.offsets(WRITERS[split])
     rows = []
     for lang in ("de", "en"):
         geo, count = bench.Geometry(lang), 0
-        for sentence in sentences(split, lang)[::2 if split == "dev" else 1]:
+        for sentence in sentences(split, lang)[::2 if split in ("dev", "test20s", "test22c", "test23u") else 1]:
             if count >= WORDS_PER_LANG[split] // 2:
                 break
             seed = SALT + "shift" + lang + " ".join(w[0] for w in sentence)
@@ -512,7 +549,8 @@ def shifted(split="dev", pools=None):
                         typed, taps = type_word(word, geo, pools[writer], scale, rng)
                         if typed:
                             rows.append(dict(lang=lang, condition=condition, target=word, typed=typed[0].upper() + typed[1:], taps=taps,
-                                             name=upos == "PROPN", foreign=foreign, block=len(rows) // 800, history=bench.context_of(" ".join(history))))
+                                             name=upos == "PROPN", foreign=foreign, block=len(rows) // 800, history=bench.context_of(" ".join(history)),
+                                             sentence=hashlib.sha256(seed.encode()).hexdigest()[:16]))
                     count += 1
                 history.append(token)
     return rows
@@ -606,7 +644,8 @@ def capitals(split="dev", per_group=2500):
                         if typed:
                             counts[place, kind, lang] += 1
                             rows.append(dict(lang=lang, condition=f"{place}-{kind}", target=word, typed=typed[0].upper() + typed[1:], taps=taps,
-                                             name=upos == "PROPN", foreign=foreign, block=0, history=bench.context_of(" ".join(history)), auto=place == "start"))
+                                             name=upos == "PROPN", foreign=foreign, block=0, history=bench.context_of(" ".join(history)), auto=place == "start",
+                                             sentence=hashlib.sha256(seed.encode()).hexdigest()[:16]))
                 history.append(token)
     return rows
 
@@ -634,7 +673,7 @@ def replay(rows, ref, call, gate=None, neural=False, clean=None, english=False):
         tmp = Path(temp)
         path = tmp / "panel.tsv"
         path.write_text("".join(f"{r['lang']}\t{r['typed']}\t{r['history']}\t{serialize(r)}" + ("\t1" if r.get("auto") else "") + "\n" for r in rows), encoding="utf-8")
-        for name in ("TouchDecoder", "LetterGeometry", "SpaceGate", "SpaceGateContext", "SpaceGateClean", "SpaceGateCleanContext", "TouchModel"):
+        for name in ("TouchDecoder", "LetterGeometry", "SpaceGate", "SpaceGateContext", "SpaceGateClean", "SpaceGateCleanContext", "ShiftGate", "ShiftGateContext", "CompoundGate", "TouchModel"):
             source = ROOT / base.SRC / (name + ".java")
             if ref:
                 code = subprocess.run(["git", "show", f"{ref}:{(base.SRC / (name + '.java')).as_posix()}"], cwd=ROOT, capture_output=True).stdout
@@ -707,7 +746,7 @@ def panel_hash(rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=[*SOURCES, "crate", "chat", "chat-context", "swap", "swap-slip", "test15s-swap", "test15s-swapslip", "umlaut", "test15s-umlaut", "shift", "capitals"], required=True)
+    parser.add_argument("--split", choices=[*SOURCES, "crate", "chat", "chat-context", "swap", "swap-slip", "test15s-swap", "test15s-swapslip", "umlaut", "test15s-umlaut", "shift", "capitals", "test20s-capitals"], required=True)
     parser.add_argument("--baseline", required=True)
     parser.add_argument("--taps-baseline", action="store_true", help="replay the baseline with tap positions too")
     parser.add_argument("--gate", help="STRICT,THRESHOLD[,CAPITALIZED] for the candidate side instead of SpaceGate's own")
@@ -720,7 +759,7 @@ def main():
     args = parser.parse_args()
     gate = tuple(float(v) for v in args.gate.split(",")) if args.gate else None
     clean = ("Double.POSITIVE_INFINITY", 0.) if args.clean == "off" else tuple(float(v) for v in args.clean.split(",")) if args.clean else None
-    rows = misspelled() if args.split == "crate" else chat() if args.split == "chat" else chat(context=True) if args.split == "chat-context" else swaps() if args.split == "swap" else swap_slips() if args.split == "swap-slip" else swaps(split="test15s") if args.split == "test15s-swap" else swap_slips(split="test15s") if args.split == "test15s-swapslip" else umlauts() if args.split == "umlaut" else umlauts(split="test15s") if args.split == "test15s-umlaut" else shifted() if args.split == "shift" else capitals() if args.split == "capitals" else shifted(args.split) if args.split == "test13s" else panel(args.split)
+    rows = misspelled() if args.split == "crate" else chat() if args.split == "chat" else chat(context=True) if args.split == "chat-context" else swaps() if args.split == "swap" else swap_slips() if args.split == "swap-slip" else swaps(split="test15s") if args.split == "test15s-swap" else swap_slips(split="test15s") if args.split == "test15s-swapslip" else umlauts() if args.split == "umlaut" else umlauts(split="test15s") if args.split == "test15s-umlaut" else shifted() if args.split == "shift" else capitals() if args.split == "capitals" else shifted(args.split) if args.split in ("test13s", "test20s") else capitals("test20s") if args.split == "test20s-capitals" else panel(args.split)
     if args.english and not args.keep_german:
         rows = [r for r in rows if r["lang"] == "en"]
     before = replay(rows, args.baseline, TAPS if args.taps_baseline else LETTERS, None, args.neural and args.neural_baseline)
@@ -733,7 +772,7 @@ def main():
         candidate_gate=dict(zip(("strict", "threshold", "capitalized"), gate)) if gate else "as in SpaceGate.java",
         candidate_clean=("off" if args.clean == "off" else dict(zip(("false_cost", "wrong_cost"), clean))) if clean else "as in SpaceGateClean.java", candidate_parent=head, worktree_dirty=dirty, writers=WRITERS.get(args.split.split("-")[0], WRITERS["dev"]),
         words_per_language=WORDS_PER_LANG.get(args.split), swap_rate=SWAP if args.split in SOURCES or args.split == "shift" else 0, context="candidate: n-gram share and the neural context model's shares for the same history" if args.neural else "n-gram share only (as SpaceCorrection uses it), no neural scorer",
-        layout="Satz LetterGeometry, QWERTZ (de, no umlaut keys) / QWERTY (en), typed in lower case" + (" (Shift check: first letter upper case, autoCapital false)" if args.split in ("shift", "test13s") else ""),
+        layout="Satz LetterGeometry, QWERTZ (de, no umlaut keys) / QWERTY (en), typed in lower case" + (" (Shift check: first letter upper case, autoCapital false)" if args.split in ("shift", "test13s", "test20s") else ""),
         panel_sha256=panel_hash(rows), groups=aggregate(rows, before, after)), indent=2) + "\n", encoding="utf-8")
 
 

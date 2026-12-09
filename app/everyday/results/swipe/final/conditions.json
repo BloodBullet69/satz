@@ -1,0 +1,17 @@
+{
+ "section": 1, "date": "2026-12-08",
+ "build": "90996e9 (certificate 052c9c04...d78f; installed APK byte-identical to the build); app/src and app/assets of the measured branch state identical to 90996e9, main not merged",
+ "emulator": "GboardCompare35g, API 35, as in emulator-90996e9/conditions.json; harness SwipeRunner: one field, set to the words before the swiped word and the input restarted before every swipe, trace injected point by point at the recorded times",
+ "sets": "frozen.json; section 1 = cases 0 to 499 of each set (files gbswipe1 and heliswipe1, first 500 lines)",
+ "satz": {"swipe": true, "languages": "German and English", "gbswipe1": "layout QWERTY", "heliswipe1": "layout QWERTZ without umlaut row (default)", "learned": "memory cleared before each set"},
+ "gboard": {"version": "17.2.2.895242737-preload-x86_64", "account": "none", "heliswipe1": "Deutsch (Deutschland) QWERTZ alone", "gbswipe1": "English (US) QWERTY alone (German removed, multilingual typing off)", "learned": "cleared before each set", "afterwards": "Deutsch (Deutschland) QWERTZ alone again, learned words cleared, Gboard selected"},
+ "order_and_times_utc": [
+  "20:23 Satz gbswipe1 0-499 (945 s)", "Satz heliswipe1 0-499 (1481 s)", "Gboard heliswipe1 0-499 (1583 s), done about 21:30",
+  "22:30 Gboard gbswipe1 0-499 (about 18 min, three calls without a gap)", "22:51 emulator shut down"
+ ],
+ "interruptions": "The working session ended after Gboard heliswipe1 was complete and before Gboard gbswipe1 had begun; the emulator kept running and was not restarted. No recorded piece was swiped again; Gboard gbswipe1 started from case 0 with its learned words cleared.",
+ "other_load": "nothing else compute-heavy ran on the PC during the swipes",
+ "replay_test_a": "replay.py on half A of swipe-1 test (split swipe-1-test-dev, sentences of swipe-1-test), --weights 1, all other values the constants of 90996e9, after the emulator was closed",
+ "breakdown_0_499": "Aufschlüsselung der Fälle 0–499 vorgezogen am 09.12., vor Abschnitt 2, ohne Änderung am gemessenen Stand (interim-de-breakdown.json, interim-en-breakdown.json; Wischwortliste aus app/swipe/vocab.py mit Code und Assets von 90996e9). Deviation in order only: the rule placed the breakdowns after section 2.",
+ "section_2_attempt_2026_12_08": "The emulator was started at 23:10 UTC for section 2; the recording step was refused twice by the permission check of the working PC before the first swipe. Nothing was recorded; Satz settings restored as after section 1, emulator shut down at 23:12 UTC. Section 2 waits for approval."
+}

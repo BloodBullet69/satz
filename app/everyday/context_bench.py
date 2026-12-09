@@ -122,7 +122,7 @@ ASSETS = ('package android.content.res; public class AssetManager {public java.i
           'java.io.File f=new java.io.File(System.getProperty("bench.assets","app/assets"),name);'
           'return new java.io.FileInputStream(f.exists()?f:new java.io.File("app/assets",name));}}')
 CLASSES = ("Predictor", "EditorMemory", "SpaceCorrection", "SpaceGate", "SpaceGateContext", "SpaceGateClean", "SpaceGateCleanContext",
-           "FuzzyRepair", "TouchDecoder", "TouchModel", "LetterGeometry", "WordMemory")
+           "ShiftGate", "ShiftGateContext", "FuzzyRepair", "TouchDecoder", "TouchModel", "LetterGeometry", "WordMemory")
 
 
 def denglisch(path):

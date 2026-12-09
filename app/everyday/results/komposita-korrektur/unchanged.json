@@ -1,0 +1,43 @@
+{
+  "baseline": "8fe4ab91a3dc9f471691808c3677b53ba76d56d4",
+  "candidate": "b6fb4dc7da05a33eeda7a3c78116ea8efeb7b0e7",
+  "sides": "tap positions and neural context on both sides",
+  "checks": {
+    "dev": {
+      "rows": 120022,
+      "panel_sha256": "3100aaf06e830adf28c61574d575e79e3ab559ba93f9a2fa47afbf7a826181f2",
+      "typed_with_shift": 0,
+      "differing_output_or_reason": 0
+    },
+    "chat": {
+      "rows": 6629,
+      "panel_sha256": "d40fa575297013bef8aca0b00b37da1cc92fb5c29567038eefc9d0c49c7e9ae3",
+      "typed_with_shift": 0,
+      "differing_output_or_reason": 0
+    },
+    "chat-context": {
+      "rows": 6629,
+      "panel_sha256": "d40fa575297013bef8aca0b00b37da1cc92fb5c29567038eefc9d0c49c7e9ae3",
+      "typed_with_shift": 0,
+      "differing_output_or_reason": 0
+    },
+    "swap": {
+      "rows": 8051,
+      "panel_sha256": "64fc80d5a5590a156b53faf0b008476bd0e60ecdfb9bae3a74739e745835bd66",
+      "typed_with_shift": 0,
+      "differing_output_or_reason": 0
+    },
+    "swap-slip": {
+      "rows": 6031,
+      "panel_sha256": "682bd466791a040bf7199a1fb3e6d8d4689f10ba1dce23f1da9396a51cda96f2",
+      "typed_with_shift": 0,
+      "differing_output_or_reason": 0
+    },
+    "umlaut": {
+      "rows": 4225,
+      "panel_sha256": "6ed59c18160ea0c5419ce197fe49cc7bc02a7908982778fdaa6e81948b60f13a",
+      "typed_with_shift": 0,
+      "differing_output_or_reason": 0
+    }
+  }
+}

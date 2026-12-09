@@ -10,6 +10,9 @@ final class Style {
     // Keyboard palette of 0.8.5: the built-in design "satz-schwarz" (KeyboardTheme.builtIn) and the dictation strip.
     // The keyboard paints with its chosen design (KeyboardTheme); new app UI uses the token roles below via Theme / Kit.
     static final int BLACK=0xff000000, KEY=0xff232627, CTRL=0xff333837, INK=0xfff0f3f1, MUTED=0xffb3bdb8, ACCENT=0xffb0dfca,DARK=0xff12281f;
+    /** The small yellow dot on the strip's Settings sign while "Neu in Satz" is unread (maintainer's choice of 2026-12-08: 5 dp,
+     *  ringed in the strip's fill). Same in every design: it says "something new", not part of the design's palette. */
+    static final int NEWS_DOT=0xffffc83d;static final float NEWS_DOT_DP=5,NEWS_RING_DP=1.5f,NEWS_OFFSET_DP=8;
 
     // ---------------------------------------------------------------------------------------------
     // Satz Design System 1.0 tokens (source of truth: DESIGN_TOKENS.json in the Satz design package; see docs/design/DESIGN_HANDOFF.md).
@@ -208,6 +211,8 @@ final class Style {
             VOICE_ECHO.cubicTo(14,21,16,7,19,7);VOICE_ECHO.cubicTo(21,7,22,9,23,9);
         }
         final String type;final int tint;final Paint p=new Paint(1);
+        /** A dot at the sign's upper right (NEWS_DOT), ringed in ring; 0 for none. */
+        int badge,badgeRing;
         Icon(Context c,String type,int tint){super(c);this.type=type;this.tint=tint;setContentDescription(type);}
         void line(Canvas c,float...xy){Path path=new Path();path.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)path.lineTo(xy[i],xy[i+1]);c.drawPath(path,p);}
         @Override public void onDraw(Canvas c){
@@ -227,6 +232,7 @@ final class Style {
             case "Shift":line(c,3,12,12,3,21,12,16,12,16,19,8,19,8,12,3,12);if(isSelected())line(c,8,23,16,23);break;
             case "Delete":line(c,2,12,8,5,22,5,22,19,8,19,2,12);line(c,11,9,17,15);line(c,17,9,11,15);break;
             case "Enter":line(c,21,5,21,14,4,14,9,9);line(c,4,14,9,19);break;
+            case "Dismiss":line(c,8,8,16,16);line(c,16,8,8,16);break;
             case "Back":line(c,15,4,7,12,15,20);break;
             case "Cursor":line(c,2,12,22,12);line(c,6,8,2,12,6,16);line(c,18,8,22,12,18,16);break;
             case "Private":c.drawRoundRect(5,10,19,21,2,2,p);c.drawArc(8,3,16,15,180,180,false,p);break;
@@ -235,6 +241,10 @@ final class Style {
             default:line(c,5,12,19,12);
             }
             c.restore();
+            if(badge!=0){
+                float cx=getWidth()/2f+dp(getContext(),NEWS_OFFSET_DP),cy=getHeight()/2f-dp(getContext(),NEWS_OFFSET_DP),r=dp(getContext(),NEWS_DOT_DP)/2f;
+                p.setStyle(Paint.Style.FILL);p.setAlpha(255);p.setColor(badgeRing);c.drawCircle(cx,cy,r+dp(getContext(),NEWS_RING_DP),p);p.setColor(badge);c.drawCircle(cx,cy,r,p);
+            }
         }
     }
 }

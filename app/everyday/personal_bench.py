@@ -818,7 +818,7 @@ def replay(job):
 
 # ---------------------------------------------------------------- Java mode
 
-JAVA_CLASSES = ("Predictor", "EditorMemory", "SpaceCorrection", "SpaceGate", "SpaceGateContext", "SpaceGateClean", "SpaceGateCleanContext", "FuzzyRepair", "TouchDecoder", "TouchModel",
+JAVA_CLASSES = ("Predictor", "EditorMemory", "SpaceCorrection", "SpaceGate", "SpaceGateContext", "SpaceGateClean", "SpaceGateCleanContext", "ShiftGate", "ShiftGateContext", "FuzzyRepair", "TouchDecoder", "TouchModel",
                 "LetterGeometry", "WordMemory", "PracticeSet")
 JAVA_STUBS = {
     "Vault.java": """package ink.satz;
@@ -843,6 +843,8 @@ def java_build(tmp, ref=None):
     src.mkdir(parents=True)
     for name in JAVA_CLASSES:
         path = f"app/src/ink/satz/{name}.java"
+        if ref and subprocess.run(["git", "cat-file", "-e", f"{ref}:{path}"], cwd=ROOT, stderr=subprocess.DEVNULL).returncode:
+            continue  # a class the baseline lacks (ShiftGate)
         code = subprocess.run(["git", "show", f"{ref}:{path}"], cwd=ROOT, capture_output=True, check=True).stdout if ref \
             else (ROOT / path).read_bytes()
         (src / f"{name}.java").write_bytes(code)

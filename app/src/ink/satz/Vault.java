@@ -486,6 +486,14 @@ final class Vault {
         queueFlush();
         return row;
     }
+    /** An applied correction the keyboard took back itself (a full stop inside a token, SatzIME.unmarks): not applied after all, and no Undo of the writer's. */
+    void uncountApplied(JSONObject appliedDay){
+        JSONArray rows=appliedDay==null?null:data.optJSONArray("activityDays");
+        if(rows==null)return;
+        for(int i=0;i<rows.length();i++)if(rows.optJSONObject(i)==appliedDay){
+            put(appliedDay,ActivityCount.APPLIED.name(),Math.max(0,appliedDay.optInt(ActivityCount.APPLIED.name())-1));queueFlush();return;
+        }
+    }
     void countImmediateUndo(JSONObject appliedDay){
         if(appliedDay==null)return;
         JSONArray rows=data.optJSONArray("activityDays");
@@ -670,7 +678,7 @@ final class Vault {
         }
         return support>=4*other;
     }
-    void remove(String group,int index){if(ready){list(group).remove(index);if(group.equals("practice"))invalidateCorrections();if(group.equals("learn"))refreshIndex=true;changed();}}
+    void remove(String group,int index){if(ready){if(group.equals("clips")){JSONObject o=list(group).optJSONObject(index);if(o!=null)clipsGoneTo(o.optLong("time"));}list(group).remove(index);if(group.equals("practice"))invalidateCorrections();if(group.equals("learn"))refreshIndex=true;changed();}}
     void forget(String word){
         if(!ready)return;refreshIndex=true;JSONArray a=list("learn");for(int i=a.length()-1;i>=0;i--){JSONObject o=a.optJSONObject(i);
             if(o.optString("text").equalsIgnoreCase(word)||Arrays.asList(o.optString("ctx").split(" ")).contains(Predictor.norm(word)))a.remove(i);}
@@ -710,6 +718,7 @@ final class Vault {
     void clear(String group){
         if(!ready)return;
         data.remove(group);
+        if(group.equals("clips"))clipsGoneTo(System.currentTimeMillis());
         if(group.equals("touch")){data.remove(TOUCH_HISTOGRAM);touchGeneration++;touchRevision++;}
         if(group.equals("practice"))invalidateCorrections();
         if(group.equals("learn"))refreshIndex=true;
@@ -718,10 +727,15 @@ final class Vault {
         if(group.equals("activityDays"))memory.clearShadow();
         changed();flush();
     }
+    /** Copy time up to which clips were removed from the history (one number, no text, #296): a clip copied up to then is not taken
+     * in again, also when the keyboard restarts while the system clipboard still holds it. Kept until the store is erased. */
+    static final String CLIPS_GONE="clipsGone";
+    long clipsGone(){return ready?data.optLong(CLIPS_GONE):0;}
+    private void clipsGoneTo(long time){if(time>clipsGone())put(data,CLIPS_GONE,time);}
     void clip(String text){clip(text,System.currentTimeMillis());}
     /** Keeps a clip; time is when it was copied (the system's time stamp), so a clip read late does not show as new. */
     void clip(String text,long time){
-        if(!ready||text.trim().isEmpty()||text.length()>2048)return;
+        if(!ready||text.trim().isEmpty()||text.length()>2048||time<=clipsGone())return;
         expire();JSONArray a=list("clips");JSONObject found=null;
         for(int i=a.length()-1;i>=0;i--)if(a.optJSONObject(i).optString("text").equals(text)){found=a.optJSONObject(i);a.remove(i);break;}
         if(found==null)found=entry("text",text);

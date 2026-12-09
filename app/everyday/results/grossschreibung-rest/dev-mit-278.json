@@ -1,0 +1,168 @@
+{
+  "split": "dev",
+  "baseline": "5c4e41a",
+  "candidate": "db6e89e",
+  "panels": {
+    "planted": {
+      "rows": 52280,
+      "panel_sha256": "1b2ee718c1c1af3e4905044e8afe12d6752acb7f3a95f0992c3c655f1ef14ab2",
+      "groups": {
+        "shift-clean-de": {
+          "baseline_false_on_clean": 39,
+          "candidate_false_on_clean": 39,
+          "changed": 0,
+          "clean": 30318,
+          "new_false_on_clean": 0,
+          "rows": 30318
+        },
+        "shift-clean-en": {
+          "baseline_false_on_clean": 3,
+          "candidate_false_on_clean": 3,
+          "changed": 0,
+          "clean": 6402,
+          "new_false_on_clean": 0,
+          "rows": 6402
+        },
+        "shift-umlaut-de": {
+          "baseline_repaired": 2310,
+          "candidate_repaired": 2384,
+          "changed": 74,
+          "gained": 74,
+          "lost": 0,
+          "mistyped": 3663,
+          "new_wrong_word": 0,
+          "rows": 3663
+        },
+        "shift-umlaut-meant-de": {
+          "baseline_false_on_clean": 1,
+          "candidate_false_on_clean": 1,
+          "changed": 0,
+          "clean": 784,
+          "new_false_on_clean": 0,
+          "rows": 784
+        },
+        "shift-umlaut-meant-en": {
+          "baseline_false_on_clean": 0,
+          "candidate_false_on_clean": 0,
+          "changed": 0,
+          "clean": 67,
+          "new_false_on_clean": 0,
+          "rows": 67
+        },
+        "start-clean-de": {
+          "baseline_false_on_clean": 10,
+          "candidate_false_on_clean": 10,
+          "changed": 0,
+          "clean": 6211,
+          "new_false_on_clean": 0,
+          "rows": 6211
+        },
+        "start-clean-en": {
+          "baseline_false_on_clean": 2,
+          "candidate_false_on_clean": 2,
+          "changed": 0,
+          "clean": 4459,
+          "new_false_on_clean": 0,
+          "rows": 4459
+        },
+        "start-umlaut-de": {
+          "baseline_repaired": 173,
+          "candidate_repaired": 173,
+          "changed": 0,
+          "gained": 0,
+          "lost": 0,
+          "mistyped": 284,
+          "new_wrong_word": 0,
+          "rows": 284
+        },
+        "start-umlaut-meant-de": {
+          "baseline_false_on_clean": 0,
+          "candidate_false_on_clean": 0,
+          "changed": 0,
+          "clean": 40,
+          "new_false_on_clean": 0,
+          "rows": 40
+        },
+        "start-umlaut-meant-en": {
+          "baseline_false_on_clean": 0,
+          "candidate_false_on_clean": 0,
+          "changed": 0,
+          "clean": 52,
+          "new_false_on_clean": 0,
+          "rows": 52
+        }
+      }
+    },
+    "natural": {
+      "rows": 43330,
+      "panel_sha256": "c1de9feb38e3a32b5439281ff5dab100f05a962e073b74d53ccee150650ea1ae",
+      "groups": {
+        "fuzzy-de": {
+          "baseline_false_on_clean": 3,
+          "baseline_repaired": 6142,
+          "candidate_false_on_clean": 3,
+          "candidate_repaired": 6142,
+          "changed": 1,
+          "clean": 2194,
+          "gained": 0,
+          "lost": 0,
+          "mistyped": 12806,
+          "new_false_on_clean": 0,
+          "new_wrong_word": 1,
+          "rows": 15000
+        },
+        "fuzzy-en": {
+          "baseline_false_on_clean": 0,
+          "baseline_repaired": 2276,
+          "candidate_false_on_clean": 0,
+          "candidate_repaired": 2276,
+          "changed": 0,
+          "clean": 1420,
+          "gained": 0,
+          "lost": 0,
+          "mistyped": 5245,
+          "new_false_on_clean": 0,
+          "new_wrong_word": 0,
+          "rows": 6665
+        },
+        "normal-de": {
+          "baseline_false_on_clean": 12,
+          "baseline_repaired": 3912,
+          "candidate_false_on_clean": 12,
+          "candidate_repaired": 3912,
+          "changed": 0,
+          "clean": 8049,
+          "gained": 0,
+          "lost": 0,
+          "mistyped": 6951,
+          "new_false_on_clean": 0,
+          "new_wrong_word": 0,
+          "rows": 15000
+        },
+        "normal-en": {
+          "baseline_false_on_clean": 0,
+          "baseline_repaired": 1380,
+          "candidate_false_on_clean": 0,
+          "candidate_repaired": 1380,
+          "changed": 0,
+          "clean": 4108,
+          "gained": 0,
+          "lost": 0,
+          "mistyped": 2557,
+          "new_false_on_clean": 0,
+          "new_wrong_word": 0,
+          "rows": 6665
+        }
+      }
+    }
+  },
+  "verdict": {
+    "R": 74,
+    "H": 1,
+    "allowed": 3.7,
+    "shift_rows": 84564,
+    "H_share_of_shift_rows": 1.2e-05,
+    "start_rows_changed": 0,
+    "passed": true
+  }
+}

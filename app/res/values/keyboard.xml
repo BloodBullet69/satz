@@ -87,6 +87,7 @@
     <string name="kb_a11y_back">Back</string>
     <string name="kb_a11y_browse_emoji">Browse emoji</string>
     <string name="kb_a11y_tools">Tools</string>
+    <string name="kb_a11y_settings_news">Settings, new in Satz</string>
     <string name="kb_a11y_settings">Settings</string>
     <string name="kb_a11y_layout">Layout</string>
     <string name="kb_a11y_private">Private</string>
@@ -97,6 +98,7 @@
     <string name="kb_a11y_hide_suggestions">Hide suggestions</string>
     <string name="kb_a11y_suggest_words">Suggest words</string>
     <string name="kb_a11y_insert">Insert %1$s</string>
+    <string name="kb_a11y_dismiss_copied">Dismiss copied text</string>
     <string name="kb_a11y_paste_copied">Paste copied text: %1$s</string>
     <string name="kb_a11y_paste_password">Paste copied password</string>
     <string name="kb_a11y_pin_clip">Pin clip</string>

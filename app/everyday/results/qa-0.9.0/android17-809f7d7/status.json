@@ -1,0 +1,39 @@
+{
+ "compound-parts": {
+  "passed": true
+ },
+ "hybrid": {
+  "passed": true
+ },
+ "key-preview-first": {
+  "passed": false
+ },
+ "key-preview": {
+  "passed": false
+ },
+ "learn": {
+  "passed": true
+ },
+ "lex": {
+  "passed": true
+ },
+ "mark-correction": {
+  "passed": true
+ },
+ "settings": {
+  "passed": true
+ },
+ "shift-gate": {
+  "passed": true
+ },
+ "swipe-first": {
+  "passed": false,
+  "error": "java.lang.IllegalStateException: SharedPreferences in credential encrypted storage are not available until after user (id 0) is unlocked"
+ },
+ "swipe": {
+  "passed": false
+ },
+ "typing": {
+  "passed": true
+ }
+}

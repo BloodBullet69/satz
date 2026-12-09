@@ -1,0 +1,107 @@
+{
+  "split": "abbr",
+  "decision": "002f168",
+  "baseline": "no replacement before a mark (released behaviour)",
+  "marks": ".,!?:;",
+  "min_stop": 0,
+  "lone_i_before_stop": "stays",
+  "writers": "key centres",
+  "context": "n-gram share and the neural context model's shares for the same history",
+  "layout": "Satz LetterGeometry, QWERTZ (de, no umlaut keys) / QWERTY (en)",
+  "panel_sha256": "c642a75d53c16548911d1391ad01f329313ef3c3f2749e0ac736c35016eb1bf7",
+  "rows": 1044,
+  "decision_host_p95_ms": 0.951,
+  "probe": "every row is typed correctly, so every replacement is a false one; no acceptance rule",
+  "groups": {
+    "abbr .": {
+      "clean": 1044,
+      "clean_names": 0,
+      "false_on_clean": 1,
+      "false_on_clean_foreign": 0,
+      "false_on_clean_names": 0,
+      "rows": 1044,
+      "R": 0,
+      "H": 1
+    },
+    "all": {
+      "clean": 1044,
+      "clean_names": 0,
+      "false_on_clean": 1,
+      "false_on_clean_foreign": 0,
+      "false_on_clean_names": 0,
+      "rows": 1044,
+      "R": 0,
+      "H": 1
+    },
+    "condition centre": {
+      "clean": 1044,
+      "clean_names": 0,
+      "false_on_clean": 1,
+      "false_on_clean_foreign": 0,
+      "false_on_clean_names": 0,
+      "rows": 1044,
+      "R": 0,
+      "H": 1
+    },
+    "kind abbr": {
+      "clean": 1044,
+      "clean_names": 0,
+      "false_on_clean": 1,
+      "false_on_clean_foreign": 0,
+      "false_on_clean_names": 0,
+      "rows": 1044,
+      "R": 0,
+      "H": 1
+    },
+    "lang de": {
+      "clean": 594,
+      "clean_names": 0,
+      "false_on_clean": 1,
+      "false_on_clean_foreign": 0,
+      "false_on_clean_names": 0,
+      "rows": 594,
+      "R": 0,
+      "H": 1
+    },
+    "lang en": {
+      "clean": 450,
+      "clean_names": 0,
+      "false_on_clean": 0,
+      "false_on_clean_foreign": 0,
+      "false_on_clean_names": 0,
+      "rows": 450,
+      "R": 0,
+      "H": 0
+    },
+    "mark .": {
+      "clean": 1044,
+      "clean_names": 0,
+      "false_on_clean": 1,
+      "false_on_clean_foreign": 0,
+      "false_on_clean_names": 0,
+      "rows": 1044,
+      "R": 0,
+      "H": 1
+    },
+    "place lower": {
+      "clean": 522,
+      "clean_names": 0,
+      "false_on_clean": 1,
+      "false_on_clean_foreign": 0,
+      "false_on_clean_names": 0,
+      "rows": 522,
+      "R": 0,
+      "H": 1
+    },
+    "place shift": {
+      "clean": 522,
+      "clean_names": 0,
+      "false_on_clean": 0,
+      "false_on_clean_foreign": 0,
+      "false_on_clean_names": 0,
+      "rows": 522,
+      "R": 0,
+      "H": 0
+    }
+  }
+}

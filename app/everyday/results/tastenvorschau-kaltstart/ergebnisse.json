@@ -1,0 +1,2140 @@
+{
+ "thema": "Tastenvorschau nach Neuinstallation (Kaltstart)",
+ "branch": "claude/project-thread-82tih4",
+ "fix": "12603a1",
+ "baseline": "main c2ae222",
+ "builds": {
+  "fix": {
+   "stand": "12603a1",
+   "apk_sha256": "d07cba7005c49a1b08c74e87f24bc4a7dc1a48d1e5e7cc3977db7b1f866afc7e",
+   "zertifikat_sha256": "052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f"
+  },
+  "baseline": {
+   "stand": "main c2ae222",
+   "apk_sha256": "9946ebbeafd4e9fa6918360bbc3f144efb8267ea4d88168db9153ac5330b573f",
+   "zertifikat_sha256": "052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f"
+  },
+  "patch": {
+   "stand": "12603a1 + 1 Zeile in AlternateKeys.warm (nicht gepusht)",
+   "apk_sha256": "3fad3209cdc9d36065c6abede75add16cabea8287609bbe2ddc4577aa223d445",
+   "zertifikat_sha256": "052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f"
+  }
+ },
+ "geraete": {
+  "A14": "Android 14 (API 34), 1080x2400 @420 dpi, Gestennavigation, nur Englisch",
+  "A11": "Android 11 (API 30), 720x1440 @320 dpi",
+  "A17": "nicht geprüft: system_server-Abbrüche beim Feldwechsel (#205)"
+ },
+ "verify_kaltstart": [
+  {
+   "lauf": "a14-fix-r1",
+   "geraet": "A14",
+   "build": "fix",
+   "verify_aus": "fix",
+   "ablauf": "adb uninstall, frische Installation, Satz aktiviert, sofort VERIFY key-preview",
+   "bestanden": false,
+   "stufen": [
+    {
+     "mode": "theme-satz-schwarz",
+     "ok": true
+    },
+    {
+     "mode": "key-preview-on",
+     "ok": true
+    },
+    {
+     "expected": true,
+     "window_before_first_press": 1,
+     "first": true,
+     "cleared_on_release": true,
+     "popups_after_release": 1,
+     "second": true,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": true,
+     "letter_follows_key": true,
+     "popups_after_pause": 1
+    },
+    {
+     "expected": true,
+     "window_before_first_press": 1,
+     "first": true,
+     "cleared_on_release": true,
+     "popups_after_release": 1,
+     "second": true,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": true,
+     "letter_follows_key": true,
+     "popups_after_pause": 1
+    },
+    {
+     "error": "AssertionError",
+     "seen": {
+      "expected": false,
+      "window_before_first_press": 1,
+      "first": false,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": false,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": false,
+      "letter_follows_key": true,
+      "popups_after_pause": 1
+     }
+    },
+    {
+     "mode": "key-preview-restore",
+     "ok": true
+    },
+    {
+     "mode": "theme-restore",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "lauf": "a14-patch-r1",
+   "geraet": "A14",
+   "build": "patch",
+   "verify_aus": "fix",
+   "ablauf": "adb uninstall, frische Installation, Satz aktiviert, sofort VERIFY key-preview",
+   "bestanden": true,
+   "stufen": [
+    {
+     "mode": "theme-satz-schwarz",
+     "ok": true
+    },
+    {
+     "mode": "key-preview-on",
+     "ok": true
+    },
+    {
+     "expected": true,
+     "window_before_first_press": 1,
+     "first": true,
+     "cleared_on_release": true,
+     "popups_after_release": 1,
+     "second": true,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": true,
+     "letter_follows_key": true,
+     "popups_after_pause": 1
+    },
+    {
+     "expected": true,
+     "window_before_first_press": 1,
+     "first": true,
+     "cleared_on_release": true,
+     "popups_after_release": 1,
+     "second": true,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": true,
+     "letter_follows_key": true,
+     "popups_after_pause": 1
+    },
+    {
+     "expected": false,
+     "window_before_first_press": 0,
+     "first": false,
+     "cleared_on_release": true,
+     "popups_after_release": 0,
+     "second": false,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": false,
+     "letter_follows_key": true,
+     "popups_after_pause": 0
+    },
+    {
+     "mode": "key-preview-off",
+     "ok": true
+    },
+    {
+     "expected": false,
+     "window_before_first_press": 0,
+     "first": false,
+     "cleared_on_release": true,
+     "popups_after_release": 0,
+     "second": false,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": false,
+     "letter_follows_key": true,
+     "popups_after_pause": 0
+    },
+    {
+     "mode": "key-preview-restore",
+     "ok": true
+    },
+    {
+     "mode": "theme-restore",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "lauf": "a14-base-mainverify",
+   "geraet": "A14",
+   "build": "baseline",
+   "verify_aus": "main",
+   "ablauf": "adb uninstall, frische Installation, Satz aktiviert, sofort VERIFY key-preview",
+   "bestanden": true,
+   "stufen": [
+    {
+     "mode": "theme-satz-schwarz",
+     "ok": true
+    },
+    {
+     "mode": "key-preview-on",
+     "ok": true
+    },
+    {
+     "expected": true,
+     "first": true,
+     "cleared_on_release": true,
+     "popups_after_release": 1,
+     "second": true,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": true,
+     "letter_follows_key": true,
+     "popups_after_pause": 0
+    },
+    {
+     "mode": "key-preview-off",
+     "ok": true
+    },
+    {
+     "expected": false,
+     "first": false,
+     "cleared_on_release": true,
+     "popups_after_release": 0,
+     "second": false,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": false,
+     "letter_follows_key": true,
+     "popups_after_pause": 0
+    },
+    {
+     "mode": "key-preview-restore",
+     "ok": true
+    },
+    {
+     "mode": "theme-restore",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "lauf": "a14-base-fixverify",
+   "geraet": "A14",
+   "build": "baseline",
+   "verify_aus": "fix",
+   "ablauf": "adb uninstall, frische Installation, Satz aktiviert, sofort VERIFY key-preview",
+   "bestanden": false,
+   "stufen": [
+    {
+     "mode": "theme-satz-schwarz",
+     "ok": true
+    },
+    {
+     "mode": "key-preview-on",
+     "ok": true
+    },
+    {
+     "error": "AssertionError",
+     "seen": {
+      "expected": true,
+      "window_before_first_press": 0,
+      "first": true,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": true,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": true,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     }
+    },
+    {
+     "mode": "key-preview-restore",
+     "ok": true
+    },
+    {
+     "mode": "theme-restore",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "lauf": "a11-fix-r1",
+   "geraet": "A11",
+   "build": "fix",
+   "verify_aus": "fix",
+   "ablauf": "adb uninstall, frische Installation, Satz aktiviert, sofort VERIFY key-preview",
+   "bestanden": false,
+   "stufen": [
+    {
+     "mode": "theme-satz-schwarz",
+     "ok": true
+    },
+    {
+     "mode": "key-preview-on",
+     "ok": true
+    },
+    {
+     "expected": true,
+     "window_before_first_press": 1,
+     "first": true,
+     "cleared_on_release": true,
+     "popups_after_release": 1,
+     "second": true,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": true,
+     "letter_follows_key": true,
+     "popups_after_pause": 1
+    },
+    {
+     "expected": true,
+     "window_before_first_press": 1,
+     "first": true,
+     "cleared_on_release": true,
+     "popups_after_release": 1,
+     "second": true,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": true,
+     "letter_follows_key": true,
+     "popups_after_pause": 1
+    },
+    {
+     "error": "AssertionError",
+     "seen": {
+      "expected": false,
+      "window_before_first_press": 1,
+      "first": false,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": false,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": false,
+      "letter_follows_key": true,
+      "popups_after_pause": 1
+     }
+    },
+    {
+     "mode": "key-preview-restore",
+     "ok": true
+    },
+    {
+     "mode": "theme-restore",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "lauf": "a11-patch-r1",
+   "geraet": "A11",
+   "build": "patch",
+   "verify_aus": "fix",
+   "ablauf": "adb uninstall, frische Installation, Satz aktiviert, sofort VERIFY key-preview",
+   "bestanden": true,
+   "stufen": [
+    {
+     "mode": "theme-satz-schwarz",
+     "ok": true
+    },
+    {
+     "mode": "key-preview-on",
+     "ok": true
+    },
+    {
+     "expected": true,
+     "window_before_first_press": 1,
+     "first": true,
+     "cleared_on_release": true,
+     "popups_after_release": 1,
+     "second": true,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": true,
+     "letter_follows_key": true,
+     "popups_after_pause": 1
+    },
+    {
+     "expected": true,
+     "window_before_first_press": 1,
+     "first": true,
+     "cleared_on_release": true,
+     "popups_after_release": 1,
+     "second": true,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": true,
+     "letter_follows_key": true,
+     "popups_after_pause": 1
+    },
+    {
+     "expected": false,
+     "window_before_first_press": 0,
+     "first": false,
+     "cleared_on_release": true,
+     "popups_after_release": 0,
+     "second": false,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": false,
+     "letter_follows_key": true,
+     "popups_after_pause": 0
+    },
+    {
+     "mode": "key-preview-off",
+     "ok": true
+    },
+    {
+     "expected": false,
+     "window_before_first_press": 0,
+     "first": false,
+     "cleared_on_release": true,
+     "popups_after_release": 0,
+     "second": false,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": false,
+     "letter_follows_key": true,
+     "popups_after_pause": 0
+    },
+    {
+     "mode": "key-preview-restore",
+     "ok": true
+    },
+    {
+     "mode": "theme-restore",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "lauf": "a11-base-mainverify",
+   "geraet": "A11",
+   "build": "baseline",
+   "verify_aus": "main",
+   "ablauf": "adb uninstall, frische Installation, Satz aktiviert, sofort VERIFY key-preview",
+   "bestanden": true,
+   "stufen": [
+    {
+     "mode": "theme-satz-schwarz",
+     "ok": true
+    },
+    {
+     "mode": "key-preview-on",
+     "ok": true
+    },
+    {
+     "expected": true,
+     "first": true,
+     "cleared_on_release": true,
+     "popups_after_release": 1,
+     "second": true,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": true,
+     "letter_follows_key": true,
+     "popups_after_pause": 0
+    },
+    {
+     "mode": "key-preview-off",
+     "ok": true
+    },
+    {
+     "expected": false,
+     "first": false,
+     "cleared_on_release": true,
+     "popups_after_release": 0,
+     "second": false,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": false,
+     "letter_follows_key": true,
+     "popups_after_pause": 0
+    },
+    {
+     "mode": "key-preview-restore",
+     "ok": true
+    },
+    {
+     "mode": "theme-restore",
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "einzelstufen": {
+  "A14 fix, Passwort isoliert und nach Suchfeld": [
+   {
+    "stage": "theme-satz-schwarz",
+    "ok": true,
+    "seen": {
+     "mode": "theme-satz-schwarz",
+     "ok": true
+    }
+   },
+   {
+    "stage": "key-preview-on",
+    "ok": true,
+    "seen": {
+     "mode": "key-preview-on",
+     "ok": true
+    }
+   },
+   {
+    "stage": "key-preview-password-hidden",
+    "ok": false,
+    "seen": {
+     "expected": false,
+     "window_before_first_press": 1,
+     "first": false,
+     "cleared_on_release": true,
+     "popups_after_release": 1,
+     "second": false,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": false,
+     "letter_follows_key": true,
+     "popups_after_pause": 1
+    }
+   },
+   {
+    "stage": "key-preview-password-hidden",
+    "ok": false,
+    "seen": {
+     "expected": false,
+     "window_before_first_press": 1,
+     "first": false,
+     "cleared_on_release": true,
+     "popups_after_release": 1,
+     "second": false,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": false,
+     "letter_follows_key": true,
+     "popups_after_pause": 1
+    }
+   },
+   {
+    "stage": "key-preview-search-shown",
+    "ok": true,
+    "seen": {
+     "expected": true,
+     "window_before_first_press": 1,
+     "first": true,
+     "cleared_on_release": true,
+     "popups_after_release": 1,
+     "second": true,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": true,
+     "letter_follows_key": true,
+     "popups_after_pause": 1
+    }
+   },
+   {
+    "stage": "key-preview-password-hidden",
+    "ok": false,
+    "seen": {
+     "expected": false,
+     "window_before_first_press": 1,
+     "first": false,
+     "cleared_on_release": true,
+     "popups_after_release": 1,
+     "second": false,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": false,
+     "letter_follows_key": true,
+     "popups_after_pause": 1
+    }
+   },
+   {
+    "stage": "key-preview-off",
+    "ok": true,
+    "seen": {
+     "mode": "key-preview-off",
+     "ok": true
+    }
+   },
+   {
+    "stage": "key-preview-hidden",
+    "ok": true,
+    "seen": {
+     "expected": false,
+     "window_before_first_press": 0,
+     "first": false,
+     "cleared_on_release": true,
+     "popups_after_release": 0,
+     "second": false,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": false,
+     "letter_follows_key": true,
+     "popups_after_pause": 0
+    }
+   },
+   {
+    "stage": "key-preview-restore",
+    "ok": true,
+    "seen": {
+     "mode": "key-preview-restore",
+     "ok": true
+    }
+   },
+   {
+    "stage": "theme-restore",
+    "ok": true,
+    "seen": {
+     "mode": "theme-restore",
+     "ok": true
+    }
+   }
+  ],
+  "A14 baseline, neue Stufen aus VERIFY des Fix": [
+   {
+    "stage": "theme-satz-schwarz",
+    "ok": true,
+    "seen": {
+     "mode": "theme-satz-schwarz",
+     "ok": true
+    }
+   },
+   {
+    "stage": "key-preview-on",
+    "ok": true,
+    "seen": {
+     "mode": "key-preview-on",
+     "ok": true
+    }
+   },
+   {
+    "stage": "key-preview-search-shown",
+    "ok": false,
+    "seen": {
+     "expected": true,
+     "window_before_first_press": 0,
+     "first": false,
+     "cleared_on_release": true,
+     "popups_after_release": 0,
+     "second": false,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": false,
+     "letter_follows_key": true,
+     "popups_after_pause": 0
+    }
+   },
+   {
+    "stage": "key-preview-password-hidden",
+    "ok": true,
+    "seen": {
+     "expected": false,
+     "window_before_first_press": 0,
+     "first": false,
+     "cleared_on_release": true,
+     "popups_after_release": 0,
+     "second": false,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": false,
+     "letter_follows_key": true,
+     "popups_after_pause": 0
+    }
+   },
+   {
+    "stage": "key-preview-off",
+    "ok": true,
+    "seen": {
+     "mode": "key-preview-off",
+     "ok": true
+    }
+   },
+   {
+    "stage": "key-preview-hidden",
+    "ok": true,
+    "seen": {
+     "expected": false,
+     "window_before_first_press": 0,
+     "first": false,
+     "cleared_on_release": true,
+     "popups_after_release": 0,
+     "second": false,
+     "only_above_second": true,
+     "cleared_again": true,
+     "third": false,
+     "letter_follows_key": true,
+     "popups_after_pause": 0
+    }
+   },
+   {
+    "stage": "key-preview-restore",
+    "ok": true,
+    "seen": {
+     "mode": "key-preview-restore",
+     "ok": true
+    }
+   },
+   {
+    "stage": "theme-restore",
+    "ok": true,
+    "seen": {
+     "mode": "theme-restore",
+     "ok": true
+    }
+   }
+  ]
+ },
+ "kurzer_tipp": {
+  "tap-a14-base": {
+   "summary": {
+    "open": {
+     "reps": 10,
+     "s_typed": 10,
+     "preview_visible": 8,
+     "preview_not_visible": 2,
+     "first_after_install_visible": [
+      true
+     ]
+    },
+    "pause": {
+     "reps": 10,
+     "s_typed": 10,
+     "preview_visible": 9,
+     "preview_not_visible": 1,
+     "first_after_install_visible": []
+    }
+   },
+   "je_wiederholung": [
+    {
+     "mode": "open",
+     "rep": 1,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 2,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 3,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 4,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 5,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 6,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 7,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 8,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 9,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 10,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 1,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 2,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 3,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 4,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 5,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 6,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 7,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 8,
+     "bilder_mit_vorschau_ueber_s": 3,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 9,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 10,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    }
+   ]
+  },
+  "tap-a14-fix": {
+   "summary": {
+    "open": {
+     "reps": 10,
+     "s_typed": 9,
+     "preview_visible": 9,
+     "preview_not_visible": 1,
+     "first_after_install_visible": [
+      false
+     ]
+    },
+    "pause": {
+     "reps": 10,
+     "s_typed": 10,
+     "preview_visible": 10,
+     "preview_not_visible": 0,
+     "first_after_install_visible": []
+    }
+   },
+   "je_wiederholung": [
+    {
+     "mode": "open",
+     "rep": 1,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": false
+    },
+    {
+     "mode": "open",
+     "rep": 2,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 3,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 4,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 5,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 6,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 7,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 8,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 9,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "open",
+     "rep": 10,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 1,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 2,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 3,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 4,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 5,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 6,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 7,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 8,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 9,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "pause",
+     "rep": 10,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    }
+   ]
+  },
+  "cold-a14-base-d300": {
+   "summary": {
+    "cold": {
+     "reps": 10,
+     "s_typed": 10,
+     "preview_visible": 10,
+     "preview_not_visible": 0,
+     "first_after_install_visible": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "je_wiederholung": [
+    {
+     "mode": "cold",
+     "rep": 1,
+     "bilder_mit_vorschau_ueber_s": 3,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 2,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 3,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 4,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 5,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 6,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 7,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 8,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 9,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 10,
+     "bilder_mit_vorschau_ueber_s": 3,
+     "s_getippt": true
+    }
+   ]
+  },
+  "cold-a14-base-restart-d300": {
+   "summary": {
+    "cold": {
+     "reps": 5,
+     "s_typed": 5,
+     "preview_visible": 1,
+     "preview_not_visible": 4,
+     "first_after_install_visible": [
+      false,
+      false,
+      false,
+      false,
+      true
+     ]
+    }
+   },
+   "je_wiederholung": [
+    {
+     "mode": "cold",
+     "rep": 1,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 2,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 3,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 4,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 5,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    }
+   ]
+  },
+  "cold-a14-fix-d1000": {
+   "summary": {
+    "cold": {
+     "reps": 5,
+     "s_typed": 5,
+     "preview_visible": 5,
+     "preview_not_visible": 0,
+     "first_after_install_visible": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    }
+   },
+   "je_wiederholung": [
+    {
+     "mode": "cold",
+     "rep": 1,
+     "bilder_mit_vorschau_ueber_s": 3,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 2,
+     "bilder_mit_vorschau_ueber_s": 3,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 3,
+     "bilder_mit_vorschau_ueber_s": 3,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 4,
+     "bilder_mit_vorschau_ueber_s": 3,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 5,
+     "bilder_mit_vorschau_ueber_s": 3,
+     "s_getippt": true
+    }
+   ]
+  },
+  "cold-a14-fix-d300": {
+   "summary": {
+    "cold": {
+     "reps": 10,
+     "s_typed": 10,
+     "preview_visible": 1,
+     "preview_not_visible": 9,
+     "first_after_install_visible": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false
+     ]
+    }
+   },
+   "je_wiederholung": [
+    {
+     "mode": "cold",
+     "rep": 1,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 2,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 3,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 4,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 5,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 6,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 7,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 8,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 9,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 10,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    }
+   ]
+  },
+  "cold-a14-fix-nodelay": {
+   "summary": {
+    "cold": {
+     "reps": 10,
+     "s_typed": 4,
+     "preview_visible": 3,
+     "preview_not_visible": 7,
+     "first_after_install_visible": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true
+     ]
+    }
+   },
+   "je_wiederholung": [
+    {
+     "mode": "cold",
+     "rep": 1,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": false
+    },
+    {
+     "mode": "cold",
+     "rep": 2,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": false
+    },
+    {
+     "mode": "cold",
+     "rep": 3,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 4,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": false
+    },
+    {
+     "mode": "cold",
+     "rep": 5,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 6,
+     "bilder_mit_vorschau_ueber_s": 3,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 7,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": false
+    },
+    {
+     "mode": "cold",
+     "rep": 8,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": false
+    },
+    {
+     "mode": "cold",
+     "rep": 9,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": false
+    },
+    {
+     "mode": "cold",
+     "rep": 10,
+     "bilder_mit_vorschau_ueber_s": 1,
+     "s_getippt": true
+    }
+   ]
+  },
+  "cold-a14-fix-restart-d300": {
+   "summary": {
+    "cold": {
+     "reps": 5,
+     "s_typed": 5,
+     "preview_visible": 1,
+     "preview_not_visible": 4,
+     "first_after_install_visible": [
+      false,
+      false,
+      false,
+      true,
+      false
+     ]
+    }
+   },
+   "je_wiederholung": [
+    {
+     "mode": "cold",
+     "rep": 1,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 2,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 3,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 4,
+     "bilder_mit_vorschau_ueber_s": 2,
+     "s_getippt": true
+    },
+    {
+     "mode": "cold",
+     "rep": 5,
+     "bilder_mit_vorschau_ueber_s": 0,
+     "s_getippt": true
+    }
+   ]
+  }
+ },
+ "flackern": {
+  "mid14-kalt12603a1-r1": {
+   "frames": 784,
+   "frames_with_bubble": 354,
+   "frames_two_or_more": 0,
+   "bubble_off_position": 0,
+   "letter_not_matching_place": 0,
+   "bubble_without_pressed_key": 88,
+   "bubble_not_over_pressed_key": 39,
+   "keys_seen": [
+    "h",
+    "o",
+    "p",
+    "q",
+    "s",
+    "v"
+   ],
+   "max_offset_px_video": 1.4
+  },
+  "mid14-kalt12603a1-r2": {
+   "frames": 802,
+   "frames_with_bubble": 350,
+   "frames_two_or_more": 0,
+   "bubble_off_position": 0,
+   "letter_not_matching_place": 0,
+   "bubble_without_pressed_key": 97,
+   "bubble_not_over_pressed_key": 37,
+   "keys_seen": [
+    "h",
+    "o",
+    "p",
+    "q",
+    "s",
+    "v"
+   ],
+   "max_offset_px_video": 1.4
+  },
+  "mid14-kalt12603a1-r3": {
+   "frames": 733,
+   "frames_with_bubble": 375,
+   "frames_two_or_more": 0,
+   "bubble_off_position": 0,
+   "letter_not_matching_place": 0,
+   "bubble_without_pressed_key": 78,
+   "bubble_not_over_pressed_key": 39,
+   "keys_seen": [
+    "h",
+    "o",
+    "p",
+    "q",
+    "s",
+    "v"
+   ],
+   "max_offset_px_video": 1.4
+  },
+  "mid14-kaltbase-r1": {
+   "frames": 804,
+   "frames_with_bubble": 344,
+   "frames_two_or_more": 0,
+   "bubble_off_position": 0,
+   "letter_not_matching_place": 0,
+   "bubble_without_pressed_key": 91,
+   "bubble_not_over_pressed_key": 34,
+   "keys_seen": [
+    "h",
+    "o",
+    "p",
+    "q",
+    "s",
+    "v"
+   ],
+   "max_offset_px_video": 1.4
+  }
+ },
+ "nachpruefung_1634f5c": {
+  "stand": "1634f5c",
+  "apk_sha256": "b008e2a4c78b7fd357f13aa24c30e460d6f0aae06ed404b2b20d446618d868f2",
+  "verify_kaltstart": {
+   "A14": {
+    "lauf": "a14-1634-r1",
+    "bestanden": true,
+    "stufen": [
+     {
+      "mode": "theme-satz-schwarz",
+      "ok": true
+     },
+     {
+      "mode": "key-preview-on",
+      "ok": true
+     },
+     {
+      "expected": true,
+      "window_before_first_press": 1,
+      "first": true,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": true,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": true,
+      "letter_follows_key": true,
+      "popups_after_pause": 1
+     },
+     {
+      "expected": true,
+      "window_before_first_press": 1,
+      "first": true,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": true,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": true,
+      "letter_follows_key": true,
+      "popups_after_pause": 1
+     },
+     {
+      "expected": false,
+      "window_before_first_press": 0,
+      "first": false,
+      "cleared_on_release": true,
+      "popups_after_release": 0,
+      "second": false,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": false,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     },
+     {
+      "mode": "key-preview-off",
+      "ok": true
+     },
+     {
+      "expected": false,
+      "window_before_first_press": 0,
+      "first": false,
+      "cleared_on_release": true,
+      "popups_after_release": 0,
+      "second": false,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": false,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     },
+     {
+      "mode": "key-preview-restore",
+      "ok": true
+     },
+     {
+      "mode": "theme-restore",
+      "ok": true
+     }
+    ]
+   },
+   "A11": {
+    "laeufe": [
+     "a11-1634-r1",
+     "a11-1634-r2",
+     "a11-1634-r3",
+     "a11-1634-r4"
+    ],
+    "bestanden": false,
+    "stufen_r1": [
+     {
+      "mode": "theme-satz-schwarz",
+      "ok": true
+     },
+     {
+      "mode": "key-preview-on",
+      "ok": true
+     },
+     {
+      "error": "After [] java.lang.AssertionError: Missing h among []",
+      "seen": null
+     },
+     {
+      "mode": "key-preview-restore",
+      "ok": true
+     },
+     {
+      "mode": "theme-restore",
+      "ok": true
+     }
+    ],
+    "absturz": [
+     "java.lang.NoClassDefFoundError: Failed resolution of: Landroid/view/ViewTreeObserver$OnWindowVisibilityChangeListener;",
+     "Caused by: java.lang.ClassNotFoundException: android.view.ViewTreeObserver$OnWindowVisibilityChangeListener",
+     "java.lang.NoClassDefFoundError: Failed resolution of: Landroid/view/ViewTreeObserver$OnWindowVisibilityChangeListener;",
+     "Caused by: java.lang.ClassNotFoundException: android.view.ViewTreeObserver$OnWindowVisibilityChangeListener"
+    ],
+    "gegenprobe": {
+     "lauf": "a11-patch-r2",
+     "build": "12603a1 + 1 Zeile",
+     "bestanden": true
+    }
+   }
+  },
+  "kurzer_tipp_A14": {
+   "cold-a14-1634-d300": {
+    "summary": {
+     "cold": {
+      "reps": 10,
+      "s_typed": 10,
+      "preview_visible": 10,
+      "preview_not_visible": 0,
+      "first_after_install_visible": [
+       true,
+       true,
+       true,
+       true,
+       true,
+       true,
+       true,
+       true,
+       true,
+       true
+      ]
+     }
+    },
+    "je_wiederholung": [
+     {
+      "mode": "cold",
+      "rep": 1,
+      "bilder_mit_vorschau_ueber_s": 1,
+      "s_getippt": true
+     },
+     {
+      "mode": "cold",
+      "rep": 2,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "cold",
+      "rep": 3,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "cold",
+      "rep": 4,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "cold",
+      "rep": 5,
+      "bilder_mit_vorschau_ueber_s": 1,
+      "s_getippt": true
+     },
+     {
+      "mode": "cold",
+      "rep": 6,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "cold",
+      "rep": 7,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "cold",
+      "rep": 8,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "cold",
+      "rep": 9,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "cold",
+      "rep": 10,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     }
+    ]
+   },
+   "cold-a14-1634-d1000": {
+    "summary": {
+     "cold": {
+      "reps": 5,
+      "s_typed": 5,
+      "preview_visible": 5,
+      "preview_not_visible": 0,
+      "first_after_install_visible": [
+       true,
+       true,
+       true,
+       true,
+       true
+      ]
+     }
+    },
+    "je_wiederholung": [
+     {
+      "mode": "cold",
+      "rep": 1,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "cold",
+      "rep": 2,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "cold",
+      "rep": 3,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "cold",
+      "rep": 4,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "cold",
+      "rep": 5,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     }
+    ]
+   },
+   "tap-a14-1634": {
+    "summary": {
+     "open": {
+      "reps": 10,
+      "s_typed": 8,
+      "preview_visible": 8,
+      "preview_not_visible": 2,
+      "first_after_install_visible": [
+       false
+      ]
+     },
+     "pause": {
+      "reps": 10,
+      "s_typed": 10,
+      "preview_visible": 10,
+      "preview_not_visible": 0,
+      "first_after_install_visible": []
+     }
+    },
+    "je_wiederholung": [
+     {
+      "mode": "open",
+      "rep": 1,
+      "bilder_mit_vorschau_ueber_s": 0,
+      "s_getippt": false
+     },
+     {
+      "mode": "open",
+      "rep": 2,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "open",
+      "rep": 3,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "open",
+      "rep": 4,
+      "bilder_mit_vorschau_ueber_s": 1,
+      "s_getippt": true
+     },
+     {
+      "mode": "open",
+      "rep": 5,
+      "bilder_mit_vorschau_ueber_s": 0,
+      "s_getippt": false
+     },
+     {
+      "mode": "open",
+      "rep": 6,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "open",
+      "rep": 7,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "open",
+      "rep": 8,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "open",
+      "rep": 9,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "open",
+      "rep": 10,
+      "bilder_mit_vorschau_ueber_s": 3,
+      "s_getippt": true
+     },
+     {
+      "mode": "pause",
+      "rep": 1,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "pause",
+      "rep": 2,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "pause",
+      "rep": 3,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "pause",
+      "rep": 4,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "pause",
+      "rep": 5,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "pause",
+      "rep": 6,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "pause",
+      "rep": 7,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "pause",
+      "rep": 8,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "pause",
+      "rep": 9,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "mode": "pause",
+      "rep": 10,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     }
+    ]
+   }
+  },
+  "flackern_A14": {
+   "mid14-kalt1634f5c-r1": {
+    "frames": 1661,
+    "frames_with_bubble": 554,
+    "frames_two_or_more": 0,
+    "bubble_off_position": 0,
+    "letter_not_matching_place": 0,
+    "bubble_without_pressed_key": 8,
+    "bubble_not_over_pressed_key": 0,
+    "keys_seen": [
+     "h",
+     "o",
+     "p",
+     "q",
+     "s",
+     "v"
+    ],
+    "max_offset_px_video": 1.4
+   }
+  }
+ },
+ "nachpruefung_6870b52": {
+  "stand": "6870b52 (a7c49ce: OnPreDrawListener statt OnWindowVisibilityChangeListener)",
+  "apk_sha256": "ed5e8ab64788f8e6fdbfc7286b8bd542217b6cbad87ea4a92c7e58771deb09e2",
+  "A11": {
+   "verify_kaltstart": {
+    "lauf": "a11-6870-r1",
+    "bestanden": true,
+    "stufen": [
+     {
+      "mode": "theme-satz-schwarz",
+      "ok": true
+     },
+     {
+      "mode": "key-preview-on",
+      "ok": true
+     },
+     {
+      "expected": true,
+      "window_before_first_press": 1,
+      "first": true,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": true,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": true,
+      "letter_follows_key": true,
+      "popups_after_pause": 1
+     },
+     {
+      "expected": true,
+      "window_before_first_press": 1,
+      "first": true,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": true,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": true,
+      "letter_follows_key": true,
+      "popups_after_pause": 1
+     },
+     {
+      "expected": false,
+      "window_before_first_press": 0,
+      "first": false,
+      "cleared_on_release": true,
+      "popups_after_release": 0,
+      "second": false,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": false,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     },
+     {
+      "mode": "key-preview-off",
+      "ok": true
+     },
+     {
+      "expected": false,
+      "window_before_first_press": 0,
+      "first": false,
+      "cleared_on_release": true,
+      "popups_after_release": 0,
+      "second": false,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": false,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     },
+     {
+      "mode": "key-preview-restore",
+      "ok": true
+     },
+     {
+      "mode": "theme-restore",
+      "ok": true
+     }
+    ]
+   },
+   "fatal_im_crash_puffer": 0
+  },
+  "A14": {
+   "verify_kaltstart": {
+    "lauf": "a14-6870-r1",
+    "bestanden": true,
+    "stufen": [
+     {
+      "mode": "theme-satz-schwarz",
+      "ok": true
+     },
+     {
+      "mode": "key-preview-on",
+      "ok": true
+     },
+     {
+      "expected": true,
+      "window_before_first_press": 1,
+      "first": true,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": true,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": true,
+      "letter_follows_key": true,
+      "popups_after_pause": 1
+     },
+     {
+      "expected": true,
+      "window_before_first_press": 1,
+      "first": true,
+      "cleared_on_release": true,
+      "popups_after_release": 1,
+      "second": true,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": true,
+      "letter_follows_key": true,
+      "popups_after_pause": 1
+     },
+     {
+      "expected": false,
+      "window_before_first_press": 0,
+      "first": false,
+      "cleared_on_release": true,
+      "popups_after_release": 0,
+      "second": false,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": false,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     },
+     {
+      "mode": "key-preview-off",
+      "ok": true
+     },
+     {
+      "expected": false,
+      "window_before_first_press": 0,
+      "first": false,
+      "cleared_on_release": true,
+      "popups_after_release": 0,
+      "second": false,
+      "only_above_second": true,
+      "cleared_again": true,
+      "third": false,
+      "letter_follows_key": true,
+      "popups_after_pause": 0
+     },
+     {
+      "mode": "key-preview-restore",
+      "ok": true
+     },
+     {
+      "mode": "theme-restore",
+      "ok": true
+     }
+    ]
+   },
+   "fatal_im_crash_puffer": 0,
+   "kurzer_tipp_neuinstallation_0_3s": {
+    "summary": {
+     "reps": 10,
+     "s_typed": 10,
+     "preview_visible": 10,
+     "preview_not_visible": 0,
+     "first_after_install_visible": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+     ]
+    },
+    "je_wiederholung": [
+     {
+      "rep": 1,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "rep": 2,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "rep": 3,
+      "bilder_mit_vorschau_ueber_s": 1,
+      "s_getippt": true
+     },
+     {
+      "rep": 4,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "rep": 5,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "rep": 6,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "rep": 7,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "rep": 8,
+      "bilder_mit_vorschau_ueber_s": 1,
+      "s_getippt": true
+     },
+     {
+      "rep": 9,
+      "bilder_mit_vorschau_ueber_s": 2,
+      "s_getippt": true
+     },
+     {
+      "rep": 10,
+      "bilder_mit_vorschau_ueber_s": 1,
+      "s_getippt": true
+     }
+    ]
+   },
+   "flackern": {
+    "frames": 1593,
+    "frames_with_bubble": 519,
+    "frames_two_or_more": 0,
+    "bubble_off_position": 0,
+    "letter_not_matching_place": 0,
+    "bubble_without_pressed_key": 0,
+    "bubble_not_over_pressed_key": 0,
+    "keys_seen": [
+     "h",
+     "o",
+     "p",
+     "q",
+     "s",
+     "v"
+    ],
+    "max_offset_px_video": 1.4
+   }
+  }
+ }
+}

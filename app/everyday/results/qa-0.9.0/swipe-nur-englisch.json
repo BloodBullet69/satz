@@ -1,0 +1,564 @@
+{
+ "en": [
+  {
+   "swiped": "this",
+   "got": "This",
+   "strip": [
+    "Thus",
+    "Thirds",
+    "This's"
+   ]
+  },
+  {
+   "swiped": "is",
+   "got": "is",
+   "strip": [
+    "it's",
+    "its",
+    "iss"
+   ]
+  },
+  {
+   "swiped": "so",
+   "got": "so",
+   "strip": [
+    "soo",
+    "still",
+    "si"
+   ]
+  },
+  {
+   "swiped": "gross",
+   "got": "gross",
+   "strip": [
+    "grids",
+    "good",
+    "gros"
+   ]
+  },
+  {
+   "swiped": "we",
+   "got": "We",
+   "strip": [
+    "Wee",
+    "Wwe",
+    "W"
+   ]
+  },
+  {
+   "swiped": "saw",
+   "got": "saw",
+   "strip": [
+    "sat",
+    "sa",
+    "sw"
+   ]
+  },
+  {
+   "swiped": "it",
+   "got": "it",
+   "strip": [
+    "iit",
+    "itt",
+    "is"
+   ]
+  },
+  {
+   "swiped": "as",
+   "got": "as",
+   "strip": [
+    "ass",
+    "a",
+    "A's"
+   ]
+  },
+  {
+   "swiped": "well",
+   "got": "well",
+   "strip": [
+    "we'll",
+    "week",
+    "wel"
+   ]
+  },
+  {
+   "swiped": "because",
+   "got": "Because",
+   "strip": [
+    "Becasue",
+    "Becaus",
+    "Cause"
+   ]
+  },
+  {
+   "swiped": "tomorrow",
+   "got": "tomorrow",
+   "strip": [
+    "tommorow",
+    "tomorrow's",
+    "tomorrows"
+   ]
+  },
+  {
+   "swiped": "people",
+   "got": "people",
+   "strip": [
+    "people's",
+    "peoples",
+    "purple"
+   ]
+  },
+  {
+   "swiped": "i",
+   "got": "I",
+   "strip": [
+    "Is",
+    "I",
+    "In"
+   ]
+  },
+  {
+   "swiped": "think",
+   "got": "think",
+   "strip": [
+    "thin",
+    "thing",
+    "tink"
+   ]
+  },
+  {
+   "swiped": "you",
+   "got": "you",
+   "strip": [
+    "youu",
+    "to",
+    "tou"
+   ]
+  },
+  {
+   "swiped": "should",
+   "got": "should",
+   "strip": [
+    "sould",
+    "shoud",
+    "shoulda"
+   ]
+  },
+  {
+   "swiped": "go",
+   "got": "go",
+   "strip": [
+    "goo",
+    "gio",
+    "do"
+   ]
+  },
+  {
+   "swiped": "through",
+   "got": "through",
+   "strip": [
+    "though",
+    "trough",
+    "tough"
+   ]
+  },
+  {
+   "swiped": "they",
+   "got": "They",
+   "strip": [
+    "The",
+    "Then",
+    "Hey"
+   ]
+  },
+  {
+   "swiped": "would",
+   "got": "would",
+   "strip": [
+    "could",
+    "world",
+    "wold"
+   ]
+  },
+  {
+   "swiped": "never",
+   "got": "never",
+   "strip": [
+    "ever",
+    "neves",
+    "neve"
+   ]
+  },
+  {
+   "swiped": "know",
+   "got": "know",
+   "strip": [
+    "knots",
+    "knows",
+    "note"
+   ]
+  },
+  {
+   "swiped": "about",
+   "got": "about",
+   "strip": [
+    "abbott",
+    "abbot",
+    "aboot"
+   ]
+  },
+  {
+   "swiped": "the",
+   "got": "the",
+   "strip": [
+    "three",
+    "thee",
+    "they"
+   ]
+  },
+  {
+   "swiped": "weather",
+   "got": "weather",
+   "strip": [
+    "weather's",
+    "water",
+    "weathers"
+   ]
+  },
+  {
+   "swiped": "schon",
+   "got": "Schón",
+   "strip": [
+    "School",
+    "Schott",
+    "Scholl"
+   ]
+  },
+  {
+   "swiped": "uber",
+   "got": "under",
+   "strip": [
+    "Uber",
+    "unger",
+    "unet"
+   ]
+  },
+  {
+   "swiped": "strasse",
+   "got": "straw",
+   "strip": [
+    "stress",
+    "star",
+    "stead"
+   ]
+  },
+  {
+   "swiped": "gruss",
+   "got": "Grus",
+   "strip": [
+    "Grid",
+    "Grids",
+    "Gris"
+   ]
+  },
+  {
+   "swiped": "fur",
+   "got": "fur",
+   "strip": [
+    "for",
+    "fire",
+    "four"
+   ]
+  },
+  {
+   "swiped": "mussen",
+   "got": "modern",
+   "strip": [
+    "murders",
+    "murder",
+    "museum"
+   ]
+  }
+ ],
+ "de-en": [
+  {
+   "swiped": "this",
+   "got": "This",
+   "strip": [
+    "Thus",
+    "This's",
+    "Thirds"
+   ]
+  },
+  {
+   "swiped": "is",
+   "got": "is",
+   "strip": [
+    "it's",
+    "its",
+    "iss"
+   ]
+  },
+  {
+   "swiped": "so",
+   "got": "so",
+   "strip": [
+    "soo",
+    "still",
+    "sio"
+   ]
+  },
+  {
+   "swiped": "gross",
+   "got": "gross",
+   "strip": [
+    "grids",
+    "good",
+    "gros"
+   ]
+  },
+  {
+   "swiped": "we",
+   "got": "We",
+   "strip": [
+    "Wee",
+    "Wwe",
+    "W"
+   ]
+  },
+  {
+   "swiped": "saw",
+   "got": "saw",
+   "strip": [
+    "sat",
+    "sa",
+    "sw"
+   ]
+  },
+  {
+   "swiped": "it",
+   "got": "it",
+   "strip": [
+    "iit",
+    "itt",
+    "is"
+   ]
+  },
+  {
+   "swiped": "as",
+   "got": "as",
+   "strip": [
+    "ass",
+    "a",
+    "A's"
+   ]
+  },
+  {
+   "swiped": "well",
+   "got": "well",
+   "strip": [
+    "we'll",
+    "week",
+    "will"
+   ]
+  },
+  {
+   "swiped": "because",
+   "got": "Because",
+   "strip": [
+    "Becasue",
+    "Becaus",
+    "Cause"
+   ]
+  },
+  {
+   "swiped": "tomorrow",
+   "got": "tomorrow",
+   "strip": [
+    "tommorow",
+    "tomorrow's",
+    "tomorrows"
+   ]
+  },
+  {
+   "swiped": "people",
+   "got": "people",
+   "strip": [
+    "people's",
+    "peoples",
+    "purple"
+   ]
+  },
+  {
+   "swiped": "i",
+   "got": "I",
+   "strip": [
+    "Is",
+    "I",
+    "In"
+   ]
+  },
+  {
+   "swiped": "think",
+   "got": "think",
+   "strip": [
+    "thin",
+    "thing",
+    "tink"
+   ]
+  },
+  {
+   "swiped": "you",
+   "got": "you",
+   "strip": [
+    "youu",
+    "to",
+    "too"
+   ]
+  },
+  {
+   "swiped": "should",
+   "got": "should",
+   "strip": [
+    "sould",
+    "shoud",
+    "shoulda"
+   ]
+  },
+  {
+   "swiped": "go",
+   "got": "go",
+   "strip": [
+    "goo",
+    "gio",
+    "do"
+   ]
+  },
+  {
+   "swiped": "through",
+   "got": "through",
+   "strip": [
+    "though",
+    "trough",
+    "tough"
+   ]
+  },
+  {
+   "swiped": "they",
+   "got": "They",
+   "strip": [
+    "The",
+    "Then",
+    "Hey"
+   ]
+  },
+  {
+   "swiped": "would",
+   "got": "would",
+   "strip": [
+    "could",
+    "world",
+    "wold"
+   ]
+  },
+  {
+   "swiped": "never",
+   "got": "never",
+   "strip": [
+    "ever",
+    "neve",
+    "neves"
+   ]
+  },
+  {
+   "swiped": "know",
+   "got": "know",
+   "strip": [
+    "knots",
+    "knows",
+    "note"
+   ]
+  },
+  {
+   "swiped": "about",
+   "got": "about",
+   "strip": [
+    "abbott",
+    "abbot",
+    "aboot"
+   ]
+  },
+  {
+   "swiped": "the",
+   "got": "the",
+   "strip": [
+    "three",
+    "thee",
+    "they"
+   ]
+  },
+  {
+   "swiped": "weather",
+   "got": "weather",
+   "strip": [
+    "weather's",
+    "water",
+    "weathers"
+   ]
+  },
+  {
+   "swiped": "schon",
+   "got": "Schon",
+   "strip": [
+    "Schön",
+    "Schón",
+    "School"
+   ]
+  },
+  {
+   "swiped": "uber",
+   "got": "über",
+   "strip": [
+    "under",
+    "unter",
+    "Uber"
+   ]
+  },
+  {
+   "swiped": "strasse",
+   "got": "Straße",
+   "strip": [
+    "strase",
+    "strasser",
+    "strass"
+   ]
+  },
+  {
+   "swiped": "gruss",
+   "got": "Gruß",
+   "strip": [
+    "Grüß",
+    "Grus",
+    "Grid"
+   ]
+  },
+  {
+   "swiped": "fur",
+   "got": "für",
+   "strip": [
+    "fur",
+    "for",
+    "führt"
+   ]
+  },
+  {
+   "swiped": "mussen",
+   "got": "müssen",
+   "strip": [
+    "Museen",
+    "mussen",
+    "Musen"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,108 @@
+{
+  "split": "test23u",
+  "baseline": "dde96b2",
+  "candidate": "2f1e584",
+  "panels": {
+    "planted": {
+      "rows": 51230,
+      "panel_sha256": "9033df65624200aea3882f771b096a30b496969dc8b782b6e3b351189df76a83",
+      "groups": {
+        "shift-clean-de": {
+          "baseline_false_on_clean": 0,
+          "candidate_false_on_clean": 0,
+          "changed": 0,
+          "clean": 26643,
+          "new_false_on_clean": 0,
+          "rows": 26643
+        },
+        "shift-umlaut-de": {
+          "baseline_repaired": 2986,
+          "candidate_repaired": 3033,
+          "changed": 47,
+          "gained": 47,
+          "lost": 0,
+          "mistyped": 3628,
+          "new_wrong_word": 0,
+          "rows": 3628
+        },
+        "shift-umlaut-meant-de": {
+          "baseline_false_on_clean": 0,
+          "candidate_false_on_clean": 0,
+          "changed": 0,
+          "clean": 1000,
+          "new_false_on_clean": 0,
+          "rows": 1000
+        },
+        "start-clean-de": {
+          "baseline_false_on_clean": 2,
+          "candidate_false_on_clean": 2,
+          "changed": 0,
+          "clean": 18622,
+          "new_false_on_clean": 0,
+          "rows": 18622
+        },
+        "start-umlaut-de": {
+          "baseline_repaired": 518,
+          "candidate_repaired": 518,
+          "changed": 0,
+          "gained": 0,
+          "lost": 0,
+          "mistyped": 932,
+          "new_wrong_word": 0,
+          "rows": 932
+        },
+        "start-umlaut-meant-de": {
+          "baseline_false_on_clean": 0,
+          "candidate_false_on_clean": 0,
+          "changed": 0,
+          "clean": 405,
+          "new_false_on_clean": 0,
+          "rows": 405
+        }
+      }
+    },
+    "natural": {
+      "rows": 30002,
+      "panel_sha256": "477caa32a1871925865c118efe79903d811482295e508e67d65f7ca1a8fd1938",
+      "groups": {
+        "fuzzy-de": {
+          "baseline_false_on_clean": 0,
+          "baseline_repaired": 7584,
+          "candidate_false_on_clean": 0,
+          "candidate_repaired": 7584,
+          "changed": 0,
+          "clean": 2805,
+          "gained": 0,
+          "lost": 0,
+          "mistyped": 12196,
+          "new_false_on_clean": 0,
+          "new_wrong_word": 0,
+          "rows": 15001
+        },
+        "normal-de": {
+          "baseline_false_on_clean": 0,
+          "baseline_repaired": 4527,
+          "candidate_false_on_clean": 0,
+          "candidate_repaired": 4527,
+          "changed": 0,
+          "clean": 8325,
+          "gained": 0,
+          "lost": 0,
+          "mistyped": 6676,
+          "new_false_on_clean": 0,
+          "new_wrong_word": 0,
+          "rows": 15001
+        }
+      }
+    }
+  },
+  "verdict": {
+    "R": 47,
+    "H": 0,
+    "allowed": 2.35,
+    "shift_rows": 61273,
+    "H_share_of_shift_rows": 0.0,
+    "start_rows_changed": 0,
+    "passed": true
+  }
+}

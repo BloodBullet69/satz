@@ -1,0 +1,211 @@
+{
+ "check": "VERIFY compound-umlaut (app/qa/TypingTest.java): real touch injection into Satz via UiAutomation, synthetic words only",
+ "evidence_level": "E",
+ "baseline_commit": "fd66a2b1e53bd658cad2492333eb3287aaf16b4f (main before PR #262)",
+ "merge_commit": "da2e6b5 (PR #262, SpaceCorrection.compoundUmlaut, COMPOUND_UMLAUT on)",
+ "apk_sha256": {
+  "fd66a2b": "7d6a4ccc31984a0ee948e48cd818c6ce3114434bc0451ddc2566c6643362fb48",
+  "da2e6b5": "9946ebbeafd4e9fa6918360bbc3f144efb8267ea4d88168db9153ac5330b573f"
+ },
+ "signing_cert_sha256": "052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f (both builds)",
+ "data": "app data restored from the same snapshot before every run, so no run learns from another",
+ "runs": [
+  {
+   "environment": "API 37 (Android 17), 1080x2340@450, AVD prefs as found (not read out; the rule acted, so the umlaut row was off), old case order a,e,b,c,d,f",
+   "build": "before",
+   "app_commit": "fd66a2b",
+   "run": 1,
+   "passed_expectation_of_main": false,
+   "cases": {
+    "a_gemuesesuppe": "Es gibt heute Gemusesuppe ",
+    "e_backspace_undo": "Es gibt heute Gemusesuppe",
+    "b_wassermuehle": "Wir besuchen die alte Wassermuhle ",
+    "c_gefuehlsausbruch": "Das war ein Gefuhlsausbruch ",
+    "d_katzenbaum": "Der Katzenbaum ",
+    "f_sentence_start": "Gemüsesuppe "
+   }
+  },
+  {
+   "environment": "API 37 (Android 17), 1080x2340@450, AVD prefs as found (not read out; the rule acted, so the umlaut row was off), old case order a,e,b,c,d,f",
+   "build": "after",
+   "app_commit": "da2e6b5",
+   "run": 1,
+   "passed_expectation_of_main": true,
+   "cases": {
+    "a_gemuesesuppe": "Es gibt heute Gemüsesuppe ",
+    "e_backspace_undo": "Es gibt heute Gemusesuppe",
+    "b_wassermuehle": "Wir besuchen die alte Wassermühle ",
+    "c_gefuehlsausbruch": "Das war ein Gefühlsausbruch ",
+    "d_katzenbaum": "Der Katzenbaum ",
+    "f_sentence_start": "Gemusesuppe "
+   }
+  },
+  {
+   "environment": "API 37 (Android 17), 1080x2340@450, AVD prefs as found (not read out; the rule acted, so the umlaut row was off), old case order a,e,b,c,d,f",
+   "build": "invalid",
+   "app_commit": "da2e6b5",
+   "run": 2,
+   "passed_expectation_of_main": true,
+   "cases": {
+    "a_gemuesesuppe": "Es gibt heute Gemüsesuppe ",
+    "e_backspace_undo": "Es gibt heute Gemusesuppe",
+    "b_wassermuehle": "Wir besuchen die alte Wassermühle ",
+    "c_gefuehlsausbruch": "Das war ein Gefühlsausbruch ",
+    "d_katzenbaum": "Der Katzenbaum ",
+    "f_sentence_start": "Gemusesuppe "
+   },
+   "note": "INVALID as a before run: system_server aborted after run 1 (#205), the install of fd66a2b failed, so da2e6b5 was tested again"
+  },
+  {
+   "environment": "API 37 (Android 17), 1080x2340@450, AVD prefs as found (not read out; the rule acted, so the umlaut row was off), old case order a,e,b,c,d,f",
+   "build": "after",
+   "app_commit": "da2e6b5",
+   "run": 2,
+   "passed_expectation_of_main": true,
+   "cases": {
+    "a_gemuesesuppe": "Es gibt heute Gemüsesuppe ",
+    "e_backspace_undo": "Es gibt heute Gemusesuppe",
+    "b_wassermuehle": "Wir besuchen die alte Wassermühle ",
+    "c_gefuehlsausbruch": "Das war ein Gefühlsausbruch ",
+    "d_katzenbaum": "Der Katzenbaum ",
+    "f_sentence_start": "Gemusesuppe "
+   },
+   "note": "install failed too (system_server abort); da2e6b5 was still installed"
+  },
+  {
+   "environment": "API 36 (Android 16), pixel_6, AVD prefs: umlautKeys=true (dedicated umlaut row)",
+   "build": "before",
+   "app_commit": "fd66a2b",
+   "run": 1,
+   "passed_expectation_of_main": false,
+   "cases": {
+    "f_sentence_start": "Gemusesuppe ",
+    "a_gemuesesuppe": "Es gibt heute Gemusesuppe ",
+    "e_backspace_undo": "Es gibt heute Gemusesuppe",
+    "b_wassermuehle": "Wir besuchen die alte Wassermuhle ",
+    "c_gefuehlsausbruch": "Das war ein Gefuhlsausbruch ",
+    "d_katzenbaum": "Der Katzenbaum "
+   }
+  },
+  {
+   "environment": "API 36 (Android 16), pixel_6, AVD prefs: umlautKeys=true (dedicated umlaut row)",
+   "build": "after",
+   "app_commit": "da2e6b5",
+   "run": 1,
+   "passed_expectation_of_main": false,
+   "cases": {
+    "f_sentence_start": "Gemusesuppe ",
+    "a_gemuesesuppe": "Es gibt heute Gemusesuppe ",
+    "e_backspace_undo": "Es gibt heute Gemusesuppe",
+    "b_wassermuehle": "Wir besuchen die alte Wassermuhle ",
+    "c_gefuehlsausbruch": "Das war ein Gefuhlsausbruch ",
+    "d_katzenbaum": "Der Katzenbaum "
+   }
+  },
+  {
+   "environment": "API 36 (Android 16), pixel_6, AVD prefs: umlautKeys=true (dedicated umlaut row)",
+   "build": "before",
+   "app_commit": "fd66a2b",
+   "run": 2,
+   "passed_expectation_of_main": false,
+   "cases": {
+    "f_sentence_start": "Gemusesuppe ",
+    "a_gemuesesuppe": "Es gibt heute Gemusesuppe ",
+    "e_backspace_undo": "Es gibt heute Gemusesuppe",
+    "b_wassermuehle": "Wir besuchen die alte Wassermuhle ",
+    "c_gefuehlsausbruch": "Das war ein Gefuhlsausbruch ",
+    "d_katzenbaum": "Der Katzenbaum "
+   }
+  },
+  {
+   "environment": "API 36 (Android 16), pixel_6, AVD prefs: umlautKeys=true (dedicated umlaut row)",
+   "build": "after",
+   "app_commit": "da2e6b5",
+   "run": 2,
+   "passed_expectation_of_main": false,
+   "cases": {
+    "f_sentence_start": "Gemusesuppe ",
+    "a_gemuesesuppe": "Es gibt heute Gemusesuppe ",
+    "e_backspace_undo": "Es gibt heute Gemusesuppe",
+    "b_wassermuehle": "Wir besuchen die alte Wassermuhle ",
+    "c_gefuehlsausbruch": "Das war ein Gefuhlsausbruch ",
+    "d_katzenbaum": "Der Katzenbaum "
+   }
+  },
+  {
+   "environment": "API 36 (Android 16), pixel_6, default prefs (umlautKeys off, the default)",
+   "build": "before",
+   "app_commit": "fd66a2b",
+   "run": 1,
+   "passed_expectation_of_main": false,
+   "cases": {
+    "f_sentence_start": "Gemüsesuppe ",
+    "a_gemuesesuppe": "Es gibt heute Gemusesuppe ",
+    "e_backspace_undo": "Es gibt heute Gemusesuppe",
+    "b_wassermuehle": "Wir besuchen die alte Wassermuhle ",
+    "c_gefuehlsausbruch": "Das war ein Gefuhlsausbruch ",
+    "d_katzenbaum": "Der Katzenbaum "
+   }
+  },
+  {
+   "environment": "API 36 (Android 16), pixel_6, default prefs (umlautKeys off, the default)",
+   "build": "after",
+   "app_commit": "da2e6b5",
+   "run": 1,
+   "passed_expectation_of_main": false,
+   "cases": {
+    "f_sentence_start": "Gemüsesuppe ",
+    "a_gemuesesuppe": "Es gibt heute Gemüsesuppe ",
+    "e_backspace_undo": "Es gibt heute Gemusesuppe",
+    "b_wassermuehle": "Wir besuchen die alte Wassermühle ",
+    "c_gefuehlsausbruch": "Das war ein Gefühlsausbruch ",
+    "d_katzenbaum": "Der Katzenbaum "
+   }
+  },
+  {
+   "environment": "API 36 (Android 16), pixel_6, default prefs (umlautKeys off, the default)",
+   "build": "before",
+   "app_commit": "fd66a2b",
+   "run": 2,
+   "passed_expectation_of_main": false,
+   "cases": {
+    "f_sentence_start": "Gemüsesuppe ",
+    "a_gemuesesuppe": "Es gibt heute Gemusesuppe ",
+    "e_backspace_undo": "Es gibt heute Gemusesuppe",
+    "b_wassermuehle": "Wir besuchen die alte Wassermuhle ",
+    "c_gefuehlsausbruch": "Das war ein Gefuhlsausbruch ",
+    "d_katzenbaum": "Der Katzenbaum "
+   }
+  },
+  {
+   "environment": "API 36 (Android 16), pixel_6, default prefs (umlautKeys off, the default)",
+   "build": "after",
+   "app_commit": "da2e6b5",
+   "run": 2,
+   "passed_expectation_of_main": false,
+   "cases": {
+    "f_sentence_start": "Gemüsesuppe ",
+    "a_gemuesesuppe": "Es gibt heute Gemüsesuppe ",
+    "e_backspace_undo": "Es gibt heute Gemusesuppe",
+    "b_wassermuehle": "Wir besuchen die alte Wassermühle ",
+    "c_gefuehlsausbruch": "Das war ein Gefühlsausbruch ",
+    "d_katzenbaum": "Der Katzenbaum "
+   }
+  },
+  {
+   "environment": "API 36 (Android 16), pixel_6, default prefs (umlautKeys off, the default)",
+   "build": "after, final VERIFY (f expects Gemüsesuppe)",
+   "app_commit": "da2e6b5",
+   "run": 3,
+   "passed_expectation_of_main": true,
+   "cases": {
+    "f_sentence_start": "Gemüsesuppe ",
+    "a_gemuesesuppe": "Es gibt heute Gemüsesuppe ",
+    "e_backspace_undo": "Es gibt heute Gemusesuppe",
+    "b_wassermuehle": "Wir besuchen die alte Wassermühle ",
+    "c_gefuehlsausbruch": "Das war ein Gefühlsausbruch ",
+    "d_katzenbaum": "Der Katzenbaum "
+   }
+  }
+ ]
+}

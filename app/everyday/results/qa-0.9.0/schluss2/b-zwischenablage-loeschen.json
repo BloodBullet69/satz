@@ -1,0 +1,14 @@
+{
+ "B0 history before: copied alpha": [
+  "Insert alpha",
+  "Insert beta"
+ ],
+ "B1a after clear + keyboard restart (system clip still alpha)": [],
+ "B1b new copy beta": [
+  "Insert beta"
+ ],
+ "B2 after x + keyboard restart (system clip still beta)": [],
+ "B2b new copy gamma": [
+  "Insert gamma"
+ ]
+}

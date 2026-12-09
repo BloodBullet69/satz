@@ -1,0 +1,116 @@
+{
+ "split": "swipe-1-dev",
+ "weights": [1.0],
+ "bonus": "2.5",
+ "shape": "4",
+ "shape_square": false,
+ "wide": "0",
+ "join": "SwipeWords.JOIN",
+ "lead": "SwipeWords.JOIN_LEAD",
+ "part": "SwipeWords.JOIN_PARTS",
+ "parts": "SwipeWords.JOIN_FIRST,JOIN_LAST",
+ "every": 1,
+ "english_only": false,
+ "neural": true,
+ "no_sentence": 0,
+ "only": "trial-en.jsonl",
+ "only_items": 304,
+ "only_found": 304,
+ "commit": "f1843bd006ef8ca5647890f365a49a54a418bab8",
+ "swipe_ms": {
+  "median": 0.2596,
+  "p95": 0.6149
+ },
+ "groups": {
+  "all": {
+   "n": 304,
+   "not_in_lexicon": 14,
+   "top1": [0.8684],
+   "top3": [0.9309],
+   "found": [0.9474],
+   "joined_first": 0,
+   "joined_right": 0
+  },
+  "first word": {
+   "n": 29,
+   "not_in_lexicon": 1,
+   "top1": [0.8966],
+   "top3": [0.931],
+   "found": [0.9655],
+   "joined_first": 0,
+   "joined_right": 0
+  },
+  "lang en first word": {
+   "n": 29,
+   "not_in_lexicon": 1,
+   "top1": [0.8966],
+   "top3": [0.931],
+   "found": [0.9655],
+   "joined_first": 0,
+   "joined_right": 0
+  },
+  "lang en keys 1-3": {
+   "n": 123,
+   "not_in_lexicon": 0,
+   "top1": [0.9431],
+   "top3": [0.9756],
+   "found": [1.0],
+   "joined_first": 0,
+   "joined_right": 0
+  },
+  "lang en keys 10+": {
+   "n": 20,
+   "not_in_lexicon": 3,
+   "top1": [0.85],
+   "top3": [0.85],
+   "found": [0.85],
+   "joined_first": 0,
+   "joined_right": 0
+  },
+  "lang en keys 4-6": {
+   "n": 101,
+   "not_in_lexicon": 2,
+   "top1": [0.8119],
+   "top3": [0.9604],
+   "found": [0.9604],
+   "joined_first": 0,
+   "joined_right": 0
+  },
+  "lang en keys 7-9": {
+   "n": 60,
+   "not_in_lexicon": 9,
+   "top1": [0.8167],
+   "top3": [0.8167],
+   "found": [0.85],
+   "joined_first": 0,
+   "joined_right": 0
+  },
+  "lang en layout qwerty": {
+   "n": 304,
+   "not_in_lexicon": 14,
+   "top1": [0.8684],
+   "top3": [0.9309],
+   "found": [0.9474],
+   "joined_first": 0,
+   "joined_right": 0
+  },
+  "lang en with words before": {
+   "n": 275,
+   "not_in_lexicon": 13,
+   "top1": [0.8655],
+   "top3": [0.9309],
+   "found": [0.9455],
+   "joined_first": 0,
+   "joined_right": 0
+  },
+  "with words before": {
+   "n": 275,
+   "not_in_lexicon": 13,
+   "top1": [0.8655],
+   "top3": [0.9309],
+   "found": [0.9455],
+   "joined_first": 0,
+   "joined_right": 0
+  }
+ }
+}

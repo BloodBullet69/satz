@@ -1,0 +1,69 @@
+{
+ "mode": "swipe",
+ "build": "6c7a921",
+ "api": 35,
+ "stages": {
+  "on": {
+   "mode": "swipe-on",
+   "ok": true
+  },
+  "swipe": {
+   "after_period": "Heute",
+   "after_period_right": true,
+   "readings": [
+    "Heure",
+    "Here",
+    "Heir"
+   ],
+   "clean_words": 20,
+   "clean_words_right": 19,
+   "clean_words_missed": [
+    "schön -> Schon"
+   ],
+   "answer_samples": 28,
+   "answer_p50_ms": 0,
+   "answer_p95_ms": 15,
+   "answer_max_ms": 16,
+   "passed": [
+    "swiped sentence with spaces and capitals",
+    "punctuation takes the place of the swiped word's space",
+    "a swipe after a period writes one word with a capital and a space",
+    "a reading from the strip replaces the swiped word",
+    "Delete takes the swiped word back whole",
+    "the same swipe brings the next reading",
+    "a typed word is closed as typed before the swipe",
+    "typing goes on after a swipe",
+    "between two words the space that was there stays",
+    "a password field does not swipe"
+   ]
+  },
+  "fastTyping": {
+   "tap_40_ms": {
+    "runs": 4,
+    "wrong": 0,
+    "texts": []
+   },
+   "tap_30_ms": {
+    "runs": 4,
+    "wrong": 0,
+    "texts": []
+   },
+   "tap_20_ms": {
+    "runs": 4,
+    "wrong": 0,
+    "texts": []
+   },
+   "rollover_35_ms": {
+    "runs": 4,
+    "wrong": 0,
+    "texts": []
+   },
+   "passed": true
+  },
+  "restore": {
+   "mode": "swipe-restore",
+   "ok": true
+  }
+ },
+ "note": "written from the instrumentation output of VERIFY.ps1 -Checks swipe (same content as its result-swipe.json, which PowerShell wrote with a broken umlaut)"
+}

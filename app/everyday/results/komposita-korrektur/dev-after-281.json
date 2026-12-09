@@ -1,0 +1,197 @@
+{
+  "split": "dev",
+  "old_commit": "58cbf1f1fe172e0f44e6110e46bb4ec4425c1d40",
+  "new_commit": "03dde5327cb383b54d0a263b4ade8fd368e2e05e",
+  "panel_sha256": "9bbcf789795dcebf7fe74f9afb44a7aec445710232b448308e08ed38388fc4a3",
+  "rows": 98246,
+  "threshold": 0.945,
+  "note": "the written table, each side with its own app/assets, tap positions and neural context; repaired and harm of the rows CompoundGate accepted are the rule's additions on that side",
+  "old": {
+    "accepted": 726,
+    "all_harm": 656,
+    "all_repaired": 34615,
+    "cross_harm": 0,
+    "cross_repaired": 1,
+    "false_on_clean": 1,
+    "gate_rows": 6654,
+    "harm": 10,
+    "natural_harm": 7,
+    "natural_repaired": 517,
+    "planted_harm": 3,
+    "planted_repaired": 198,
+    "repaired": 716,
+    "wrong_word_for_mistyped": 9
+  },
+  "new": {
+    "accepted": 740,
+    "all_harm": 657,
+    "all_repaired": 34721,
+    "cross_harm": 0,
+    "cross_repaired": 1,
+    "false_on_clean": 1,
+    "gate_rows": 6653,
+    "harm": 10,
+    "natural_harm": 7,
+    "natural_repaired": 531,
+    "planted_harm": 3,
+    "planted_repaired": 198,
+    "repaired": 730,
+    "wrong_word_for_mistyped": 9
+  },
+  "readings_with_eszett_old": {},
+  "readings_with_eszett_new": {
+    "accepted": 13,
+    "accepted_harm": 0,
+    "accepted_right": 13,
+    "declined": 55,
+    "declined_reading_right": 17,
+    "reading_right": 30,
+    "readings": 68
+  },
+  "cross_validation_repaired_and_harm_by_step": {
+    "old": {
+      "rule_threshold": 0.945,
+      "steps": {
+        "0.995": [
+          22,
+          0
+        ],
+        "0.99": [
+          124,
+          0
+        ],
+        "0.985": [
+          229,
+          1
+        ],
+        "0.98": [
+          324,
+          4
+        ],
+        "0.975": [
+          401,
+          7
+        ],
+        "0.97": [
+          466,
+          9
+        ],
+        "0.965": [
+          529,
+          11
+        ],
+        "0.96": [
+          568,
+          11
+        ],
+        "0.955": [
+          615,
+          12
+        ],
+        "0.95": [
+          653,
+          15
+        ],
+        "0.945": [
+          690,
+          16
+        ],
+        "0.94": [
+          721,
+          19
+        ],
+        "0.935": [
+          754,
+          21
+        ],
+        "0.93": [
+          783,
+          21
+        ]
+      }
+    },
+    "new": {
+      "rule_threshold": 0.975,
+      "steps": {
+        "0.995": [
+          20,
+          0
+        ],
+        "0.99": [
+          124,
+          0
+        ],
+        "0.985": [
+          230,
+          1
+        ],
+        "0.98": [
+          317,
+          2
+        ],
+        "0.975": [
+          400,
+          6
+        ],
+        "0.97": [
+          458,
+          12
+        ],
+        "0.965": [
+          520,
+          12
+        ],
+        "0.96": [
+          584,
+          13
+        ],
+        "0.955": [
+          627,
+          14
+        ],
+        "0.95": [
+          666,
+          14
+        ],
+        "0.945": [
+          703,
+          16
+        ],
+        "0.94": [
+          734,
+          18
+        ],
+        "0.935": [
+          772,
+          18
+        ],
+        "0.93": [
+          811,
+          20
+        ]
+      }
+    }
+  },
+  "paired": {
+    "compound_gained": 1,
+    "compound_gained_eszett": 13,
+    "compound_gained_eszett_harm_delta": 0,
+    "compound_gained_eszett_repair_delta": 13,
+    "compound_gained_harm_delta": 0,
+    "compound_gained_repair_delta": 1,
+    "differing_output_or_reason": 109,
+    "main_decision": 5,
+    "main_decision_eszett": 90,
+    "main_decision_eszett_harm_delta": 2,
+    "main_decision_eszett_repair_delta": 88,
+    "main_decision_harm_delta": -1,
+    "main_decision_repair_delta": 4,
+    "reading_only_new": 27,
+    "reading_only_old": 28,
+    "reading_other_word": 43,
+    "same_reading_both": 6583,
+    "same_reading_crosses_threshold": 1,
+    "same_reading_other_probability": 22,
+    "same_reading_max_probability_difference": 0.1047
+  }
+}

@@ -1,0 +1,9 @@
+{
+ "update_0.8.12_to_test_build_android14": {"signature_same": true, "crash": false, "learned_suggestion_before": true, "learned_suggestion_after": true, "dot_on_settings_icon_after_update": true, "card_shown_once": true, "card_gone_after_ok": true, "dot_gone_after_ok": true},
+ "fresh_install_dot": false,
+ "swipe_switch_off_android14": {"0.8.12": ["", "", ""], "test_build": ["", "", ""]},
+ "format4_android14": {"0.8.12_learned": true, "809f7d7_before_swipe": true, "809f7d7_after_swipe": true, "back_to_0.8.12_after_swipe": false, "forward_again_809f7d7": true, "crash": false},
+ "english_i_android15": {"we think that i_space": "We think that I ", "then_backspace": "We think that i", "Ich glaube und i_space": "Ich glaube und i ", "we think that i_period": "We think that i."},
+ "eszett_strip_android15": {"Das ist ausserdem": ["außerdem","ausserdem","auserdem"], "Die Strasse": ["Straße","Strasse","Straßen"], "Viele Gruss": ["Russische","Gruß","Gruss"], "Ich muss": "unchanged", "Wir wissen dass": "unchanged"},
+ "swipe_sentences_809f7d7_android15_2runs": {"this is so gross": "This is so gross", "das ist so groß": "Das ist so groß", "we saw it as well": "We saw it as well", "strip_at_as": ["ass","a","A's"]}
+}

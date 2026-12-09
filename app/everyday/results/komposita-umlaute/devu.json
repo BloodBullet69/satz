@@ -1,0 +1,75 @@
+{
+  "split": "devu",
+  "baseline": "a7fa7353f844ce7462bc6e725c0f68fcb0cbc1b9",
+  "candidate": "working tree (see the commit of this file)",
+  "panel_sha256": "6e3c3f469454cfb931e775aed8cb75febd27e3a1e680c9d12d7a439514997f31",
+  "sources": {},
+  "counts": {
+    "gsd/name/clean": {
+      "cases": 2624,
+      "baseline_exact": 2619,
+      "baseline_wrong_change": 5,
+      "candidate_exact": 2619,
+      "candidate_wrong_change": 5,
+      "gained": 0,
+      "lost": 0,
+      "new_wrong": 0,
+      "new_wrong_weighted": 0
+    },
+    "all": {
+      "cases": 7339,
+      "baseline_exact": 5613,
+      "baseline_wrong_change": 14,
+      "candidate_exact": 6049,
+      "candidate_wrong_change": 14,
+      "gained": 436,
+      "lost": 0,
+      "new_wrong": 0,
+      "new_wrong_weighted": 0
+    },
+    "gsd/name/umlaut": {
+      "cases": 289,
+      "baseline_exact": 0,
+      "baseline_wrong_change": 0,
+      "candidate_exact": 42,
+      "candidate_wrong_change": 0,
+      "gained": 42,
+      "lost": 0,
+      "new_wrong": 0,
+      "new_wrong_weighted": 0
+    },
+    "gsd/noun/clean": {
+      "cases": 3000,
+      "baseline_exact": 2994,
+      "baseline_wrong_change": 6,
+      "candidate_exact": 2994,
+      "candidate_wrong_change": 6,
+      "gained": 0,
+      "lost": 0,
+      "new_wrong": 0,
+      "new_wrong_weighted": 0
+    },
+    "gsd/noun/umlaut": {
+      "cases": 1426,
+      "baseline_exact": 0,
+      "baseline_wrong_change": 3,
+      "candidate_exact": 394,
+      "candidate_wrong_change": 3,
+      "gained": 394,
+      "lost": 0,
+      "new_wrong": 0,
+      "new_wrong_weighted": 0
+    }
+  },
+  "verdict": {
+    "gained": 436,
+    "new_wrong_weighted": 0,
+    "allowed": 14.68,
+    "passes": true
+  },
+  "space_host_p95_ms": {
+    "baseline": 1.976,
+    "candidate": 1.876
+  },
+  "court_errors": []
+}

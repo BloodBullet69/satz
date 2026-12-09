@@ -460,7 +460,7 @@ final class Kit {
     }
     /** The row around its captions: rule above, lead icon, trailing part, click. name is the title label inside captions. */
     private LinearLayout row(ViewGroup group,int drawable,boolean bare,TextView name,ViewGroup captions,int minHeight,View trailing,Runnable onClick){
-        if(group.getChildCount()>0&&"group".equals(group.getTag(R.id.kit_role))){
+        if(group.getChildCount()>0&&"group".equals(group.getTag(R.id.kit_role))||"disclosure".equals(group.getTag(R.id.kit_role))){
             View rule=new View(c);rule.setBackgroundColor(t.outline);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,Math.max(1,d(1)));
             lp.setMarginStart(d(ROW_PAD_H));lp.setMarginEnd(d(ROW_PAD_H));group.addView(rule,lp);
         }
@@ -558,6 +558,47 @@ final class Kit {
     /** Action as a row (6.3): accent title, optional accent icon, no chevron. "Add word" above a list, "Show all" under it. */
     LinearLayout actionRow(ViewGroup group,int drawable,CharSequence title,Runnable onClick){
         LinearLayout row=row(group,drawable,true,title,null,null,onClick);((TextView)captions(row).getChildAt(0)).setTextColor(t.accent);return row;
+    }
+    /**
+     * Disclosure row (6.28): a row of a group that opens and closes the rows under it in place. The chevron points down
+     * while closed and up while open. The rows under it start where its title starts, their rules too, so they read as
+     * part of it; each stays pressable to the edge. Returns the box to add those rows to (with row(), like a group).
+     * open is the state to start in, onToggle hears each change. Screen readers hear a button that expands or collapses.
+     */
+    LinearLayout disclosure(ViewGroup group,int drawable,CharSequence title,CharSequence subtitle,boolean open,java.util.function.Consumer<Boolean> onToggle){
+        ImageView chevron=icon(R.drawable.ic_lucide_chevron_right,CHEVRON,t.textTertiary);chevron.setRotation(open?-90:90);
+        LinearLayout inner=column();inner.setVisibility(open?View.VISIBLE:View.GONE);
+        int indent=d(drawable!=0?ICON_INLINE+LEAD_GAP:0);
+        inner.setOnHierarchyChangeListener(new ViewGroup.OnHierarchyChangeListener(){
+            @Override public void onChildViewAdded(View parent,View child){
+                if("row".equals(child.getTag(R.id.kit_role)))child.setPaddingRelative(child.getPaddingStart()+indent,child.getPaddingTop(),child.getPaddingEnd(),child.getPaddingBottom());
+                else if(child.getLayoutParams() instanceof ViewGroup.MarginLayoutParams){ViewGroup.MarginLayoutParams lp=(ViewGroup.MarginLayoutParams)child.getLayoutParams();lp.setMarginStart(lp.getMarginStart()+indent);child.setLayoutParams(lp);}
+            }
+            @Override public void onChildViewRemoved(View parent,View child){}
+        });
+        // row() draws a rule above every inner row, the first one included: it parts the inner rows from the disclosure row.
+        inner.setTag(R.id.kit_role,"disclosure");
+        boolean[] state={open};LinearLayout[] head={null};
+        head[0]=row(group,drawable,true,title,subtitle,chevron,()->{
+            state[0]=!state[0];inner.setVisibility(state[0]?View.VISIBLE:View.GONE);tick(head[0]);
+            float to=state[0]?-90:90;boolean calm=reducedMotion(c);
+            if(calm)chevron.setRotation(to);else chevron.animate().rotation(to).setDuration(MS_SHORT).setInterpolator(Style.move()).start();
+            // What opens below the screen's edge is brought into view, the row itself kept on screen.
+            if(state[0])inner.post(()->head[0].requestRectangleOnScreen(new Rect(0,0,head[0].getWidth(),head[0].getHeight()+inner.getHeight()),calm));
+            if(onToggle!=null)onToggle.accept(state[0]);
+        });
+        head[0].setAccessibilityDelegate(new View.AccessibilityDelegate(){
+            @Override public void onInitializeAccessibilityNodeInfo(View host,AccessibilityNodeInfo info){
+                super.onInitializeAccessibilityNodeInfo(host,info);info.setClassName(Button.class.getName());
+                info.addAction(state[0]?AccessibilityNodeInfo.AccessibilityAction.ACTION_COLLAPSE:AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND);
+                if(android.os.Build.VERSION.SDK_INT>=30)info.setStateDescription(c.getString(state[0]?R.string.kit_expanded:R.string.kit_collapsed));
+            }
+            @Override public boolean performAccessibilityAction(View host,int action,android.os.Bundle args){
+                if(action==AccessibilityNodeInfo.ACTION_EXPAND&&!state[0]||action==AccessibilityNodeInfo.ACTION_COLLAPSE&&state[0])return host.performClick();
+                return super.performAccessibilityAction(host,action,args);
+            }
+        });
+        group.addView(inner,fill());return inner;
     }
     /**
      * Row whose title is something typed literally (a shortcut): the technical voice instead of the UI voice. The

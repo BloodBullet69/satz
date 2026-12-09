@@ -1,0 +1,13 @@
+diff --git a/app/src/ink/satz/SpaceCorrection.java b/app/src/ink/satz/SpaceCorrection.java
+index 4a63352..093efc2 100644
+--- a/app/src/ink/satz/SpaceCorrection.java
++++ b/app/src/ink/satz/SpaceCorrection.java
+@@ -503,7 +503,7 @@ final class SpaceCorrection {
+         // are hardly what the writer meant, so that a miss puts a wrong word where a slip stood, not where a meant word stood.
+         // Only for letters that are no word of the lexicon, from four letters; for a word begun with Shift only with SHIFT_SECOND_QUESTION
+         // or a single decoder swap of at least five letters, and a candidate the lexicon capitalizes.
+-        boolean pays=id>=0&&!agreed&&sure<bar&&(!shifted||(SHIFT_SECOND_QUESTION||p.length()>=5&&f[F_SWAP]>0&&f[F_EDITS]==1)&&capital[id])&&!strict
++        boolean pays=id>=0&&!agreed&&sure<bar&&(!shifted||SHIFT_SECOND_QUESTION&&capital[id]||p.length()>=5&&f[F_SWAP]>0&&f[F_EDITS]==1)&&!strict
+                 &&SpaceGateClean.pays(sure,neural?SpaceGateCleanContext.probability(f):SpaceGateClean.probability(f));
+         // A Shift word may become a word the lexicon writes in lower case too (a German noun that is also a verb or an English word,
+         // an English word in a title or name), written with the capital as typed; a final s is still never dropped.

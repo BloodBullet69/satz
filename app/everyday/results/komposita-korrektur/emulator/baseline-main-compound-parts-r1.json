@@ -1,0 +1,115 @@
+﻿{
+    "a_kundentermin":  {
+                           "typed":  "Shift+kundentermim Space",
+                           "expected":  "Der nächste Kundentermin ",
+                           "text":  "Der nächste Kundentermim ",
+                           "ok":  false,
+                           "space_ms":  99
+                       },
+    "b_backspace_undo":  {
+                             "typed":  "Backspace",
+                             "expected":  "Der nächste Kundentermim",
+                             "text":  "Der nächste Kundentermim",
+                             "ok":  true
+                         },
+    "c_hausaufgabenhilfe":  {
+                                "typed":  "Shift+hausaufgabenhilge Space",
+                                "expected":  "Ich brauche Hausaufgabenhilfe ",
+                                "text":  "Ich brauche Hausaufgabenhilge ",
+                                "ok":  false,
+                                "space_ms":  104
+                            },
+    "d_zahnarzttermin":  {
+                             "typed":  "Shift+zahnarzttermun Space",
+                             "expected":  "Morgen ist mein Zahnarzttermin ",
+                             "text":  "Morgen ist mein Zahnarzttermun ",
+                             "ok":  false,
+                             "space_ms":  69
+                         },
+    "e_versicherungsnummer":  {
+                                  "typed":  "Shift+versicherungsnummwr Space",
+                                  "expected":  "Bitte nenne mir deine Versicherungsnummer ",
+                                  "text":  "Bitte nenne mir deine Versicherungsnummwr ",
+                                  "ok":  false,
+                                  "space_ms":  69
+                              },
+    "f_wohnungsbesichtigung":  {
+                                   "typed":  "Shift+wohnungsbesichtigunf Space",
+                                   "expected":  "Morgen ist die Wohnungsbesichtigung ",
+                                   "text":  "Morgen ist die Wohnungsbesichtigunf ",
+                                   "ok":  false,
+                                   "space_ms":  57
+                               },
+    "g_letter_missing":  {
+                             "typed":  "Shift+verfassungsrtikel Space",
+                             "expected":  "Das steht im Verfassungsartikel ",
+                             "text":  "Das steht im Verfassungsrtikel ",
+                             "ok":  false,
+                             "space_ms":  79
+                         },
+    "h_correct_unknown":  {
+                              "typed":  "Shift+katzenbaum Space",
+                              "expected":  "Der Katzenbaum ",
+                              "text":  "Der Katzenbaum ",
+                              "ok":  true,
+                              "space_ms":  83
+                          },
+    "i_correct_unknown":  {
+                              "typed":  "Shift+fahrradkeller Space",
+                              "expected":  "Im Fahrradkeller ",
+                              "text":  "Im Fahrradkeller ",
+                              "ok":  true,
+                              "space_ms":  75
+                          },
+    "j_name":  {
+                   "typed":  "Shift+transwestern Space",
+                   "expected":  "Wir fahren mit Transwestern ",
+                   "text":  "Wir fahren mit Transwestern ",
+                   "ok":  true,
+                   "space_ms":  59
+               },
+    "k_final_s_stays":  {
+                            "typed":  "Shift+kundentermins Space",
+                            "expected":  "Der nächste Kundentermins ",
+                            "text":  "Der nächste Kundentermins ",
+                            "ok":  true,
+                            "space_ms":  48
+                        },
+    "l_linking_s_only":  {
+                             "typed":  "Shift+wohnungbesichtigung Space",
+                             "expected":  "Morgen ist die Wohnungbesichtigung ",
+                             "text":  "Morgen ist die Wohnungbesichtigung ",
+                             "ok":  true,
+                             "space_ms":  115
+                         },
+    "m_no_shift":  {
+                       "typed":  "hausaufgabenhilge Space",
+                       "expected":  "Ich brauche hausaufgabenhilge ",
+                       "text":  "Ich brauche hausaufgabenhilge ",
+                       "ok":  true,
+                       "space_ms":  81
+                   },
+    "n_sentence_start":  {
+                             "typed":  "hausaufgabenhilge Space",
+                             "expected":  "Hausaufgabenhilge ",
+                             "text":  "Hausaufgabenhilge ",
+                             "ok":  true,
+                             "space_ms":  47
+                         },
+    "space_ms_all":  [
+                         99,
+                         104,
+                         69,
+                         69,
+                         57,
+                         79,
+                         83,
+                         75,
+                         59,
+                         48,
+                         115,
+                         81,
+                         47
+                     ],
+    "passed":  false
+}

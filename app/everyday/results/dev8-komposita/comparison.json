@@ -1,0 +1,251 @@
+{
+  "gbv2": {
+    "dreher_slip": {
+      "n": 150,
+      "baseline_exact": 107,
+      "baseline_wrong_change": 9,
+      "prototype_exact": 107,
+      "prototype_wrong_change": 9
+    },
+    "dreher_slip:en": {
+      "n": 75,
+      "baseline_exact": 61,
+      "baseline_wrong_change": 2,
+      "prototype_exact": 61,
+      "prototype_wrong_change": 2
+    },
+    "korrekt": {
+      "n": 400,
+      "baseline_exact": 400,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 400,
+      "prototype_wrong_change": 0
+    },
+    "korrekt:de": {
+      "n": 200,
+      "baseline_exact": 200,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 200,
+      "prototype_wrong_change": 0
+    },
+    "stark": {
+      "n": 200,
+      "baseline_exact": 153,
+      "baseline_wrong_change": 3,
+      "prototype_exact": 153,
+      "prototype_wrong_change": 3
+    },
+    "stark:en": {
+      "n": 100,
+      "baseline_exact": 82,
+      "baseline_wrong_change": 1,
+      "prototype_exact": 82,
+      "prototype_wrong_change": 1
+    },
+    "umlaut": {
+      "n": 100,
+      "baseline_exact": 58,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 59,
+      "prototype_wrong_change": 0
+    },
+    "umlaut:de": {
+      "n": 100,
+      "baseline_exact": 58,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 59,
+      "prototype_wrong_change": 0
+    },
+    "korrekt:shift": {
+      "n": 74,
+      "baseline_exact": 74,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 74,
+      "prototype_wrong_change": 0
+    },
+    "stark:de": {
+      "n": 100,
+      "baseline_exact": 71,
+      "baseline_wrong_change": 2,
+      "prototype_exact": 71,
+      "prototype_wrong_change": 2
+    },
+    "stark:shift": {
+      "n": 78,
+      "baseline_exact": 35,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 35,
+      "prototype_wrong_change": 0
+    },
+    "korrekt:en": {
+      "n": 200,
+      "baseline_exact": 200,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 200,
+      "prototype_wrong_change": 0
+    },
+    "dreher_slip:de": {
+      "n": 75,
+      "baseline_exact": 46,
+      "baseline_wrong_change": 7,
+      "prototype_exact": 46,
+      "prototype_wrong_change": 7
+    },
+    "umlaut_gueltig": {
+      "n": 48,
+      "baseline_exact": 48,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 48,
+      "prototype_wrong_change": 0
+    },
+    "umlaut_gueltig:de": {
+      "n": 48,
+      "baseline_exact": 48,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 48,
+      "prototype_wrong_change": 0
+    },
+    "dreher": {
+      "n": 150,
+      "baseline_exact": 120,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 120,
+      "prototype_wrong_change": 0
+    },
+    "dreher:de": {
+      "n": 75,
+      "baseline_exact": 54,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 54,
+      "prototype_wrong_change": 0
+    },
+    "dreher:shift": {
+      "n": 56,
+      "baseline_exact": 35,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 35,
+      "prototype_wrong_change": 0
+    },
+    "dreher:en": {
+      "n": 75,
+      "baseline_exact": 66,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 66,
+      "prototype_wrong_change": 0
+    },
+    "dreher_slip:shift": {
+      "n": 42,
+      "baseline_exact": 23,
+      "baseline_wrong_change": 1,
+      "prototype_exact": 23,
+      "prototype_wrong_change": 1
+    },
+    "umlaut:shift": {
+      "n": 51,
+      "baseline_exact": 23,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 24,
+      "prototype_wrong_change": 0
+    },
+    "umlaut_gueltig:shift": {
+      "n": 8,
+      "baseline_exact": 8,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 8,
+      "prototype_wrong_change": 0
+    }
+  },
+  "gbv1_controls": {
+    "korrekt": {
+      "n": 400,
+      "baseline_exact": 392,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 392,
+      "prototype_wrong_change": 0
+    },
+    "korrekt:de": {
+      "n": 200,
+      "baseline_exact": 193,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 193,
+      "prototype_wrong_change": 0
+    },
+    "korrekt:en": {
+      "n": 200,
+      "baseline_exact": 199,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 199,
+      "prototype_wrong_change": 0
+    },
+    "korrekt:shift": {
+      "n": 80,
+      "baseline_exact": 76,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 76,
+      "prototype_wrong_change": 0
+    },
+    "englisch": {
+      "n": 58,
+      "baseline_exact": 58,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 58,
+      "prototype_wrong_change": 0
+    },
+    "englisch:de": {
+      "n": 58,
+      "baseline_exact": 58,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 58,
+      "prototype_wrong_change": 0
+    },
+    "namen": {
+      "n": 76,
+      "baseline_exact": 76,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 76,
+      "prototype_wrong_change": 0
+    },
+    "namen:de": {
+      "n": 38,
+      "baseline_exact": 38,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 38,
+      "prototype_wrong_change": 0
+    },
+    "namen:shift": {
+      "n": 76,
+      "baseline_exact": 76,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 76,
+      "prototype_wrong_change": 0
+    },
+    "namen:en": {
+      "n": 38,
+      "baseline_exact": 38,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 38,
+      "prototype_wrong_change": 0
+    },
+    "slang": {
+      "n": 40,
+      "baseline_exact": 40,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 40,
+      "prototype_wrong_change": 0
+    },
+    "slang:de": {
+      "n": 20,
+      "baseline_exact": 20,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 20,
+      "prototype_wrong_change": 0
+    },
+    "slang:en": {
+      "n": 20,
+      "baseline_exact": 20,
+      "baseline_wrong_change": 0,
+      "prototype_exact": 20,
+      "prototype_wrong_change": 0
+    }
+  }
+}

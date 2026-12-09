@@ -1,0 +1,84 @@
+{
+ "set_sha256": "ec536c0e1762fff4862ae0503c41b34a7810020cb1a4e831c71ddd3c3788a0db",
+ "items": 304,
+ "keyboards": {
+  "gboard2": [
+   {
+    "ime": "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+    "sdk": 35
+   }
+  ],
+  "satz": [
+   {
+    "ime": "ink.satz.keyboard/ink.satz.SatzIME",
+    "sdk": 35
+   }
+  ]
+ },
+ "groups": {
+  "all": {
+   "n": 304,
+   "gboard2": 266,
+   "satz": 268,
+   "both": 257,
+   "only_gboard2": 9,
+   "only_satz": 11,
+   "neither": 27,
+   "gboard2_top3": 281,
+   "satz_top3": 285,
+   "gboard2_nothing": 0,
+   "satz_nothing": 0,
+   "gboard2_share": 0.875,
+   "satz_share": 0.8816,
+   "sign_test_p": 0.8238
+  },
+  "first word": {
+   "n": 29,
+   "gboard2": 25,
+   "satz": 26,
+   "both": 25,
+   "only_gboard2": 0,
+   "only_satz": 1,
+   "neither": 3,
+   "gboard2_top3": 27,
+   "satz_top3": 27,
+   "gboard2_nothing": 0,
+   "satz_nothing": 0,
+   "gboard2_share": 0.8621,
+   "satz_share": 0.8966,
+   "sign_test_p": 1.0
+  },
+  "lang en layout qwerty": {
+   "n": 304,
+   "gboard2": 266,
+   "satz": 268,
+   "both": 257,
+   "only_gboard2": 9,
+   "only_satz": 11,
+   "neither": 27,
+   "gboard2_top3": 281,
+   "satz_top3": 285,
+   "gboard2_nothing": 0,
+   "satz_nothing": 0,
+   "gboard2_share": 0.875,
+   "satz_share": 0.8816,
+   "sign_test_p": 0.8238
+  },
+  "with words before": {
+   "n": 275,
+   "gboard2": 241,
+   "satz": 242,
+   "both": 232,
+   "only_gboard2": 9,
+   "only_satz": 10,
+   "neither": 24,
+   "gboard2_top3": 254,
+   "satz_top3": 258,
+   "gboard2_nothing": 0,
+   "satz_nothing": 0,
+   "gboard2_share": 0.8764,
+   "satz_share": 0.88,
+   "sign_test_p": 1.0
+  }
+ }
+}

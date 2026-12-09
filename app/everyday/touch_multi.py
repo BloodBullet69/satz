@@ -171,7 +171,7 @@ def replay(rows, neural=False, patches=(), clean=None):
         tmp = Path(temp)
         path = tmp / "panel.tsv"
         path.write_text("".join(f"{r['lang']}\t{r['typed']}\t{r['history']}\t{space.serialize(r)}\t{r['target']}\n" for r in rows), encoding="utf-8")
-        for name in ("TouchDecoder", "LetterGeometry", "SpaceGate", "SpaceGateContext", "SpaceGateClean", "SpaceGateCleanContext", "TouchModel"):
+        for name in ("TouchDecoder", "LetterGeometry", "SpaceGate", "SpaceGateContext", "SpaceGateClean", "SpaceGateCleanContext", "ShiftGate", "ShiftGateContext", "TouchModel"):
             code = (ROOT / base.SRC / (name + ".java")).read_text(encoding="utf-8")
             if name == "SpaceGateClean" and clean:
                 code, changed = re.subn(r"static final double FALSE_COST=[0-9.]+,WRONG_COST=[0-9.]+;", f"static final double FALSE_COST={clean[0]},WRONG_COST={clean[1]};", code)

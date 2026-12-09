@@ -37,11 +37,6 @@ jobs:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
           queries: security-extended
-          # The render stand-in declares ink.satz.SpeechService a second time. Without a build CodeQL scans only one
-          # of two clashing classes, so leave the stand-in out and keep the real service.
-          config: |
-            paths-ignore:
-              - app/qa/render/src/ink/satz/SpeechService.java
       - uses: github/codeql-action/analyze@v4
         with:
           category: "/language:${{ matrix.language }}"

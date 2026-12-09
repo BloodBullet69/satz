@@ -1,0 +1,26 @@
+{
+  "ref": "35046cd9",
+  "sha256": "16810ce02ac06610c4cc72372e3fe4b9e29ba0337c61e40c9f565f59c5f25430",
+  "counts": {
+    "de": {
+      "controls": 1500,
+      "typos": 1500,
+      "repaired": 686
+    },
+    "en": {
+      "controls": 1500,
+      "typos": 1500,
+      "repaired": 753,
+      "wrong_repair": 1
+    },
+    "chat": {
+      "controls": 1500,
+      "typos": 1500,
+      "repaired": 830,
+      "wrong_repair": 3,
+      "clean_replaced": 1
+    }
+  },
+  "p95_ns": 1072829,
+  "peak_jvm_rss_kib": 737764
+}

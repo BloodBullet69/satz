@@ -83,6 +83,7 @@ final class Predictor implements AutoCloseable {
             }
         }
         english=englishOnly?englishShares(context,words.length):null;
+        languages=english!=null?null:languageBytes(context,words.length);
         if(english!=null){
             for(int i=0;i<english.length;i++){base[i]*=english[i];prior[i]*=english[i];}
             for(int j=0;j<successors.length;j++)mass[j]*=english[successors[j]];
@@ -91,18 +92,28 @@ final class Predictor implements AutoCloseable {
             }
         }
     }
+    /** Both languages: the English share of every word as stored in lang.share (one byte each, see share()), for the lone "i"
+     *  (SpaceCorrection.englishI); null when the file does not belong to this lex.pack, then that rule never changes a word. */
+    private final byte[] languages;
+    private static byte[] languageBytes(Context context,int n){
+        try(DataInputStream in=new DataInputStream(new BufferedInputStream(context.getAssets().open("lang.share")))){
+            if(in.readInt()!=n)return null;byte[] q=new byte[n];in.readFully(q);return q;
+        }catch(IOException e){return null;}
+    }
+    /** A stored byte of lang.share as the English share it stands for (0 for 0). */
+    static double share(int q){return q==0?0:Math.pow(2,(q-255)/16.0);}
     /** The English share of every word (0 below ENGLISH_MIN); lang.share must belong to this lex.pack. */
     private static float[] englishShares(Context context,int n)throws IOException{
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(context.getAssets().open("lang.share")))){
             if(in.readInt()!=n)throw new IOException("lang.share does not match lex.pack");
             float[] share=new float[n];
-            for(int i=0;i<n;i++){int q=in.readUnsignedByte();double v=q==0?0:Math.pow(2,(q-255)/16.0);share[i]=v<ENGLISH_MIN?0:(float)v;}
+            for(int i=0;i<n;i++){int q=in.readUnsignedByte();double v=share(q);share[i]=v<ENGLISH_MIN?0:(float)v;}
             return share;
         }
     }
     boolean englishOnly(){return english!=null;}
     // Built on the loading thread before the model is handed to the IME, so both threads share one immutable index.
-    SpaceCorrection spellModel(){spell=new SpaceCorrection(words,prior,capitalize,keys,offsets,successors,mass,fuzzy(),touch(),base,decay,neuralId);spell.englishOnly=english!=null;spell.english=english;return spell;}
+    SpaceCorrection spellModel(){spell=new SpaceCorrection(words,prior,capitalize,keys,offsets,successors,mass,fuzzy(),touch(),base,decay,neuralId);spell.englishOnly=english!=null;spell.english=english;spell.languages=languages;return spell;}
     /** The Space decision of the model handed out last; each run of the neural model leaves its word shares there (#59). */
     private SpaceCorrection spell;
     /** The neural model's input for a history: the ids of its last WINDOW words, unknown words hashed by their last letters. */
@@ -597,12 +608,12 @@ final class Predictor implements AutoCloseable {
         }
         for(int b=1;b<base.size();b++){String w=norm(base.get(b));int id=Arrays.binarySearch(words,w);
             if(id<0)continue;
-            double tap=w.startsWith(p)?TouchDecoder.tapCost(cost,w):Double.MAX_VALUE;
+            String typed=spelled(w,p);double tap=typed!=null?TouchDecoder.tapCost(cost,typed):Double.MAX_VALUE;
             if(tap<Double.MAX_VALUE)joint.merge(w,tap-Math.log(Math.max(prior[id],1e-12f))-contextGain(id),Math::min);}
         List<Map.Entry<String,Double>> ranked=new ArrayList<>(joint.entrySet());
         ranked.sort((x,y)->{int c=Double.compare(x.getValue(),y.getValue());return c!=0?c:x.getKey().compareTo(y.getKey());});
         double literal=Double.MAX_VALUE;
-        for(Map.Entry<String,Double> e:ranked)if(e.getKey().startsWith(p)){literal=e.getValue();break;}
+        for(Map.Entry<String,Double> e:ranked)if(spelled(e.getKey(),p)!=null){literal=e.getValue();break;}
         boolean upper=Character.isUpperCase(prefix.codePointAt(0));
         LinkedHashMap<String,String> out=new LinkedHashMap<>();
         if(!base.isEmpty())out.put(fold(norm(base.get(0))),base.get(0));
@@ -611,11 +622,36 @@ final class Predictor implements AutoCloseable {
             // A word outside the lexicon (it can only come from the text field) has no joint cost and keeps its place.
             if(b<base.size()&&Arrays.binarySearch(words,norm(base.get(b)))<0){out.putIfAbsent(fold(norm(base.get(b))),base.get(b));continue;}
             while(next<ranked.size()){String w=ranked.get(next).getKey();double c=ranked.get(next++).getValue();
-                if(!(w.startsWith(p)&&!w.equals(p))&&c>literal+CORRECTION_MARGIN)continue;
+                if(!(spelled(w,p)!=null&&!w.equals(p))&&c>literal+CORRECTION_MARGIN)continue;
                 int id=Arrays.binarySearch(words,w);if(out.putIfAbsent(fold(w),upper||id>=0&&capitalize[id]?upper(w):w)==null)break;}
         }
         for(String w:base)out.putIfAbsent(fold(norm(w)),w);
         return new ArrayList<>(out.values());
+    }
+    // What reading a swipe needs (SwipeWords, docs/research/swipe-tippen.md): the lexicon and the scores of the context last
+    // given to context(). Predictor itself knows nothing of swiping, so the replays that compile it alone stay as they are.
+    String[] lexicon(){return words;}
+    boolean weighted(int id){return prior[id]>0;}
+    boolean capital(int id){return capitalize[id];}
+    boolean bilingual(){return english==null;}
+    /** With both languages: the word's English share (lang.share), or -1 without the file. */
+    double english(int id){return languages==null?-1:Math.min(1,share(languages[id]&255));}
+    double corpus(int id){return base[id];}
+    float[] contextScores(){return scores;}
+    double contextTotal(){if(total<0){double sum=0;for(float v:scores)sum+=v;total=Math.max(sum,1e-12);}return total;}
+    /** The writer's own words outside the lexicon: keys, as shown, and weights on the scale of contextScores. */
+    String[] ownKeys(){return extraKeys;}
+    String[] ownShown(){return extraDisplay;}
+    double[] ownWeights(){return extraWeights;}
+    /** The spelling of w that the letters p begin: w itself, or w with every ß as ss (a German word typed without the long
+     *  press: "ausse" goes on as "außerdem", Issue #279); null when p begins neither. Only lexicon words with a prior take
+     *  the ss way: those are the ß forms app/tools/eszett_prior.py gave weight, not old spellings ("daß", "muß") that the
+     *  training sentences hold but the frequency list does not. */
+    String spelled(String w,String p){
+        if(w.startsWith(p))return w;
+        if(w.indexOf('ß')<0)return null;
+        String ss=w.replace("ß","ss");if(!ss.startsWith(p))return null;
+        int id=Arrays.binarySearch(words,w);return id>=0&&prior[id]>0?ss:null;
     }
     FuzzyRepair fuzzy(){if(fuzzy==null)fuzzy=new FuzzyRepair(words,prior,english);return fuzzy;}
     static boolean personalTwoEdits(String typed,String word){

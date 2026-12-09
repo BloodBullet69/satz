@@ -1,0 +1,194 @@
+[
+ {
+  "stand": "A-extra",
+  "kind": "swap",
+  "typed": "Wir brauchen einen Termni ",
+  "expected_word": "Termin",
+  "field": "Wir brauchen einen Termin ",
+  "strip": [
+   "mit",
+   "beim",
+   "zu"
+  ]
+ },
+ {
+  "stand": "A-extra",
+  "kind": "swap",
+  "typed": "Ich habe Hungre ",
+  "expected_word": "Hunger",
+  "field": "Ich habe Hunger ",
+  "strip": [
+   "und",
+   "aber",
+   "weil"
+  ]
+ },
+ {
+  "stand": "A-extra",
+  "kind": "swap",
+  "typed": "Das Fenstre ist ",
+  "expected_word": "Fenster",
+  "field": "Das Fenster ist ",
+  "strip": [
+   "ein",
+   "das",
+   "eine"
+  ]
+ },
+ {
+  "stand": "A-extra",
+  "kind": "swap",
+  "typed": "Meine Mtuter ruft ",
+  "expected_word": "Mutter",
+  "field": "Meine Mutter ruft ",
+  "strip": [
+   "mich",
+   "sich",
+   "ein"
+  ]
+ },
+ {
+  "stand": "A-extra",
+  "kind": "swap",
+  "typed": "Der Urlabu war ",
+  "expected_word": "Urlaub",
+  "field": "Der Urlaub war ",
+  "strip": [
+   "ein",
+   "nicht",
+   "sehr"
+  ]
+ },
+ {
+  "stand": "A-extra",
+  "kind": "swap",
+  "typed": "Das Wochenedne war ",
+  "expected_word": "Wochenende",
+  "field": "Das Wochenende war ",
+  "strip": [
+   "ein",
+   "das",
+   "nicht"
+  ]
+ },
+ {
+  "stand": "A-extra",
+  "kind": "swap",
+  "typed": "Ich lese die Zeitnug ",
+  "expected_word": "Zeitung",
+  "field": "Ich lese die Zeitung ",
+  "strip": [
+   "von",
+   "mit",
+   "zu"
+  ]
+ },
+ {
+  "stand": "A-extra",
+  "kind": "swap",
+  "typed": "Wir haben Besuhc ",
+  "expected_word": "Besuch",
+  "field": "Wir haben Besuch ",
+  "strip": [
+   "und",
+   "mit",
+   "in"
+  ]
+ },
+ {
+  "stand": "A-extra",
+  "kind": "swap",
+  "typed": "Die Schlue beginnt ",
+  "expected_word": "Schule",
+  "field": "Die Schule beginnt ",
+  "strip": [
+   "mit",
+   "die",
+   "um"
+  ]
+ },
+ {
+  "stand": "A-extra",
+  "kind": "swap",
+  "typed": "Der Geburtstga ist ",
+  "expected_word": "Geburtstag",
+  "field": "Der Geburtstag ist ",
+  "strip": [
+   "ein",
+   "das",
+   "heute"
+  ]
+ },
+ {
+  "stand": "A-extra",
+  "kind": "swap",
+  "typed": "Ich suche meine Brlile ",
+  "expected_word": "Brille",
+  "field": "Ich suche meine Brille ",
+  "strip": [
+   "und",
+   "auf",
+   "mit"
+  ]
+ },
+ {
+  "stand": "A-extra",
+  "kind": "swap",
+  "typed": "Das Wassre ist ",
+  "expected_word": "Wasser",
+  "field": "Das Wasser ist ",
+  "strip": [
+   "ein",
+   "nicht",
+   "warm"
+  ]
+ },
+ {
+  "stand": "A-extra",
+  "kind": "control",
+  "typed": "Ich treffe Lennart ",
+  "expected_word": "Lennart",
+  "field": "Ich treffe Lennart ",
+  "strip": [
+   "nicht",
+   "und",
+   "mit"
+  ]
+ },
+ {
+  "stand": "A-extra",
+  "kind": "control",
+  "typed": "Das ist Ronja ",
+  "expected_word": "Ronja",
+  "field": "Das ist Ronja ",
+  "strip": [
+   "und",
+   "ein",
+   "für"
+  ]
+ },
+ {
+  "stand": "A-extra",
+  "kind": "control",
+  "typed": "Wir fahren nach Bottrop ",
+  "expected_word": "Bottrop",
+  "field": "Wir fahren nach Bottrop ",
+  "strip": [
+   "und",
+   "auf",
+   "mit"
+  ]
+ },
+ {
+  "stand": "A-extra",
+  "kind": "control",
+  "typed": "Ich wohne in Hagen ",
+  "expected_word": "Hagen",
+  "field": "Ich wohne in Hagen ",
+  "strip": [
+   "und",
+   "die",
+   "ließ"
+  ]
+ }
+]

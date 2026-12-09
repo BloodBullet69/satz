@@ -24,3 +24,23 @@ Ein bis drei Sätze, worum es geht.
 
 Installation über die bestehende Satz-Installation behält die verschlüsselten persönlichen Daten.
 ~~~
+
+## Neu in Satz (Fenster in der App)
+
+Nach einem Update zeigt die App beim ersten Öffnen einmal, was neu ist; unter Über › Neu in Satz steht die ganze Liste. Die Texte stehen in [`app/assets/whatsnew.txt`](../../app/assets/whatsnew.txt), Deutsch und Englisch in derselben Zeile. Jedes Release trägt dort im Versions-PR seinen Block ein; der Workflow **Release** veröffentlicht sonst nicht (`scripts/release/check_whatsnew.py --release`).
+
+~~~text
+== 0.9.0 63
+neu | Wischtippen: Halte den Finger auf dem ersten Buchstaben und fahre über die Tastatur. | Swipe typing: Hold your finger on the first letter and slide across the keyboard.
+besser | Korrektur: Repariert mehr starke Vertipper. | Correction: Fixes more badly mistyped words.
+behoben | Tastenvorschau: Erscheint wieder zuverlässig. | Key preview: Shows up reliably again.
+~~~
+
+Regeln, bei jeder Version gleich:
+
+- **Kopf:** `== <versionName> <versionCode>`, neueste Version oben. Mit `leise` am Ende (`== 0.9.1 64 leise`) steht die Version nur in der Liste, ohne Fenster; für Releases ohne etwas, das man im Alltag bemerkt.
+- **Zeilen:** 1 bis 4, in der Reihenfolge `neu`, `besser`, `behoben` (in der App: Neu, Verbessert, Behoben). Gibt es mehr, nur das Wichtigste; der Rest steht in der Release-Notiz.
+- **Form:** `<Name der Sache>: <ein Satz>.` Höchstens 100 Zeichen je Sprache. Der Name ist das Wort, das die App für die Sache benutzt („Tastenvorschau“, „Nur Englisch“).
+- **Ton:** Du-Form, Präsens, Alltagssprache. Neues sagt, wie man es benutzt oder wo man es findet („Halte …“, „Unter Design › Charakter.“). Behobenes sagt, was jetzt nicht mehr passiert. Menüwege exakt wie in der App (`values-de`, `values`).
+- **Nicht hinein:** Prüfkürzel, Testhinweise, PR- oder Issue-Nummern, Messzahlen, Gerätenamen, Fachbegriffe (Lexikon, Decoder, Schwelle), bekannte Einschränkungen (die stehen in der Release-Notiz) und Funktionen der privaten Bauvariante.
+- **Ehrlich:** Nur, was in dieser Version wirklich drin ist. Die Zeilen entstehen mit der Release-Notiz und sagen nichts, was die Notiz nicht auch sagt.

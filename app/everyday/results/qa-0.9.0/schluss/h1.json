@@ -1,0 +1,312 @@
+{
+ "de-en/QWERTY/this is so gross": {
+  "result": "This is so gross ",
+  "last_strips": [
+   [
+    "Thus",
+    "Thirds",
+    "This's"
+   ],
+   [
+    "it's",
+    "its",
+    "iss"
+   ],
+   [
+    "soo",
+    "still",
+    "sio"
+   ],
+   [
+    "grids",
+    "good",
+    "gros"
+   ]
+  ]
+ },
+ "de-en/QWERTY/we saw it as well": {
+  "result": "We saw it as well ",
+  "last_strips": [
+   [
+    "Wee",
+    "Wwe",
+    "W"
+   ],
+   [
+    "sat",
+    "sa",
+    "sw"
+   ],
+   [
+    "iit",
+    "itt",
+    "is"
+   ],
+   [
+    "ass",
+    "a",
+    "A's"
+   ],
+   [
+    "we'll",
+    "week",
+    "will"
+   ]
+  ]
+ },
+ "de-en/QWERTY/because tomorrow people": {
+  "result": "Because tomorrow people ",
+  "last_strips": [
+   [
+    "Becasue",
+    "Becaus",
+    "Cause"
+   ],
+   [
+    "tommorow",
+    "tomorrow's",
+    "tomorrows"
+   ],
+   [
+    "people's",
+    "peoples",
+    "purple"
+   ]
+  ]
+ },
+ "de-en/QWERTY/i think you should go through": {
+  "result": "I think you should go through ",
+  "last_strips": [
+   [
+    "Is",
+    "I",
+    "In"
+   ],
+   [
+    "thin",
+    "thing",
+    "tink"
+   ],
+   [
+    "youu",
+    "to",
+    "too"
+   ],
+   [
+    "sould",
+    "shoud",
+    "shoulda"
+   ],
+   [
+    "goo",
+    "gio",
+    "do"
+   ],
+   [
+    "though",
+    "trough",
+    "tough"
+   ]
+  ]
+ },
+ "de-en/QWERTZ/das ist so groß": {
+  "result": "Das ist so groß ",
+  "last_strips": [
+   [
+    "Dass",
+    "Dad",
+    "Da's"
+   ],
+   [
+    "isst",
+    "irrst",
+    "is"
+   ],
+   [
+    "soo",
+    "si",
+    "ssio"
+   ],
+   [
+    "gros",
+    "große",
+    "groiss"
+   ]
+  ]
+ },
+ "de-en/QWERTZ/wir sehen uns morgen": {
+  "result": "Wir sehen uns morgen ",
+  "last_strips": [
+   [
+    "Write",
+    "Wie",
+    "Wit"
+   ],
+   [
+    "Segen",
+    "seien",
+    "setzen"
+   ],
+   [
+    "und",
+    "une",
+    "ins"
+   ],
+   [
+    "mördern",
+    "morten",
+    "northern"
+   ]
+  ]
+ },
+ "de-en/QWERTZ/über die straße": {
+  "result": "Über die Straße ",
+  "last_strips": [
+   [
+    "Under",
+    "Uber",
+    "Unger"
+   ],
+   [
+    "sie",
+    "dir",
+    "dies"
+   ],
+   [
+    "Straßen",
+    "strase",
+    "strass"
+   ]
+  ]
+ },
+ "en/QWERTY/this is so gross": {
+  "result": "This is so gross ",
+  "last_strips": [
+   [
+    "Thus",
+    "This's",
+    "Thirds"
+   ],
+   [
+    "it's",
+    "its",
+    "iss"
+   ],
+   [
+    "soo",
+    "still",
+    "si"
+   ],
+   [
+    "grids",
+    "good",
+    "gros"
+   ]
+  ]
+ },
+ "en/QWERTY/we saw it as well": {
+  "result": "We saw it as well ",
+  "last_strips": [
+   [
+    "Wee",
+    "Wwe",
+    "See"
+   ],
+   [
+    "sat",
+    "sa",
+    "sw"
+   ],
+   [
+    "iit",
+    "itt",
+    "is"
+   ],
+   [
+    "ass",
+    "a",
+    "A's"
+   ],
+   [
+    "we'll",
+    "week",
+    "wel"
+   ]
+  ]
+ },
+ "en/QWERTY/because tomorrow people": {
+  "result": "Because tomorrow people ",
+  "last_strips": [
+   [
+    "Becasue",
+    "Becaus",
+    "Cause"
+   ],
+   [
+    "tommorow",
+    "tomorrow's",
+    "torture"
+   ],
+   [
+    "people's",
+    "peoples",
+    "purple"
+   ]
+  ]
+ },
+ "en/QWERTY/i think you should go through": {
+  "result": "I think you should go through ",
+  "last_strips": [
+   [
+    "Is",
+    "I",
+    "In"
+   ],
+   [
+    "thin",
+    "thing",
+    "tink"
+   ],
+   [
+    "youu",
+    "to",
+    "tou"
+   ],
+   [
+    "sould",
+    "shoud",
+    "shoulda"
+   ],
+   [
+    "goo",
+    "gio",
+    "do"
+   ],
+   [
+    "though",
+    "trough",
+    "tough"
+   ]
+  ]
+ },
+ "en/QWERTY/schon strasse mussen": {
+  "result": "Schón straw modern ",
+  "last_strips": [
+   [
+    "School",
+    "Schott",
+    "Scholl"
+   ],
+   [
+    "star",
+    "stress",
+    "stead"
+   ],
+   [
+    "murders",
+    "museum",
+    "murder"
+   ]
+  ]
+ }
+}

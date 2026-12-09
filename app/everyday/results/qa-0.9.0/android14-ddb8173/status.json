@@ -1,0 +1,45 @@
+{
+ "audit": {
+  "passed": false,
+  "error": "java.lang.AssertionError: persisted learning and privacy checks [false, false, true, false]"
+ },
+ "compound-parts": {
+  "passed": true
+ },
+ "compound-umlaut": {
+  "passed": true
+ },
+ "decision-diagnostics": {
+  "passed": false,
+  "error": "After [\"Correction applied\",\"You undid the correction.\"] java.lang.AssertionError: Missing touch target a among []"
+ },
+ "key-preview": {
+  "passed": true
+ },
+ "learn": {
+  "passed": true
+ },
+ "mark-correction": {
+  "passed": true
+ },
+ "outside": {
+  "passed": true
+ },
+ "personal-multi-repair": {
+  "passed": false,
+  "error": "After [] java.lang.AssertionError: Expected Mit sufmerksanleit ; got Mit Aufmerksamkeit"
+ },
+ "phrase-prefix": {
+  "passed": false,
+  "error": "After [] java.lang.AssertionError: Missing Suggest Morgenprobe among [Tools, Suggest more, Suggest most, Suggest model, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, q, w, e, r, t, z, u, i, o, p, a, s, d, f, g, h, j, k, l, Shift, y, x, "
+ },
+ "settings": {
+  "passed": true
+ },
+ "shift-gate": {
+  "passed": true
+ },
+ "swipe": {
+  "passed": true
+ }
+}

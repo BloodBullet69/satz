@@ -1,0 +1,178 @@
+{
+ "A2 mark after swipe": [
+  [
+   "sag bitte",
+   [
+    4,
+    9
+   ],
+   0
+  ],
+  [
+   "sag hallo bitte",
+   [
+    4,
+    9
+   ],
+   0.02
+  ],
+  [
+   "sag hallo bitte",
+   [
+    4,
+    9
+   ],
+   0.05
+  ],
+  [
+   "sag bitte",
+   [
+    4,
+    9
+   ],
+   0
+  ],
+  [
+   "sag hallo bitte",
+   [
+    4,
+    9
+   ],
+   0.02
+  ],
+  [
+   "sag hallo bitte",
+   [
+    4,
+    9
+   ],
+   0.05
+  ]
+ ],
+ "A3 mark before swipe": [
+  [
+   [
+    4,
+    9
+   ],
+   "sag hallo ",
+   [
+    10,
+    10
+   ]
+  ],
+  [
+   [
+    4,
+    9
+   ],
+   "sag hallo ",
+   [
+    10,
+    10
+   ]
+  ],
+  [
+   [
+    4,
+    9
+   ],
+   "sag hallo ",
+   [
+    10,
+    10
+   ]
+  ]
+ ],
+ "A4 backspace after mid swipe": [
+  [
+   "sag hallo bitte",
+   [
+    "sag bitte",
+    [
+     3,
+     3
+    ]
+   ],
+   "sagx bitte",
+   [
+    4,
+    4
+   ]
+  ],
+  [
+   "sag hallo bitte",
+   [
+    "sag bitte",
+    [
+     3,
+     3
+    ]
+   ],
+   "sagx bitte",
+   [
+    4,
+    4
+   ]
+  ],
+  [
+   "sag hallo bitte",
+   [
+    "sag bitte",
+    [
+     3,
+     3
+    ]
+   ],
+   "sagx bitte",
+   [
+    4,
+    4
+   ]
+  ]
+ ],
+ "A5 fast swipes": [
+  [
+   "sag hallo Welt gut ",
+   [
+    19,
+    19
+   ]
+  ],
+  [
+   "sag hallo Welt gut ",
+   [
+    19,
+    19
+   ]
+  ],
+  [
+   "sag hallo Welt gut ",
+   [
+    19,
+    19
+   ]
+  ],
+  [
+   "sag hallo Welt gut ",
+   [
+    19,
+    19
+   ]
+  ],
+  [
+   "sag hallo Welt gut ",
+   [
+    19,
+    19
+   ]
+  ],
+  [
+   "sag hallo Welt gut ",
+   [
+    19,
+    19
+   ]
+  ]
+ ]
+}

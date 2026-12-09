@@ -1,0 +1,78 @@
+{
+ "accepted-context": {
+  "passed": true
+ },
+ "audit": {
+  "passed": true
+ },
+ "compound-parts": {
+  "passed": true
+ },
+ "compound-umlaut": {
+  "passed": true
+ },
+ "decision-diagnostics": {
+  "passed": false,
+  "error": "After [] java.lang.AssertionError: Missing settings text: Personal Engine"
+ },
+ "hybrid": {
+  "passed": true
+ },
+ "key-preview": {
+  "passed": true
+ },
+ "learn": {
+  "passed": true
+ },
+ "lex": {
+  "passed": true
+ },
+ "mark-correction": {
+  "passed": true
+ },
+ "missing-spaces": {
+  "passed": true
+ },
+ "outside": {
+  "passed": false,
+  "error": "After [] java.lang.AssertionError: Android Settings search missing"
+ },
+ "personal-memory": {
+  "passed": true
+ },
+ "personal-multi-repair": {
+  "passed": false,
+  "error": "After [] java.lang.AssertionError: Expected Mit sufmerksanleit ; got Mit Aufmerksamkeit"
+ },
+ "phrase-prefix": {
+  "passed": false,
+  "error": "After [] java.lang.AssertionError: Missing Suggest Morgenprobe among [Tools, Suggest morgen, Suggest Montag, Suggest more, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, q, w, e, r, t, z, u, i, o, p, a, s, d, f, g, h, j, k, l, Shift, y, "
+ },
+ "rotation": {
+  "passed": true
+ },
+ "selected-word": {
+  "passed": true
+ },
+ "sentence-capital": {
+  "passed": true
+ },
+ "settings": {
+  "passed": true
+ },
+ "shift-gate": {
+  "passed": true
+ },
+ "speed": {
+  "passed": true
+ },
+ "swipe": {
+  "passed": true
+ },
+ "touch-histogram": {
+  "passed": true
+ },
+ "typing": {
+  "passed": true
+ }
+}

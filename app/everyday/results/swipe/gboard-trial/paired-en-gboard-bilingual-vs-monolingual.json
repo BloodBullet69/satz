@@ -1,0 +1,84 @@
+{
+ "set_sha256": "ec536c0e1762fff4862ae0503c41b34a7810020cb1a4e831c71ddd3c3788a0db",
+ "items": 304,
+ "keyboards": {
+  "gboard2": [
+   {
+    "ime": "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+    "sdk": 35
+   }
+  ],
+  "gboard": [
+   {
+    "ime": "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+    "sdk": 35
+   }
+  ]
+ },
+ "groups": {
+  "all": {
+   "n": 304,
+   "gboard2": 266,
+   "gboard": 262,
+   "both": 261,
+   "only_gboard2": 5,
+   "only_gboard": 1,
+   "neither": 37,
+   "gboard2_top3": 281,
+   "gboard_top3": 280,
+   "gboard2_nothing": 0,
+   "gboard_nothing": 0,
+   "gboard2_share": 0.875,
+   "gboard_share": 0.8618,
+   "sign_test_p": 0.21875
+  },
+  "first word": {
+   "n": 29,
+   "gboard2": 25,
+   "gboard": 24,
+   "both": 24,
+   "only_gboard2": 1,
+   "only_gboard": 0,
+   "neither": 4,
+   "gboard2_top3": 27,
+   "gboard_top3": 27,
+   "gboard2_nothing": 0,
+   "gboard_nothing": 0,
+   "gboard2_share": 0.8621,
+   "gboard_share": 0.8276,
+   "sign_test_p": 1.0
+  },
+  "lang en layout qwerty": {
+   "n": 304,
+   "gboard2": 266,
+   "gboard": 262,
+   "both": 261,
+   "only_gboard2": 5,
+   "only_gboard": 1,
+   "neither": 37,
+   "gboard2_top3": 281,
+   "gboard_top3": 280,
+   "gboard2_nothing": 0,
+   "gboard_nothing": 0,
+   "gboard2_share": 0.875,
+   "gboard_share": 0.8618,
+   "sign_test_p": 0.21875
+  },
+  "with words before": {
+   "n": 275,
+   "gboard2": 241,
+   "gboard": 238,
+   "both": 237,
+   "only_gboard2": 4,
+   "only_gboard": 1,
+   "neither": 33,
+   "gboard2_top3": 254,
+   "gboard_top3": 253,
+   "gboard2_nothing": 0,
+   "gboard_nothing": 0,
+   "gboard2_share": 0.8764,
+   "gboard_share": 0.8655,
+   "sign_test_p": 0.375
+  }
+ }
+}

@@ -488,8 +488,18 @@ auf dem Grund, ohne Karte.
   vor dem Ende; ein Stück endet vor einer Leerzeile, damit kein Absatz zerreißt. Der längste Nachweis (3,6 MB, eine
   Zeile mit 660.000 Zeichen) öffnet so schnell wie der kürzeste. Eine Leseseite ändert sich nicht und wird bei der
   Rückkehr in die App nicht neu aufgebaut.
-- Auf „Über Satz“ stehen die Texte nach Art in Gruppen (Daten und Modelle, Software, Schriften und Icons). Jede Zeile
-  sagt in einem Satz, wozu Satz das Genannte braucht, statt den Dateinamen zu zeigen.
+- Auf „Über Satz“ stehen die Texte unter „Lizenzen und Nachweise“ nach Art (Daten und Modelle, Software, Schriften und
+  Icons), je Art eine Aufklappzeile (6.28), anfangs geschlossen. Jede Textzeile sagt in einem Satz, wozu Satz das
+  Genannte braucht, statt den Dateinamen zu zeigen.
+
+### 6.28 Aufklappzeile (`Kit.disclosure`)
+Eine Zeile einer Listen-Gruppe, die die Zeilen darunter an Ort und Stelle öffnet und schließt, für lange Listen
+gleichartiger Einträge, die selten gebraucht werden. Freies Icon (20 dp), Titel, eine Unterzeile, die nennt, was
+darin steht; rechts `chevron-down` in `textTertiary`, offen `chevron-up` (dasselbe Glyph gedreht, 180 ms
+`move`, ohne Animationen sofort). Die inneren Zeilen und ihre Trenner beginnen auf der Höhe des Titels und bleiben bis
+zum Rand drückbar. Öffnen schiebt den Inhalt darunter ohne weitere Bewegung; was unter den Bildschirmrand fällt, wird
+hereingescrollt, die Zeile selbst bleibt sichtbar. Der Zustand hält, solange die App offen ist (zurück von einem Text
+findet die Art offen). TalkBack: Button mit „ausgeklappt“/„eingeklappt“ und den Aktionen Ausklappen/Einklappen.
 
 ---
 

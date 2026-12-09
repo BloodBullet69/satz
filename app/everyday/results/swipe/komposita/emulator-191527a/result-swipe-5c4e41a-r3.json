@@ -1,0 +1,74 @@
+﻿{
+    "on":  {
+               "mode":  "swipe-on",
+               "ok":  true
+           },
+    "swipe":  {
+                  "after_period":  "Heute",
+                  "after_period_right":  true,
+                  "readings":  [
+                                   "Heure",
+                                   "Heiter",
+                                   "Heuer"
+                               ],
+                  "beside_a":  "Auch",
+                  "beside_a_right":  true,
+                  "clean_words":  20,
+                  "clean_words_right":  19,
+                  "clean_words_missed":  [
+                                             "sch├Ân -\u003e Schon"
+                                         ],
+                  "answer_samples":  29,
+                  "answer_p50_ms":  1,
+                  "answer_p95_ms":  21,
+                  "answer_max_ms":  29,
+                  "passed":  [
+                                 "swiped sentence with spaces and capitals",
+                                 "punctuation takes the place of the swiped word\u0027s space",
+                                 "a swipe after a period writes one word with a capital and a space",
+                                 "a reading from the strip replaces the swiped word",
+                                 "Delete takes the swiped word back whole",
+                                 "the same swipe brings the next reading",
+                                 "a typed word is closed as typed before the swipe",
+                                 "typing goes on after a swipe",
+                                 "between two words the space that was there stays",
+                                 "a swipe may begin in the margin beside a",
+                                 "a password field does not swipe"
+                             ]
+              },
+    "fastTyping":  {
+                       "tap_40_ms":  {
+                                         "runs":  4,
+                                         "wrong":  0,
+                                         "texts":  [
+
+                                                   ]
+                                     },
+                       "tap_30_ms":  {
+                                         "runs":  4,
+                                         "wrong":  0,
+                                         "texts":  [
+
+                                                   ]
+                                     },
+                       "tap_20_ms":  {
+                                         "runs":  4,
+                                         "wrong":  0,
+                                         "texts":  [
+
+                                                   ]
+                                     },
+                       "rollover_35_ms":  {
+                                              "runs":  4,
+                                              "wrong":  0,
+                                              "texts":  [
+
+                                                        ]
+                                          },
+                       "passed":  true
+                   },
+    "restore":  {
+                    "mode":  "swipe-restore",
+                    "ok":  true
+                }
+}

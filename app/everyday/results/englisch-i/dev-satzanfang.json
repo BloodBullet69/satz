@@ -1,0 +1,63 @@
+{
+  "split": "dev",
+  "baseline": "809f7d7",
+  "candidate": "809f7d7+worktree",
+  "groups": {
+    "en-pronoun": {
+      "n": 154,
+      "panel_sha256": "e02a8a53a2c0e0f6eafea15251422d383fd8f950084a721ca31f097a675c1400",
+      "baseline": {
+        "became_I": 129,
+        "other_change": 0,
+        "p95_us": 268.6
+      },
+      "candidate": {
+        "became_I": 129,
+        "other_change": 0,
+        "p95_us": 230.8
+      }
+    },
+    "de-any-position": {
+      "n": 9649,
+      "panel_sha256": "f14fb558dce906b23966f9d5de4d508d2da37eec2c4db951863f89dbb9d4c179",
+      "baseline": {
+        "became_I": 2,
+        "other_change": 0,
+        "p95_us": 65.2
+      },
+      "candidate": {
+        "became_I": 2,
+        "other_change": 0,
+        "p95_us": 57.9
+      }
+    },
+    "en-sentence-start": {
+      "n": 141,
+      "panel_sha256": "a29967b279d61c2e790148b5853342dcfb4a62607ac991ff19ce46c3175632f0",
+      "baseline": {
+        "became_I": 0,
+        "other_change": 0,
+        "p95_us": 62.9
+      },
+      "candidate": {
+        "became_I": 127,
+        "other_change": 0,
+        "p95_us": 111.3
+      }
+    },
+    "de-sentence-start": {
+      "n": 835,
+      "panel_sha256": "f92c977b0401359485efcddab94f887b2b2a04db75a5cec9e5f303a7a524c615",
+      "baseline": {
+        "became_I": 0,
+        "other_change": 0,
+        "p95_us": 43.8
+      },
+      "candidate": {
+        "became_I": 0,
+        "other_change": 0,
+        "p95_us": 77.5
+      }
+    }
+  }
+}

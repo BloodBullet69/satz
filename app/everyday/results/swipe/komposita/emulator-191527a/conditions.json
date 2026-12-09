@@ -1,0 +1,96 @@
+{
+ "pr": 284,
+ "builds": {
+  "main": "5c4e41a",
+  "branch": "191527a (claude/project-thread-4xoztf)"
+ },
+ "signing": "both local device-test builds via app/BUILD.ps1, release certificate SHA-256 052c9c04…d78f checked with apksigner",
+ "avd": "KeyboardLab35 (API 35, 1080x2400, German system language), QWERTZ without umlaut row, learned data as found (restored from a backup afterwards)",
+ "verify": "app/qa/VERIFY.ps1 checks swipe (study + fast-typing) and typing; swipe study run three times per build, typing once",
+ "compound_swipes": {
+  "how": "the study has a fixed word list, so it was not changed; clean lines through the key centres were sent with the emulator's gRPC touch input (gswipe.py: a point every 8 ms at about 12 key widths a second, as TypingTest.swipe), each into the empty test field (ink.satz.test Fixture, cleared before every swipe), three times per word and build",
+  "reading": "field text and strip read with uiautomator dump; the first word of an empty field gets a sentence capital in both builds, so right = same word ignoring case"
+ },
+ "time_to_first_swipe": "not measured: the study waits 1.5 s after opening the field before its first swipe; its first answer times are inside the samples",
+ "answer_time": "time from finger up to the word standing in the field as the test sees it (polled every 4 ms), 29 samples per run; p95 is the 28th of 29",
+ "known": "schön is shown as mojibake in the raw JSON (Windows PowerShell 5.1 writes it); the study reads schön as Schon in all six runs, as on 90996e9",
+ "summary": {
+  "5c4e41a": {
+   "swipe_runs": [
+    {
+     "run": 1,
+     "passed": 11,
+     "of": 11,
+     "clean_words_right": 19,
+     "answer_p50_ms": 0,
+     "answer_p95_ms": 16,
+     "answer_max_ms": 23,
+     "fast_typing_wrong": 0
+    },
+    {
+     "run": 2,
+     "passed": 11,
+     "of": 11,
+     "clean_words_right": 19,
+     "answer_p50_ms": 0,
+     "answer_p95_ms": 19,
+     "answer_max_ms": 25,
+     "fast_typing_wrong": 0
+    },
+    {
+     "run": 3,
+     "passed": 11,
+     "of": 11,
+     "clean_words_right": 19,
+     "answer_p50_ms": 1,
+     "answer_p95_ms": 21,
+     "answer_max_ms": 29,
+     "fast_typing_wrong": 0
+    }
+   ],
+   "typing": {
+    "passed": 34,
+    "visible_ime_process_pss_kib": 182450
+   }
+  },
+  "191527a": {
+   "swipe_runs": [
+    {
+     "run": 1,
+     "passed": 11,
+     "of": 11,
+     "clean_words_right": 19,
+     "answer_p50_ms": 0,
+     "answer_p95_ms": 32,
+     "answer_max_ms": 46,
+     "fast_typing_wrong": 0
+    },
+    {
+     "run": 2,
+     "passed": 11,
+     "of": 11,
+     "clean_words_right": 19,
+     "answer_p50_ms": 0,
+     "answer_p95_ms": 19,
+     "answer_max_ms": 36,
+     "fast_typing_wrong": 0
+    },
+    {
+     "run": 3,
+     "passed": 11,
+     "of": 11,
+     "clean_words_right": 19,
+     "answer_p50_ms": 0,
+     "answer_p95_ms": 5,
+     "answer_max_ms": 22,
+     "fast_typing_wrong": 0
+    }
+   ],
+   "typing": {
+    "passed": 34,
+    "visible_ime_process_pss_kib": 184518
+   }
+  }
+ },
+ "evidence_level": "E (emulator)"
+}

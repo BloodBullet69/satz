@@ -216,6 +216,7 @@ zwischen Karten, 24 vor Section-Labels, 16 nach dem Titel) und gibt es zurück.
 | `appHeaderCard`, `featureTile` | 6.15 | App-Kopf, Feature-Kacheln |
 | `primaryButton`, `tonalButton`, `destructiveButton`, `destructiveRow`, `textButton`, `field`, `satzSwitch` | 6.14 | Steuerelemente |
 | `ask(title,message)` → `Ask` (`body`, `inset()`, `pad(row)`, `option`, `action`, `typing`, `secure`, `show`), `confirm(...)`, `choice(...)` | 6.26 | Dialog-Karte am unteren Rand: Formular, Rückfrage, Auswahl. Ersetzt `dialog()`/`show()`/`style()` |
+| `disclosure(group,drawable,title,subtitle,open,onToggle)` → innere Gruppe | 6.28 | Aufklappzeile in einer Listen-Gruppe; die Zeilen darunter mit `row(inner,…)` anlegen |
 | `icon(drawable,sizeDp,color)`, `tintLead(row,color)` | 5 | Lucide-Icon mit Rollen-Tint |
 
 ### 3.2 Charts (`Charts.java`, DESIGN_SYSTEM 7)

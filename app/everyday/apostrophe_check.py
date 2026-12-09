@@ -29,8 +29,9 @@ System.out.println(String.join("|",p.suggest(w,true,false,true))+"\\t"+String.jo
 def run(ref):
     with tempfile.TemporaryDirectory() as t:
         t=Path(t)
-        for name in ("TouchDecoder","TouchModel","LetterGeometry","SpaceGate","SpaceGateClean","SpaceGateContext","SpaceGateCleanContext","PracticeSet"):
+        for name in ("TouchDecoder","TouchModel","LetterGeometry","SpaceGate","SpaceGateClean","SpaceGateContext","SpaceGateCleanContext","ShiftGate","ShiftGateContext","PracticeSet"):
             path=f"app/src/ink/satz/{name}.java"
+            if ref and subprocess.run(["git","cat-file","-e",f"{ref}:{path}"],cwd=ROOT,stderr=subprocess.DEVNULL).returncode:continue  # a class the baseline lacks (ShiftGate)
             (t/f"{name}.java").write_bytes(subprocess.check_output(["git","show",f"{ref}:{path}"],cwd=ROOT) if ref else (ROOT/path).read_bytes())
         panel=t/'panel.tsv';panel.write_text(''.join(f"x\t{p}\n" for _,p in rows),encoding='utf-8')
         return fr.run_panel(t,panel,H,ref)

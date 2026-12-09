@@ -1,0 +1,50 @@
+{
+  "panel_sha256": "46864024be98fe435b2b943b88c2ee860c804f9dbc434ea88351cd299768e812",
+  "cases": 6000,
+  "baseline": {
+    "ref": "35046cd9",
+    "counts": {
+      "de": {
+        "controls": 1500,
+        "typos": 1500,
+        "repaired": 888,
+        "clean_replaced": 3
+      },
+      "en": {
+        "controls": 1500,
+        "typos": 1500,
+        "repaired": 680,
+        "clean_replaced": 1,
+        "wrong_repair": 4
+      }
+    },
+    "p95_ns": 1164582
+  },
+  "candidate": {
+    "ref": "5d48e3d",
+    "counts": {
+      "de": {
+        "controls": 1500,
+        "typos": 1500,
+        "repaired": 1062,
+        "clean_replaced": 3,
+        "wrong_repair": 2
+      },
+      "en": {
+        "controls": 1500,
+        "typos": 1500,
+        "repaired": 791,
+        "clean_replaced": 1,
+        "wrong_repair": 4
+      }
+    },
+    "p95_ns": 1211964
+  },
+  "acceptance": {
+    "extra_repairs": 285,
+    "new_wrong_weighted": 2,
+    "limit_ratio": 14.25,
+    "limit_share": 12.0,
+    "passed": true
+  }
+}

@@ -1,0 +1,134 @@
+[
+ {
+  "stand": "B",
+  "kind": "swap",
+  "typed": "Ich warte am Bahnhfo ",
+  "expected_word": "Bahnhof",
+  "field": "Ich warte am Bahnhof ",
+  "strip": [
+   "und",
+   "an",
+   "mit"
+  ]
+ },
+ {
+  "stand": "B",
+  "kind": "swap",
+  "typed": "Das ist die Rechnugn ",
+  "expected_word": "Rechnung",
+  "field": "Das ist die Rechnung ",
+  "strip": [
+   "mit",
+   "zu",
+   "für"
+  ]
+ },
+ {
+  "stand": "B",
+  "kind": "swap",
+  "typed": "Meine Schwetser kommt ",
+  "expected_word": "Schwester",
+  "field": "Meine Schwester kommt ",
+  "strip": [
+   "morgen",
+   "nicht",
+   "ein"
+  ]
+ },
+ {
+  "stand": "B",
+  "kind": "swap",
+  "typed": "Im Gatren blüht ",
+  "expected_word": "Garten",
+  "field": "Im Garten blüht ",
+  "strip": [
+   "ist",
+   "die",
+   "das"
+  ]
+ },
+ {
+  "stand": "B",
+  "kind": "swap",
+  "typed": "Die Regeirung sagt ",
+  "expected_word": "Regierung",
+  "field": "Die Regierung sagt ",
+  "strip": [
+   "das",
+   "mir",
+   "dass"
+  ]
+ },
+ {
+  "stand": "B",
+  "kind": "swap",
+  "typed": "Der Komptuer ist ",
+  "expected_word": "Computer",
+  "field": "Der Komptuer ist ",
+  "strip": [
+   "ein",
+   "das",
+   "eine"
+  ]
+ },
+ {
+  "stand": "B",
+  "kind": "control",
+  "typed": "Ich treffe Marlies ",
+  "expected_word": "Marlies",
+  "field": "Ich treffe Marlies ",
+  "strip": [
+   "und",
+   "mit",
+   "auf"
+  ]
+ },
+ {
+  "stand": "B",
+  "kind": "control",
+  "typed": "Das ist Jannik ",
+  "expected_word": "Jannik",
+  "field": "Das ist Jannik ",
+  "strip": [
+   "und",
+   "mit",
+   "auf"
+  ]
+ },
+ {
+  "stand": "B",
+  "kind": "control",
+  "typed": "Wir fahren nach Aachen ",
+  "expected_word": "Aachen",
+  "field": "Wir fahren nach Aachen ",
+  "strip": [
+   "und",
+   "to",
+   "auf"
+  ]
+ },
+ {
+  "stand": "B",
+  "kind": "control",
+  "typed": "Ich mag Kevin ",
+  "expected_word": "Kevin",
+  "field": "Ich mag Kevin ",
+  "strip": [
+   "und",
+   "bacon",
+   "mccarthy"
+  ]
+ },
+ {
+  "stand": "B",
+  "kind": "control",
+  "typed": "Das Wetter ist ",
+  "expected_word": "Wetter",
+  "field": "Das Wetter ist ",
+  "strip": [
+   "ein",
+   "gut",
+   "heute"
+  ]
+ }
+]

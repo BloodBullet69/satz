@@ -1,0 +1,42 @@
+# Satz · Neu in Satz (Changelog in der App). Regeln: docs/releases/README.md, Abschnitt „Neu in Satz“.
+# Prüfung: python3 -I scripts/release/check_whatsnew.py
+#
+# Je Version ein Block, neueste oben:
+#   == <versionName> <versionCode>            (mit „leise“ am Ende: kein Fenster und kein Punkt, nur in der Liste)
+#   <neu|besser|behoben> | <Deutsch> | <English>
+# Höchstens 4 Zeilen je Version, je Sprache höchstens 100 Zeichen. Jede Zeile beginnt mit dem Namen der Sache und
+# einem Doppelpunkt, danach ein Satz in Du-Form: was man jetzt tun kann oder was jetzt anders ist.
+
+== 0.9.0 63
+neu | Wischtippen (Beta): Schalte es unter Tasten und Darstellung ein und wische über die Buchstaben. | Swipe typing (beta): Turn it on under Keys and appearance and slide over the letters.
+besser | Korrektur: Repariert mehr Vertipper in großgeschriebenen Wörtern und direkt vor Satzzeichen. | Correction: Fixes more slips in capitalized words and right before punctuation.
+besser | Lizenzen: Du klappst sie unter Über Satz nach Art auf. | Licenses: You can open them by kind under About Satz.
+behoben | Zwischenablage: Gelöschte Einträge kommen nicht mehr zurück. | Clipboard: Deleted entries no longer come back.
+
+== 0.8.12 62
+behoben | Tastenvorschau: Flackert beim schnellen Tippen nicht mehr. | Key preview: No longer flickers when you type fast.
+
+== 0.8.11 61
+behoben | Apostroph: Ein Apostroph von der Symbolseite ersetzt das Wort davor nicht mehr. | Apostrophe: One typed from the symbols page no longer replaces the word before it.
+
+== 0.8.10 60
+behoben | Vorschläge: Ein Wort steht nicht mehr doppelt da, nur mit anderem Apostroph. | Suggestions: A word no longer shows twice with a different apostrophe.
+behoben | Meine Angaben: Zeigt die Anzahl schon beim ersten Öffnen. | My details: Shows the count right from the first open.
+
+== 0.8.9 59
+neu | Nur Englisch: Wähle es unter „Sprachen beim Tippen“, wenn du kein Deutsch schreibst. | English only: Choose it under “Typing languages” if you never write German.
+besser | Kopier-Vorschlag: Erscheint jetzt auch für lange kopierte Texte. | Copied text: Now also suggested for long blocks of text.
+behoben | Leerzeichen: Fehlt nach einer Korrektur nicht mehr, etwa beim Bearbeiten einer Nachricht. | Space: No longer missing after a correction, for example when you edit a message.
+
+== 0.8.8 58
+neu | Charakter: Spürbares Tippen, kleine Effekte und Meilensteine. Unter Design › Charakter. | Character: Haptics, small effects and milestones. Under Design › Character.
+neu | Passwörter: Ein eben kopiertes Passwort steht im Passwortfeld zum Einfügen bereit. | Passwords: A password you just copied is ready to paste in password fields.
+besser | Satzzeichen: Aus „gut .“ wird „gut.“, mit Leerzeichen danach. | Punctuation: “good .” becomes “good.” with a space after it.
+
+== 0.8.7 57
+neu | Erweiterte Anpassung: Zweitzeichen, Symbolebenen und Ziffernblock nach deinem Geschmack. | Advanced customization: Second characters, symbol layers and number pad your way.
+behoben | Absturz: Die Tastatur schließt sich auf einigen neuen Telefonen nicht mehr sofort. | Crash: The keyboard no longer closes at once on some new phones.
+
+== 0.8.6 56
+neu | Designs: 20 Tastatur-Designs zur Auswahl, unter Tasten und Darstellung › Design. | Designs: 20 keyboard designs to choose from, under Keys and appearance › Design.
+neu | Zwischenablage: Halte das Zwischenablage-Symbol, um das zuletzt Kopierte einzufügen. | Clipboard: Hold the clipboard icon to paste what you copied last.

@@ -1,0 +1,38 @@
+{
+  "35046cd9": {
+    "korrekt": {
+      "n": 400,
+      "changed_wrong": 0
+    },
+    "englisch": {
+      "n": 58,
+      "changed_wrong": 0
+    },
+    "namen": {
+      "n": 76,
+      "changed_wrong": 0
+    },
+    "slang": {
+      "n": 40,
+      "changed_wrong": 0
+    }
+  },
+  "759afc6": {
+    "korrekt": {
+      "n": 400,
+      "changed_wrong": 0
+    },
+    "englisch": {
+      "n": 58,
+      "changed_wrong": 0
+    },
+    "namen": {
+      "n": 76,
+      "changed_wrong": 0
+    },
+    "slang": {
+      "n": 40,
+      "changed_wrong": 0
+    }
+  }
+}

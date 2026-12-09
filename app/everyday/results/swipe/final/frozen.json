@@ -1,0 +1,31 @@
+{
+ "frozen": "2026-12-08, before the first swipe of the measurement; rule: docs/research/swipe-tippen.md, section 'Schlussmessung: vorab festgelegt' (6fe7479)",
+ "build": {"commit": "90996e9", "certificate_sha256": "052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f", "installed_apk_equals_build": true},
+ "swipe1_test_half_a": {
+  "source": "FUTO swipe-1 test (MIT), packed with tools/futo_pack.py like train/dev: 49970 swipes, 697 sessions, 5362 sentences, sha256 of test.jsonl d4e42e34ced1cae925a5ec94672bdaf48b4532598a1e39d72884f9c7b588721e",
+  "prep": "prep.py: 49211 swipes, 759 left out with fewer than two points",
+  "split": "tools/split.py --dev-tenths 5: half A (dev side) 23842 swipes in 354 sessions; half B (train side) 25369 swipes in 333 sessions, not evaluated",
+  "emit": "train.py --emit swipe-1-test-dev with aug30mix (only half A)"
+ },
+ "gbswipe1": {
+  "command": "tools/gbswipe.py <packed> swipe-1-test <out> --seed gbswipe1 --words 1000 --language en --layout qwerty --dev-tenths 5",
+  "sha256": "449ebb6751f5ccaa6686c55b8023e426d1254a54c7b1e4df45cd84891150c67d",
+  "cases_in_file": 1001, "cases_measured": "0 to 999", "sentences": 113, "sessions": 79, "sentence_starts": 99,
+  "section_1": {"cases": "0 to 499", "sentences": 59, "sentence_starts": 52},
+  "left_out": {"points": 382, "layout": 0, "sentence": 0}
+ },
+ "heliswipe1": {
+  "command": "tools/heliswipe.py <heliboard> <out> --seed heliswipe1 --words 1000 --tail 5 --tail-out <probe>",
+  "sha256": "171be2404879b0e5e46979eb7ef8b05149d4e8a34edf9be19af1d3cfe927cd0f",
+  "source": "HeliBoard Gesture Data Project (CC BY-SA 4.0), language folders de and de-AT, 3 batches, 7 files, 50574 gestures; only measured, the data and the set stay local",
+  "half_a_gestures": 25741, "half_a_qwertz_without_umlaut_row": 14681, "words_eligible": 9926, "cases": 1000, "sentence_starts": 1000,
+  "left_out": {"layout (not QWERTZ without umlaut row)": 11060, "more than one finger": 17, "fewer than two points": 0, "word not two or more of a-z, ä, ö, ü, ß": 38, "other gesture of the same word": 4700},
+  "probe": "the 5 last words of the order (not among the 1000) were swiped once with Satz to check that traces land on the right keys; they count as used"
+ },
+ "deviations": [
+  "gbswipe.py takes the packed split name: 'swipe-1-test' instead of 'test' (the same shard).",
+  "gbswipe.py keeps whole sentences and wrote 1001 cases; the measurement takes cases 0 to 999 (the last case, the end of a sentence, is not evaluated), chosen before any swipe.",
+  "heliswipe reads the folders de and de-AT; all 100 de-AT gestures are on a board with umlaut keys and fall under the layout rule, so the set equals one from de alone.",
+  "the gesture id used for the per-word choice is the dataset's uuid."
+ ]
+}

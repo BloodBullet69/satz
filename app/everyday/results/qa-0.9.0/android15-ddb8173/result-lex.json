@@ -1,0 +1,44 @@
+{
+ "load_ms": 410.1759,
+ "neural_at_start": false,
+ "replay_process_cpu_ms": 708,
+ "replay_elapsed_ms": 701,
+ "groups": {
+  "de": {
+   "boundaries": 160,
+   "next_hits": 19,
+   "prefix_cases": 152,
+   "prefix_hits": 67
+  },
+  "en": {
+   "boundaries": 160,
+   "next_hits": 29,
+   "prefix_cases": 129,
+   "prefix_hits": 66
+  },
+  "de-en": {
+   "boundaries": 100,
+   "next_hits": 0,
+   "prefix_cases": 90,
+   "prefix_hits": 12
+  },
+  "en-de": {
+   "boundaries": 100,
+   "next_hits": 0,
+   "prefix_cases": 98,
+   "prefix_hits": 25
+  }
+ },
+ "boundary": {
+  "p50_ms": 1.177,
+  "p95_ms": 1.6543,
+  "p99_ms": 1.7603
+ },
+ "cached_prefix": {
+  "p50_ms": 0.0241,
+  "p95_ms": 0.0506,
+  "p99_ms": 0.0747
+ },
+ "neural_at_end": false,
+ "process_pss_kib": 78524
+}

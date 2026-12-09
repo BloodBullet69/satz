@@ -179,6 +179,30 @@ final class MemoryBench {
         Memory f1=open(old1);f1.lexicon(k->-1);f1.drain();
         check("reads_format_1",f1.ready()&&f1.count("altwort")==3&&f1.view()!=null&&f1.view().own.length==1&&f1.view().ownRecent[0]==0&&f1.view().ownCount[0]==3f);
 
+        // A file of format 3 (before swiping, 0.8.x) still loads: its five counts by origin keep their places, the swiped
+        // count starts at zero and the counts by field and of capitals are not shifted by the new column.
+        raw=new ByteArrayOutputStream();DataOutputStream d3=new DataOutputStream(raw);
+        d3.writeInt(0x53574d31);d3.writeInt(3);d3.writeBoolean(true);d3.writeLong(2);d3.writeLong(1);for(int k=2;k<5;k++)d3.writeLong(0);d3.writeDouble(0);
+        d3.writeInt(1);d3.writeUTF("altwort");for(int k=0;k<11;k++)d3.writeByte(k==0?2:k==1?1:k==5+1?3:k==10?1:0);d3.writeByte(0);
+        d3.writeInt(0);d3.writeInt(0);d3.writeInt(0);d3.flush();
+        enc=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");enc.init(javax.crypto.Cipher.ENCRYPT_MODE,KEY);
+        File old3=new File(dir,"format3.v1");try(FileOutputStream o=new FileOutputStream(old3)){o.write(enc.getIV());o.write(enc.doFinal(raw.toByteArray()));}
+        Memory f3=open(old3);
+        check("reads_format_3",f3.ready()&&f3.count("altwort",T)==2&&f3.count("altwort",WordMemory.Origin.CHOSEN)==1&&f3.count("altwort",WordMemory.Origin.SWIPED)==0
+            &&f3.count("altwort",WordMemory.Field.MAIL)==3&&f3.capitalized("altwort")==1&&f3.count("altwort")==3);
+        // Swiped words: an own count that survives a restart, half weight in the strip, the pair counted as assisted, and
+        // no word outside the lexicon becomes the writer's own word by swiping alone.
+        f3.lexicon(k->k.equals("haus")?0:-1);
+        f3.observe("das","Haus",WordMemory.Origin.SWIPED,F);f3.observe(S,"wischwort",WordMemory.Origin.SWIPED,F);f3.observe(S,"wischwort",WordMemory.Origin.SWIPED,F);f3.drain();
+        WordMemory.View sw=f3.view();
+        check("swiped_counts_half",f3.count("haus",WordMemory.Origin.SWIPED)==1&&f3.count("altwort",T)==2&&sw.lex.length==1&&sw.count[0]==.5f);
+        check("swiped_pair_assisted",f3.pair("das","haus")[0]==0&&f3.pair("das","haus")[1]==1);
+        int ws=Arrays.asList(sw.own).indexOf("wischwort");
+        check("swiped_never_own_word",f3.count("wischwort",WordMemory.Origin.SWIPED)==2&&(ws<0||sw.ownCount[ws]==0));
+        f3.save();f3.drain();Memory f4=open(old3);
+        check("swiped_survives_restart",f4.ready()&&f4.count("haus",WordMemory.Origin.SWIPED)==1&&f4.count("wischwort",WordMemory.Origin.SWIPED)==2&&f4.count("altwort",WordMemory.Field.MAIL)==3
+            &&f4.count("haus",F)==1&&f4.capitalized("haus")==1&&f4.pair("das","haus")[1]==1);
+
         // Caps: past them the least observed pairs and then free words go.
         Memory big=open(new File(dir,"big.v1"));Random random=new Random(1);
         for(int i=0;i<WordMemory.MAX_PAIRS+WordMemory.MAX_PAIRS/8+50;i++)big.observe("w"+"abcdefghij".charAt(i%10)+Integer.toString(i/10,26).replaceAll("[0-9]","x"),"v"+Integer.toString(random.nextInt(40000),26).replaceAll("[0-9]","y"),T,F);

@@ -85,6 +85,7 @@
     <string name="kb_a11y_back">Zurück</string>
     <string name="kb_a11y_browse_emoji">Emoji-Gruppen zeigen</string>
     <string name="kb_a11y_tools">Werkzeuge</string>
+    <string name="kb_a11y_settings_news">Einstellungen, neu in Satz</string>
     <string name="kb_a11y_settings">Einstellungen</string>
     <string name="kb_a11y_layout">Layout wechseln</string>
     <string name="kb_a11y_private">Private Eingabe</string>
@@ -95,6 +96,7 @@
     <string name="kb_a11y_hide_suggestions">Vorschläge ausblenden</string>
     <string name="kb_a11y_suggest_words">Wörter vorschlagen</string>
     <string name="kb_a11y_insert">Einfügen: %1$s</string>
+    <string name="kb_a11y_dismiss_copied">Kopierten Text ausblenden</string>
     <string name="kb_a11y_paste_copied">Kopierten Text einfügen: %1$s</string>
     <string name="kb_a11y_paste_password">Kopiertes Passwort einfügen</string>
     <string name="kb_a11y_pin_clip">Anheften</string>

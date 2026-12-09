@@ -226,6 +226,23 @@ public class AppChecks extends Instrumentation {
                 }
                 out.putString("result",new JSONObject().put("mode",mode).put("ok",true).toString());finish(Activity.RESULT_OK,out);return;
             }
+            if(mode.startsWith("swipe-")){
+                // Swipe typing (Beta, off by default) for the swipe check; swipe-restore puts the person's own choice back.
+                android.content.SharedPreferences prefs=c.getSharedPreferences("preferences",0),saved=c.getSharedPreferences("qa-swipe-snapshot",0);
+                if(!mode.equals("swipe-restore")){
+                    if(!saved.contains("active")){
+                        android.content.SharedPreferences.Editor capture=saved.edit().putBoolean("active",true);
+                        if(prefs.contains("swipe"))capture.putBoolean("swipe",prefs.getBoolean("swipe",false));
+                        require(capture.commit(),"save swipe state");
+                    }
+                    require(prefs.edit().putBoolean("swipe",mode.equals("swipe-on")).commit(),"apply swipe state");
+                }else if(saved.contains("active")){
+                    android.content.SharedPreferences.Editor restore=prefs.edit();
+                    if(saved.contains("swipe"))restore.putBoolean("swipe",saved.getBoolean("swipe",false));else restore.remove("swipe");
+                    require(restore.commit()&&saved.edit().clear().commit(),"restore swipe state");
+                }
+                out.putString("result",new JSONObject().put("mode",mode).put("ok",true).toString());finish(Activity.RESULT_OK,out);return;
+            }
             if(mode.startsWith("key-preview-")){
                 // Preview switch for the key-preview check; the fixed hold time keeps the accent picker away while a screenshot is taken.
                 android.content.SharedPreferences prefs=c.getSharedPreferences("preferences",0),saved=c.getSharedPreferences("qa-preview-snapshot",0);
@@ -338,7 +355,7 @@ public class AppChecks extends Instrumentation {
                 out.putString("result",EditorReplay.run(getContext(),c).toString());finish(Activity.RESULT_OK,out);return;
             }
             boolean manageTypingFixture=mode.equals("typing-fixture-setup")||mode.equals("typing-fixture-restore")||mode.startsWith("personal-fixture-");
-            if(manageTypingFixture||Arrays.asList("seed-endings","audit-endings","seed-accepted","audit-accepted","clean-accepted","manual-edits","learn","audit","seed-v1","upgrade","adapt","recall","horizons","seed-phrase","clean-phrase").contains(mode)){
+            if(manageTypingFixture||mode.equals("study-forget")||Arrays.asList("seed-endings","audit-endings","seed-accepted","audit-accepted","clean-accepted","manual-edits","learn","audit","seed-v1","upgrade","adapt","recall","horizons","seed-phrase","clean-phrase").contains(mode)){
                 Vault[] v={null};runOnMainSync(()->v[0]=Vault.get(c));
                 boolean[] ready={false};
                 for(int i=0;i<100&&!ready[0];i++){runOnMainSync(()->ready[0]=v[0].ready);SystemClock.sleep(30);}
@@ -354,6 +371,21 @@ public class AppChecks extends Instrumentation {
                     runOnMainSync(()->ready[0]=!v[0].failed);
                     require(ready[0],"typing fixture snapshot write");
                     out.putString("result",new JSONObject().put("mode",mode).put("ok",true).toString());
+                    finish(Activity.RESULT_OK,out);return;
+                }
+                if(mode.equals("study-forget")){
+                    // The correction studies of TypingTest (compound-umlaut, shift-gate, mark-correction, compound-parts) take a
+                    // replacement back with Delete, which records a declined correction, and type unknown words that stay. Left over
+                    // from an earlier run on the same install, a declined word rests and the replacement step of the next run fails.
+                    // VERIFY runs this before each of those studies; it forgets only the study's own made-up and test words.
+                    String[] words={"gemusesuppe","wassermuhle","gefuhlsausbruch","katzenbaum","ausqesi","formluat","unterlahem","fotsrre","kalvoer",
+                        "ocracoke","mirela","wolfgangs","morgne","nciht","mprgen","fraeg","prblem","kundentermim","kundentermins","hausaufgabenhilge",
+                        "zahnarzttermun","versicherungsnummwr","wohnungsbesichtigunf","verfassungsrtikel","fahrradkeller","transwestern","wohnungbesichtigung"};
+                    runOnMainSync(()->{for(String w:words)v[0].forget(w);v[0].flush();v[0].memory.save();});
+                    awaitSnapshot(v[0]);
+                    runOnMainSync(()->ready[0]=!v[0].failed);
+                    require(ready[0],"study forget snapshot write");v[0].memory.drain();
+                    out.putString("result",new JSONObject().put("mode",mode).put("forgotten",words.length).toString());
                     finish(Activity.RESULT_OK,out);return;
                 }
                 if(mode.equals("seed-endings")||mode.equals("audit-endings")){

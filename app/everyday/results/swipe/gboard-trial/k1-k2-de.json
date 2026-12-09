@@ -1,0 +1,91 @@
+{
+ "k2_swipe5dev_de": {
+  "words": {
+   "a_noun_noun": 21,
+   "b_noun_noun_3": 1,
+   "c_fugen_s": 4,
+   "d_fugen_n_en_es_e_er": 2,
+   "e_word_noun": 9,
+   "f_three_parts": 5,
+   "g_inflected": 8,
+   "h_rest": 86
+  },
+  "swipes": {
+   "a_noun_noun": 21,
+   "b_noun_noun_3": 1,
+   "c_fugen_s": 4,
+   "d_fugen_n_en_es_e_er": 2,
+   "e_word_noun": 9,
+   "f_three_parts": 5,
+   "g_inflected": 8,
+   "h_rest": 90
+  }
+ },
+ "k1_trial_de": {
+  "all": {
+   "not_in_lexicon / gboard_right": 11,
+   "not_in_lexicon / gboard_wrong": 11,
+   "right / gboard_right": 221,
+   "right / gboard_wrong": 17,
+   "strip_2_3 / gboard_right": 16,
+   "strip_2_3 / gboard_wrong": 14,
+   "wrong / gboard_right": 4,
+   "wrong / gboard_wrong": 11
+  },
+  "keys 10+": {
+   "not_in_lexicon / gboard_right": 8,
+   "not_in_lexicon / gboard_wrong": 9,
+   "right / gboard_right": 21,
+   "right / gboard_wrong": 1,
+   "strip_2_3 / gboard_right": 1,
+   "strip_2_3 / gboard_wrong": 3,
+   "wrong / gboard_right": 3,
+   "wrong / gboard_wrong": 3
+  },
+  "keys 4-6": {
+   "not_in_lexicon / gboard_wrong": 2,
+   "right / gboard_right": 82,
+   "right / gboard_wrong": 8,
+   "strip_2_3 / gboard_right": 7,
+   "strip_2_3 / gboard_wrong": 5,
+   "wrong / gboard_wrong": 2
+  },
+  "keys 7-9": {
+   "not_in_lexicon / gboard_right": 3,
+   "right / gboard_right": 36,
+   "right / gboard_wrong": 3,
+   "strip_2_3 / gboard_right": 2,
+   "strip_2_3 / gboard_wrong": 3,
+   "wrong / gboard_right": 1,
+   "wrong / gboard_wrong": 5
+  },
+  "keys <=3": {
+   "right / gboard_right": 82,
+   "right / gboard_wrong": 5,
+   "strip_2_3 / gboard_right": 6,
+   "strip_2_3 / gboard_wrong": 3,
+   "wrong / gboard_wrong": 1
+  }
+ },
+ "k1_not_in_lexicon_gboard_right": {
+  "n": 22,
+  "gboard_right": 11,
+  "satz_right": 0
+ },
+ "k2_trial_de": {
+  "words": {
+   "a_noun_noun": 1,
+   "c_fugen_s": 1,
+   "e_word_noun": 2,
+   "f_three_parts": 1,
+   "h_rest": 17
+  },
+  "swipes": {
+   "a_noun_noun": 1,
+   "c_fugen_s": 1,
+   "e_word_noun": 2,
+   "f_three_parts": 1,
+   "h_rest": 17
+  }
+ }
+}

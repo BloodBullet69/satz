@@ -2,6 +2,10 @@
 
 What changed in each version of Satz, newest first. Detailed notes and known limitations are in [docs/releases](docs/releases). Signed APKs are on the [releases page](https://github.com/BloodBullet69/satz/releases). Numbers like PR #63 or Issue #58 in these notes refer to the development history, which is not public.
 
+## Version 0.9.0
+
+New: swipe typing (beta, off by default, under Keys and appearance), in German and English, entirely on the device. Better: correction of capitalized words in the middle of a sentence (missing umlauts, compounds, swapped letters), of slips right before a full stop, comma, question or exclamation mark, and words with "ß" are weighted correctly; a lone "i" becomes "I" in English sentences, also after a swipe and in the typing practice; the typing practice has many more sentences; the clipboard history is on by default (a switch you turned off stays off), the copied-text suggestion survives small actions, and deleted clips stay deleted; the back key no longer deletes twice; the key preview appears reliably, also in search and address fields; the last correction decision stays visible in the app after switching apps; the licenses page groups entries by kind. New: after an update the app shows once what changed ("What’s new", with a small yellow dot at the settings icon until you have looked). Known limitations: after swiping, version 0.8.12 cannot read the learned words (updating again restores them); a lone "i" at the very start of a field stays lowercase when both languages are on.
+
 ## Version 0.8.12
 
 Fixed: the key preview no longer flickers while typing fast; the letter always stands above the pressed key. Small hardening of the speech model import. Everything else is as in 0.8.11.

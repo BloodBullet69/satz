@@ -1,0 +1,34 @@
+{
+  "commit": "35046cd9e8ce8084d702f41110655d40a40aa171",
+  "sha256": "c72df791728465d53a43986c6b19fa44a7a101cdc177ffec7099eff1c5dc041c",
+  "counts": {
+    "de/clean": {
+      "n": 1500,
+      "baseline_exact": 1499,
+      "baseline_wrong_change": 1,
+      "candidate_exact": 1499,
+      "candidate_wrong_change": 1
+    },
+    "de/umlaut": {
+      "n": 1500,
+      "baseline_exact": 503,
+      "baseline_wrong_change": 3,
+      "candidate_exact": 722,
+      "candidate_wrong_change": 8
+    },
+    "en/clean": {
+      "n": 1500,
+      "baseline_exact": 1499,
+      "baseline_wrong_change": 1,
+      "candidate_exact": 1499,
+      "candidate_wrong_change": 1
+    },
+    "chat/clean": {
+      "n": 1500,
+      "baseline_exact": 1498,
+      "baseline_wrong_change": 2,
+      "candidate_exact": 1498,
+      "candidate_wrong_change": 2
+    }
+  }
+}

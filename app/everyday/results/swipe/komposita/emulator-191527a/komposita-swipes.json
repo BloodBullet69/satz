@@ -1,0 +1,194 @@
+{
+ "5c4e41a": {
+  "swipes": [
+   {
+    "word": "hausaufgabenhilfe",
+    "written": "Hausaufgaben",
+    "right": false,
+    "strip": [
+     "Hausaufgabenheft",
+     "Hausaufgabe",
+     "Ausgaben"
+    ]
+   },
+   {
+    "word": "fahrradkeller",
+    "written": "Fahrradlenker",
+    "right": false,
+    "strip": [
+     "Fahrradkette",
+     "Fahrlehrer",
+     "Fahrradhelme"
+    ]
+   },
+   {
+    "word": "basisausstattung",
+    "written": "Basisstation",
+    "right": false,
+    "strip": [
+     "Baiting",
+     "Assisting",
+     "Britain"
+    ]
+   },
+   {
+    "word": "hausaufgabenhilfe",
+    "written": "Hausaufgaben",
+    "right": false,
+    "strip": [
+     "Hausaufgabenheft",
+     "Hausaufgabe",
+     "Ausgaben"
+    ]
+   },
+   {
+    "word": "fahrradkeller",
+    "written": "Fahrradlenker",
+    "right": false,
+    "strip": [
+     "Fahrradkette",
+     "Fahrlehrer",
+     "Fahrradhelme"
+    ]
+   },
+   {
+    "word": "basisausstattung",
+    "written": "Basisstation",
+    "right": false,
+    "strip": [
+     "Baiting",
+     "Assisting",
+     "Variation"
+    ]
+   },
+   {
+    "word": "hausaufgabenhilfe",
+    "written": "Hausaufgaben",
+    "right": false,
+    "strip": [
+     "Hausaufgabenheft",
+     "Hausaufgabe",
+     "Ausgaben"
+    ]
+   },
+   {
+    "word": "fahrradkeller",
+    "written": "Fahrradlenker",
+    "right": false,
+    "strip": [
+     "Fahrradkette",
+     "Fahrlehrer",
+     "Fahrradhelme"
+    ]
+   },
+   {
+    "word": "basisausstattung",
+    "written": "Basisstation",
+    "right": false,
+    "strip": [
+     "Baiting",
+     "Assisting",
+     "Britain"
+    ]
+   }
+  ],
+  "right": 0,
+  "of": 9
+ },
+ "191527a": {
+  "swipes": [
+   {
+    "word": "hausaufgabenhilfe",
+    "written": "Hausaufgabenhilfe",
+    "right": true,
+    "strip": [
+     "Hausaufgaben",
+     "Hausaufgabe",
+     "Ausgebeult"
+    ]
+   },
+   {
+    "word": "fahrradkeller",
+    "written": "Fahrradkeller",
+    "right": true,
+    "strip": [
+     "Fahrradlenker",
+     "Fahrradkurier",
+     "Fahrradkette"
+    ]
+   },
+   {
+    "word": "basisausstattung",
+    "written": "Basisausstattung",
+    "right": true,
+    "strip": [
+     "Bauausstellung",
+     "Basisstation",
+     "Baiting"
+    ]
+   },
+   {
+    "word": "hausaufgabenhilfe",
+    "written": "Hausaufgabenhilfe",
+    "right": true,
+    "strip": [
+     "Hausaufgaben",
+     "Hausaufgabe",
+     "Ausgaben"
+    ]
+   },
+   {
+    "word": "fahrradkeller",
+    "written": "Fahrradkeller",
+    "right": true,
+    "strip": [
+     "Fahrradlenker",
+     "Fahrradkurier",
+     "Fahrradkette"
+    ]
+   },
+   {
+    "word": "basisausstattung",
+    "written": "Basisausstattung",
+    "right": true,
+    "strip": [
+     "Bauausstellung",
+     "Basisstation",
+     "Baiting"
+    ]
+   },
+   {
+    "word": "hausaufgabenhilfe",
+    "written": "Hausaufgabenhilfe",
+    "right": true,
+    "strip": [
+     "Hausaufgaben",
+     "Hausaufgabe",
+     "Ausgaben"
+    ]
+   },
+   {
+    "word": "fahrradkeller",
+    "written": "Fahrradkeller",
+    "right": true,
+    "strip": [
+     "Fahrradlenker",
+     "Fahrradkurier",
+     "Fahrräder"
+    ]
+   },
+   {
+    "word": "basisausstattung",
+    "written": "Basisausstattung",
+    "right": true,
+    "strip": [
+     "Bauausstellung",
+     "Basisstation",
+     "Baiting"
+    ]
+   }
+  ],
+  "right": 9,
+  "of": 9
+ }
+}

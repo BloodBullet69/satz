@@ -22,8 +22,9 @@ import javax.crypto.spec.GCMParameterSpec;
  */
 class WordMemory {
     /** How a word got into the text: typed and kept, chosen from the strip after letters, chosen without letters,
-     *  set by the space correction and kept, typed again after the space correction was taken back. */
-    enum Origin { TYPED, CHOSEN, PREDICTED, CORRECTED, RESTORED }
+     *  set by the space correction and kept, typed again after the space correction was taken back, swiped and kept
+     *  (since file version 4; a swiped word the writer took back or replaced from the strip is not counted as swiped). */
+    enum Origin { TYPED, CHOSEN, PREDICTED, CORRECTED, RESTORED, SWIPED }
     /** Kind of text field, from the editor's input type and action. */
     enum Field { CHAT, MAIL, SEARCH, NOTE, OTHER }
     /** Cue for a word that begins a sentence. Not a word, so it never collides with one. */
@@ -32,8 +33,10 @@ class WordMemory {
     /** Shadow counters per day: for the strip before the first letter, after one and after two letters, whether the
      *  finished word was among the first three with personal learning, without it, in both or in neither. */
     static final int BOTH=0,GENERAL=1,PERSONAL=2,NEITHER=3,SHADOW=12;
-    private static final int MAGIC=0x53574d31,VERSION=3;
-    private static final int ORIGINS=5,FIELDS=5,CAPITAL=ORIGINS+FIELDS,STRIDE=CAPITAL+1;
+    private static final int MAGIC=0x53574d31,VERSION=4;
+    private static final int ORIGINS=6,FIELDS=5,CAPITAL=ORIGINS+FIELDS,STRIDE=CAPITAL+1;
+    /** Origins in the files up to version 3 (without SWIPED). */
+    private static final int ORIGINS_V3=5;
     private static final Pattern WORD=Pattern.compile("[\\p{L}][\\p{L}\\p{M}’'\\-]{0,39}");
 
     private final AtomicFile file;
@@ -49,8 +52,10 @@ class WordMemory {
     private final TreeMap<Long,int[]> shadow=new TreeMap<>();
     private List<String[]> legacy;
     /** Stage 1: how much one observation counts for the strip, by origin (section 5.2, start values, T): typed, chosen
-     *  after letters, predicted without letters, set by the space correction and kept, typed again after an Undo. */
-    static final float[] WEIGHT={1,1,.5f,.25f,1};
+     *  after letters, predicted without letters, set by the space correction and kept, typed again after an Undo,
+     *  swiped and kept. A swiped word counts half: the keyboard chose it from a trace, and a wrong one the writer
+     *  overlooked must not strengthen itself (docs/research/swipe-tippen.md, section Lernen). */
+    static final float[] WEIGHT={1,1,.5f,.25f,1,.5f};
     /** A word outside the lexicon becomes the writer's own word once typed by hand (typed or restored) this often. */
     static final int OWN_TYPED=2;
     private java.util.function.ToIntFunction<String> lexicon;
@@ -118,7 +123,8 @@ class WordMemory {
         if(!word.equals(key)&&!word.equals(Predictor.upper(key))&&word.length()>1)display.put(id,word);
         if(known){
             int prev=START.equals(cue)?-1:id(Predictor.norm(cue),true);
-            pairs.add(key(prev,id),origin==Origin.PREDICTED||origin==Origin.CORRECTED?0:1,origin==Origin.PREDICTED||origin==Origin.CORRECTED?1:0);
+            boolean assisted=origin==Origin.PREDICTED||origin==Origin.CORRECTED||origin==Origin.SWIPED;
+            pairs.add(key(prev,id),assisted?0:1,assisted?1:0);
         }
         changed();
     }
@@ -309,7 +315,7 @@ class WordMemory {
             cueLex,cueLexRow,ownRow,rowOf[0],start,t2,w2,rowTotal,rowKinds);
     }
     /** How much one observation of a pair counts (stage 2): typed or chosen after letters, predicted without letters or
-     *  set by the space correction. The latter as a word predicted without letters (WEIGHT, section 5.2, T). */
+     *  set by the space correction, or swiped. The latter as a word predicted without letters (WEIGHT, section 5.2, T). */
     static final float PAIR_MANUAL=1,PAIR_ASSISTED=.5f;
     /** A word outside the lexicon one edit away from a lexicon word (a letter left out, added, changed, or two swapped)
      *  is often a typo the writer repeats ("politker", typed again and again). It shows as an own word only once the
@@ -455,11 +461,15 @@ class WordMemory {
         fold();compact();
         try{
             ByteArrayOutputStream buffer=new ByteArrayOutputStream(64+size*12+pairs.size*6);DataOutputStream out=new DataOutputStream(buffer);
-            out.writeInt(MAGIC);out.writeInt(VERSION);out.writeBoolean(adopted);
-            for(long t:totals)out.writeLong(t);
+            // Until a word was swiped the file keeps format 3, which the versions before swipe typing read as well
+            // (review of PR #267): only the count of swiped words, the last origin, is left out.
+            int swiped=Origin.SWIPED.ordinal();boolean plain=totals[swiped]==0;for(int i=0;plain&&i<size;i++)plain=counts[i*STRIDE+swiped]==0;
+            int origins=plain?ORIGINS_V3:ORIGINS;
+            out.writeInt(MAGIC);out.writeInt(plain?3:VERSION);out.writeBoolean(adopted);
+            for(int k=0;k<origins;k++)out.writeLong(totals[k]);
             out.writeDouble(recentTotal);
             out.writeInt(size);
-            for(int i=0;i<size;i++){out.writeUTF(names[i]);for(int k=0;k<STRIDE;k++)varint(out,counts[i*STRIDE+k]);out.writeByte(coarse(recent[i]));}
+            for(int i=0;i<size;i++){out.writeUTF(names[i]);for(int k=0;k<STRIDE;k++)if(k<origins||k>=ORIGINS)varint(out,counts[i*STRIDE+k]);out.writeByte(coarse(recent[i]));}
             out.writeInt(display.size());
             for(Map.Entry<Integer,String> e:new TreeMap<>(display).entrySet()){varint(out,e.getKey());out.writeUTF(e.getValue());}
             out.writeInt(pairs.size);
@@ -477,11 +487,13 @@ class WordMemory {
         int version;
         if(in.readInt()!=MAGIC||(version=in.readInt())<1||version>VERSION)throw new IOException("memory format");
         adopted=in.readBoolean();
-        for(int k=0;k<ORIGINS;k++)totals[k]=in.readLong();
+        // Up to version 3 there was no count of swiped words: it starts at zero, the other counts keep their place.
+        int origins=version>=4?ORIGINS:ORIGINS_V3;
+        for(int k=0;k<origins;k++)totals[k]=in.readLong();
         // Version 1 (stage 0) had no recent counts; they start at zero.
         if(version>=2)recentTotal=in.readDouble();
         int n=in.readInt();if(n<0||n>4*MAX_WORDS)throw new IOException("memory size");
-        for(int i=0;i<n;i++){int id=id(in.readUTF(),true);for(int k=0;k<STRIDE;k++)counts[id*STRIDE+k]=varint(in);if(version==2)recent[id]=in.readFloat();else if(version>=3)recent[id]=fine(in.readByte());}
+        for(int i=0;i<n;i++){int id=id(in.readUTF(),true);for(int k=0;k<STRIDE;k++)counts[id*STRIDE+k]=k>=origins&&k<ORIGINS?0:varint(in);if(version==2)recent[id]=in.readFloat();else if(version>=3)recent[id]=fine(in.readByte());}
         for(int i=in.readInt();i>0;i--){int id=varint(in);String d=in.readUTF();if(id<size)display.put(id,d);}
         int m=in.readInt();if(m<0||m>4*MAX_PAIRS)throw new IOException("memory size");
         pairs=new Pairs(Math.max(1024,m*2));

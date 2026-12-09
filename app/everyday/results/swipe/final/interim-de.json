@@ -1,0 +1,96 @@
+{
+ "set_sha256": "114b60019e8dc9828207da4e5c63afad5bf2535e349e976d9f92cd7dca983c87",
+ "items": 500,
+ "keyboards": {
+  "satz": [
+   {
+    "ime": "ink.satz.keyboard/ink.satz.SatzIME",
+    "sdk": 35
+   }
+  ],
+  "gboard": [
+   {
+    "ime": "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+    "sdk": 35
+   }
+  ]
+ },
+ "groups": {
+  "all": {
+   "n": 500,
+   "satz": 306,
+   "gboard": 347,
+   "both": 255,
+   "only_satz": 51,
+   "only_gboard": 92,
+   "neither": 102,
+   "satz_top3": 369,
+   "gboard_top3": 411,
+   "satz_nothing": 1,
+   "gboard_nothing": 0,
+   "satz_share": 0.612,
+   "gboard_share": 0.694,
+   "sign_test_p": 0.00076
+  },
+  "first word": {
+   "n": 500,
+   "satz": 306,
+   "gboard": 347,
+   "both": 255,
+   "only_satz": 51,
+   "only_gboard": 92,
+   "neither": 102,
+   "satz_top3": 369,
+   "gboard_top3": 411,
+   "satz_nothing": 1,
+   "gboard_nothing": 0,
+   "satz_share": 0.612,
+   "gboard_share": 0.694,
+   "sign_test_p": 0.00076
+  },
+  "lang de layout qwertz": {
+   "n": 500,
+   "satz": 306,
+   "gboard": 347,
+   "both": 255,
+   "only_satz": 51,
+   "only_gboard": 92,
+   "neither": 102,
+   "satz_top3": 369,
+   "gboard_top3": 411,
+   "satz_nothing": 1,
+   "gboard_nothing": 0,
+   "satz_share": 0.612,
+   "gboard_share": 0.694,
+   "sign_test_p": 0.00076
+  }
+ },
+ "cases": "0 to 499",
+ "set": "heliswipe1",
+ "timing": {
+  "satz": {
+   "n": 500,
+   "answered": 499,
+   "ms_median": 12,
+   "ms_p95": 36,
+   "ms_max": 106,
+   "no_result": 1,
+   "errors": 0,
+   "late_swipes": 470,
+   "late_over_16ms": 15,
+   "late_max_ms": 60
+  },
+  "gboard": {
+   "n": 500,
+   "answered": 500,
+   "ms_median": 17.0,
+   "ms_p95": 35,
+   "ms_max": 43,
+   "no_result": 0,
+   "errors": 0,
+   "late_swipes": 496,
+   "late_over_16ms": 37,
+   "late_max_ms": 27
+  }
+ }
+}

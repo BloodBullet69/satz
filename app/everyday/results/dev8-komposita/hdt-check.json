@@ -1,0 +1,36 @@
+{
+  "baseline": "35046cd9e8ce8084d702f41110655d40a40aa171",
+  "prototype": "a1c5383",
+  "source_sha256": "059ba443b6d3a857e6c95ef097a0bb2f6baaac250c0313c2aa7a500034a241ac",
+  "panel_sha256": "f238f0c59659faa91e0ee42aefd3e4e51efc15bca7cb0d5a995747e15982b517",
+  "counts": {
+    "NOUN/clean": {
+      "cases": 1500,
+      "baseline_exact": 1490,
+      "baseline_wrong_change": 10,
+      "candidate_exact": 1490,
+      "candidate_wrong_change": 10
+    },
+    "NOUN/umlaut": {
+      "cases": 901,
+      "baseline_exact": 0,
+      "baseline_wrong_change": 2,
+      "candidate_exact": 170,
+      "candidate_wrong_change": 4
+    },
+    "PROPN/clean": {
+      "cases": 420,
+      "baseline_exact": 417,
+      "baseline_wrong_change": 3,
+      "candidate_exact": 416,
+      "candidate_wrong_change": 4
+    },
+    "PROPN/umlaut": {
+      "cases": 21,
+      "baseline_exact": 0,
+      "baseline_wrong_change": 0,
+      "candidate_exact": 1,
+      "candidate_wrong_change": 0
+    }
+  }
+}

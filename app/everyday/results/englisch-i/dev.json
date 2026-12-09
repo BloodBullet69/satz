@@ -1,0 +1,35 @@
+{
+  "split": "dev",
+  "baseline": "c2ae222",
+  "candidate": "12603a1+worktree",
+  "groups": {
+    "en-pronoun": {
+      "n": 154,
+      "panel_sha256": "e02a8a53a2c0e0f6eafea15251422d383fd8f950084a721ca31f097a675c1400",
+      "baseline": {
+        "became_I": 0,
+        "other_change": 0,
+        "p95_us": 0.7
+      },
+      "candidate": {
+        "became_I": 129,
+        "other_change": 0,
+        "p95_us": 256.0
+      }
+    },
+    "de-any-position": {
+      "n": 9649,
+      "panel_sha256": "f14fb558dce906b23966f9d5de4d508d2da37eec2c4db951863f89dbb9d4c179",
+      "baseline": {
+        "became_I": 0,
+        "other_change": 0,
+        "p95_us": 0.7
+      },
+      "candidate": {
+        "became_I": 2,
+        "other_change": 0,
+        "p95_us": 100.5
+      }
+    }
+  }
+}

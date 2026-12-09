@@ -17,19 +17,53 @@ final class PracticeSet {
     static final double KEY_SPREAD=1.25;
     /** At most this many weak spots a day: two slips, two keys, three in all. */
     static final int MAX_MISTAKES=2,MAX_KEYS=2,MAX_TARGETS=3;
+    /**
+     * German frames first, from ENGLISH_FROM on English ones (the only ones for the typing language "English only", Lang).
+     * Everyday messages with umlauts, ß, capitalised nouns, commas, questions and exclamations; English ones with "I". Every
+     * word is in lex.pack, so the keyboard does not fight the sentence. Some frames carry the letters the others rarely use
+     * (j, q, x, y, z, ä, ö, ü, ß), so a focus on them finds sentences.
+     */
     private static final String[][] FRAMES={
         {"Ich bringe %s zum Treffen mit.","meinen Kalender","den Entwurf","die Kopfhörer","meine Notizen","das Ladekabel","die Unterlagen","das Werkzeug","eine Wasserflasche","die Schlüssel","ein Notizbuch"},
         {"Wir treffen uns %s.","am Bahnhof","an der Brücke","im Garten","vor dem Eingang","hinter der Bibliothek","in der Werkstatt","auf dem Marktplatz","neben dem Aufzug","am Fahrradständer","im Lesesaal"},
-        {"Kannst du %s noch einmal prüfen?","die Uhrzeit","den Dateinamen","die Lieferadresse","die Rechnung","den letzten Absatz","die Reihenfolge","den Anschluss","meine Änderung","die Rückmeldung","unsere Buchung"},
+        {"Kannst du %s noch einmal prüfen?","die Uhrzeit","den Dateinamen","die Adresse","die Rechnung","den letzten Absatz","die Reihenfolge","den Anschluss","meine Änderung","die Rückmeldung","unsere Buchung"},
         {"Ich habe %s schon erledigt.","die Buchung","den Einkauf","die Anmeldung","den Abwasch","meine Hausaufgaben","die Vorbereitung","die Rückgabe","den Anruf","die Überweisung","den Papierkram"},
-        {"Für morgen fehlt uns %s.","ein genauer Plan","eine Rückmeldung","die Bestätigung","der Haustürschlüssel","die Wegbeschreibung","ein Ersatzkabel","die Teilnehmerliste","die Unterschrift","eine Fahrkarte","der Termin"},
+        {"Für morgen fehlt uns %s.","ein genauer Plan","eine Rückmeldung","die Bestätigung","der Haustürschlüssel","die Wegbeschreibung","ein zweites Kabel","die Teilnehmerliste","die Unterschrift","eine Fahrkarte","der Termin"},
         {"Bitte lege %s auf den Tisch.","den Brief","das Paket","die Zeitung","den Schlüssel","die Mappe","deine Zeichnung","die Brille","den Umschlag","das Foto","die Einladung"},
         {"Wir besprechen %s nach der Pause.","den Vorschlag","die Änderungen","den nächsten Schritt","die Rückfahrt","unsere Planung","die Lieferung","den Auftrag","den Zeitplan","deine Frage","das Ergebnis"},
         {"Ich freue mich auf %s.","unser Gespräch","den Ausflug","das Wochenende","deine Antwort","den Spaziergang","die Zusammenarbeit","das Abendessen","die nächsten Ferien","die Ausstellung","den Besuch"},
-        {"Können wir %s verschieben?","das Meeting","den Check-in","den Workshop","den Call","die Design Review","das Team Lunch","den Launch","das Interview","den Testlauf","die Feedbackrunde"},
+        {"Können wir %s verschieben?","das Meeting","den Check-in","den Workshop","den Call","die Design Review","das Team Lunch","den Launch","das Interview","den Testlauf","die Besprechung"},
         {"Das Update für %s ist fertig.","den Kalender","die App","das Dashboard","den Server","das Projekt","den Client","den Tracker","die Website","den Editor","den Chat"},
-        {"Schick mir bitte %s per Mail.","den Screenshot","das Feedback","den Downloadlink","die Notizen","dein Update","den Report","das Ticket","die Checkliste","den Zeitplan","den Entwurf"},
+        {"Schick mir bitte %s per Mail.","den Screenshot","das Feedback","den Link","die Notizen","dein Update","den Report","das Ticket","die Checkliste","den Zeitplan","den Entwurf"},
         {"Beim letzten Test fehlte %s.","die Antwort","ein Hinweis","das Ergebnis","eine Datei","die Freigabe","der Kontext","eine Erklärung","der Kommentar","die Verbindung","eine Bestätigung"},
+        {"Wir klären %s beim nächsten Check-in.","das Feedback","deinen Vorschlag","die Deadline","den Bug","den offenen Punkt","die Freigabe","den Termin","die Details","den nächsten Schritt","die Änderung"},
+        {"Hast du %s schon gesehen?","meine Jacke","den großen Saal","das neue Quiz","die Quittung vom Taxi","den Bäcker","die Zeitschrift","das Projekt","die Fußgängerzone","den Fußweg","das Jahresprogramm"},
+        {"Ich hole %s heute Nachmittag ab.","die Jogginghose","die Brötchen","das Zeugnis","die Gläser","den Koffer","das Geschenk","die Quittung","die Süßigkeiten","den Schlüsselbund","den Joghurt"},
+        {"Wir sehen uns %s wieder.","draußen am Zaun","im Juli","beim Fußball","an der Straße","zum Frühstück","in zwei Wochen","nächstes Jahr","im Januar","bei der Ausstellung","am großen Platz"},
+        {"Für den Ausflug brauchen wir %s.","mehr Zeit","eine warme Jacke","größere Taschen","frisches Obst","süße Brötchen","zwei Stühle","etwas Käse","ein Taxi","einen Jutebeutel","wasserfeste Schuhe"},
+        {"Kommst du heute Abend %s?","mit zum Konzert","zum Essen vorbei","noch ins Büro","mit ins Kino","zum Training","auf einen Kaffee vorbei","noch zum Geburtstag","mit zur Probe","zu uns rüber","mit dem Fahrrad"},
+        {"Danke für %s, das war wirklich lieb von dir.","die Blumen","das schöne Geschenk","deine Hilfe beim Umzug","den leckeren Kuchen","die Einladung","deine Nachricht","die Postkarte","die Fahrt zum Flughafen","den Tipp mit dem Café","deine Geduld"},
+        {"Ich bin gleich da, ich muss nur noch %s.","kurz tanken","die Wäsche aufhängen","den Hund füttern","das Fahrrad abschließen","Brot kaufen","meine Tasche packen","einen Parkplatz suchen","schnell duschen","die Pflanzen gießen","die Kinder abholen"},
+        {"Weißt du schon, %s?","wann der Zug fährt","wer morgen kocht","ob es regnen soll","wo wir uns treffen","wie lange der Laden offen hat","was wir mitbringen sollen","ob Jakob auch kommt","welcher Film läuft","wann die Party anfängt","ob noch Plätze frei sind"},
+        {"Am Wochenende möchte ich %s.","endlich ausschlafen","den Keller aufräumen","meine Großeltern besuchen","ein Buch zu Ende lesen","im See schwimmen","eine Radtour machen","Pfannkuchen backen","das Regal aufbauen","mit Freunden grillen","früh joggen gehen"},
+        {"Sorry, ich habe %s vergessen.","deinen Geburtstag","den Termin beim Zahnarzt","die Milch","meinen Regenschirm","deine Nummer","den Einkaufszettel","meine Brotdose","das Passwort","dein Ladekabel","unsere Verabredung"},
+        {"Mein Zug kommt %s an.","etwas später","pünktlich um acht","erst nach Mitternacht","gleich am Hauptbahnhof","heute früher","auf Gleis drei","mit zehn Minuten Verspätung","morgen Vormittag","kurz nach neun","am Südbahnhof"},
+        {"Gute Besserung, %s!","ruh dich gut aus","melde dich, wenn du etwas brauchst","trink viel Tee","bleib heute im Bett","ich denke an dich","wir vermissen dich","du schaffst das","ich bringe dir Suppe vorbei","schlaf dich richtig aus","nimm dir Zeit"},
+        {"Wie war %s?","dein Vorstellungsgespräch","der Urlaub in Österreich","die Prüfung","euer Umzug","das Spiel gestern","die Hochzeit","dein erster Tag","die Führung im Museum","das Konzert","die Fahrt nach Hause"},
+        {"Ich koche heute %s, möchtest du mitessen?","Gemüsesuppe","Nudeln mit Käse","Kartoffelsalat","Nudeln mit Tomatensoße","ein Curry","Pfannkuchen","Linsensuppe","Gulasch","Rührei mit Brot","Gemüse aus dem Ofen"},
+        {"Vergiss nicht, %s mitzubringen.","den Schlüssel","deinen Ausweis","etwas zu trinken","die Fahrräder","die Gläser","warme Socken","Sonnencreme","das Kabel","dein Ladegerät","die Quittung"},
+        {"Herzlichen Glückwunsch %s!","zum Geburtstag","zur bestandenen Prüfung","zum neuen Job","zur Hochzeit","zum Führerschein","zur neuen Wohnung","zum Nachwuchs","zum Jubiläum","zum Abschluss","zum ersten Platz"},
+        {"Ich schaffe es heute leider nicht, %s.","es ist zu viel los","mir geht es nicht gut","der Bus fällt aus","ich muss länger arbeiten","mein Auto ist kaputt","das Wetter ist zu schlecht","ich bin völlig müde","meine Schwester braucht Hilfe","der Termin dauert länger","ich melde mich später"},
+        {"Wo hast du %s gekauft?","die schöne Lampe","deine Schuhe","den Pullover","das Brot","die Kaffeemaschine","den Teppich","diese Äpfel","das Spielzeug","die Gewürze","deinen Rucksack"},
+        {"Es ist zu %s, lass uns lieber drinnen bleiben.","kalt","heiß","windig","nass","spät","dunkel","glatt","neblig","stürmisch","laut"},
+        {"Schöne Grüße %s!","aus dem Urlaub","von meiner Mutter","an deine Familie","aus München","vom Strand","an alle","aus der Küche","von Oma und Opa","aus dem Süden","an deinen Bruder"},
+        {"Ich warte %s auf dich.","vor dem Kino","an der Haltestelle","im Café gegenüber","am Ausgang","unten im Flur","beim Bäcker","an der Kasse","im Auto","auf dem Parkplatz","neben der Apotheke"},
+        {"Hast du Lust, %s?","am Samstag wandern zu gehen","heute Abend Karten zu spielen","mit mir einzukaufen","morgen früh zu joggen","zusammen Pizza zu backen","ins Schwimmbad zu gehen","einen Film zu schauen","am Sonntag zu frühstücken","Tischtennis zu spielen","die Ausstellung anzuschauen"},
+        {"Bitte denk daran, %s.","die Heizung auszumachen","das Fenster zu schließen","den Ofen auszuschalten","die Katze zu füttern","die Tür abzuschließen","den Wecker zu stellen","die Rechnung zu bezahlen","Oma anzurufen","den Termin abzusagen","die Wäsche abzunehmen"},
+        {"Morgen soll es %s werden.","sonnig","regnerisch","richtig heiß","ziemlich kühl","stürmisch","wärmer","frostig","schwül","bewölkt","freundlich"},
+        {"Ich bin gerade %s, ich rufe dich später zurück.","im Zug","beim Arzt","in einer Besprechung","im Supermarkt","beim Sport","unterwegs","mit dem Hund draußen","auf der Autobahn","bei meinen Eltern","in der Bücherei"},
+        {"Für die Party fehlen noch %s.","Getränke","ein paar Stühle","Servietten","Luftballons","Eiswürfel","die Lautsprecher","Teller und Becher","Chips","Kerzen","Lichterketten"},
+        {"Das Paket ist %s angekommen.","heute Morgen","beim Nachbarn","leider beschädigt","schon gestern","pünktlich","ohne Lieferschein","in der Packstation","völlig durchnässt","endlich","am Freitag"},
         {"Could you bring %s tomorrow?","the charger","your headphones","a spare cable","the notebook","my umbrella","the schedule","the tickets","your camera","the samples","my jacket"},
         {"We can meet %s after lunch.","at the station","beside the fountain","near the entrance","outside the library","in the courtyard","by the river","at the corner","in the workshop","near the market","under the bridge"},
         {"Please check %s before we leave.","the address","the weather","the booking","your calendar","the directions","the receipt","the map","the connection","the timetable","the forecast"},
@@ -41,14 +75,21 @@ final class PracticeSet {
         {"Please send %s when you have a minute.","the meeting link","your feedback","the summary","the final report","a reminder","your availability","the checklist","the reference","the confirmation","the new file"},
         {"I need %s before the meeting starts.","another minute","a quiet room","your signature","the agenda","the latest figures","the password reset link","some coffee","the invitation","a charging cable","the slides"},
         {"The team found %s during the review.","a small mistake","a missing section","another solution","an easier route","a better example","the right setting","a broken link","the original draft","an empty field","a useful shortcut"},
-        {"Wir klären %s beim nächsten Check-in.","das Feedback","deinen Vorschlag","die Deadline","den Bug","den offenen Punkt","die Freigabe","den Termin","die Details","den nächsten Schritt","die Änderung"},
-        // Frames for letters the ones above rarely use (j, q, x, ö, ß) or use little (y, z, ä, ü), so a focus on them finds sentences.
-        {"Hast du %s schon gesehen?","meine Jacke","den großen Saal","das neue Quiz","die Taxiquittung","den Bäcker","die Zeitschrift","das Projekt","die Größentabelle","den Fußweg","das Jahresprogramm"},
-        {"Ich hole %s heute Nachmittag ab.","die Jogginghose","die Brötchen","das Zeugnis","die Gläser","den Koffer","das Geschenk","die Quittung","die Süßigkeiten","den Schlüsselbund","das Jubiläumsfoto"},
-        {"Wir sehen uns %s wieder.","draußen am Zaun","im Juli","beim Fußball","an der Straße","zum Frühstück","in zwei Wochen","nächstes Jahr","im Januar","bei der Ausstellung","am großen Platz"},
-        {"Für den Ausflug brauchen wir %s.","mehr Zeit","eine warme Jacke","größere Taschen","frisches Obst","süße Brötchen","zwei Stühle","etwas Käse","ein Taxi","die Jugendherberge","wasserfeste Schuhe"},
         {"Did you enjoy %s yesterday?","the jazz concert","the quiz night","the boxing match","your journey","the pizza","the zoo","the yoga class","the quiet evening","the jungle tour","the exhibition"},
-        {"Just let me know %s.","which day works","if you need a box","how the quiz went","when you are ready","your exact address","the next topic","if the size fits","when the taxi arrives","what you think","before Friday"}
+        {"Just let me know %s.","which day works","if you need a box","how the quiz went","when you are ready","your exact address","the next topic","if the size fits","when the taxi arrives","what you think","before Friday"},
+        {"I will be there %s.","in ten minutes","around six","right after work","as soon as I can","before the show starts","with the kids","by bike","in a quarter of an hour","early tomorrow","after my run"},
+        {"Thanks so much for %s!","the lovely flowers","your help yesterday","the birthday card","dinner last night","the lift home","checking in on me","the quick reply","lending me your car","the great advice","such a fun evening"},
+        {"Do you want to grab %s later?","a coffee","some lunch","a quick bite","a drink","a pizza","an ice cream","breakfast","a sandwich","dessert","a smoothie"},
+        {"Sorry, I forgot %s.","to call you back","your question","the milk","my keys at home","to reply","about the meeting","to water the plants","the password","to lock the door","to bring the cake"},
+        {"How was %s?","your job interview","the trip to Scotland","the exam","your first day","the wedding","the game last night","the movie","your weekend","the dentist","the flight"},
+        {"I think %s.","we should leave soon","it might rain later","the shop closes at nine","you are right","the train is delayed","I lost my gloves","the party starts at eight","the pizza is ready","the soup needs salt","I left my phone in the car"},
+        {"Happy birthday, %s!","have an amazing day","enjoy every minute","I hope you get spoiled","see you at dinner","the cake is on me","we all miss you","you deserve a break","hope it is a great one","lots of love","have fun tonight"},
+        {"Can you pick up %s on your way home?","some bread","the dry cleaning","a few lemons","the kids","my parcel","a dozen eggs","the prescription","some batteries","a bag of rice","cat food"},
+        {"Where did you buy %s?","those shoes","that lamp","your jacket","the bread","this coffee","your backpack","the plants","that quilt","these apples","the picture frame"},
+        {"I am stuck %s, start without me.","in traffic","at work","on the train","in a meeting","at the doctor","behind a tractor","at the airport","in a long queue","on a call","at the bank"},
+        {"We are out of %s again.","milk","coffee","toilet paper","dish soap","oranges","olive oil","sugar","yogurt","frozen peas","jam"},
+        {"Feel better soon, %s!","get plenty of rest","I will bring you soup","we are thinking of you","drink lots of tea","take all the time you need","call me if you need anything","stay warm","the team says hi","the kids made you a card","sleep well"},
+        {"Have you seen %s anywhere?","my blue scarf","the car keys","the remote","my glasses","the scissors","the dog lead","my wallet","the phone charger","the spare blanket","the puzzle box"}
     };
     /** One weak spot: a slip with its signature (Kind.MISTAKE) or a key (Kind.KEY), and the text a sentence needs to practise it. */
     static final class Target {
@@ -56,10 +97,9 @@ final class PracticeSet {
         final Kind kind;final String pattern,text;
         Target(Kind kind,String pattern,String text){this.kind=kind;this.pattern=pattern;this.text=text;}
     }
-    /** The frames of English sentences, by index in FRAMES (typing language "English only", Lang). */
-    private static final int[] ENGLISH_FRAMES={12,13,14,15,16,17,18,19,20,21,22,28,29};
-    private static final String[][] ENGLISH=new String[ENGLISH_FRAMES.length][];
-    static{for(int i=0;i<ENGLISH_FRAMES.length;i++)ENGLISH[i]=FRAMES[ENGLISH_FRAMES[i]];}
+    /** Index of the first English frame in FRAMES. */
+    private static final int ENGLISH_FROM=40;
+    private static final String[][] ENGLISH=Arrays.copyOfRange(FRAMES,ENGLISH_FROM,FRAMES.length);
     private static String[][] frames(boolean english){return english?ENGLISH:FRAMES;}
     /** What one day's practice aims at, strongest first, and in which sentences: English only or both languages. Empty: random sentences as before. */
     static final class Focus {

@@ -1,0 +1,39 @@
+﻿{
+    "f_sentence_start":  {
+                             "typed":  "gemusesuppe Space",
+                             "expected":  "Gemüsesuppe ",
+                             "text":  "Gemüsesuppe ",
+                             "ok":  true
+                         },
+    "a_gemuesesuppe":  {
+                           "typed":  "Shift+gemusesuppe Space",
+                           "expected":  "Es gibt heute Gemüsesuppe ",
+                           "text":  "Es gibt heute Gemüsesuppe ",
+                           "ok":  true
+                       },
+    "e_backspace_undo":  {
+                             "typed":  "Backspace",
+                             "expected":  "Es gibt heute Gemusesuppe",
+                             "text":  "Es gibt heute Gemusesuppe",
+                             "ok":  true
+                         },
+    "b_wassermuehle":  {
+                           "typed":  "Shift+wassermuhle Space",
+                           "expected":  "Wir besuchen die alte Wassermühle ",
+                           "text":  "Wir besuchen die alte Wassermühle ",
+                           "ok":  true
+                       },
+    "c_gefuehlsausbruch":  {
+                               "typed":  "Shift+gefuhlsausbruch Space",
+                               "expected":  "Das war ein Gefühlsausbruch ",
+                               "text":  "Das war ein Gefühlsausbruch ",
+                               "ok":  true
+                           },
+    "d_katzenbaum":  {
+                         "typed":  "Shift+katzenbaum Space",
+                         "expected":  "Der Katzenbaum ",
+                         "text":  "Der Katzenbaum ",
+                         "ok":  true
+                     },
+    "passed":  true
+}

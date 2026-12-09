@@ -23,7 +23,10 @@ def main():
                         "-I", str(CACHE / "aapt/android-all-14-robolectric-10818077.jar")], check=True, env=env)
         files = [str(f) for f in (APP / "src").rglob("*.java") if f.name != "SpeechService.java"]
         files += [str(f) for f in (tmp / "gen").rglob("*.java")]
-        files += [str(APP / "qa/render/src/ink/satz/SpeechService.java"), str(APP / "everyday/SecretClipChecks.java")]
+        stub = tmp / "gen/ink/satz/SpeechService.java"; stub.parent.mkdir(parents=True, exist_ok=True)  # as render.sh writes it
+        stub.write_text("package ink.satz; public final class SpeechService extends android.app.Service "
+                        "{@Override public android.os.IBinder onBind(android.content.Intent i){return null;}}", encoding="utf-8")
+        files += [str(stub), str(APP / "everyday/SecretClipChecks.java")]
         cp = os.pathsep.join([str(aall), *(str(j) for j in sorted((CACHE / "lib").glob("*.jar")) if "android-all" not in j.name)])
         subprocess.run(["javac", "-nowarn", "-encoding", "UTF-8", "-proc:none", "-cp", cp, "-d", str(tmp / "classes"), *files],
                        check=True, env=env)

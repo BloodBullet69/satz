@@ -339,6 +339,10 @@
     <string name="keys_cursor_speed">Cursor speed on the space bar</string>
     <string-array name="keys_cursor_speeds"><item>Very calm</item><item>Calm</item><item>Standard</item><item>Fast</item><item>Very fast</item></string-array>
     <string name="keys_preview">Show key above your finger</string>
+    <string name="keys_swipe">Swipe typing (Beta)</string>
+    <string name="keys_swipe_detail">Glide over the letters to write a word, in German and English.</string>
+    <string name="keys_swipe_detail_english">Glide over the letters to write an English word.</string>
+    <string name="keys_swipe_trail">Show swipe trail</string>
     <string name="keys_accent">Accent colour</string>
     <string-array name="keys_accents"><item>Sage</item><item>Ice</item><item>Apricot</item><item>Lavender</item></string-array>
     <string name="keys_lift">Bottom spacing</string>
@@ -433,6 +437,12 @@
     <string name="about_group_software">Software</string>
     <string name="about_group_type">Fonts and icons</string>
     <string-array name="about_notice_details"><item>Where vocabulary, training text and emoji come from</item><item>Parakeet by NVIDIA for dictation, CC BY 4.0</item><item>Who contributed the sentences for the prediction model</item><item>License text that several notices refer to</item><item>Word frequencies for German and English</item><item>Who contributed the German sentences, CC BY 2.0 FR</item><item>Who contributed the English sentences, CC BY 2.0 FR</item><item>Runs the models on the device, MIT license</item><item>Third-party software inside ONNX Runtime</item><item>Emoji sequences and their names</item><item>Every symbol in the app</item><item>Typeface for words, numbers and shortcuts</item><item>Typeface for all other text</item></string-array>
+    <string name="about_notices_title">Licenses and credits</string>
+    <string name="about_group_data_detail">Vocabulary, example sentences, speech model</string>
+    <string name="about_group_software_detail">ONNX Runtime, Unicode, Apache License</string>
+    <string name="about_group_type_detail">Inter, JetBrains Mono, Lucide</string>
+    <string name="kit_expanded">expanded</string>
+    <string name="kit_collapsed">collapsed</string>
     <string name="about_notice_missing">This text is not included in this version.</string>
     <string name="about_support">Support Satz</string>
     <string name="about_support_detail">Voluntary donation on Ko-fi · opens the browser</string>
@@ -561,4 +571,17 @@
     <string name="context_paused_title">Context prediction paused</string>
     <string name="context_paused_body">The context model stopped twice while starting on this device. To keep the keyboard stable, this version of Satz uses dictionary suggestions only. The next update tries again.</string>
     <string name="context_paused_ok">Got it</string>
+    <!-- Neu in Satz (WhatsNew): Fenster nach einem Update und Liste unter Über. whatsnew_lang wählt die Sprache von assets/whatsnew.txt. -->
+    <string name="whatsnew_lang">en</string>
+    <string name="whatsnew_title">What’s new</string>
+    <string name="whatsnew_detail">What changed with each version</string>
+    <string name="whatsnew_title_version">New in Satz %1$s</string>
+    <string name="whatsnew_version">Version %1$s</string>
+    <string name="whatsnew_installed">Installed</string>
+    <string name="whatsnew_new">New</string>
+    <string name="whatsnew_better">Improved</string>
+    <string name="whatsnew_fixed">Fixed</string>
+    <string name="whatsnew_ok">OK</string>
+    <string name="whatsnew_all">All versions</string>
+    <string name="whatsnew_empty">The list of changes is missing from this build.</string>
 </resources>

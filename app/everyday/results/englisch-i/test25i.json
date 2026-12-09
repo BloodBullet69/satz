@@ -1,0 +1,63 @@
+{
+  "split": "test25i",
+  "baseline": "809f7d7",
+  "candidate": "809f7d7+worktree",
+  "groups": {
+    "en-pronoun": {
+      "n": 1637,
+      "panel_sha256": "2a314174f69db2820ab63e542b38c68fd0dc78dd627f4a162cf72e2b3a8c7956",
+      "baseline": {
+        "became_I": 1388,
+        "other_change": 0,
+        "p95_us": 69.7
+      },
+      "candidate": {
+        "became_I": 1388,
+        "other_change": 0,
+        "p95_us": 69.2
+      }
+    },
+    "de-any-position": {
+      "n": 38053,
+      "panel_sha256": "8b0c87182a1fbe1a6fd3bb05b9f678f0ca77fdc78efcbdbd9d0989be69dc3a2d",
+      "baseline": {
+        "became_I": 19,
+        "other_change": 0,
+        "p95_us": 50.5
+      },
+      "candidate": {
+        "became_I": 19,
+        "other_change": 0,
+        "p95_us": 51.6
+      }
+    },
+    "en-sentence-start": {
+      "n": 1771,
+      "panel_sha256": "5b3460a9209e25d2a287756fe393fb8287e8fc6925b3992543f3451393c635cd",
+      "baseline": {
+        "became_I": 0,
+        "other_change": 0,
+        "p95_us": 41.8
+      },
+      "candidate": {
+        "became_I": 1649,
+        "other_change": 0,
+        "p95_us": 40.6
+      }
+    },
+    "de-sentence-start": {
+      "n": 5643,
+      "panel_sha256": "2a1d64abb05ee1880565b4259a875a5938531ee8b6c663b5912cd45ef6e947a6",
+      "baseline": {
+        "became_I": 0,
+        "other_change": 0,
+        "p95_us": 22.2
+      },
+      "candidate": {
+        "became_I": 22,
+        "other_change": 0,
+        "p95_us": 21.3
+      }
+    }
+  }
+}

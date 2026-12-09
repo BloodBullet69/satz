@@ -146,7 +146,7 @@ public class Runner extends Instrumentation {
             String l = (String) o[0]; Rect b = (Rect) o[1];
             if (l.length() == 1 && Character.isLetter(l.charAt(0))) letters.put(l.toLowerCase(Locale.ROOT), b);
             else if (l.equals("Space") || l.equals("Leertaste") || l.equals("Leerzeichen")) space = b;
-            else if (l.equals("Shift") || l.equals("Umschalt") || l.equals("Umschalttaste")) shift = b;
+            else if (l.startsWith("Shift") || l.startsWith("Umschalt")) shift = b;                       // Gboard 17: "Shift enabled"
         }
         if (letters.size() < 26 || space == null || shift == null) throw new IllegalStateException("keyboard nodes incomplete: " + letters.keySet() + " space=" + space + " shift=" + shift);
         List<Integer> widths = new ArrayList<>(); for (Rect b : letters.values()) widths.add(b.width()); Collections.sort(widths);

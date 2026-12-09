@@ -1,0 +1,437 @@
+{
+ "note": "Dev grid (UD EWT dev / GSD dev, token panel of the first prototype, 08.12.2026); chosen words=3, i_share=0.001, context=0.7. Rows: lone i after each word with history.",
+ "grid": [
+  {
+   "words": 1,
+   "i_share": 0.001,
+   "context": 0.2,
+   "en_fixed": 212,
+   "en_n": 248,
+   "de_fired": 130,
+   "de_n": 9817
+  },
+  {
+   "words": 1,
+   "i_share": 0.001,
+   "context": 0.3,
+   "en_fixed": 212,
+   "en_n": 248,
+   "de_fired": 127,
+   "de_n": 9817
+  },
+  {
+   "words": 1,
+   "i_share": 0.001,
+   "context": 0.5,
+   "en_fixed": 202,
+   "en_n": 248,
+   "de_fired": 88,
+   "de_n": 9817
+  },
+  {
+   "words": 1,
+   "i_share": 0.001,
+   "context": 0.7,
+   "en_fixed": 196,
+   "en_n": 248,
+   "de_fired": 41,
+   "de_n": 9817
+  },
+  {
+   "words": 1,
+   "i_share": 0.002,
+   "context": 0.2,
+   "en_fixed": 202,
+   "en_n": 248,
+   "de_fired": 111,
+   "de_n": 9817
+  },
+  {
+   "words": 1,
+   "i_share": 0.002,
+   "context": 0.3,
+   "en_fixed": 202,
+   "en_n": 248,
+   "de_fired": 108,
+   "de_n": 9817
+  },
+  {
+   "words": 1,
+   "i_share": 0.002,
+   "context": 0.5,
+   "en_fixed": 192,
+   "en_n": 248,
+   "de_fired": 72,
+   "de_n": 9817
+  },
+  {
+   "words": 1,
+   "i_share": 0.002,
+   "context": 0.7,
+   "en_fixed": 187,
+   "en_n": 248,
+   "de_fired": 33,
+   "de_n": 9817
+  },
+  {
+   "words": 1,
+   "i_share": 0.005,
+   "context": 0.2,
+   "en_fixed": 190,
+   "en_n": 248,
+   "de_fired": 65,
+   "de_n": 9817
+  },
+  {
+   "words": 1,
+   "i_share": 0.005,
+   "context": 0.3,
+   "en_fixed": 190,
+   "en_n": 248,
+   "de_fired": 65,
+   "de_n": 9817
+  },
+  {
+   "words": 1,
+   "i_share": 0.005,
+   "context": 0.5,
+   "en_fixed": 180,
+   "en_n": 248,
+   "de_fired": 31,
+   "de_n": 9817
+  },
+  {
+   "words": 1,
+   "i_share": 0.005,
+   "context": 0.7,
+   "en_fixed": 177,
+   "en_n": 248,
+   "de_fired": 14,
+   "de_n": 9817
+  },
+  {
+   "words": 2,
+   "i_share": 0.001,
+   "context": 0.2,
+   "en_fixed": 212,
+   "en_n": 248,
+   "de_fired": 132,
+   "de_n": 9817
+  },
+  {
+   "words": 2,
+   "i_share": 0.001,
+   "context": 0.3,
+   "en_fixed": 212,
+   "en_n": 248,
+   "de_fired": 79,
+   "de_n": 9817
+  },
+  {
+   "words": 2,
+   "i_share": 0.001,
+   "context": 0.5,
+   "en_fixed": 208,
+   "en_n": 248,
+   "de_fired": 18,
+   "de_n": 9817
+  },
+  {
+   "words": 2,
+   "i_share": 0.001,
+   "context": 0.7,
+   "en_fixed": 203,
+   "en_n": 248,
+   "de_fired": 7,
+   "de_n": 9817
+  },
+  {
+   "words": 2,
+   "i_share": 0.002,
+   "context": 0.2,
+   "en_fixed": 202,
+   "en_n": 248,
+   "de_fired": 115,
+   "de_n": 9817
+  },
+  {
+   "words": 2,
+   "i_share": 0.002,
+   "context": 0.3,
+   "en_fixed": 202,
+   "en_n": 248,
+   "de_fired": 63,
+   "de_n": 9817
+  },
+  {
+   "words": 2,
+   "i_share": 0.002,
+   "context": 0.5,
+   "en_fixed": 198,
+   "en_n": 248,
+   "de_fired": 15,
+   "de_n": 9817
+  },
+  {
+   "words": 2,
+   "i_share": 0.002,
+   "context": 0.7,
+   "en_fixed": 194,
+   "en_n": 248,
+   "de_fired": 5,
+   "de_n": 9817
+  },
+  {
+   "words": 2,
+   "i_share": 0.005,
+   "context": 0.2,
+   "en_fixed": 190,
+   "en_n": 248,
+   "de_fired": 66,
+   "de_n": 9817
+  },
+  {
+   "words": 2,
+   "i_share": 0.005,
+   "context": 0.3,
+   "en_fixed": 190,
+   "en_n": 248,
+   "de_fired": 24,
+   "de_n": 9817
+  },
+  {
+   "words": 2,
+   "i_share": 0.005,
+   "context": 0.5,
+   "en_fixed": 186,
+   "en_n": 248,
+   "de_fired": 4,
+   "de_n": 9817
+  },
+  {
+   "words": 2,
+   "i_share": 0.005,
+   "context": 0.7,
+   "en_fixed": 183,
+   "en_n": 248,
+   "de_fired": 3,
+   "de_n": 9817
+  },
+  {
+   "words": 3,
+   "i_share": 0.001,
+   "context": 0.2,
+   "en_fixed": 212,
+   "en_n": 248,
+   "de_fired": 98,
+   "de_n": 9817
+  },
+  {
+   "words": 3,
+   "i_share": 0.001,
+   "context": 0.3,
+   "en_fixed": 212,
+   "en_n": 248,
+   "de_fired": 59,
+   "de_n": 9817
+  },
+  {
+   "words": 3,
+   "i_share": 0.001,
+   "context": 0.5,
+   "en_fixed": 208,
+   "en_n": 248,
+   "de_fired": 20,
+   "de_n": 9817
+  },
+  {
+   "words": 3,
+   "i_share": 0.001,
+   "context": 0.7,
+   "en_fixed": 203,
+   "en_n": 248,
+   "de_fired": 2,
+   "de_n": 9817
+  },
+  {
+   "words": 3,
+   "i_share": 0.002,
+   "context": 0.2,
+   "en_fixed": 202,
+   "en_n": 248,
+   "de_fired": 82,
+   "de_n": 9817
+  },
+  {
+   "words": 3,
+   "i_share": 0.002,
+   "context": 0.3,
+   "en_fixed": 202,
+   "en_n": 248,
+   "de_fired": 48,
+   "de_n": 9817
+  },
+  {
+   "words": 3,
+   "i_share": 0.002,
+   "context": 0.5,
+   "en_fixed": 198,
+   "en_n": 248,
+   "de_fired": 17,
+   "de_n": 9817
+  },
+  {
+   "words": 3,
+   "i_share": 0.002,
+   "context": 0.7,
+   "en_fixed": 194,
+   "en_n": 248,
+   "de_fired": 1,
+   "de_n": 9817
+  },
+  {
+   "words": 3,
+   "i_share": 0.005,
+   "context": 0.2,
+   "en_fixed": 190,
+   "en_n": 248,
+   "de_fired": 36,
+   "de_n": 9817
+  },
+  {
+   "words": 3,
+   "i_share": 0.005,
+   "context": 0.3,
+   "en_fixed": 190,
+   "en_n": 248,
+   "de_fired": 22,
+   "de_n": 9817
+  },
+  {
+   "words": 3,
+   "i_share": 0.005,
+   "context": 0.5,
+   "en_fixed": 186,
+   "en_n": 248,
+   "de_fired": 7,
+   "de_n": 9817
+  },
+  {
+   "words": 3,
+   "i_share": 0.005,
+   "context": 0.7,
+   "en_fixed": 183,
+   "en_n": 248,
+   "de_fired": 0,
+   "de_n": 9817
+  },
+  {
+   "words": 5,
+   "i_share": 0.001,
+   "context": 0.2,
+   "en_fixed": 212,
+   "en_n": 248,
+   "de_fired": 70,
+   "de_n": 9817
+  },
+  {
+   "words": 5,
+   "i_share": 0.001,
+   "context": 0.3,
+   "en_fixed": 212,
+   "en_n": 248,
+   "de_fired": 44,
+   "de_n": 9817
+  },
+  {
+   "words": 5,
+   "i_share": 0.001,
+   "context": 0.5,
+   "en_fixed": 208,
+   "en_n": 248,
+   "de_fired": 12,
+   "de_n": 9817
+  },
+  {
+   "words": 5,
+   "i_share": 0.001,
+   "context": 0.7,
+   "en_fixed": 204,
+   "en_n": 248,
+   "de_fired": 2,
+   "de_n": 9817
+  },
+  {
+   "words": 5,
+   "i_share": 0.002,
+   "context": 0.2,
+   "en_fixed": 202,
+   "en_n": 248,
+   "de_fired": 61,
+   "de_n": 9817
+  },
+  {
+   "words": 5,
+   "i_share": 0.002,
+   "context": 0.3,
+   "en_fixed": 202,
+   "en_n": 248,
+   "de_fired": 37,
+   "de_n": 9817
+  },
+  {
+   "words": 5,
+   "i_share": 0.002,
+   "context": 0.5,
+   "en_fixed": 198,
+   "en_n": 248,
+   "de_fired": 10,
+   "de_n": 9817
+  },
+  {
+   "words": 5,
+   "i_share": 0.002,
+   "context": 0.7,
+   "en_fixed": 195,
+   "en_n": 248,
+   "de_fired": 1,
+   "de_n": 9817
+  },
+  {
+   "words": 5,
+   "i_share": 0.005,
+   "context": 0.2,
+   "en_fixed": 190,
+   "en_n": 248,
+   "de_fired": 26,
+   "de_n": 9817
+  },
+  {
+   "words": 5,
+   "i_share": 0.005,
+   "context": 0.3,
+   "en_fixed": 190,
+   "en_n": 248,
+   "de_fired": 16,
+   "de_n": 9817
+  },
+  {
+   "words": 5,
+   "i_share": 0.005,
+   "context": 0.5,
+   "en_fixed": 186,
+   "en_n": 248,
+   "de_fired": 1,
+   "de_n": 9817
+  },
+  {
+   "words": 5,
+   "i_share": 0.005,
+   "context": 0.7,
+   "en_fixed": 184,
+   "en_n": 248,
+   "de_fired": 0,
+   "de_n": 9817
+  }
+ ]
+}

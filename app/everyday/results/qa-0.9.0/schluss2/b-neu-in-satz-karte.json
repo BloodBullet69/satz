@@ -1,0 +1,39 @@
+{
+ "d0 0.8.12 settings": [
+  "Satz",
+  "Active keyboard. Switch keyboard",
+  "Active keyboard",
+  "QWERTZ",
+  "Personal Engine. Learning enabled. What Satz has learned about your writing on this device.",
+  "Personal Engine",
+  "Learning enabled",
+  "What Satz has learned about your writing on this device."
+ ],
+ "d1 after update to 63 (card shown)": [
+  "New in Satz 0.9.0",
+  "NEW",
+  "Swipe typing (Beta): Test block for the update check only.",
+  "All versions",
+  "OK"
+ ],
+ "d2 after update to 64, card not closed before": [
+  "What’s new",
+  "Version 0.9.1",
+  "NEW",
+  "Second test block: For the update check only.",
+  "Version 0.9.0",
+  "NEW",
+  "Swipe typing (Beta): Test block for the update check only.",
+  "All versions"
+ ],
+ "d3 reopen after closing": [
+  "Satz",
+  "Active keyboard. Switch keyboard",
+  "Active keyboard",
+  "QWERTZ",
+  "Personal Engine. Learning enabled. What Satz has learned about your writing on this device.",
+  "Personal Engine",
+  "Learning enabled",
+  "What Satz has learned about your writing on this device."
+ ]
+}

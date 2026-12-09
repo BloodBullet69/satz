@@ -1,0 +1,31 @@
+﻿{
+    "tap_40_ms":  {
+                      "runs":  4,
+                      "wrong":  0,
+                      "texts":  [
+
+                                ]
+                  },
+    "tap_30_ms":  {
+                      "runs":  4,
+                      "wrong":  0,
+                      "texts":  [
+
+                                ]
+                  },
+    "tap_20_ms":  {
+                      "runs":  4,
+                      "wrong":  0,
+                      "texts":  [
+
+                                ]
+                  },
+    "rollover_35_ms":  {
+                           "runs":  4,
+                           "wrong":  0,
+                           "texts":  [
+
+                                     ]
+                       },
+    "passed":  true
+}

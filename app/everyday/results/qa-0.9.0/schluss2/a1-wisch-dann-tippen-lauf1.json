@@ -1,0 +1,52 @@
+{
+ "A1 swipe hallo, tap behind sag": [
+  [
+   "sag bitte ",
+   [
+    3,
+    3
+   ],
+   0
+  ],
+  [
+   "sag bitte ",
+   [
+    3,
+    3
+   ],
+   0.02
+  ],
+  [
+   "sag bitte hallo ",
+   [
+    3,
+    3
+   ],
+   0.05
+  ],
+  [
+   "sag bitte ",
+   [
+    3,
+    3
+   ],
+   0
+  ],
+  [
+   "sag hallo bitte ",
+   [
+    10,
+    10
+   ],
+   0.02
+  ],
+  [
+   "sag bitte hallo ",
+   [
+    3,
+    3
+   ],
+   0.05
+  ]
+ ]
+}

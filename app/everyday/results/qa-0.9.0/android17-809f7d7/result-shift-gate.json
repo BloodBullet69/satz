@@ -1,0 +1,57 @@
+{
+ "a_swap_and_slip": {
+  "typed": "Shift+formluat Space",
+  "expected": "Sie fragt nach dem Formular ",
+  "text": "Sie fragt nach dem Formular ",
+  "ok": true
+ },
+ "b_two_slips": {
+  "typed": "Shift+unterlahem Space",
+  "expected": "Wir reden morgen über die Unterlagen ",
+  "text": "Wir reden morgen über die Unterlagen ",
+  "ok": true
+ },
+ "c_three_letters_off": {
+  "typed": "Shift+fotsrre Space",
+  "expected": "Hast du schon die Gitarre ",
+  "text": "Hast du schon die Gitarre ",
+  "ok": true
+ },
+ "d_swap_and_slip": {
+  "typed": "Shift+kalvoer Space",
+  "expected": "Ich denke an den Klavier ",
+  "text": "Ich denke an den Klavier ",
+  "ok": true
+ },
+ "e_unknown_name": {
+  "typed": "Shift+ocracoke Space",
+  "expected": "Wir fahren nach Ocracoke ",
+  "text": "Wir fahren nach Ocracoke ",
+  "ok": true
+ },
+ "f_unknown_name": {
+  "typed": "Shift+mirela Space",
+  "expected": "Sie heißt Mirela ",
+  "text": "Sie heißt Mirela ",
+  "ok": true
+ },
+ "g_genitive_s": {
+  "typed": "Shift+wolfgangs Space",
+  "expected": "Das ist Wolfgangs ",
+  "text": "Das ist Wolfgangs ",
+  "ok": true
+ },
+ "h_ausweis": {
+  "typed": "Shift+ausqesi Space",
+  "expected": "Ich denke an den Ausweis ",
+  "text": "Ich denke an den Ausweis ",
+  "ok": true
+ },
+ "i_backspace_undo": {
+  "typed": "Backspace",
+  "expected": "Ich denke an den Ausqesi",
+  "text": "Ich denke an den Ausqesi",
+  "ok": true
+ },
+ "passed": true
+}

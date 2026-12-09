@@ -1,0 +1,6 @@
+{
+ "decision-diagnostics": {
+  "passed": false,
+  "error": "After [\"Correction applied\",\"Kept after app switch\",\"Erased by incognito field\",\"You undid the correction.\"] java.lang.AssertionError: Missing touch target a among []"
+ }
+}

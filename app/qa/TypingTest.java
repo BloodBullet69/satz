@@ -166,6 +166,88 @@ public class TypingTest extends Instrumentation {
         if(failures>0)throw new AssertionError("Fast typing changed the text: "+result);
         return result.put("passed",true);
     }
+    /** A finger runs through the centres of the word's keys in straight lines, a point every 8 ms at about 12 key widths a second. */
+    void swipe(String word){swipe(word,0);}
+    /** The same, landing {@code beside} key widths left of the first key's edge (in the margin of a shorter row) and running to its centre first. */
+    void swipe(String word,float beside){
+        Map<String,Rect> coords=keys();List<float[]> way=new ArrayList<>();float[] last=null;float pace=0;
+        if(beside>0){Rect r=coords.get(word.substring(0,1));if(r==null)throw new AssertionError("Missing key "+word.charAt(0));last=new float[]{Math.max(1,r.left-beside*r.width()),r.exactCenterY()};way.add(last);}
+        for(char c:word.toCharArray()){
+            Rect r=coords.get(String.valueOf(c));
+            if(r==null){int fold="äöüß".indexOf(c);if(fold>=0)r=coords.get(String.valueOf("aous".charAt(fold)));} // without the umlaut row: over the plain letter
+            if(r==null)throw new AssertionError("Missing key "+c+" among "+coords.keySet());
+            float[] p={r.exactCenterX(),r.exactCenterY()};pace=r.width()*.012f*8;
+            if(last==null)way.add(p);
+            else{int n=Math.max(1,Math.round((float)Math.hypot(p[0]-last[0],p[1]-last[1])/pace));for(int k=1;k<=n;k++)way.add(new float[]{last[0]+(p[0]-last[0])*k/n,last[1]+(p[1]-last[1])*k/n});}
+            last=p;
+        }
+        // Every point carries the time it was meant for, as a touch screen reports its scans: when the injection itself runs
+        // late, the swipe the keyboard sees is still an even one (uneven gaps alone changed a close reading).
+        String before=value();long down=SystemClock.uptimeMillis();
+        for(int i=0;i<=way.size();i++){
+            float[] p=way.get(Math.min(i,way.size()-1));long at=down+i*8L,wait=at-SystemClock.uptimeMillis();
+            if(wait>0)SystemClock.sleep(wait);
+            MotionEvent event=MotionEvent.obtain(down,at,i==0?MotionEvent.ACTION_DOWN:i==way.size()?MotionEvent.ACTION_UP:MotionEvent.ACTION_MOVE,p[0],p[1],0);
+            event.setSource(InputDevice.SOURCE_TOUCHSCREEN);ui.injectInputEvent(event,true);event.recycle();
+        }
+        // From the finger lifting to the word standing in the field, as the test sees it (a few milliseconds coarse).
+        long up=SystemClock.uptimeMillis();
+        while(SystemClock.uptimeMillis()-up<450){if(!value().equals(before)){swipeAnswers.add(SystemClock.uptimeMillis()-up);break;}SystemClock.sleep(4);}
+        SystemClock.sleep(Math.max(150,450-(SystemClock.uptimeMillis()-up)));
+    }
+    final List<Long> swipeAnswers=new ArrayList<>();
+    List<String> offered(){List<String> out=new ArrayList<>();for(String k:keys().keySet())if(k.startsWith("Suggest "))out.add(k.substring(8));return out;}
+    /**
+     * Swipe typing with the switch on (AppChecks swipe-on before this study): clean swipes through the key centres write
+     * their words with spaces and capitals, the strip offers other readings and a tap replaces the word, Delete takes a
+     * swiped word back whole, typing and swiping mix, and a password field does not swipe.
+     */
+    JSONObject swipeTyping()throws Exception{
+        JSONObject result=new JSONObject();
+        field("",TEXT,0);find("h",false);ui.waitForIdle(250,5000);SystemClock.sleep(1500);   // the swipe model loads with the field
+        for(String w:new String[]{"das","ist","sehr","gut"})swipe(w);
+        equal("Das ist sehr gut ");mark("swiped sentence with spaces and capitals");
+        tap("Period");equal("Das ist sehr gut. ");mark("punctuation takes the place of the swiped word's space");
+        // Which word the model reads for the clean line over "heute" is reported (after_period); what follows holds for any word.
+        String lead="Das ist sehr gut. ";swipe("heute");String first=value(),word=first.startsWith(lead)&&first.endsWith(" ")?first.substring(lead.length(),first.length()-1):"";
+        if(word.isEmpty()||word.contains(" ")||!Character.isUpperCase(word.charAt(0)))throw new AssertionError("Swipe after a period: "+first);
+        result.put("after_period",word).put("after_period_right",word.equals("Heute"));mark("a swipe after a period writes one word with a capital and a space");
+        List<String> others=offered();
+        if(others.isEmpty()||others.contains(word))throw new AssertionError("Strip after a swipe: "+others);
+        result.put("readings",new JSONArray(others));
+        tap("Suggest "+others.get(0));equal(lead+others.get(0)+" ");mark("a reading from the strip replaces the swiped word");
+        if(!offered().contains(word))throw new AssertionError("First reading no longer offered: "+offered());
+        tap("Suggest "+word);equal(first);
+        tap("Delete");equal(lead);mark("Delete takes the swiped word back whole");
+        swipe("heute");String again=value();
+        if(again.equals(first)||again.equals(lead))throw new AssertionError("Same swipe after Delete: "+again);
+        tap("Delete");equal("Das ist sehr gut. ");mark("the same swipe brings the next reading");
+        type("und");swipe("gut");equal("Das ist sehr gut. Und gut ");mark("a typed word is closed as typed before the swipe");
+        type("so");tap("Space");equal("Das ist sehr gut. Und gut so ");mark("typing goes on after a swipe");
+        field("Sag bitte",TEXT,0);runOnMainSync(()->host.editor.setSelection(3));SystemClock.sleep(400);
+        swipe("das");equal("Sag das bitte");tap("Delete");equal("Sag bitte");mark("between two words the space that was there stays");
+        // Where the middle row is shorter, fingers often land in the margin beside its first key (3 of 304 real swipes did).
+        field("",TEXT,0);find("h",false);Rect edge=keys().get("a");
+        if(edge!=null&&edge.left>=edge.width()*.4f){
+            swipe("auch",.3f);String got=value().trim();
+            if(got.isEmpty()||got.contains(" "))throw new AssertionError("Swipe from beside a: "+value());
+            result.put("beside_a",got).put("beside_a_right",got.equals("Auch"));mark("a swipe may begin in the margin beside a");
+        }else result.put("beside_a","no margin");
+        field("",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,0);find("h",false);
+        swipe("test");equal("");mark("a password field does not swipe");
+        // Clean swipes of common words, one per fresh field: reported, not required (the model's reading is measured on real traces elsewhere).
+        String[] words={"heute","morgen","vielleicht","danke","wirklich","zusammen","natürlich","schön","können","immer",
+            "today","tomorrow","because","really","together","thanks","people","always","something","important"};
+        JSONArray missed=new JSONArray();int right=0;
+        for(String w:words){
+            field("",TEXT,0);find("h",false);swipe(w);String got=value().trim();
+            if(got.equalsIgnoreCase(w))right++;else missed.put(w+" -> "+got);
+        }
+        result.put("clean_words",words.length).put("clean_words_right",right).put("clean_words_missed",missed);
+        List<Long> ms=new ArrayList<>(swipeAnswers);Collections.sort(ms);
+        if(!ms.isEmpty())result.put("answer_samples",ms.size()).put("answer_p50_ms",ms.get(ms.size()/2)).put("answer_p95_ms",ms.get(Math.min(ms.size()-1,(int)Math.ceil(ms.size()*.95)-1))).put("answer_max_ms",ms.get(ms.size()-1));
+        return result.put("passed",passed);
+    }
     /** Two fingers taking turns: each key goes down {@code step} ms after the last and lifts {@code step} ms after the next landed. */
     void rollover(List<Rect> path,int step){
         long down=SystemClock.uptimeMillis();Rect held=null;int heldId=0;
@@ -304,29 +386,30 @@ public class TypingTest extends Instrumentation {
         String report=shell("dumpsys window windows");int n=0;
         java.util.regex.Matcher m=java.util.regex.Pattern.compile("Window #\\d+ Window\\{\\S+ u\\d+ PopupWindow:").matcher(report);while(m.find())n++;return n;
     }
-    /** Key preview (setting keyPreview): press, release, press the next key. On: the letter stands above each pressed key, a release hides it,
-     *  and its window stays until a pause (a window added for each press came too late for a quick tap, 0.8.4). Off: nothing appears. */
-    JSONObject keyPreview(boolean shown)throws Exception{
-        field("Test ",TEXT,0);EverydayChecks gesture=new EverydayChecks(this);
+    /** Key preview (setting keyPreview): press, release, press the next key. On: the empty window already stands when the field opens
+     *  (a window added on the first press came too late for a quick tap, 0.8.4, and so did one added again after a pause, 07.12.2026),
+     *  the letter stands above each pressed key, a release hides it, and the window stays while the keyboard is open. Off: nothing appears. */
+    JSONObject keyPreview(boolean shown,int type)throws Exception{
+        field("Test ",type,0);EverydayChecks gesture=new EverydayChecks(this);
         Rect s=bounds("s"),g=bounds("g");JSONObject seen=new JSONObject();
-        int before=popups();
+        SystemClock.sleep(400);int ready=popups();
         long down=SystemClock.uptimeMillis();gesture.event(down,MotionEvent.ACTION_DOWN,s.centerX(),s.centerY());
         boolean first=bubbleSoon(s);String firstLetter=letterAbove(s);
         gesture.event(down,MotionEvent.ACTION_UP,s.centerX(),s.centerY());
-        boolean cleared=bubbleGone(s);int kept=popups()-before;
+        boolean cleared=bubbleGone(s);int kept=popups();
         down=SystemClock.uptimeMillis();gesture.event(down,MotionEvent.ACTION_DOWN,g.centerX(),g.centerY());
         boolean second=bubbleSoon(g),moved=!bubbleAbove(s);String secondLetter=letterAbove(g);
         gesture.event(down,MotionEvent.ACTION_UP,g.centerX(),g.centerY());
         boolean empty=bubbleGone(g);
         down=SystemClock.uptimeMillis();gesture.event(down,MotionEvent.ACTION_DOWN,s.centerX(),s.centerY());
         boolean third=bubbleSoon(s);String thirdLetter=letterAbove(s);
-        gesture.event(down,MotionEvent.ACTION_UP,s.centerX(),s.centerY());SystemClock.sleep(2800);int left=popups()-before;
+        gesture.event(down,MotionEvent.ACTION_UP,s.centerX(),s.centerY());SystemClock.sleep(2800);int left=popups();
         equal("Test sgs");
         // Same key, same letter shape; other key, other shape: a preview that kept an old letter would fail here.
         boolean letters=!shown||firstLetter.equals(thirdLetter)&&!firstLetter.equals(secondLetter);
-        seen.put("expected",shown).put("first",first).put("cleared_on_release",cleared).put("popups_after_release",kept)
+        seen.put("expected",shown).put("window_before_first_press",ready).put("first",first).put("cleared_on_release",cleared).put("popups_after_release",kept)
             .put("second",second).put("only_above_second",moved).put("cleared_again",empty).put("third",third).put("letter_follows_key",letters).put("popups_after_pause",left);
-        if(first!=shown||second!=shown||third!=shown||!letters||!cleared||!moved||!empty||kept!=(shown?1:0)||left!=0)throw new AssertionError("Key preview "+seen);
+        if(first!=shown||second!=shown||third!=shown||!letters||!cleared||!moved||!empty||ready!=(shown?1:0)||kept!=(shown?1:0)||left!=(shown?1:0))throw new AssertionError("Key preview "+seen);
         return seen;
     }
     private AccessibilityNodeInfo settingsText(String label){
@@ -405,9 +488,16 @@ public class TypingTest extends Instrumentation {
             }
             if(study.equals("decision-diagnostics")){
                 field("Das ",TEXT,0);type("isz ");equal("Das ist ");inspectDecision("diag_applied","Correction applied");
+                // #286: a search or address field and the home screen on the way to the page keep the decision.
+                field("",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,0);
+                ui.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME);SystemClock.sleep(1200);
+                inspectDecision("diag_applied","Kept after app switch");
                 field("Das ",TEXT,0);type("isz ");tap("Delete");equal("Das isz");inspectDecision("diag_reason_undone","You undid the correction.");
                 field("",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,0);
                 type("abc");inspectDecision("diag_none_title","No decision recorded yet");
+                // A field that asks not to learn (incognito) still erases it.
+                field("Das ",TEXT,0);type("isz ");equal("Das ist ");field("",TEXT,EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+                inspectDecision("diag_none_title","Erased by incognito field");
                 out.putString("result",new JSONObject().put("passed",passed).toString());finish(Activity.RESULT_OK,out);return;
             }
             if(study.equals("web-editor")){browserTyping();out.putString("result",new JSONObject().put("passed",passed).toString());finish(Activity.RESULT_OK,out);return;}
@@ -504,7 +594,12 @@ public class TypingTest extends Instrumentation {
                 finish(Activity.RESULT_OK,out);return;
             }
             if(study.equals("key-preview-shown")||study.equals("key-preview-hidden")){
-                out.putString("result",keyPreview(study.endsWith("-shown")).toString());finish(Activity.RESULT_OK,out);return;
+                out.putString("result",keyPreview(study.endsWith("-shown"),TEXT).toString());finish(Activity.RESULT_OK,out);return;
+            }
+            // Preview on: a field without suggestions (a search or address field) shows it too, a password field never does.
+            if(study.equals("key-preview-search-shown")||study.equals("key-preview-password-hidden")){
+                int type=study.contains("search")?InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS:InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD;
+                out.putString("result",keyPreview(study.endsWith("-shown"),type).toString());finish(Activity.RESULT_OK,out);return;
             }
             if(study.equals("selected-word")){
                 for(boolean relative:new boolean[]{false,true}){
@@ -631,6 +726,136 @@ public class TypingTest extends Instrumentation {
                 field("Das ist ",TEXT,0);type("gut");tap("Period");tap("Space");type("und");equal("Das ist gut. Und");
                 out.putString("result",new JSONObject().put("no_capital_after_bare_period",true).put("capital_after_period_and_space",true).toString());finish(Activity.RESULT_OK,out);return;
             }
+            if(study.equals("compound-umlaut")){
+                // Missing umlauts in a compound the lexicon lacks (#262): a word begun with Shift mid-sentence gets its umlauts at Space,
+                // Backspace right after gives back the letters as typed, a correct unknown compound stays as typed. At a sentence start (automatic
+                // capital, no Shift) the rule does not apply; the earlier space correction already writes Gemüsesuppe there, before and after #262.
+                // Records every field text, so the same test runs against a build before the rule; fails (code 0) on any other text.
+                // The sentence start runs first: Backspace after a replacement records a declined correction, which would rest the word.
+                String[][] cases={
+                    {"f_sentence_start","","gemusesuppe","Gemüsesuppe "},
+                    {"a_gemuesesuppe","Es gibt heute ","gemusesuppe","Es gibt heute Gemüsesuppe "},
+                    {"e_backspace_undo",null,null,"Es gibt heute Gemusesuppe"},
+                    {"b_wassermuehle","Wir besuchen die alte ","wassermuhle","Wir besuchen die alte Wassermühle "},
+                    {"c_gefuehlsausbruch","Das war ein ","gefuhlsausbruch","Das war ein Gefühlsausbruch "},
+                    {"d_katzenbaum","Der ","katzenbaum","Der Katzenbaum "}};
+                JSONObject result=new JSONObject();boolean all=true;
+                for(String[] c:cases){
+                    if(c[1]!=null){field(c[1],TEXT,0);find("Space",false);ui.waitForIdle(250,5000);if(!c[1].isEmpty())tap("Shift");type(c[2]);tap("Space");}
+                    else tap("Delete");
+                    String got=value();for(int i=0;i<16&&!c[3].equals(got);i++){SystemClock.sleep(25);got=value();}
+                    boolean ok=c[3].equals(got);all&=ok;
+                    result.put(c[0],new JSONObject().put("typed",c[1]==null?"Backspace":(c[1].isEmpty()?"":"Shift+")+c[2]+" Space").put("expected",c[3]).put("text",got).put("ok",ok));
+                }
+                out.putString("result",result.put("passed",all).toString());finish(all?Activity.RESULT_OK:Activity.RESULT_CANCELED,out);return;
+            }
+            if(study.equals("swipe-typing")){out.putString("result",swipeTyping().toString());finish(Activity.RESULT_OK,out);return;}
+            if(study.equals("shift-gate")){
+                // The Space decision of its own for words begun with Shift mid-sentence (ShiftGate, PR #275): heavier slips on a German noun are
+                // repaired at Space (before the change they stayed as typed, replay on key centres), Backspace right after gives back the letters
+                // as typed, and unknown names typed correctly and a genitive s stay. Records every field text; fails (code 0) on any other text.
+                // The undo runs last: Backspace after a replacement records a declined correction, which would rest the word.
+                String[][] cases={
+                    {"a_swap_and_slip","Sie fragt nach dem ","formluat","Sie fragt nach dem Formular "},
+                    {"b_two_slips","Wir reden morgen über die ","unterlahem","Wir reden morgen über die Unterlagen "},
+                    {"c_three_letters_off","Hast du schon die ","fotsrre","Hast du schon die Gitarre "},
+                    {"d_swap_and_slip","Ich denke an den ","kalvoer","Ich denke an den Klavier "},
+                    {"e_unknown_name","Wir fahren nach ","ocracoke","Wir fahren nach Ocracoke "},
+                    {"f_unknown_name","Sie heißt ","mirela","Sie heißt Mirela "},
+                    {"g_genitive_s","Das ist ","wolfgangs","Das ist Wolfgangs "},
+                    {"h_ausweis","Ich denke an den ","ausqesi","Ich denke an den Ausweis "},
+                    {"i_backspace_undo",null,null,"Ich denke an den Ausqesi"}};
+                JSONObject result=new JSONObject();boolean all=true;
+                for(String[] c:cases){
+                    if(c[1]!=null){field(c[1],TEXT,0);find("Space",false);ui.waitForIdle(250,5000);tap("Shift");type(c[2]);tap("Space");}
+                    else tap("Delete");
+                    String got=value();for(int i=0;i<16&&!c[3].equals(got);i++){SystemClock.sleep(25);got=value();}
+                    boolean ok=c[3].equals(got);all&=ok;
+                    result.put(c[0],new JSONObject().put("typed",c[1]==null?"Backspace":"Shift+"+c[2]+" Space").put("expected",c[3]).put("text",got).put("ok",ok));
+                }
+                out.putString("result",result.put("passed",all).toString());finish(all?Activity.RESULT_OK:Activity.RESULT_CANCELED,out);return;
+            }
+            if(study.equals("mark-correction")){
+                // Correction before punctuation (#179): a mark typed right behind a word does what Space does to it and takes the place of
+                // the space; the next sentence starts as usual; a name the lexicon lacks, a correct word and "www.example.org" stay; a letter
+                // right behind a full stop takes a replacement before it back (idealo.de, by letters alone "ideal."); Delete
+                // right after gives back the letters as typed without the mark, and the mark typed again leaves them. Records every field
+                // text; fails (code 0) on any other text. The undo runs last: it records a declined correction, which would rest the word.
+                // Keys: P Period, C Comma, Q "?" on the symbol layer, S Space, D Delete, ^ Shift before the next letter; letters as typed.
+                String[][] cases={
+                    {"a_period","Ich habe heute ","nciht P","Ich habe heute nicht."},
+                    {"b_comma","Wir sehen uns ","mprgen C","Wir sehen uns morgen,"},
+                    {"c_question_mark_shift","Hast du noch eine ","^fraeg Q","Hast du noch eine Frage?"},
+                    {"d_period_shift","Das ist ein ","^prblem P","Das ist ein Problem."},
+                    {"e_next_sentence","Ich habe heute ","nciht P S das","Ich habe heute nicht. Das"},
+                    {"f_unknown_name","Wir fahren nach ","^ocracoke P","Wir fahren nach Ocracoke."},
+                    {"g_correct_word","Das ist ","gut P","Das ist gut."},
+                    {"h_web_address","Siehe ","www P example P org","Siehe www.example.org"},
+                    {"h2_shop_address","Siehe ","idealo P de","Siehe idealo.de"},
+                    {"i_space_then_period","Ich habe heute ","nciht S P","Ich habe heute nicht. "},
+                    {"j_corrected","Ich komme ","morgne P","Ich komme morgen."},
+                    {"k_delete_gives_back",null,"D","Ich komme morgne"},
+                    {"l_mark_again_stays",null,"P","Ich komme morgne."}};
+                JSONObject result=new JSONObject();boolean all=true;
+                for(String[] c:cases){
+                    if(c[1]!=null){field(c[1],TEXT,0);find("Space",false);ui.waitForIdle(250,5000);}
+                    for(String key:c[2].split(" ")){
+                        if(key.equals("P"))tap("Period");else if(key.equals("C"))tap("Comma");else if(key.equals("S"))tap("Space");else if(key.equals("D"))tap("Delete");
+                        else if(key.equals("Q")){tap("Symbols");tap("?");tap("Symbols");}
+                        else if(key.startsWith("^")){tap("Shift");type(key.substring(1));}
+                        else type(key);
+                    }
+                    String got=value();for(int i=0;i<16&&!c[3].equals(got);i++){SystemClock.sleep(25);got=value();}
+                    boolean ok=c[3].equals(got);all&=ok;
+                    result.put(c[0],new JSONObject().put("typed",(c[1]==null?"":c[1]+"| ")+c[2]).put("expected",c[3]).put("text",got).put("ok",ok));
+                }
+                out.putString("result",result.put("passed",all).toString());finish(all?Activity.RESULT_OK:Activity.RESULT_CANCELED,out);return;
+            }
+            if(study.equals("compound-parts")){
+                // Compounds read from lexicon parts (CompoundGate, docs/research/komposita-korrektur.md): a word begun with Shift
+                // mid-sentence that the lexicon lacks is read from its taps as word + linking element + lexicon noun and replaced at Space;
+                // Backspace right after gives back the letters as typed. A correct unknown compound, a typed final s, a missing linking s
+                // alone, a word typed without Shift and a sentence start stay. Cases were checked by replay on key centres. Records every
+                // field text and how long the field took to change after Space (ms, emulator time incl. the editor round trip, for a paired
+                // comparison against a build before the rule), so the same test runs on that build; fails (code 0) on any other text.
+                // The undo runs right after the first replacement: it records a declined correction, so that word is not used again.
+                // "^" before the letters means Shift; "D" is Delete.
+                String[][] cases={
+                    {"a_kundentermin","Der nächste ","^kundentermim","Der nächste Kundentermin "},
+                    {"b_backspace_undo",null,"D","Der nächste Kundentermim"},
+                    {"c_hausaufgabenhilfe","Ich brauche ","^hausaufgabenhilge","Ich brauche Hausaufgabenhilfe "},
+                    {"d_zahnarzttermin","Morgen ist mein ","^zahnarzttermun","Morgen ist mein Zahnarzttermin "},
+                    {"e_versicherungsnummer","Bitte nenne mir deine ","^versicherungsnummwr","Bitte nenne mir deine Versicherungsnummer "},
+                    {"f_wohnungsbesichtigung","Morgen ist die ","^wohnungsbesichtigunf","Morgen ist die Wohnungsbesichtigung "},
+                    {"g_letter_missing","Das steht im ","^verfassungsrtikel","Das steht im Verfassungsartikel "},
+                    {"h_correct_unknown","Der ","^katzenbaum","Der Katzenbaum "},
+                    {"i_correct_unknown","Im ","^fahrradkeller","Im Fahrradkeller "},
+                    {"j_name","Wir fahren mit ","^transwestern","Wir fahren mit Transwestern "},
+                    {"k_final_s_stays","Der nächste ","^kundentermins","Der nächste Kundentermins "},
+                    {"l_linking_s_only","Morgen ist die ","^wohnungbesichtigung","Morgen ist die Wohnungbesichtigung "},
+                    {"m_no_shift","Ich brauche ","hausaufgabenhilge","Ich brauche hausaufgabenhilge "},
+                    {"n_sentence_start","","hausaufgabenhilge","Hausaufgabenhilge "}};
+                JSONObject result=new JSONObject();boolean all=true;JSONArray settle=new JSONArray();
+                for(String[] c:cases){
+                    long ms=-1;
+                    if(c[1]!=null){
+                        field(c[1],TEXT,0);find("Space",false);ui.waitForIdle(250,5000);
+                        String word=c[2];if(word.startsWith("^")){tap("Shift");word=word.substring(1);}
+                        type(word);ui.waitForIdle(150,3000);
+                        Rect space=bounds("Space");String before=value();long start=SystemClock.uptimeMillis();touch(space,0);
+                        String now=value();while(now.equals(before)&&SystemClock.uptimeMillis()-start<3000){SystemClock.sleep(2);now=value();}
+                        ms=SystemClock.uptimeMillis()-start;if(!now.equals(before))settle.put(ms);
+                        SystemClock.sleep(170);
+                    }else tap("Delete");
+                    String got=value();for(int i=0;i<16&&!c[3].equals(got);i++){SystemClock.sleep(25);got=value();}
+                    boolean ok=c[3].equals(got);all&=ok;
+                    JSONObject row=new JSONObject().put("typed",c[1]==null?"Backspace":(c[2].startsWith("^")?"Shift+"+c[2].substring(1):c[2])+" Space")
+                        .put("expected",c[3]).put("text",got).put("ok",ok);
+                    if(ms>=0)row.put("space_ms",ms);
+                    result.put(c[0],row);
+                }
+                out.putString("result",result.put("space_ms_all",settle).put("passed",all).toString());finish(all?Activity.RESULT_OK:Activity.RESULT_CANCELED,out);return;
+            }
             if(study.equals("fast-typing")){out.putString("result",fastTyping().toString());finish(Activity.RESULT_OK,out);return;}
             if(speed){out.putString("result",speedTest().toString());finish(Activity.RESULT_OK,out);return;}
             if(rotation){
@@ -671,6 +896,11 @@ public class TypingTest extends Instrumentation {
             // A copy button (a code block in a chat app) gives long text: it is offered and pasted whole.
             StringBuilder block=new StringBuilder();for(int i=1;i<=150;i++)block.append("Satz QA Block Zeile ").append(i).append('\n');String longClip=block.toString();
             field("",TEXT,0);clipboard(longClip,false);tap(find("Paste copied text",false));equal(longClip);mark("long copied block offered and pasted whole");
+            // A small action leaves the offer standing; real writing (a second finished word) or the small cross puts it away (2026-12-08).
+            field("",TEXT,0);clipboard("Satz QA bleibt",false);find("Paste copied text",false);tap("Delete");find("Paste copied text",false);type("ab ");find("Paste copied text",false);
+            type("cd ");SystemClock.sleep(300);if(keys().containsKey("Paste copied text"))throw new AssertionError("Offer stays after two written words");
+            field("",TEXT,0);clipboard("Satz QA weg",false);tap(find("Dismiss copied text",false));SystemClock.sleep(300);if(keys().containsKey("Paste copied text"))throw new AssertionError("Offer stays after the cross");
+            mark("copied text offer survives a delete and one word, goes after two words or the cross");
             // A password field offers a password copied in the last 45 seconds as dots only (SecretClip), here one a password
             // manager marks as sensitive; its text is in no key name. Pasted, it reaches no learning: neither a word suggestion
             // in an ordinary field nor the clipboard history knows it afterwards.

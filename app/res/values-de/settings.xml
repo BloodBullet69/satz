@@ -339,6 +339,10 @@
     <string name="keys_cursor_speed">Cursortempo auf der Leertaste</string>
     <string-array name="keys_cursor_speeds"><item>Sehr ruhig</item><item>Ruhig</item><item>Standard</item><item>Schnell</item><item>Sehr schnell</item></string-array>
     <string name="keys_preview">Taste über dem Finger zeigen</string>
+    <string name="keys_swipe">Wischtippen (Beta)</string>
+    <string name="keys_swipe_detail">Über die Buchstaben wischen schreibt das Wort, auf Deutsch und Englisch.</string>
+    <string name="keys_swipe_detail_english">Über die Buchstaben wischen schreibt ein englisches Wort.</string>
+    <string name="keys_swipe_trail">Wischspur zeigen</string>
     <string name="keys_accent">Akzentfarbe</string>
     <string-array name="keys_accents"><item>Salbei</item><item>Eis</item><item>Aprikose</item><item>Lavendel</item></string-array>
     <string name="keys_lift">Abstand nach unten</string>
@@ -433,6 +437,12 @@
     <string name="about_group_software">Software</string>
     <string name="about_group_type">Schriften und Icons</string>
     <string-array name="about_notice_details"><item>Woher Wortschatz, Trainingstexte und Emoji stammen</item><item>Parakeet von NVIDIA für das Diktat, CC BY 4.0</item><item>Wer die Sätze für das Vorhersagemodell beigetragen hat</item><item>Lizenztext, auf den mehrere Hinweise verweisen</item><item>Worthäufigkeiten für Deutsch und Englisch</item><item>Wer die deutschen Sätze beigetragen hat, CC BY 2.0 FR</item><item>Wer die englischen Sätze beigetragen hat, CC BY 2.0 FR</item><item>Führt die Modelle auf dem Gerät aus, MIT-Lizenz</item><item>Fremdsoftware, die ONNX Runtime enthält</item><item>Emoji-Folgen und ihre Namen</item><item>Alle Symbole der App</item><item>Schrift für Wörter, Zahlen und Kürzel</item><item>Schrift für alle übrigen Texte</item></string-array>
+    <string name="about_notices_title">Lizenzen und Nachweise</string>
+    <string name="about_group_data_detail">Wortschatz, Beispielsätze, Diktatmodell</string>
+    <string name="about_group_software_detail">ONNX Runtime, Unicode, Apache-Lizenz</string>
+    <string name="about_group_type_detail">Inter, JetBrains Mono, Lucide</string>
+    <string name="kit_expanded">ausgeklappt</string>
+    <string name="kit_collapsed">eingeklappt</string>
     <string name="about_notice_missing">Dieser Text ist in dieser Version nicht enthalten.</string>
     <string name="about_support">Satz unterstützen</string>
     <string name="about_support_detail">Freiwillige Spende über Ko-fi · öffnet den Browser</string>
@@ -561,4 +571,17 @@
     <string name="context_paused_title">Kontextvorhersage pausiert</string>
     <string name="context_paused_body">Das Kontextmodell ist auf diesem Gerät zweimal beim Start abgebrochen. Damit die Tastatur stabil bleibt, nutzt Satz in dieser Version nur Wörterbuchvorschläge. Das nächste Update versucht es erneut.</string>
     <string name="context_paused_ok">Verstanden</string>
+    <!-- Neu in Satz (WhatsNew): Fenster nach einem Update und Liste unter Über. whatsnew_lang wählt die Sprache von assets/whatsnew.txt. -->
+    <string name="whatsnew_lang">de</string>
+    <string name="whatsnew_title">Neu in Satz</string>
+    <string name="whatsnew_detail">Was sich mit jeder Version geändert hat</string>
+    <string name="whatsnew_title_version">Neu in Satz %1$s</string>
+    <string name="whatsnew_version">Version %1$s</string>
+    <string name="whatsnew_installed">Installiert</string>
+    <string name="whatsnew_new">Neu</string>
+    <string name="whatsnew_better">Verbessert</string>
+    <string name="whatsnew_fixed">Behoben</string>
+    <string name="whatsnew_ok">OK</string>
+    <string name="whatsnew_all">Alle Versionen</string>
+    <string name="whatsnew_empty">Die Liste der Änderungen fehlt in diesem Build.</string>
 </resources>

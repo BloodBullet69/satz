@@ -1,0 +1,23 @@
+{
+  "level": "E",
+  "date": "2026-12-08",
+  "commit": "a30f72c",
+  "change": "PR #264: copied-text offer stays through a delete and one word, goes after two finished words or the small cross; clipboard history on by default; plus a30f72c: Tools beside the offer in an ordinary field without suggestions shows the tool row instead of Layout/Settings",
+  "build": "app/BUILD.ps1, local, versionName 0.8.12, versionCode 62, APK SHA-256 42d3128b8288dbceec6df6b6af9148c5ef21f5ea74206ce8411c7465529af3a7, cert SHA-256 052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "device": "QA emulator SatzFleet11S (small11), API 30, 720x1440@320",
+  "typing": "passed, 34 of 34 marks including 'copied text offer survives a delete and one word, goes after two words or the cross' (result-typing.json, app data carried over from earlier runs)",
+  "typing_fresh_data": "passed, 34 of 34 marks after pm clear (result-typing-fresh-data.json)",
+  "all_runs": [
+    "0571606 (PR head before the fix), data from an earlier check: FAILED at 'clipboard capture pin favorite and paste' setup: Missing touch target Clipboard among [Tools, Layout, Settings, Microphone, ...]",
+    "d1e1db6 (main), same data: passed 33 of 33",
+    "0571606 with temporary key logging in the test (not committed): passed 34 of 34, twice (once right after reinstall)",
+    "0571606 after an emulator reboot: passed 34 of 34",
+    "d1e1db6 (main) after pm clear: FAILED the same way (Missing touch target Clipboard among [Tools, Layout, Settings, ...]) - the failure is older than PR #264",
+    "a30f72c (fix) after pm clear: passed 34 of 34",
+    "a30f72c with the data of that run: passed 34 of 34"
+  ],
+  "cause": "With nothing learned, an empty field has no words to suggest, so the strip's own view is the tool row. Tools beside the copy offer set tools=true (#202), which in such a field leads past the tool row to Layout and Settings; Clipboard and Emoji were gone. Fix in Board.java: tools stays off there; e-mail and address fields unchanged.",
+  "log": "instrumentation.txt holds the INSTRUMENTATION lines of the final run",
+  "crashes": "logcat crash buffer since the emulator reboot: no FATAL EXCEPTION",
+  "not_checked": ["the maintainer's phone (level G)", "other VERIFY checks", "e-mail and address fields with the cross (only the ordinary field)", "other Android versions"]
+}

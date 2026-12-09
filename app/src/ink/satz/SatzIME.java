@@ -23,6 +23,8 @@ public final class SatzIME extends InputMethodService {
     final Dictation dictation=new Dictation(this);
     String composing="",history="",pending="",pendingCtx="",learningContext="";
     boolean restricted,privateMode,numeric,symbols,shift,locked,active,midword,raw;
+    /** "Neu in Satz" not read since an update (WhatsNew.unread), checked each time the keyboard shows: Board draws a dot on Settings. */
+    boolean newsUnread;
     /** Charakter for this field (Lively or Playful, not protected); null in Classic, so the hooks below cost a null check. */
     CharakterPlay play;
     private List<InlineSuggestion> pendingAutofill; // a response that came before the keyboard view existed
@@ -149,6 +151,8 @@ public final class SatzIME extends InputMethodService {
     private void clearUndo(){autoSpaceEnd=-1;ownSpaceEnd=-1;glueEnd=-1;reglue=-1;countedCorrectionDay=null;undoLiteral="";undoWritten="";undoEnd=-1;}
     private String editorText="";
     private int selectionStart=-1,selection=-1,expected=-1;private volatile int revision;
+    /** How long a cursor move the keyboard did not expect waits before it is checked against the live cursor (externalSelection). */
+    private static final int SELECTION_CHECK_MS=22;
     private boolean listening;private boolean clipProtected;private long seenClip,started=System.currentTimeMillis();private Runnable queued;
     private final Runnable sync=this::syncEditor;
     private boolean selectionRange;
@@ -185,8 +189,10 @@ public final class SatzIME extends InputMethodService {
         // Posted: every listener of this change, Lang.Texts among them, has run before the board draws its texts again (review N1 of #209).
         if(Lang.PREF.equals(key)){ui.post(()->{if(board!=null)board.render();});if(worker!=null)worker.post(this::loadModel);}
     };
+    /** externalSelection is posted and has not run: a move the keyboard did not make may be waiting to be checked (#294). */
+    private boolean selectionCheck;
     private final Runnable externalSelection=()->{
-        if(!active)return;
+        selectionCheck=false;if(!active)return;
         InputConnection ic=getCurrentInputConnection();if(ic==null)return;
         if(!selectionRange&&selection==expected)return;
         int revising=keepRevision();ic.finishComposingText();invalidatePending();revisionStart=revising;expected=-1;syncEditor();
@@ -417,10 +423,11 @@ public final class SatzIME extends InputMethodService {
         // restricted by their kind already, so only the editor's no-learning flag holds them back.
         entryLearning=entryLearning(e);
         if(!entryLearning)entryVisit.forget();
-        if(privateMode||!correctableField||restricted){
-            // Android also starts a null editor for our non-editable settings screen.
-            if(privateMode||!raw||!getPackageName().equals(e.packageName))CorrectionDiagnostics.clear();
-        }
+        // Only a sensitive editor erases the last decision: private input, a password field or one that asks not to learn (an
+        // incognito tab). A null editor (launcher, recents, our settings screen) or a search, title or address field is passed on
+        // the way to the diagnostics page and must not erase it (#286).
+        // A field known as a password only by its placeholder is otherwise ordinary text: it also records none (sensitiveField).
+        sensitiveField=privateMode||clipProtected||passwordField(e);if(sensitiveField)CorrectionDiagnostics.clear();
         selectionStart=e.initialSelStart;selection=e.initialSelEnd;selectionRange=selectionStart!=selection;expected=-1;symbols=false;locked=false;
         // Satz never restarts a field: other text after a restart was set from outside (TextView.setText, so also autofill).
         if(entryLearning&&!leaving)readEntry(false); // after the selection of the restarted field is known
@@ -436,6 +443,8 @@ public final class SatzIME extends InputMethodService {
         return Build.VERSION.SDK_INT>=30&&e!=null&&prefs.getBoolean("inlineAutofill",true)&&!passwordField(e)&&
             (e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)==0&&!privateMode&&!prefs.getBoolean("private",false);
     }
+    /** The field erases the last correction decision and records none (#286): private input, a password field, no learning. */
+    private boolean sensitiveField;
     static boolean passwordField(EditorInfo e){
         int cls=e.inputType&InputType.TYPE_MASK_CLASS,v=e.inputType&InputType.TYPE_MASK_VARIATION;
         return cls==InputType.TYPE_CLASS_TEXT&&(v==InputType.TYPE_TEXT_VARIATION_PASSWORD||v==InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD||
@@ -467,16 +476,17 @@ public final class SatzIME extends InputMethodService {
         return true;
     }
     @Override public void onStartInputView(EditorInfo e,boolean restarting){
-        super.onStartInputView(e,restarting);active=true;privateMode=prefs.getBoolean("private",false);
+        super.onStartInputView(e,restarting);active=true;newsUnread=WhatsNew.unread(this,prefs);privateMode=prefs.getBoolean("private",false);
         if(play!=null)play.finish();play=CharakterPlay.open(this);if(board!=null)board.stage(play);
+        if(prefs.getBoolean("swipe",false))worker.post(this::loadSwipe);
         if(board!=null)board.reset();syncEditor();listen();captureClip();clipboard.removePrimaryClipChangedListener(offerListener);clipboard.addPrimaryClipChangedListener(offerListener);
     }
     private void invalidatePending(){
         clearTouchDraft();clearDecoder();
         revisited=null;editedFrom="";editedWordStart=-1;revisionStart=-1;halfway=-1;
         restoredSpelling=false;
-        clearUndo();confirmedWrong="";confirmedRight="";autoCapital=false;revision++;ui.removeCallbacks(sync);ui.removeCallbacks(externalSelection);composing="";history="";pending="";pendingCtx="";learningContext="";midword=false;resumed=false;
-        dropObservation();clearShadow();restoredWord="";
+        clearUndo();confirmedWrong="";confirmedRight="";autoCapital=false;revision++;ui.removeCallbacks(sync);ui.removeCallbacks(externalSelection);selectionCheck=false;composing="";history="";pending="";pendingCtx="";learningContext="";midword=false;resumed=false;
+        dropObservation();clearShadow();restoredWord="";swipedWord.left();swipeEnd=-1;swipeBack=-1;
         editorText="";if(worker!=null)worker.post(()->{if(predictor!=null)predictor.clear();});
     }
     @Override public void onFinishInputView(boolean finishing){
@@ -490,7 +500,7 @@ public final class SatzIME extends InputMethodService {
         if(Insights.current==health)Insights.current=null;
         finishEntry();destroyed=true;active=false;dictation.leave(false);unlisten();clipboard.removePrimaryClipChangedListener(offerListener);ui.removeCallbacks(clipOfferEnds);invalidatePending();vault.listeners.remove(settingsChanged);vault.setSpelling(null);vault.flush();vault.memory.save();vault.memory.release(lexicon);
         prefs.unregisterOnSharedPreferenceChangeListener(touchSettings);
-        worker.post(()->{if(predictor!=null)predictor.close();});thread.quitSafely();super.onDestroy();
+        worker.post(()->{if(predictor!=null)predictor.close();SwipeModel swipe=swipeModel;swipeModel=null;if(swipe!=null)swipe.close();});thread.quitSafely();super.onDestroy();
     }
     private void syncEditor(){
         if(!active)return;InputConnection ic=getCurrentInputConnection();if(ic==null)return;
@@ -612,14 +622,24 @@ public final class SatzIME extends InputMethodService {
         }
         return offers;
     }
+    /**
+     * Puts value in place of the field's text before the cursor (at most an entry's length), as one batch. Nothing is written
+     * when the editor declines the deletion, so the entry never stands next to the old text twice (#255, PR #257 reworked);
+     * true only when both steps were taken. On a phone both calls report success unless the connection is gone, since the
+     * keyboard's side of them does not wait for the app (review of PR #257): what this guards is an editor that says no.
+     */
+    static boolean replaceBeforeCursor(InputConnection ic,String value){
+        CharSequence before=ic.getTextBeforeCursor(EntryMemory.MAX_LENGTH+1,0);if(before==null||before.length()>EntryMemory.MAX_LENGTH)return false;
+        ic.beginBatchEdit();
+        try{ic.finishComposingText();return (before.length()==0||ic.deleteSurroundingText(before.length(),0))&&ic.commitText(value,1);}
+        finally{ic.endBatchEdit();}
+    }
     private void chooseEntry(InputConnection ic,String value){
         clearUndo();clearTouchDraft();
         if(entryKind!=null){
             // The entry takes the place of the field's text before the cursor as it is now, not as it was when offered.
-            CharSequence before=ic.getTextBeforeCursor(EntryMemory.MAX_LENGTH+1,0);if(before==null||before.length()>EntryMemory.MAX_LENGTH)return;
-            ic.beginBatchEdit();
-            try{ic.finishComposingText();if(before.length()>0)ic.deleteSurroundingText(before.length(),0);ic.commitText(value,1);}finally{ic.endBatchEdit();}
-            countActivity(Vault.ActivityCount.ACCEPTED);invalidatePending();syncEditor();return;
+            if(replaceBeforeCursor(ic,value))countActivity(Vault.ActivityCount.ACCEPTED);
+            invalidatePending();syncEditor();return;
         }
         // In ordinary text the entry replaces the word being composed like a suggestion and confirms the word before it.
         // The entry itself is not counted as a word; choosing it is one more use of it.
@@ -658,7 +678,7 @@ public final class SatzIME extends InputMethodService {
         if(ns!=ne||ce<0||ce!=ne){
             ui.removeCallbacks(externalSelection);
             // Coalesced callbacks can refer to an older local key. Recheck the live cursor before discarding composition.
-            ui.postDelayed(externalSelection,22);
+            ui.postDelayed(externalSelection,SELECTION_CHECK_MS);selectionCheck=true;
         }
     }
     private void moved(int by){expected=(expected>=0?expected:selection);if(expected>=0)expected+=by;}
@@ -674,7 +694,10 @@ public final class SatzIME extends InputMethodService {
         confirmedWrong="";confirmedRight="";pending="";pendingCtx="";
     }
     void letter(String value,TouchTap touch){
-        passClipOffer();
+        // A letter right behind a full stop that replaced a word: the word comes back first (unmarks). One batch, one change for the app.
+        if(!board.searching&&unmarks(value)){InputConnection field=getCurrentInputConnection();
+            if(field!=null){field.beginBatchEdit();try{undoCorrection(field,true);letter(value,touch);}finally{field.endBatchEdit();}return;}}
+        clipTyped(false);
         restoredSpelling=false;
         if(board.searching){board.search(value);return;}board.typing();
         InputConnection ic=getCurrentInputConnection();if(ic==null)return;
@@ -686,7 +709,7 @@ public final class SatzIME extends InputMethodService {
         if(selectionRange&&composing.isEmpty()){
             // Replacing a selection places the new text at its left edge.
             expected=Math.min(selectionStart,selection);
-            selectionRange=false;midword=false;revisited=null;ui.removeCallbacks(externalSelection);
+            selectionRange=false;midword=false;revisited=null;ui.removeCallbacks(externalSelection);selectionCheck=false;
         }
         if(midword||resumed){
             RevisitedWord prior=wordAtCursor(ic);
@@ -717,7 +740,9 @@ public final class SatzIME extends InputMethodService {
         moved(text.length());if(shift&&!locked){shift=false;board.render();}if(midword)syncEditor();else predict();
     }
     void separator(String text){
-        passClipOffer();
+        if(!board.searching&&unmarks(text)){InputConnection field=getCurrentInputConnection(); // a digit right behind that full stop
+            if(field!=null){field.beginBatchEdit();try{undoCorrection(field,true);separator(text);}finally{field.endBatchEdit();}return;}}
+        clipTyped(true);
         if(board.searching){board.search(text);return;}InputConnection ic=getCurrentInputConnection();if(ic==null)return;
         // A Space pressed out of habit after a chosen suggestion or glued punctuation writes nothing and leaves the space as it
         // was: punctuation still takes its place. A space wanted before punctuation: Delete right after the swap, or Delete and Space.
@@ -744,7 +769,9 @@ public final class SatzIME extends InputMethodService {
         RevisitedWord target=changedExisting?wordAtCursor(ic):null;
         boolean atEditedEnd=target!=null&&target.start==editedWordStart&&target.cursor==target.start+target.word.length();
         editedWordStart=-1;
-        if(" ".equals(text)&&(!edited||atEditedEnd)&&applyCorrection(ic,atEditedEnd?target:null))return;
+        if(" ".equals(text)&&!plainSpace&&(!edited||atEditedEnd)&&applyCorrection(ic,atEditedEnd?target:null))return;
+        // A mark right behind a word typed in one go asks the same question as Space (#179): "fraeg." becomes "Frage.".
+        if(text.length()==1&&MARKS.indexOf(text.charAt(0))>=0&&!edited&&!changedExisting&&applyCorrection(ic,null,text))return;
         // While finishing a repair in an existing sentence, Space can advance over its separator.
         CharSequence next=atEditedEnd&&" ".equals(text)?ic.getTextAfterCursor(1,0):null;
         boolean reuseSpace=next!=null&&next.length()==1&&next.charAt(0)==' ';
@@ -792,18 +819,26 @@ public final class SatzIME extends InputMethodService {
     }
     private static final Pattern SENTENCE_END=Pattern.compile("[.!?]\\s+$");
     private static boolean sentenceEndBefore(InputConnection ic){CharSequence b=ic.getTextBeforeCursor(8,0);return b!=null&&SENTENCE_END.matcher(b).find();}
-    private boolean applyCorrection(InputConnection ic,RevisitedWord target){
+    /** Marks that ask for a correction of the word right before them as Space does. A lone "i" before a full stop stays (i.e.). */
+    static final String MARKS=".,!?:;";
+    private boolean applyCorrection(InputConnection ic,RevisitedWord target){return applyCorrection(ic,target,null);}
+    /** mark: the punctuation mark typed right behind the word instead of Space (only for a word typed in one go), or null. */
+    private boolean applyCorrection(InputConnection ic,RevisitedWord target,String mark){
         SpaceCorrection model=spelling;
-        if(model==null||!vault.ready||privateMode||(restricted&&!addressSuggestions)||!correctableField||selectionRange||restoredSpelling||target==null&&(resumed||midword||composing.isEmpty())
+        // The practice field takes no correction (the typing is what it measures), only the lone English "i" as "I": its sentences
+        // are the app's own and it compares them ignoring case, so its words may be read for that (G, 09.12.2026).
+        boolean practiceI=target==null&&"i".equals(composing)&&practiceEditor();
+        if(model==null||!vault.ready||privateMode||(restricted&&!addressSuggestions)||!correctableField&&!practiceI||selectionRange||restoredSpelling||target==null&&(resumed||midword||composing.isEmpty())
             ||!prefs.getBoolean("autocorrect",true))return false;
         String literal=target==null?composing:target.word;
+        if(".".equals(mark)&&literal.equals("i"))return false;
         // Letters typed right after a digit are an ordinal or unit suffix (2nd, 4th, 3te, 10er), never a word to replace;
         // this also holds for learned practice repairs, which were learned on words without a digit.
         if(target==null){CharSequence lead=ic.getTextBeforeCursor(literal.length()+1,0);
             if(lead!=null&&lead.length()==literal.length()+1&&Character.isDigit(lead.charAt(0)))return false;}
 
         boolean personal=!secret()&&prefs.getBoolean("learn",true);
-        boolean diagnose=personal&&!prefs.getBoolean("private",false)&&prefs.getBoolean("correctionDiagnostics",true);
+        boolean diagnose=personal&&!sensitiveField&&!prefs.getBoolean("private",false)&&prefs.getBoolean("correctionDiagnostics",true);
         SpaceCorrection.Trace trace=diagnose?new SpaceCorrection.Trace():null;
         long started=diagnose?System.nanoTime():0;
         String fixed=null;
@@ -815,11 +850,15 @@ public final class SatzIME extends InputMethodService {
         boolean learned=fixed!=null;
         // Tap positions exist only for a word typed in one go; a revisited word and a protected field are judged by letters alone.
         List<float[]> taps=target==null&&!secret()&&decoderWord.equals(literal)&&decoderTaps.size()==literal.length()?decoderTaps:null;
-        if(!learned)fixed=model.correct(literal,de(),autoCapital,personal?vault.practicePatterns():Collections.emptySet(),secret()?"":target==null?history:target.context,trace,taps,de()&&prefs.getBoolean("umlautKeys",false),taps==null?null:touchModel);
+        if(!learned)fixed=model.correct(literal,de(),autoCapital,personal?vault.practicePatterns():Collections.emptySet(),secret()&&!practiceI?"":target==null?history:target.context,trace,taps,de()&&prefs.getBoolean("umlautKeys",false),taps==null?null:touchModel);
+        // A lone "i" that begins a sentence after an English one (SpaceCorrection.englishStart); not in protected fields.
+        if(fixed==null&&target==null&&literal.equals("i")&&history.isEmpty()&&(!secret()||practiceI)&&model.englishStart(previousSentence(ic))){
+            fixed="I";
+        }
         String outcome=null;
         if(fixed!=null){
             if(!secret()&&(vault.keepsSpelling(literal,personal)||previouslyTyped(literal,target!=null)||personal&&vault.declined(literal,fixed,Vault.day())))outcome="protected-spelling";
-            else outcome=commitCorrection(ic,target,literal,fixed)?"applied":"editor-declined";
+            else outcome=commitCorrection(ic,target,literal,fixed,mark)?"applied":"editor-declined";
         }
         if(trace!=null)CorrectionDiagnostics.record(literal,fixed,learned,trace,started,outcome);
         return "applied".equals(outcome);
@@ -833,7 +872,9 @@ public final class SatzIME extends InputMethodService {
      * the second one. In one batch the app sees one change; an editor without batches gets the same two commits as before.
      * Neither editor's handling was observed directly. CheckSpaceBatch (app/qa/render) holds one app-visible change per key.
      */
-    private boolean commitCorrection(InputConnection ic,RevisitedWord target,String literal,String fixed){
+    private boolean commitCorrection(InputConnection ic,RevisitedWord target,String literal,String fixed,String mark){
+        // Before a mark (#179) the mark takes the place of the space: same batch, and Delete right after gives back the typed word.
+        String tail=mark==null?" ":mark;
         CharSequence after=ic.getTextAfterCursor(1,0);
         if(after==null||after.length()>0&&!Character.isWhitespace(after.charAt(0)))return false;
         CharSequence before=ic.getTextBeforeCursor(literal.length(),0);
@@ -845,7 +886,7 @@ public final class SatzIME extends InputMethodService {
                 if(!target.same(wordAtCursor(ic))||!ic.setComposingRegion(target.start,target.cursor+(reuse?1:0)))return false;
             }
             if(!ic.commitText(fixed,1)){ic.finishComposingText();return false;}
-            spaced=ic.commitText(" ",1); // the space on its own, in the same batch (see SPACE_IN_BATCH)
+            spaced=ic.commitText(tail,1); // the space on its own, in the same batch (see SPACE_IN_BATCH)
         }finally{ic.endBatchEdit();}
         confirmTouchWord();
         if(target==null)stageTouchWord(literal,fixed);
@@ -853,22 +894,45 @@ public final class SatzIME extends InputMethodService {
         if(target!=null)expected=target.start+fixed.length()+1;else moved(fixed.length()+1-literal.length());
         countedCorrectionDay=countActivity(Vault.ActivityCount.APPLIED);
         reusedUndoSpace=reuse;revisited=null;
-        undoLiteral=literal;undoWritten=fixed+" ";undoEnd=expected;
+        undoLiteral=literal;undoWritten=fixed+tail;undoEnd=expected;
         // The space of a correction is Satz's own unless it was already in the text (a word repaired mid-sentence).
-        if(!reuse)ownSpaceEnd=expected;
+        if(!reuse&&mark==null)ownSpaceEnd=expected;
         if(spaced)halfway=expected-1;
         if(target==null)stageObservation(fixed,memoryCue(learningContext),WordMemory.Origin.CORRECTED);else dropObservation();
         composing="";pending="";learningContext="";resumed=false;midword=false;history=contextOf(history+" "+fixed+" ");clearDecoder();
-        if(play!=null){play.word(fixed);play.corrected();}
+        if(mark!=null&&BREAK.matcher(mark).find())history="";
+        if(play!=null){play.word(fixed);play.corrected();if(mark!=null&&spaced)play.separator(mark.charAt(0));}
         refreshEditor(ic);predict();return true;
+    }
+    /** The words of the sentence before the one the cursor is in (normalized as contextOf keeps them), "" without one. */
+    private String previousSentence(InputConnection ic){
+        CharSequence s=ic.getTextBeforeCursor(192,0);String before=s==null?"":s.toString();
+        if(!composing.isEmpty()&&before.endsWith(composing))before=before.substring(0,before.length()-composing.length());
+        Matcher m=BREAK.matcher(before);int last=-1;while(m.find())last=m.start();
+        if(last<0)return "";
+        int end=last;while(end>0&&(BREAK.matcher(before.substring(end-1,end)).matches()||Character.isWhitespace(before.charAt(end-1))))end--; // "...", "?!", ".\n"
+        return contextOf(before.substring(0,end));
     }
     private boolean previouslyTyped(String literal,boolean editing){
         if(editorText.isEmpty())return false;
         Matcher words=WORD.matcher(editorText);
-        while(words.find())if(literal.equalsIgnoreCase(words.group())&&(!editing||words.end()!=editorText.length()))return true;
+        // A lone "i" counts only as itself: an "I" earlier in the field (a sentence start, a corrected one) does not make a later
+        // "i" a spelling of the writer's own (review of the English "I" rule, 08.12.2026); an "i" left standing earlier does.
+        boolean exact=literal.equals("i");
+        while(words.find())if((exact?literal.equals(words.group()):literal.equalsIgnoreCase(words.group()))&&(!editing||words.end()!=editorText.length()))return true;
         return false;
     }
-    private boolean undoCorrection(InputConnection ic){
+    /**
+     * A full stop that replaced the word before it (#179) and is followed at once by a letter or a digit stands inside a token
+     * (idealo.de, datei.txt, v.2): the typed letters come back with the full stop, as if it had asked nothing. As a letter after a
+     * full stop swapped with its space takes the swap back (unglue). Not the writer's Undo: nothing rests, nothing is counted.
+     */
+    private boolean unmarks(String next){
+        return !undoLiteral.isEmpty()&&undoWritten.endsWith(".")&&!next.isEmpty()&&Character.isLetterOrDigit(next.codePointAt(0));
+    }
+    private boolean undoCorrection(InputConnection ic){return undoCorrection(ic,false);}
+    /** inner: the keyboard takes its own replacement before a full stop back (unmarks); the full stop stays. */
+    private boolean undoCorrection(InputConnection ic,boolean inner){
         if(undoLiteral.isEmpty())return false;
         org.json.JSONObject countedDay=countedCorrectionDay;
         String typed=undoLiteral,written=undoWritten;int end=undoEnd;clearUndo();
@@ -893,12 +957,20 @@ public final class SatzIME extends InputMethodService {
         ic.beginBatchEdit();
         try{
             if(!ic.setComposingRegion(end-written.length(),end-(reusedUndoSpace?1:0)))return false;
+            if(inner){
+                if(!ic.commitText(typed+".",1)){ic.finishComposingText();return false;}
+                expected=end-written.length()+typed.length()+1;dropObservation();pendingWordTaps=null;
+                if(active&&!secret())vault.uncountApplied(countedDay);
+                CorrectionDiagnostics.undo(typed);return true;
+            }
             if(!ic.setComposingText(typed,1)){ic.finishComposingText();return false;}
             expected=end-written.length()+typed.length();composing=typed;resumed=true;restoredSpelling=true;
             dropObservation();restoredWord=typed;
         }finally{ic.endBatchEdit();}
         if(active&&!secret())vault.countImmediateUndo(countedDay);
-        if(active&&!secret()&&prefs.getBoolean("learn",true)){vault.rejectRepair(typed,written.trim(),Vault.day());if(!privateMode)vault.declineCorrection(typed,written.trim(),Vault.day());}
+        // written ends with the space or, before a mark (#179), with the mark.
+        String fixed=written.substring(0,written.length()-1);
+        if(active&&!secret()&&prefs.getBoolean("learn",true)){vault.rejectRepair(typed,fixed,Vault.day());if(!privateMode)vault.declineCorrection(typed,fixed,Vault.day());}
         CorrectionDiagnostics.undo(typed);
         syncEditor();return true;
     }
@@ -915,6 +987,7 @@ public final class SatzIME extends InputMethodService {
         editedFrom="";
         if((secret()&&!addressSuggestions)||value==null||value.isEmpty())return;
         InputConnection ic=getCurrentInputConnection();if(ic==null)return;
+        if(swipedWord.offers(value)){if(!replaceSwipe(ic,value)){swipedWord.left();syncEditor();}return;}
         if(entryOffers.contains(value)){chooseEntry(ic,value);return;}
         clearUndo();
         if(midword||resumed&&!restoredSpelling){
@@ -1051,10 +1124,13 @@ public final class SatzIME extends InputMethodService {
         if(end<0||selectionRange||!composing.isEmpty()||end!=(expected>=0?expected:selection))return false;
         CharSequence before=ic.getTextBeforeCursor(glued.length(),0);
         if(before==null||!glued.contentEquals(before))return false;
-        boolean done=false;
+        boolean deleted=false,done=false;
         ic.beginBatchEdit();
-        try{done=ic.deleteSurroundingText(glued.length(),0)&&ic.commitText(" "+mark,1);}
+        try{deleted=ic.deleteSurroundingText(glued.length(),0);done=deleted&&ic.commitText(" "+mark,1);}
         finally{ic.endBatchEdit();}
+        // A deletion taken but a mark refused still counts as this key's whole work: a normal delete on top would take one
+        // more letter of the word (#255, PR #256 reworked).
+        if(deleted&&!done){confirmedWrong="";confirmedRight="";autoSpaceEnd=-1;ownSpaceEnd=-1;expected=-1;syncEditor();return true;}
         if(!done)return false;
         // Without a space of its own the swap given back is one longer than what it replaces.
         if(!glueSpaced)end++;
@@ -1067,6 +1143,12 @@ public final class SatzIME extends InputMethodService {
         if(rest<0)return false;
         CharSequence after=ic.getTextAfterCursor(rest+1,0);
         return after!=null&&after.length()==rest;
+    }
+    /** The try-out field on the dictation page: it asks not to learn (so the keyboard counts it as restricted), but it is Satz' own plain text field, where swiping may be tried like dictation. */
+    boolean voicePreviewEditor(){
+        EditorInfo info=getCurrentInputEditorInfo();
+        return info!=null&&getPackageName().equals(info.packageName)&&"ink.satz.voicePreview".equals(info.privateImeOptions)&&
+            (info.inputType&(InputType.TYPE_MASK_CLASS|InputType.TYPE_MASK_VARIATION))==InputType.TYPE_CLASS_TEXT;
     }
     boolean dictationAllowed(){
         EditorInfo info=getCurrentInputEditorInfo();
@@ -1086,12 +1168,175 @@ public final class SatzIME extends InputMethodService {
         if(secret())return;InputConnection ic=getCurrentInputConnection();if(ic==null)return;
         ic.finishComposingText();ic.commitText(value,1);invalidatePending();expected=-1;board.reset();syncEditor();
     }
+    // ---- Swipe typing (switch "swipe", Beta, off by default; docs/research/swipe-tippen.md) ----------------------
+    // Board hands over a finished swipe as the model's input. The word is read on the prediction worker (SwipeModel,
+    // Predictor.swipe) and written like a word chosen in the strip, with its own space. Until anything else happens
+    // the strip offers the swipe's other readings, a tap on one replaces the word, and Delete takes the whole word
+    // back. A swiped word left standing counts in the memory as swiped (half weight); one taken back or replaced
+    // does not, and a reading tapped in the strip counts as chosen. Nothing of the trace is kept.
+    private volatile SwipeModel swipeModel;private boolean swipeMissing;
+    private final SwipeWord swipedWord=new SwipeWord();
+    /** predict() runs for the swipe's own edit, so the swiped word stays what it is; plainSpace: Space without the correction. */
+    private boolean swipeOwn,plainSpace;
+    /** The swiped word as it stands: the cursor after it, the spaces written around it and the state before it. */
+    private int swipeEnd=-1,swipeBack=-1;private String swipeLead="",swipeTail="",swipeLearning="",swipeHistory="",swipeCue;private boolean swipeKeptSpace,swipeInside;
+    /** On the prediction worker: the swipe model, once. Without it swiping stays off. */
+    private void loadSwipe(){
+        if(swipeModel!=null||swipeMissing||destroyed)return;
+        try(java.io.InputStream in=getAssets().open("swipe.onnx")){swipeModel=SwipeModel.open(in);}catch(java.io.IOException|RuntimeException ignored){}
+        swipeMissing=swipeModel==null;
+        if(swipeModel!=null&&swipeExtra==null)try(java.io.InputStream in=getAssets().open(SwipeExtra.ASSET)){swipeExtra=SwipeExtra.load(in);}catch(java.io.IOException|RuntimeException|OutOfMemoryError e){swipeExtra=SwipeExtra.NONE;}
+    }
+    /**
+     * Swiping over the letters writes words here: the switch is on, model and lexicon are loaded, and the field is one
+     * where the keyboard suggests and learns (never a password, an address, private mode or a field the editor protects).
+     * Not with TalkBack's touch exploration, where a finger moving over the keys reads them out.
+     */
+    boolean swipeOn(){
+        if(!active||!prefs.getBoolean("swipe",false)||swipeModel==null||spelling==null||(secret()&&!(restricted&&voicePreviewEditor()&&!privateMode&&!prefs.getBoolean("private",false)))||raw||numeric||symbols||dictation.showing()||practiceEditor())return false;
+        android.view.accessibility.AccessibilityManager a=getSystemService(android.view.accessibility.AccessibilityManager.class);
+        return a==null||!a.isTouchExplorationEnabled();
+    }
+    /**
+     * A swipe began (Board.swipeMove): what its answer needs is made ready while the finger is still on its way, so
+     * the first swipe is answered as quickly as the later ones (the lexicon's keys once per layout, the model's first run).
+     */
+    private boolean swipeWarm;private SwipeWords swipeWords;private SwipeExtra swipeExtra;   // on the prediction worker; swipeExtra: German words only for swiping, loaded with the model
+    private SwipeWords swipeWords(){if(swipeWords==null||swipeWords.predictor!=predictor)swipeWords=new SwipeWords(predictor,swipeExtra);return swipeWords;}
+    void swipeBegan(SwipeKeys keys){
+        worker.post(()->{
+            try{
+                SwipeModel model=swipeModel;if(predictor==null||model==null)return;
+                swipeWords().ready(keys.layout);
+                if(!swipeWarm){swipeWarm=true;model.steps(new float[SwipeTrace.POINTS*SwipeTrace.FEATURES],keys.basis);}
+            }catch(RuntimeException ignored){}
+        });
+    }
+    /** A swipe over the letters ended (Board.swipeUp). */
+    void swiped(float[] features,SwipeKeys keys){
+        if(!swipeOn())return;
+        InputConnection ic=getCurrentInputConnection();if(ic==null)return;
+        passClipOffer();board.typing();
+        // A word being typed is closed as it stands, with its space: the swipe is the next word. No correction runs here,
+        // because Delete after the swipe takes the swiped word back and could no longer undo it. Only the lone English "i"
+        // (SpaceCorrection.englishI) is asked as at Space: "i" tapped and the next word swiped stays "i" otherwise (G, 09.12.2026).
+        if(!composing.isEmpty()){plainSpace=!composing.equals("i");try{separator(" ");}finally{plainSpace=false;}if(!composing.isEmpty())return;}
+        int ticket=++revision;if(queued!=null)worker.removeCallbacks(queued);
+        // Right behind a sentence end the swipe brings the space that makes its word begin a sentence.
+        CharSequence behind=ic.getTextBeforeCursor(1,0),before=ic.getTextBeforeCursor(SwipeWords.BEFORE,0);String written=before==null?"":before.toString();
+        CharSequence chosen=ic.getSelectedText(0);String at=before==null?null:written,marked=chosen==null?"":chosen.toString();   // where the finger lifted, for writeSwipe
+        boolean sentence=prefs.getBoolean("capital",true)&&behind!=null&&behind.length()==1&&".!?".indexOf(behind.charAt(0))>=0;
+        boolean engine=prefs.getBoolean("learn",true),upper=shift||sentence,caps=locked;Set<String> mistakes=engine?vault.mistakes():null;
+        String h=history,document=useEditor()?editorText:"";
+        worker.post(()->{
+            List<String> words=Collections.emptyList();
+            try{
+                SwipeModel model=swipeModel;
+                if(predictor!=null&&model!=null){
+                    predictor.personal(engine?vault.memory.view():null,mistakes,false);predictor.context(h,document);
+                    float[] steps=model.steps(features,keys.basis);
+                    if(steps!=null)words=swipeWords().read(steps,upper,features,keys,written);
+                }
+            }catch(RuntimeException ignored){}
+            // Anything written or moved since the finger lifted: the swipe is dropped rather than put in the wrong place.
+            // A move reported since then is checked first (#294): the answer waits for that check, which drops it if the move was not the keyboard's own.
+            List<String> read=words;ui.post(new Runnable(){@Override public void run(){
+                if(ticket!=revision||!active)return;if(selectionCheck){ui.postDelayed(this,SELECTION_CHECK_MS+1);return;}writeSwipe(read,caps,at,marked);}});
+        });
+    }
+    private void writeSwipe(List<String> words,boolean caps,String at,String marked){
+        InputConnection ic=getCurrentInputConnection();
+        if(ic==null||!composing.isEmpty()||!swipeOn()){predict();return;}
+        // A move whose report has not reached the keyboard yet (#294, review): the text before the cursor or the selection
+        // is no longer what it was when the finger lifted. The swipe is dropped, the report then does the rest.
+        CharSequence now=at==null?null:ic.getTextBeforeCursor(SwipeWords.BEFORE,0),chosen=ic.getSelectedText(0);
+        if(now!=null&&!at.contentEquals(now)||!marked.contentEquals(chosen==null?"":chosen)){predict();return;}
+        if(caps){List<String> all=new ArrayList<>();for(String w:words)all.add(w.toUpperCase(Locale.ROOT));words=all;}
+        if(!swipeKept())swipedWord.left();
+        String value=swipedWord.decoded(words);swipeBack=-1;swipeEnd=-1;if(value==null){predict();return;}
+        // The Vault draws the strip again when it learns (commitPending): until the word stands, that is part of this edit.
+        swipeOwn=true;
+        try{
+            editedFrom="";restoredSpelling=false;manualShift=false;commitPending();clearUndo();
+            if(selectionRange){expected=Math.min(selectionStart,selection);selectionRange=false;ui.removeCallbacks(externalSelection);selectionCheck=false;}
+            CharSequence after=ic.getTextAfterCursor(1,0);
+            // Next to text already there (at a word's end, before a word) the editor says afterwards where the cursor stands.
+            boolean keptSpace=after!=null&&after.length()>0&&after.charAt(0)==' ',inside=midword||after!=null&&after.length()>0&&Character.isLetterOrDigit(after.charAt(0));
+            String tail=keptSpace||after==null||after.length()==0||Character.isLetterOrDigit(after.charAt(0))?" ":"",lead=gapBefore(ic.getTextBeforeCursor(1,0));
+            // The word first: an editor that declines it has lost nothing. A space found after the cursor is then taken and
+            // written again behind the cursor; if the editor keeps it, it stays where it is and the word gets none of its own.
+            boolean written;ic.beginBatchEdit();
+            try{written=ic.commitText(lead+value,1);
+                if(written&&keptSpace&&!ic.deleteSurroundingText(0,1)){keptSpace=false;tail="";}
+                if(written&&!tail.isEmpty())ic.commitText(tail,1);}finally{ic.endBatchEdit();} // the space on its own, in the same batch (see SPACE_IN_BATCH)
+            if(!written){swipedWord.left();syncEditor();return;}
+            clearTouchDraft();clearDecoder();if(play!=null)play.word(value);
+            swipeLearning=learningContext;swipeHistory=history;swipeCue=memoryCue(learningContext);swipeLead=lead;swipeTail=tail;swipeKeptSpace=keptSpace;swipeInside=inside;
+            moved(lead.length()+value.length()+tail.length());
+            swipeStood(ic,value,WordMemory.Origin.SWIPED);
+        }finally{swipeOwn=false;}
+    }
+    /** The swiped word, or the reading chosen for it, stands in the text: what the memory counts once it is left standing, and the state after it. */
+    private void swipeStood(InputConnection ic,String value,WordMemory.Origin origin){
+        boolean cue=prefs.getBoolean("learn",true)&&swipeTail.equals(" ")&&value.length()<=40&&WORD.matcher(value).matches();
+        stageObservation(cue?value:"",swipeCue,origin);observedShadow=null;restoredWord="";
+        learningContext=cue?appendLearningCue(swipeLearning,value):"";
+        if(swipeTail.equals(" ")&&expected>=0){autoSpaceEnd=expected;halfway=expected-1;if(!swipeKeptSpace)ownSpaceEnd=expected;}
+        swipeEnd=expected;midword=false;revisited=null;history=contextOf(swipeHistory+" "+value+" ");shift=locked;
+        refreshEditor(ic);
+        if(swipeInside)syncEditor();else{board.render();predict();}
+    }
+    /** The swiped word still stands right before the cursor, untouched since it was written. */
+    private boolean swipeStands(InputConnection ic){
+        String word=swipedWord.word();
+        if(word==null||swipeEnd<0||swipeEnd!=(expected>=0?expected:selection)||!composing.isEmpty()||selectionRange)return false;
+        String text=swipeLead+word+swipeTail;CharSequence before=ic.getTextBeforeCursor(text.length(),0);
+        return before!=null&&text.contentEquals(before);
+    }
+    /**
+     * What is remembered of the last swipe still holds: its word stands as written, or it was taken back and the cursor
+     * has not left that place (then the same swipe brings the next reading). The strip is also drawn again without
+     * a key (a setting, the Vault), so this is asked of the text, not of who calls.
+     */
+    private boolean swipeKept(){
+        InputConnection ic=getCurrentInputConnection();if(ic==null)return false;
+        if(swipedWord.word()!=null)return swipeStands(ic);
+        return swipeBack>=0&&composing.isEmpty()&&!selectionRange&&swipeBack==(expected>=0?expected:selection);
+    }
+    /** A reading of the swipe tapped in the strip takes the swiped word's place; the memory then counts it as chosen. */
+    private boolean replaceSwipe(InputConnection ic,String value){
+        if(!swipeStands(ic))return false;
+        swipeOwn=true;
+        try{
+            String old=swipedWord.word();boolean written;ic.beginBatchEdit();
+            // Nothing is written when the editor declines the deletion (as replaceBeforeCursor, #255); a reading it
+            // declines after that leaves the old word standing again.
+            try{boolean gone=ic.deleteSurroundingText(old.length()+swipeTail.length(),0);written=gone&&ic.commitText(value,1);
+                if(gone){if(!written)ic.commitText(old,1);if(!swipeTail.isEmpty())ic.commitText(swipeTail,1);}}finally{ic.endBatchEdit();}
+            if(!written)return false;
+            dropObservation();clearUndo();countActivity(Vault.ActivityCount.ACCEPTED);
+            moved(value.length()-old.length());swipedWord.chosen(value);
+            swipeStood(ic,value,WordMemory.Origin.CHOSEN);return true;
+        }finally{swipeOwn=false;}
+    }
+    /** Delete right after a swipe takes the whole word back, with the spaces it brought; a space it found stays, after the cursor as before (#295). */
+    private boolean takeBackSwipe(InputConnection ic){
+        if(!swipeStands(ic))return false;
+        swipeOwn=true;
+        try{
+            int n=swipeLead.length()+swipedWord.word().length()+swipeTail.length();boolean gone;ic.beginBatchEdit();
+            try{gone=ic.deleteSurroundingText(n,0);if(gone&&swipeKeptSpace)ic.commitText(" ",0);}finally{ic.endBatchEdit();} // 0: the cursor stays before the space
+            if(!gone){swipedWord.left();swipeEnd=-1;return false;} // the editor keeps the word: Delete goes on as for any other text
+            moved(-n);clearUndo();confirmedWrong="";confirmedRight="";swipedWord.takenBack();swipeEnd=-1;swipeBack=expected;
+            String learned=swipeLearning;syncEditor();learningContext=learned;return true;
+        }finally{swipeOwn=false;}
+    }
     void delete(){
-        passClipOffer();
         restoredSpelling=false;
         if(board.searching){board.searchBack();return;}
         InputConnection ic=getCurrentInputConnection();if(ic==null)return;pending="";learningContext="";dropObservation();
         if(play!=null)play.deleted();
+        if(takeBackSwipe(ic))return;
         int reglue=this.reglue;this.reglue=-1;
         if(undoGlue(ic))return;
         confirmedWrong="";confirmedRight="";autoSpaceEnd=-1;ownSpaceEnd=-1;
@@ -1226,6 +1471,12 @@ public final class SatzIME extends InputMethodService {
     void predict(){
         int ticket=++revision;if(queued!=null)worker.removeCallbacks(queued);
         if(!active||board==null)return;
+        // While the swiped word stands untouched the strip offers the swipe's other readings.
+        if(!swipeOwn&&!swipeKept())swipedWord.left();
+        if(swipedWord.word()!=null&&swipeEnd>=0){
+            List<String> others=swipedWord.others();
+            if(!others.isEmpty()){entryOffers.clear();board.suggestions(others.subList(0,Math.min(3,others.size())));return;}
+        }
         if((secret()&&!addressSuggestions)||midword&&revisited==null||board.searching){entryOffers.clear();board.suggestions(Collections.emptyList());return;}
         boolean generic=addressSuggestions;
         RevisitedWord target=revisited;
@@ -1326,13 +1577,13 @@ public final class SatzIME extends InputMethodService {
     // The listener stays registered while the service lives, not only while the keyboard shows: what is copied with the keyboard
     // hidden (a copy button on a page, a selection's Copy) is captured then. Android lets only the selected keyboard read the
     // clipboard in the background; opening the keyboard reads the current clip once more in case a copy was missed.
-    private void listen(){if(!prefs.getBoolean("clips",false)){unlisten();return;}if(!listening){clipboard.addPrimaryClipChangedListener(clipListener);listening=true;}}
+    private void listen(){if(!prefs.getBoolean("clips",true)){unlisten();return;}if(!listening){clipboard.addPrimaryClipChangedListener(clipListener);listening=true;}}
     private void unlisten(){if(listening){clipboard.removePrimaryClipChangedListener(clipListener);listening=false;}}
     // Quick paste (maintainer's wish of 2026-12-04). Holding the clipboard tool inserts what was copied last; for three minutes
     // after a copy or a cut the copied text stands in the strip until the next key, and leaves it by itself when the time is up.
     // Both read the clipboard when asked and keep no text: in memory only the time stamps of the clip whose offer was used
     // (gone everywhere) and of the clip whose offer a key passed over (gone in that field; another field offers it again).
-    private long clipOffered,clipUsed,clipPassed,clipSecret;private boolean offeredSecret;static final long CLIP_OFFER_MS=180000L;static final int CLIP_OFFER_CHARS=65536;
+    private long clipOffered,clipUsed,clipPassed,clipSecret;private int clipWords;private boolean clipLetter;private boolean offeredSecret;static final long CLIP_OFFER_MS=180000L;static final int CLIP_OFFER_CHARS=65536;
     private final ClipboardManager.OnPrimaryClipChangedListener offerListener=()->{if(active&&composing.isEmpty()&&board!=null)board.suggestionsAgain();};
     private final Runnable clipOfferEnds=()->{if(active&&board!=null)board.suggestionsAgain();};
     /** Where copied text may be pasted: every field that takes text, also those without suggestions (an address, an email, a
@@ -1341,6 +1592,14 @@ public final class SatzIME extends InputMethodService {
     private boolean clipField(CharSequence t){
         EditorInfo e=getCurrentInputEditorInfo();
         return !raw&&!clipProtected&&(e==null||!passwordField(e))&&!privateMode&&!prefs.getBoolean("private",false)&&(!numeric||t==null||t.codePoints().noneMatch(Character::isLetter));
+    }
+    /** Where the key preview stays off: a password field (also one known only by its placeholder), a field that asks not to learn
+     * (an incognito tab), a field that hands over raw keys (a terminal may ask for a password there) and private mode. Everywhere
+     * else it shows, also in fields without suggestions (an address, an email, a search): up to 0.8.12 it followed {@link #secret()},
+     * so it stayed off in many apps' search and address fields and seemed to come and go (07.12.2026). */
+    boolean previewHidden(){
+        EditorInfo e=getCurrentInputEditorInfo();
+        return raw||clipProtected||(e!=null&&passwordField(e))||privateMode||prefs.getBoolean("private",false);
     }
     /** The text copied last, or null when there is none (or the clipboard cannot be read). */
     String copied(){
@@ -1375,7 +1634,7 @@ public final class SatzIME extends InputMethodService {
             if(secretField?!SecretClip.text(t,numeric):t==null||t.toString().trim().isEmpty()||t.length()>CLIP_OFFER_CHARS||!clipField(t))return null;
             // The strip is drawn again when the time is up, so the offer does not wait for the next key to leave.
             ui.removeCallbacks(clipOfferEnds);ui.postDelayed(clipOfferEnds,stamp+limit-now+50);
-            if(secretField)clipSecret=stamp;clipOffered=stamp;offeredSecret=secretField;return t.toString();
+            if(secretField)clipSecret=stamp;if(clipOffered!=stamp){clipWords=0;clipLetter=false;}clipOffered=stamp;offeredSecret=secretField;return t.toString();
         }catch(SecurityException e){return null;}
     }
     /** The offer is a copied password (clipOffer in a password field): the strip shows it as dots and names it without its text. */
@@ -1390,10 +1649,17 @@ public final class SatzIME extends InputMethodService {
     }
     /** A key typed while the offer shows passes it over in this field; it comes back in another field until its time is up.
      * Moving the cursor, or the selection a copy leaves behind, does not pass it over. */
+    /** Typing passes the offer over only once it is real writing: a second finished word since the copy. A single key, a space or a delete leaves it standing (maintainer's wish of 2026-12-08, docs/research/kopier-vorschlag-verweildauer.md). A counter in memory only. */
+    static final int CLIP_PASS_WORDS=2;
+    void clipTyped(boolean separator){
+        if(clipOffered==0)return;
+        if(!separator){clipLetter=true;return;}
+        if(!clipLetter)return;clipLetter=false;if(++clipWords>=CLIP_PASS_WORDS)passClipOffer();
+    }
     void passClipOffer(){if(clipOffered!=0&&clipOffered!=clipPassed&&clipOffered!=clipUsed){clipPassed=clipOffered;if(board!=null)board.suggestionsAgain();}}
     void enableClips(){prefs.edit().putBoolean("clips",true).apply();listen();captureClip();}
     void captureClip(){
-        if(destroyed||!prefs.getBoolean("clips",false))return;
+        if(destroyed||!prefs.getBoolean("clips",true))return;
         try{
             // Check the description of the same clip that is read, not a separately fetched one.
             ClipData clip=clipboard.getPrimaryClip();if(clip==null||clip.getItemCount()==0)return;

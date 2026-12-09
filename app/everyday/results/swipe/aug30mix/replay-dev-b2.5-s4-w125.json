@@ -1,0 +1,88 @@
+{
+ "split": "swipe-1-dev",
+ "weights": [1.0, 1.25],
+ "bonus": "2.5",
+ "shape": "4",
+ "shape_square": false,
+ "every": 2,
+ "english_only": false,
+ "neural": true,
+ "no_sentence": 0,
+ "commit": "8f9a8c7ec7b42ff5cd9d3ad5a58466b88b81f487",
+ "swipe_ms": {
+  "median": 0.0654,
+  "p95": 0.3128
+ },
+ "groups": {
+  "all": {
+   "n": 26686,
+   "not_in_lexicon": 767,
+   "top1": [0.9174, 0.9158],
+   "top3": [0.9544, 0.9534],
+   "found": [0.9629, 0.9623]
+  },
+  "first word": {
+   "n": 2621,
+   "not_in_lexicon": 114,
+   "top1": [0.8905, 0.8874],
+   "top3": [0.9355, 0.9313],
+   "found": [0.9458, 0.9458]
+  },
+  "lang en first word": {
+   "n": 2621,
+   "not_in_lexicon": 114,
+   "top1": [0.8905, 0.8874],
+   "top3": [0.9355, 0.9313],
+   "found": [0.9458, 0.9458]
+  },
+  "lang en keys 1-3": {
+   "n": 10127,
+   "not_in_lexicon": 3,
+   "top1": [0.9663, 0.9666],
+   "top3": [0.99, 0.9901],
+   "found": [0.9966, 0.9962]
+  },
+  "lang en keys 10+": {
+   "n": 1527,
+   "not_in_lexicon": 206,
+   "top1": [0.8337, 0.8304],
+   "top3": [0.8553, 0.854],
+   "found": [0.8572, 0.8572]
+  },
+  "lang en keys 4-6": {
+   "n": 9640,
+   "not_in_lexicon": 201,
+   "top1": [0.8977, 0.8949],
+   "top3": [0.953, 0.9507],
+   "found": [0.9664, 0.9655]
+  },
+  "lang en keys 7-9": {
+   "n": 5392,
+   "not_in_lexicon": 357,
+   "top1": [0.8843, 0.8817],
+   "top3": [0.918, 0.9175],
+   "found": [0.923, 0.9227]
+  },
+  "lang en layout qwerty": {
+   "n": 26686,
+   "not_in_lexicon": 767,
+   "top1": [0.9174, 0.9158],
+   "top3": [0.9544, 0.9534],
+   "found": [0.9629, 0.9623]
+  },
+  "lang en with words before": {
+   "n": 24065,
+   "not_in_lexicon": 653,
+   "top1": [0.9203, 0.9188],
+   "top3": [0.9565, 0.9558],
+   "found": [0.9647, 0.9641]
+  },
+  "with words before": {
+   "n": 24065,
+   "not_in_lexicon": 653,
+   "top1": [0.9203, 0.9188],
+   "top3": [0.9565, 0.9558],
+   "found": [0.9647, 0.9641]
+  }
+ }
+}

@@ -161,6 +161,51 @@ final class TouchDecoder {
     }
 
     /**
+     * As whole() for one part of a compound (SpaceCorrection.compoundTouch): among the words marked in {@code only} alone
+     * (by lexicon index; null for all words), and only words whose first letter costs at most {@code reach} on the first
+     * or the second tap, so that whole runs of words that start elsewhere on the keyboard are skipped.
+     */
+    List<String> part(double[][] cost, int limit, List<Double> scores, boolean[] only, double reach) {
+        int n = cost.length, keep = Math.min(limit, KEEP);
+        String[] best = new String[keep]; double[] score = new double[keep];
+        java.util.Arrays.fill(score, Double.MAX_VALUE);
+        List<String> out = new ArrayList<>();
+        if (n == 0 || keep == 0) return out;
+        for (int l = Math.max(1, n - 1); l <= Math.min(MAX_LENGTH, n + 1); l++) {
+            byte[] code = codes[l]; float[] prior = priorCost[l]; int[] run = runs(l);
+            for (int r = 0; r + 1 < run.length; r++) {
+                int first = code[run[r] * l];
+                if (cost[0][first] > reach && (n < 2 || cost[1][first] > reach)) continue;
+                for (int w = run[r]; w < run[r + 1]; w++) {
+                    double bound = score[keep - 1] - prior[w];
+                    if (bound <= 0 || only != null && !only[ids[l][w]]) continue;
+                    int at = w * l; double s;
+                    if (l == n) {
+                        s = 0; for (int t = 0; t < n && s < bound; t++) s += cost[t][code[at + t]];
+                        double v = swapped(cost, code, at, n, Math.min(s, bound)); if (v < s) s = v;
+                    }
+                    else s = l > n ? missing(cost, code, at, l, bound) : extra(cost, code, at, l, bound);
+                    if (s < bound) insert(best, score, words[ids[l][w]], s + prior[w]);
+                }
+            }
+        }
+        for (int i = 0; i < keep && best[i] != null; i++) { out.add(best[i]); scores.add(score[i]); }
+        return out;
+    }
+
+    /** Where the runs of words with the same first letter start among the words of length l, closed by their count. */
+    private int[] runs(int l) {
+        if (runStart[l] == null) {
+            int count = ids[l].length, n = 0; int[] start = new int[count + 1];
+            for (int w = 0; w < count; w++) if (w == 0 || codes[l][w * l] != codes[l][(w - 1) * l]) start[n++] = w;
+            start[n++] = count;
+            runStart[l] = java.util.Arrays.copyOf(start, n);
+        }
+        return runStart[l];
+    }
+    private final int[][] runStart = new int[MAX_LENGTH + 2][];
+
+    /**
      * Two neighbouring taps in the wrong order (dei for die), each scored on the key of the other letter, so a swap
      * together with a slip onto a neighbouring key is found too (issue #61). Costs one edit like a missing tap.
      */

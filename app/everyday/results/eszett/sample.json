@@ -1,0 +1,380 @@
+{
+ "panel": "sample",
+ "before_code": "8fe4ab9",
+ "code": "572b7cf487c8bae03066eb95506b7a9f065b8fd4",
+ "code_dirty": false,
+ "before": {
+  "lex.pack": "96ef083402c4bd3d634ce1f7324913680997d755601f2cd8433957be87cfea26",
+  "lang.share": "6bd92603cb895965ff8fdf04f0cecb978d64bcfeb1e59395b2882e113f4715fd"
+ },
+ "after": {
+  "lex.pack": "a79c0eed6cc302a8742d9a130b6d4a0b8afb2e9f96e55cab656128ac412f85fe",
+  "lang.share": "7e016d241c9d76e51cd4a1d08f2ee2eb09ed1d77051ef21bdae8990a6eb8b54c"
+ },
+ "rows": [
+  {
+   "context": "",
+   "typed": "ausse",
+   "before": [
+    "aussehen",
+    "ausserdem",
+    "ausser"
+   ],
+   "after": [
+    "aussehen",
+    "außer",
+    "außerdem"
+   ]
+  },
+  {
+   "context": "ich wohne in der",
+   "typed": "stras",
+   "before": [
+    "strasse",
+    "strassen",
+    "strassburg"
+   ],
+   "after": [
+    "straße",
+    "straßenbahn",
+    "strasse"
+   ]
+  },
+  {
+   "context": "das",
+   "typed": "heis",
+   "before": [
+    "heisst",
+    "eis",
+    "heissen"
+   ],
+   "after": [
+    "heisst",
+    "heißt",
+    "eis"
+   ]
+  },
+  {
+   "context": "ich",
+   "typed": "weis",
+   "before": [
+    "weiß",
+    "weis",
+    "weiss"
+   ],
+   "after": [
+    "weiß",
+    "weis",
+    "weiss"
+   ]
+  },
+  {
+   "context": "wir spielen heute",
+   "typed": "fuss",
+   "before": [
+    "fußball",
+    "fuss",
+    "fussball"
+   ],
+   "after": [
+    "fußball",
+    "fuss",
+    "fuß"
+   ]
+  },
+  {
+   "context": "das haus ist sehr",
+   "typed": "gro",
+   "before": [
+    "groß",
+    "gross",
+    "große"
+   ],
+   "after": [
+    "groß",
+    "gross",
+    "große"
+   ]
+  },
+  {
+   "context": "es macht",
+   "typed": "spa",
+   "before": [
+    "spaß",
+    "spa",
+    "spass"
+   ],
+   "after": [
+    "spaß",
+    "spass",
+    "space"
+   ]
+  },
+  {
+   "context": "er sitzt",
+   "typed": "draus",
+   "before": [
+    "draußen",
+    "draus",
+    "draussen"
+   ],
+   "after": [
+    "draußen",
+    "draus",
+    "raus"
+   ]
+  },
+  {
+   "context": "",
+   "typed": "stra",
+   "before": [
+    "starts",
+    "strategy",
+    "straight"
+   ],
+   "after": [
+    "starts",
+    "strategy",
+    "straight"
+   ]
+  },
+  {
+   "context": "",
+   "typed": "fu",
+   "before": [
+    "function",
+    "full",
+    "further"
+   ],
+   "after": [
+    "function",
+    "full",
+    "further"
+   ]
+  },
+  {
+   "context": "",
+   "typed": "hei",
+   "before": [
+    "heißt",
+    "height",
+    "heiraten"
+   ],
+   "after": [
+    "heißt",
+    "height",
+    "heiraten"
+   ]
+  },
+  {
+   "context": "",
+   "typed": "wei",
+   "before": [
+    "weighs",
+    "weil",
+    "weiß"
+   ],
+   "after": [
+    "weighs",
+    "weil",
+    "weiß"
+   ]
+  },
+  {
+   "context": "",
+   "typed": "grü",
+   "before": [
+    "grün",
+    "gründen",
+    "gründe"
+   ],
+   "after": [
+    "grün",
+    "gründen",
+    "gründe"
+   ]
+  },
+  {
+   "context": "",
+   "typed": "drau",
+   "before": [
+    "draußen",
+    "drauf",
+    "frau"
+   ],
+   "after": [
+    "draußen",
+    "drauf",
+    "frau"
+   ]
+  },
+  {
+   "context": "ich gehe",
+   "typed": "schlies",
+   "before": [
+    "schliesslich",
+    "schliessen",
+    "schliesst"
+   ],
+   "after": [
+    "schließlich",
+    "schliessen",
+    "schliesslich"
+   ]
+  },
+  {
+   "context": "das ist",
+   "typed": "regelmäs",
+   "before": [
+    "regelmässig",
+    "regelmässige",
+    "regelmässigen"
+   ],
+   "after": [
+    "regelmäßig",
+    "regelmässigkeit",
+    "regelmässig"
+   ]
+  },
+  {
+   "context": "ich glaube",
+   "typed": "dass",
+   "before": [
+    "dass",
+    "dasselbe",
+    "dassault"
+   ],
+   "after": [
+    "dass",
+    "dasselbe",
+    "dassault"
+   ]
+  },
+  {
+   "context": "ich",
+   "typed": "muss",
+   "before": [
+    "muss",
+    "musste",
+    "musst"
+   ],
+   "after": [
+    "muss",
+    "musste",
+    "musst"
+   ]
+  },
+  {
+   "context": "der",
+   "typed": "fluss",
+   "before": [
+    "fluss",
+    "flusses",
+    "flussufer"
+   ],
+   "after": [
+    "fluss",
+    "flusses",
+    "flussufer"
+   ]
+  },
+  {
+   "context": "das",
+   "typed": "schloss",
+   "before": [
+    "schloss",
+    "schlosssymbol",
+    "schlossen"
+   ],
+   "after": [
+    "schloss",
+    "schlosssymbol",
+    "schlossen"
+   ]
+  },
+  {
+   "context": "ich",
+   "typed": "wusste",
+   "before": [
+    "wusste",
+    "wussten",
+    "wusstest"
+   ],
+   "after": [
+    "wusste",
+    "wussten",
+    "wusstest"
+   ]
+  },
+  {
+   "context": "ein",
+   "typed": "biss",
+   "before": [
+    "bisschen",
+    "biss",
+    "bissl"
+   ],
+   "after": [
+    "bisschen",
+    "biss",
+    "bissl"
+   ]
+  },
+  {
+   "context": "die",
+   "typed": "masse",
+   "before": [
+    "masse",
+    "massenmedien",
+    "massen"
+   ],
+   "after": [
+    "masse",
+    "massenmedien",
+    "massen"
+   ]
+  },
+  {
+   "context": "das ist",
+   "typed": "unfassb",
+   "before": [
+    "unfassbar",
+    "unfassbare",
+    "unfassbaren"
+   ],
+   "after": [
+    "unfassbar",
+    "unfassbare",
+    "unfassbaren"
+   ]
+  },
+  {
+   "context": "ein",
+   "typed": "schlussw",
+   "before": [
+    "schluss",
+    "schlusswort",
+    "schlüssel"
+   ],
+   "after": [
+    "schluss",
+    "schlusswort",
+    "schlüssel"
+   ]
+  },
+  {
+   "context": "ich habe es",
+   "typed": "gemusst",
+   "before": [
+    "gemusst",
+    "gemußt",
+    "gemustert"
+   ],
+   "after": [
+    "gemusst",
+    "gemußt",
+    "gemustert"
+   ]
+  }
+ ]
+}

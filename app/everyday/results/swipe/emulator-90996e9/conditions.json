@@ -1,0 +1,10 @@
+{
+ "build": "90996e9, local device-test build, release signing certificate checked",
+ "verify": {"avd": "KeyboardLab35 (API 35)", "checks": ["swipe (switch on: swipe study incl. beside_a, then fast-typing)", "typing (switch off)", "mark-correction"], "mark_correction": "failed in j_corrected twice in a row (morgne. stays), all other steps ok; the same check passed in the punctuation-correction thread on another emulator state"},
+ "trial": {"avd": "GboardCompare35g (API 35)", "sets": {"trial-en": 304, "trial-de": 305}, "same_traces_as": "H2",
+  "field": "one text field; before every swipe it is set to exactly the words before the swiped word and the input is restarted (restartInput), so no swipe follows another in the same input session",
+  "satz": {"learned": "cleared before each set", "swipe": true, "languages": "German and English (Satz has no language switch)", "layout_trial_en": "QWERTY", "layout_trial_de": "QWERTZ without umlaut row"},
+  "gboard_monolingual": "existing recordings (Gboard 17.2.2, trial-en on English (US) QWERTY, trial-de on German QWERTZ)",
+  "gboard_bilingual": {"version": "17.2.2.895242737-preload-x86_64", "no_google_account": true, "languages": "Deutsch (Deutschland) QWERTZ + English (US) QWERTY, multilingual typing on for both", "trial_de": "active subtype German QWERTZ", "trial_en": "active subtype English (US) QWERTY", "learned": "cleared before each set", "english_pack": "installed by Gboard itself on first use, without account", "afterwards": "English removed again, learned words cleared, German QWERTZ alone as before"}},
+ "evidence_level": "E (emulator); paired counts R-vs-E are not mixed here: all trial counts in this folder pair emulator against emulator"
+}

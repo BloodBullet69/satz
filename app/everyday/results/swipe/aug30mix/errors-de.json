@@ -1,0 +1,96 @@
+{
+ "split": "swipe-5-dev",
+ "weight": 0.75,
+ "language": "de",
+ "layouts": {
+  "german": {
+   "n": 1688,
+   "correct": 1150,
+   "a_not_in_lexicon": 96,
+   "b_same_keys": 11,
+   "c_rank_2_3": 156,
+   "d_rank_4_64": 144,
+   "e_not_among_64": 131
+  },
+  "qwerty": {
+   "n": 369,
+   "correct": 305,
+   "a_not_in_lexicon": 16,
+   "b_same_keys": 4,
+   "c_rank_2_3": 27,
+   "d_rank_4_64": 13,
+   "e_not_among_64": 4
+  },
+  "qwertz": {
+   "n": 507,
+   "correct": 364,
+   "a_not_in_lexicon": 28,
+   "b_same_keys": 4,
+   "c_rank_2_3": 43,
+   "d_rank_4_64": 25,
+   "e_not_among_64": 43
+  }
+ },
+ "quality_thirds": {
+  "de": {
+   "without_distance": {
+    "n": 141,
+    "top1": 0.227
+   },
+   "third 1": {
+    "n": 807,
+    "distance": [
+     5.63,
+     33.54
+    ],
+    "top1": 0.8563
+   },
+   "third 2": {
+    "n": 808,
+    "distance": [
+     33.54,
+     48.68
+    ],
+    "top1": 0.7525
+   },
+   "third 3": {
+    "n": 808,
+    "distance": [
+     48.71,
+     271.7
+    ],
+    "top1": 0.604
+   }
+  },
+  "en qwerty": {
+   "without_distance": {
+    "n": 1227,
+    "top1": 0.2037
+   },
+   "third 1": {
+    "n": 4640,
+    "distance": [
+     3.13,
+     35.56
+    ],
+    "top1": 0.9138
+   },
+   "third 2": {
+    "n": 4641,
+    "distance": [
+     35.56,
+     51.28
+    ],
+    "top1": 0.891
+   },
+   "third 3": {
+    "n": 4641,
+    "distance": [
+     51.28,
+     837.64
+    ],
+    "top1": 0.8136
+   }
+  }
+ }
+}

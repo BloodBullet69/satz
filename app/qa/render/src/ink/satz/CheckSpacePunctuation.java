@@ -28,6 +28,8 @@ public class CheckSpacePunctuation {
     /** A plain editor over an Editable that reports every cursor change back to the keyboard, as an app does. */
     private final class Field extends BaseInputConnection{
         final SpannableStringBuilder text=new SpannableStringBuilder();
+        boolean rejectCommit;
+        @Override public boolean commitText(CharSequence text,int cursor){return !rejectCommit&&super.commitText(text,cursor);}
         Field(View v){super(v,true);}
         @Override public Editable getEditable(){return text;}
     }
@@ -92,6 +94,14 @@ public class CheckSpacePunctuation {
         check("","Ja gut ...<","Ja gut ...");      // a run of marks comes back as one
         check("","Ja gut ?!<", "Ja gut ?!");
         check("","Ja gut .<<,","Ja gut, ");        // the wrong mark corrected: the comma swaps again
+    }
+    /** An editor that takes the deletion but refuses the mark (#255): this key deletes nothing more, the next one deletes normally. */
+    @Test public void refusedMarkDeletesNoMore(){
+        open();check("","Ja gut .","Ja gut. ");
+        ic.rejectCommit=true;type("<");
+        assertEquals("Ja gut",value());
+        ic.rejectCommit=false;type("<");
+        assertEquals("Ja gu",value());
     }
     @Test public void staysAsTyped(){
         open();

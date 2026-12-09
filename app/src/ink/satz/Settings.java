@@ -65,7 +65,14 @@ public final class Settings extends Activity {
         if(CorrectionDiagnostics.onClear==forgetVisibleDecision)CorrectionDiagnostics.onClear=null;
         getContentResolver().unregisterContentObserver(inputMethodChanged);super.onStop();
     }
-    @Override public void onResume(){super.onResume();VoiceModel.changed=modelChanged;draw();}
+    @Override public void onResume(){super.onResume();VoiceModel.changed=modelChanged;draw();offerNews();}
+    /** After an update, the first opening of the app shows once what changed (WhatsNew), on the home page only and never over setup or another card. */
+    private Kit.Ask news;
+    private void offerNews(){
+        if(!page.equals("Keyboard")||news!=null&&news.dialog.isShowing())return;
+        java.util.List<WhatsNew.Version> pending=WhatsNew.pending(this,prefs);
+        if(!pending.isEmpty())news=WhatsNew.show(ui,prefs,pending,()->go(WhatsNew.PAGE));
+    }
     /** The only pages another part of Satz may open directly (after setup). */
     private String asked(Intent intent){
         String p=intent==null?null:intent.getStringExtra("page");
@@ -120,6 +127,7 @@ public final class Settings extends Activity {
         else if(Variant.PAGE!=null&&page.equals(Variant.PAGE.name()))Variant.PAGE.build(this,ui,body,this::draw);
         else if(page.equals("Charakter"))design.charakter.build(ui,body);
         else if(page.equals("About"))about();
+        else if(page.equals(WhatsNew.PAGE))WhatsNew.page(ui,body);
         else if(page.startsWith(NOTICE))noticePage();
         else if(page.equals("Learned corrections"))practiceHistory();
         else if(page.equals("Intelligence"))intelligencePage();
@@ -153,6 +161,7 @@ public final class Settings extends Activity {
         case "Charakter":return "Design";
         case "Toolbar":case "Touch accuracy":case "Design":case AdvancedKeysPage.PAGE:return "Keys and appearance";
         case "Learned words":case "Learned corrections":case "Personal dictionary":case "Text shortcuts":case "Personal details":return "Prediction and learning";
+        case WhatsNew.PAGE:return "About";
         default:return page.startsWith(NOTICE)?"About":"Keyboard";
         }
     }
@@ -173,6 +182,7 @@ public final class Settings extends Activity {
         case "Personal details":return getString(R.string.profile_title);
         case "Privacy":return getString(R.string.home_privacy);
         case "About":return getString(R.string.home_about);
+        case WhatsNew.PAGE:return getString(R.string.whatsnew_title);
         case "Touch accuracy":return getString(R.string.touch_title);
         case "Toolbar":return getString(R.string.toolbar_title);
         case "Design":return getString(R.string.design_title);
@@ -194,7 +204,7 @@ public final class Settings extends Activity {
             if(key.equals("learn")||key.equals("private"))refreshLearningSummary();
             if(key.equals("touchPersonal"))refreshTouchStatus();
             // Parts of these pages depend on their switch (the personal details row, the empty state); rebuild in place once the switch has moved.
-            String follows=key.equals("learn")?"Prediction and learning":key.equals("activityCounts")?"Learning activity":null;
+            String follows=key.equals("learn")?"Prediction and learning":key.equals("activityCounts")?"Learning activity":key.equals("swipe")?"Keys and appearance":null;
             if(page.equals(follows))getWindow().getDecorView().postDelayed(()->{if(page.equals(follows))draw();},MS_SHORT);
         });
     }
@@ -275,7 +285,7 @@ public final class Settings extends Activity {
             // language comes first as the main button (English only unless the phone is set to German).
             if(step==3){
                 boolean german="de".equals(android.content.res.Resources.getSystem().getConfiguration().getLocales().get(0).getLanguage());
-                LinearLayout actions=ui.column();ui.add(slot,actions,16);
+                LinearLayout actions=ui.column();ui.add(slot,actions,FOOTER_TOP);
                 ui.primaryButton(actions,getString(german?R.string.languages_both:R.string.languages_english),()->{if(step==setupStep())languagesDone(!german);else draw();});
                 ui.tonalButton(actions,getString(german?R.string.languages_english:R.string.languages_both),()->{if(step==setupStep())languagesDone(german);else draw();});
                 continue;
@@ -284,7 +294,7 @@ public final class Settings extends Activity {
             // The picture and the row take the card's whole width under the step, and the buttons follow them there.
             TextView[] next=new TextView[1];
             if(step==4)design.picker(ui,card,()->next[0].setText(getString(R.string.setup_design_next,KeyboardTheme.shown(this,prefs).name(this))));
-            LinearLayout actions=ui.column();ui.add(step==4?card:slot,actions,16);
+            LinearLayout actions=ui.column();ui.add(step==4?card:slot,actions,FOOTER_TOP);
             next[0]=ui.primaryButton(actions,step==4?getString(R.string.setup_design_next,KeyboardTheme.shown(this,prefs).name(this)):getString(primary),()->{
                 if(step!=setupStep()){draw();return;}
                 if(step==1)startActivity(new Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS));
@@ -317,7 +327,7 @@ public final class Settings extends Activity {
             LinearLayout setup=ui.card(body);
             LinearLayout notice=ui.inlineNotice(setup,t.warning,status,getString(enabled?R.string.setup_choose_help:R.string.setup_enable_help));
             ((LinearLayout.LayoutParams)notice.getLayoutParams()).topMargin=0;
-            LinearLayout actions=ui.column();ui.add(setup,actions,16);ui.primaryButton(actions,pickerAction,()->go(SETUP));
+            LinearLayout actions=ui.column();ui.add(setup,actions,FOOTER_TOP);ui.primaryButton(actions,pickerAction,()->go(SETUP));
         }
         // The safety net of enableNeural keeps the context model off for this build: said once, quietly, here and never on
         // the keyboard (maintainer's wish of 2026-12-04). Intelligence keeps showing "Dictionary suggestions only" until an update.
@@ -533,6 +543,11 @@ public final class Settings extends Activity {
         if(!english)ui.valueRow(keys,0,holdAName,prefs.getBoolean("aUmlaut",false)?"ä":"@",()->pick(holdAName,new String[]{"@","ä / Ä"},prefs.getBoolean("aUmlaut",false)?1:0,i->{prefs.edit().putBoolean("aUmlaut",i==1).apply();draw();}));
         toggle(keys,getString(R.string.keys_hints),null,"hints",true);
         toggle(keys,getString(R.string.keys_preview),null,"keyPreview",false);
+        // Swipe typing is a Beta and off until switched on; its trail (the maintainer's choice of 08.12.2026) can be switched off.
+        // Offered only where the build carries the swipe model: without it the switch would do nothing.
+        boolean swipeModel;try(java.io.InputStream in=getAssets().open("swipe.onnx")){swipeModel=true;}catch(java.io.IOException e){swipeModel=false;}
+        if(swipeModel)toggle(keys,getString(R.string.keys_swipe),getString(english?R.string.keys_swipe_detail_english:R.string.keys_swipe_detail),"swipe",false); // with English only it reads English words alone (SwipeWords)
+        if(swipeModel&&prefs.getBoolean("swipe",false))toggle(keys,getString(R.string.keys_swipe_trail),null,"swipeTrail",true);
         toggle(keys,getString(R.string.keys_capital),null,"capital",true);
 
         ui.sectionLabel(body,getString(R.string.keys_section_feel));
@@ -698,14 +713,14 @@ public final class Settings extends Activity {
             if(touchDetailsOpen){
             LinearLayout details=ui.card(body);
             for(Map.Entry<String,List<Vault.TouchKey>> e:byProfile.entrySet()){
-                TextView head=ui.text(profileLabel(e.getKey()),Type.SECTION_TITLE,t.textPrimary);ui.add(details,head,16);
+                TextView head=ui.text(profileLabel(e.getKey()),Type.SECTION_TITLE,t.textPrimary);ui.add(details,head,TITLE_TO_CONTENT);
                 List<Vault.TouchKey> sorted=new ArrayList<>(e.getValue());sorted.sort((a,b)->a.letter.compareTo(b.letter));
                 for(Vault.TouchKey k:sorted)ui.factRow(details,k.letter.toUpperCase(Locale.GERMAN)+"   ·   "+getResources().getQuantityString(R.plurals.practice_sentences,k.prompts,k.prompts)+"   ·   "+getResources().getQuantityString(R.plurals.touch_taps,k.count,k.count),k.bias==0?"—":percent(k.bias));
             }
             }
         }
         if(!all.isEmpty()||stats!=null){
-            LinearLayout actions=ui.column();ui.add(body,actions,16);
+            LinearLayout actions=ui.column();ui.add(body,actions,FOOTER_TOP);
             ui.destructiveButton(actions,getString(R.string.touch_reset),()->ui.confirm(getString(R.string.touch_reset_confirm),null,getString(R.string.touch_erase),true,()->{vault.clear("touch");draw();},getString(android.R.string.cancel)));
         }
         ui.privacyFooter(body,getString(R.string.touch_footer));
@@ -797,7 +812,7 @@ public final class Settings extends Activity {
             LinearLayout parts=ui.metricRow(memory);
             ui.miniCount(parts,(long)engine.words,getString(R.string.memory_words));ui.miniCount(parts,(long)engine.pairs,getString(R.string.memory_pairs));
         }
-        ui.divider(memory,16);
+        ui.divider(memory,ROW_PAD_V);
         Long words=learnedWords(),corrections=learnedCorrections();
         ui.linkRow(memory,getString(R.string.pred_words),words==null?null:Kit.number(words),()->go("Learned words"));
         ui.linkRow(memory,getString(R.string.pred_corrections),corrections==null?null:Kit.number(corrections),()->go("Learned corrections"));
@@ -875,7 +890,7 @@ public final class Settings extends Activity {
             int span=Math.min(14,n);float[] values=tail(log.acceptedSuggestions,span);
             java.time.format.DateTimeFormatter f=java.time.format.DateTimeFormatter.ofPattern("EEE",Lang.locale(this));
             String[] shown={java.time.LocalDate.ofEpochDay(log.firstDay+n-span).format(f),"",java.time.LocalDate.ofEpochDay(log.firstDay+n-1).format(f)};
-            Charts.AreaChart chart=ui.add(chartCard,new Charts.AreaChart(this,values,shown),16);
+            Charts.AreaChart chart=ui.add(chartCard,new Charts.AreaChart(this,values,shown),TITLE_TO_CONTENT);
             int total=0,peak=0;for(float v:values){total+=Math.round(v);peak=Math.max(peak,Math.round(v));}
             chart.setContentDescription(getString(R.string.activity_chart_description,span,Kit.number(total),Kit.number(peak),Kit.number(Math.round(values[span-1]))));
             ui.caption(chartCard,getString(R.string.activity_chart_caption));
@@ -951,11 +966,11 @@ public final class Settings extends Activity {
             // The decision as a proof: typed word above the best candidate, the differing letters marked.
             LinearLayout words=ui.card(body);
             ui.proof(words,getString(R.string.diag_input),d.input,getString(R.string.diag_best),d.candidates.isEmpty()?null:d.candidates.get(0).word);
-            ui.divider(words,16);
+            ui.divider(words,ROW_PAD_V);
             LinearLayout verdict=ui.inlineNotice(words,d.applied?t.positive:t.warning,getString(d.applied?R.string.diag_applied:R.string.diag_not_applied),reasonText(d.reason));
             ((LinearLayout.LayoutParams)verdict.getLayoutParams()).topMargin=0;
             boolean calibrated=false;for(Vault.TouchKey k:vault.touchKeys())if(k.bias!=0){calibrated=true;break;}
-            ui.divider(words,16);
+            ui.divider(words,ROW_PAD_V);
             View time=ui.factRow(words,getString(R.string.diag_time),String.format(Lang.locale(this),"%.1f\u00A0ms",d.millis));
             ((LinearLayout.LayoutParams)time.getLayoutParams()).topMargin=0;
             ui.factRow(words,getString(R.string.diag_touch_model),getString(calibrated?R.string.diag_available:R.string.diag_not_calibrated));
@@ -1044,7 +1059,7 @@ public final class Settings extends Activity {
 
         LinearLayout group=ui.settingsGroup(body);
         toggle(group,getString(R.string.privacy_private),getString(R.string.privacy_private_detail),"private",false);
-        toggle(group,getString(R.string.privacy_clips),getString(R.string.privacy_clips_detail),"clips",false);
+        toggle(group,getString(R.string.privacy_clips),getString(R.string.privacy_clips_detail),"clips",true);
 
         ui.sectionLabel(body,getString(R.string.activity_saved));
         if(!vault.ready)ui.paragraph(body,getString(vault.failed?R.string.storage_unavailable:R.string.storage_opening));
@@ -1457,26 +1472,34 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.8.12";
+        String version="0.9.0";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));
         LinearLayout setupGroup=ui.settingsGroup(body);
         ui.bareRow(setupGroup,R.drawable.ic_lucide_keyboard,getString(R.string.setup_title),null,()->go(SETUP));
+        // What changed with each version: the same texts the card shows once after an update (WhatsNew).
+        ui.row(setupGroup,R.drawable.ic_lucide_sparkles,true,getString(R.string.whatsnew_title),getString(R.string.whatsnew_detail),ui.chevron(),()->go(WhatsNew.PAGE));
         // A voluntary donation, plain and quiet below the setup row (maintainer's wish of 2026-12-03: higher up, with a small
         // sign, still unobtrusive). The heart is drawn like every other row sign (Issue #147); the quiet lies in the plain
         // wording and the place, not in a colour of its own. It only hands the address to the browser, the app itself stays
         // without Internet permission.
         ui.row(setupGroup,R.drawable.ic_lucide_heart,true,getString(R.string.about_support),getString(R.string.about_support_detail),
             ui.icon(R.drawable.ic_lucide_arrow_up_right,ICON_SMALL,t.textTertiary),this::openSupport);
-        // What Satz is built from, by kind. Each row says in a line what the text is about and opens it as a page.
+        // What Satz is built from, by kind (6.27, 6.28): one row per kind that opens its texts in place, closed at first, so
+        // the page shows three rows instead of thirteen. Each text row says in a line what it is about and opens it as a page.
         String[] titles=getResources().getStringArray(R.array.about_notices),details=getResources().getStringArray(R.array.about_notice_details);
-        int[] labels={R.string.about_group_data,R.string.about_group_software,R.string.about_group_type};int[][] parts={{0,4,2,5,6,1},{7,8,9,3},{10,11,12}};
-        for(int part=0;part<parts.length;part++){
-            ui.sectionLabel(body,getString(labels[part]));LinearLayout group=ui.settingsGroup(body);
-            for(int i:parts[part]){String file=NOTICE_FILES[i];ui.row(group,0,true,titles[i],details[i],ui.chevron(),()->go(NOTICE+file));}
+        int[] labels={R.string.about_group_data,R.string.about_group_software,R.string.about_group_type},
+            contents={R.string.about_group_data_detail,R.string.about_group_software_detail,R.string.about_group_type_detail},
+            signs={R.drawable.ic_lucide_database,R.drawable.ic_lucide_cpu,R.drawable.ic_lucide_type};int[][] parts={{0,4,2,5,6,1},{7,8,9,3},{10,11,12}};
+        ui.sectionLabel(body,getString(R.string.about_notices_title));LinearLayout group=ui.settingsGroup(body);
+        for(int part=0;part<parts.length;part++){int kind=part;
+            LinearLayout texts=ui.disclosure(group,signs[part],getString(labels[part]),getString(contents[part]),openNotices.contains(kind),on->{if(on)openNotices.add(kind);else openNotices.remove(kind);});
+            for(int i:parts[part]){String file=NOTICE_FILES[i];ui.row(texts,0,true,titles[i],details[i],ui.chevron(),()->go(NOTICE+file));}
         }
     }
+    /** Which kinds of notices stand open on "About": kept while the app is open, so coming back from a text finds them as left. */
+    private final java.util.Set<Integer> openNotices=new java.util.HashSet<>();
     static final String SUPPORT_URL="https://ko-fi.com/satzkeyboard";
     private void openSupport(){
         try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(SUPPORT_URL)).addCategory(Intent.CATEGORY_BROWSABLE));}

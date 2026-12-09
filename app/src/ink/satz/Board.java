@@ -38,7 +38,8 @@ final class Board implements CharakterPlay.Stage {
         /** Paint layer of "Charakter" over strip and keys; null in Classic, where nothing more is drawn. */
         EffectLayer fx;
         Surface(android.content.Context c){super(c);}
-        @Override protected void dispatchDraw(android.graphics.Canvas canvas){super.dispatchDraw(canvas);if(fx!=null)fx.draw(canvas);}
+        @Override protected void dispatchDraw(android.graphics.Canvas canvas){super.dispatchDraw(canvas);if(fx!=null)fx.draw(canvas);
+            long now=SystemClock.uptimeMillis();if(trail.alive(now)){trail.draw(canvas,now);postInvalidateOnAnimation();}}
         @Override public boolean dispatchTouchEvent(MotionEvent e){
             int a=e.getActionMasked();
             fingers=a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL?0:a==MotionEvent.ACTION_POINTER_UP?e.getPointerCount()-1:e.getPointerCount();
@@ -68,15 +69,15 @@ final class Board implements CharakterPlay.Stage {
         int bottom=dp(s,3)+Math.max(dp(s,s.prefs.getInt("lift",0)),overlap);
         if(root.getPaddingBottom()!=bottom)root.setPadding(dp(s,2),0,dp(s,2),bottom);
     }
-    void reset(){fingers=0;renderLater=false;panel="";searching=false;query="";family="";tools=false;moreSymbols=false;candidates=Collections.emptyList();render();}
-    void end(){flowWords=0;note=null;fingers=0;renderLater=false;autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.close();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
+    void reset(){fingers=0;renderLater=false;panel="";searching=false;query="";family="";tools=false;moreSymbols=false;candidates=Collections.emptyList();render();root.post(alternates::warm);} // the key preview window stands before the first tap
+    void end(){swipeEnd();flowWords=0;note=null;fingers=0;renderLater=false;autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.close();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
     /** Key height: in landscape its own setting (35 dp before it existed, when landscape took at most 35 dp). */
     int height(){return s.getResources().getConfiguration().orientation==2?s.prefs.getInt("heightLand",35):s.prefs.getInt("height",46);}
     /** The person's key assignment, read again on every render so a change in the settings shows on the next keyboard. */
     private KeyCustom custom=KeyCustom.of(null);
     void render(){
         if(fingers>0&&panel.isEmpty()&&!s.dictation.showing()){renderLater=true;return;}
-        renderLater=false;custom=KeyCustom.of(s.prefs);alternates.cancel();timer.removeCallbacksAndMessages(null);paintRoot();
+        renderLater=false;custom=KeyCustom.of(s.prefs);alternates.cancel();swipeEnd();swipeKeys=null;timer.removeCallbacksAndMessages(null);paintRoot();
         if(s.dictation.showing()){panel="";searching=false;microphone=null;}
         if(panel.equals("Cursor")){cursorPanel();return;}
         voiceReady=VoiceModel.available(s)||VoiceDraft.file(s).exists();
@@ -103,7 +104,7 @@ final class Board implements CharakterPlay.Stage {
             letters(layout.top.letters,height(),false);
             LinearLayout r=keyRow(height());if(layout.middle.sideWeight>0)spacer(r,layout.middle.sideWeight);
             for(char ch:layout.middle.letters.toCharArray())character(r,String.valueOf(ch),LetterGeometry.LETTER_WEIGHT,false);
-            if(layout.middle.sideWeight>0)spacer(r,layout.middle.sideWeight);
+            if(layout.middle.sideWeight>0){spacer(r,layout.middle.sideWeight);swipeBeside(r);}
             r=keyRow(height());View sh=icon(r,"Shift",layout.bottom.sideWeight,NONE,s.shift||s.locked?look.active:look.text(KeyboardTheme.Part.MODIFIER),()->{
                 s.changeShift();long now=SystemClock.uptimeMillis();if(now-lastShift<360){s.locked=true;s.shift=true;}else{s.locked=false;s.shift=!s.shift;}lastShift=now;render();});
             sh.setSelected(s.locked);
@@ -319,6 +320,91 @@ final class Board implements CharakterPlay.Stage {
 
         if(word||!options.isEmpty())alternates.bind(v,options);
     }
+    // ---- Swipe typing (switch "Swipe typing", Beta, off by default; SatzIME.swipeOn) -------------------------------
+    // A finger that lands on a letter and runs over the keys writes the word it passed (SwipeGesture tells it from a tap).
+    // The touch stays with the key it landed on (AlternateKeys.bind), which hands every point on to here. Of the swipe
+    // only its fading trail shows (SwipeTrail, the maintainer's choice of 08.12.2026); keys and strip stay as they are.
+    // The trace lives in memory until the word is read and is never stored or logged.
+    private final SwipeGesture swipe=new SwipeGesture();private final SwipeTrail trail=new SwipeTrail();
+    /** The letter keys as the swipe model sees them, measured from the keys on screen; null until asked after a render. */
+    private SwipeKeys swipeKeys;private int swipeKeysWidth;
+    /** The key the swiping finger landed on, its place in the keyboard, and the keys as they stood then. */
+    private View swipeKey;private float swipeX,swipeY;private SwipeKeys swipeLayout;
+    /** When the last letter was tapped: right after it a slip is likelier than a swipe (SwipeGesture). */
+    private long typedAt=-1;
+    private SwipeKeys swipeKeys(){
+        if(swipeKeys!=null&&swipeKeysWidth==root.getWidth())return swipeKeys;
+        char[] letter=new char[48];float[] cx=new float[48],cy=new float[48];int n=0;
+        for(int i=0;i<root.getChildCount();i++){
+            View row=root.getChildAt(i);if(row==strip||!(row instanceof ViewGroup))continue;ViewGroup g=(ViewGroup)row;
+            for(int k=0;k<g.getChildCount()&&n<letter.length;k++){
+                View v=g.getChildAt(k);String id=KeyNames.id(v);
+                if(!(v instanceof AlternateKeys.KeyFace)||id.length()!=1||!Character.isLetter(id.charAt(0))||v.getWidth()<=0||v.getHeight()<=0)continue;
+                letter[n]=id.charAt(0);cx[n]=g.getLeft()+v.getLeft()+v.getWidth()/2f;cy[n++]=g.getTop()+v.getTop()+v.getHeight()/2f;
+            }
+        }
+        swipeKeys=SwipeKeys.of(letter,cx,cy,n);swipeKeysWidth=root.getWidth();return swipeKeys;
+    }
+    /**
+     * The gaps beside the middle row belong to no key: a tap there writes nothing, with swipe typing or without. A swipe
+     * may begin there though (fingers aiming at a or l land in the gap): with swipe typing on, the touch goes to the key
+     * next to the gap, which takes it as one that can only become a swipe (AlternateKeys.bind).
+     */
+    private void swipeBeside(LinearLayout r){
+        View[] to=new View[1];
+        r.setOnTouchListener((v,e)->{
+            int action=e.getActionMasked();
+            if(action==MotionEvent.ACTION_DOWN)to[0]=!s.swipeOn()||r.getChildCount()<3?null:r.getChildAt(e.getX()<r.getWidth()/2f?1:r.getChildCount()-2);
+            View key=to[0];if(key==null)return false;
+            if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL)to[0]=null;
+            MotionEvent moved=MotionEvent.obtain(e);moved.offsetLocation(-key.getLeft(),-key.getTop());
+            try{return key.dispatchTouchEvent(moved);}finally{moved.recycle();}
+        });
+    }
+    /** A swipe is running: another finger writes nothing meanwhile. */
+    boolean swiping(){return swipeKey!=null&&swipe.swiping();}
+    /** A finger landed on a key. True when a swipe may begin there (a letter, swiping on, the keys measured). */
+    boolean swipeDown(View v,MotionEvent e){
+        swipeEnd();
+        String id=KeyNames.id(v);
+        if(!panel.isEmpty()||searching||id.length()!=1||!Character.isLetter(id.charAt(0))||!(v.getParent() instanceof View)||!s.swipeOn())return false;
+        SwipeKeys keys=swipeKeys();if(keys==null)return false;
+        View row=(View)v.getParent();swipeX=row.getLeft()+v.getLeft();swipeY=row.getTop()+v.getTop();swipeKey=v;swipeLayout=keys;
+        swipe.down(keys.u(swipeX+e.getX()),keys.v(swipeY+e.getY()),keys.aspect,e.getEventTime(),typedAt);
+        return true;
+    }
+    /** The finger moved (v: the key it landed on). True once this is a swipe; the key then writes no letter. */
+    boolean swipeMove(View v,MotionEvent e){
+        if(v!=swipeKey)return false;
+        SwipeKeys keys=swipeLayout;boolean was=swipe.swiping();
+        for(int i=0,n=e.getHistorySize();i<=n;i++){
+            float x=swipeX+(i<n?e.getHistoricalX(i):e.getX()),y=swipeY+(i<n?e.getHistoricalY(i):e.getY());
+            long at=i<n?e.getHistoricalEventTime(i):e.getEventTime();
+            swipe.move(keys.u(x),keys.v(y),at);
+            if(was)trail.add(x,y,at);
+        }
+        if(!swipe.swiping())return false;
+        if(!was)s.swipeBegan(keys);
+        if(!was&&s.prefs.getBoolean("swipeTrail",true)){
+            // The way up to here belongs to the swipe too.
+            trail.start(look.accentColor,dp(s,8),reducedMotion(s));
+            SwipeTrace t=swipe.trace;for(int i=0;i<t.size();i++)trail.add(keys.x(t.u(i)),keys.y(t.v(i)),(long)t.millis(i));
+        }
+        root.postInvalidateOnAnimation();return true;
+    }
+    /** The swiping finger lifted: the word it passed is read and written (SatzIME.swiped). */
+    void swipeUp(View v,MotionEvent e){
+        if(v!=swipeKey)return;
+        if(!swipeMove(v,e)){swipeEnd();return;}
+        SwipeKeys keys=swipeLayout;float[] features=swipe.trace.features(keys.aspect,keys.width);
+        swipeEnd();s.swiped(features,keys);
+    }
+    /** The touch of this key is over without a swipe, or was taken away. */
+    void swipeCancel(View v){if(v==swipeKey)swipeEnd();}
+    private void swipeEnd(){
+        if(swipeKey==null)return;
+        swipeKey=null;swipeLayout=null;swipe.clear();trail.end();root.postInvalidateOnAnimation();
+    }
     private TouchTap letterTouch;
     void tapKey(View key,float x,float y){
         if(!searching&&!s.symbols&&key.getWidth()>0){
@@ -329,6 +415,7 @@ final class Board implements CharakterPlay.Stage {
             String letter=KeyNames.id(key);
             String neighbor=adjacent instanceof AlternateKeys.KeyFace?KeyNames.id(adjacent):"";
             if(Character.isLetter(letter.charAt(0))){
+                typedAt=SystemClock.uptimeMillis();
                 String chosen=s.resolveTap(letter,neighbor,step,dx,key.getWidth());
                 if(s.canCaptureTouch()){
                     letterTouch=new TouchTap(s.touchProfile(key.getWidth()),letter,neighbor,
@@ -461,6 +548,8 @@ final class Board implements CharakterPlay.Stage {
     }
     private void tool(LinearLayout r,String name,Runnable action){
         Icon v=KeyNames.name(new Icon(s,name,look.stripMuted),name);fit(r,v,1,NONE,10,action);
+        // After an update whose news were not read yet, a small yellow dot on Settings (WhatsNew; maintainer's choice of 2026-12-08).
+        if(name.equals("Settings")&&s.newsUnread){v.badge=Style.NEWS_DOT;v.badgeRing=look.stripFill;KeyNames.name(v,name,s.getString(R.string.kb_a11y_settings_news));}
         // Holding the clipboard tool inserts what was copied last, at the cursor (maintainer's wish of 2026-12-04).
         if(name.equals("Clipboard"))hold(v,x->{x.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);s.quickPaste();return true;});
     }
@@ -495,8 +584,11 @@ final class Board implements CharakterPlay.Stage {
             else if(panel.equals("Snippets"))tool(strip,"Settings",s::settings);
             return;
         }
-        // While the copy offer stands in place of the tools, Tools passes it over and shows the tools it hid (#202).
-        icon(strip,"Tools",.68f,NONE,look.stripPrimary,()->{if(offerShown){offerShown=false;tools=true;s.passClipOffer();paintStrip();return;}tools=!tools;paintStrip();});
+        // While the copy offer stands in place of the tools, Tools passes it over and shows the tools it hid (#202). In an ordinary
+        // field without words to suggest (empty, nothing learned yet) the tools are the strip's own view: "tools" stays off there,
+        // or the switch would lead past them to Layout and Settings (seen on a fresh install, 2026-12-08). E-mail and address
+        // fields keep their switches as before.
+        icon(strip,"Tools",.68f,NONE,look.stripPrimary,()->{if(offerShown){offerShown=false;tools=s.secret()||!candidates.isEmpty();s.passClipOffer();paintStrip();return;}tools=!tools;paintStrip();});
         if(autofillShown()){autofillChips();return;}
         // Copied a moment ago: the copied text in place of the words, until the next edit (SatzIME.clipOffer).
         String offer=tools?null:s.clipOffer();offerShown=offer!=null;
@@ -509,6 +601,9 @@ final class Board implements CharakterPlay.Stage {
             String shown=offer.length()>240?offer.substring(0,Character.isHighSurrogate(offer.charAt(239))?239:240):offer;
             TextView text=label(s,secret?SecretClip.MASK:shown.trim().replaceAll("\\s+"," "),15,look.stripText);text.setSingleLine(true);text.setEllipsize(android.text.TextUtils.TruncateAt.END);text.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);text.setPadding(dp(s,8),0,0,0);
             text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);cell.addView(text,new LinearLayout.LayoutParams(0,-1,1));
+            // A very small cross puts the offer away; the strip keeps its size and look (maintainer's wish of 2026-12-08).
+            Icon away=KeyNames.name(new Icon(s,"Dismiss",look.stripMuted),"Dismiss copied text",s.getString(R.string.kb_a11y_dismiss_copied));away.setOnClickListener(v->{offerShown=false;s.passClipOffer();});
+            cell.addView(away,new LinearLayout.LayoutParams(dp(s,34),-1));
             if(secret)KeyNames.name(cell,"Paste copied password",s.getString(R.string.kb_a11y_paste_password));
             else KeyNames.name(cell,"Paste copied text",s.getString(R.string.kb_a11y_paste_copied,shown.trim()));
             // A field without suggestions (an address, an e-mail) keeps its switches beside the offer: Tools does not lead to
@@ -602,7 +697,7 @@ final class Board implements CharakterPlay.Stage {
     private void listPanel(){
         ScrollView scroll=new ScrollView(s);root.addView(scroll,-1,dp(s,height()*4));LinearLayout items=col(s);scroll.addView(items);
         boolean clips=panel.equals("Clipboard");JSONArray a=s.vault().list(clips?"clips":"shortcuts");
-        if(clips&&!s.prefs.getBoolean("clips",false)){
+        if(clips&&!s.prefs.getBoolean("clips",true)){
             LinearLayout r=row(s);items.addView(r,-1,dp(s,52));key(r,str(R.string.kb_enable_clips),"Enable clipboard history",1,CONTROL,()->{s.enableClips();render();});return;
         }
         if(a.length()==0){TextView empty=label(s,str(clips?R.string.kb_clips_empty:R.string.kb_snippets_empty),15,look.panelMuted);items.addView(empty,-1,dp(s,75));

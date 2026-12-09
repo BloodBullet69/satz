@@ -1,0 +1,40 @@
+{
+  "commit": "dde96b2304ab3d5b9642d35ca837b41d99baa45f",
+  "fixture": "17d890f739239d9a535b20141f0d00da92721bae",
+  "sha256": "6ad55ef46992f1dde6622239b72c2ca6df16803e2354cdf1097e835fdee44fd0",
+  "counts": {
+    "all": {
+      "typo_cases": 600,
+      "exact_target": 489,
+      "wrong_change": 12,
+      "control_cases": 448,
+      "control_misses": 0,
+      "wrong_control_change": 0
+    },
+    "en": {
+      "typo_cases": 250,
+      "exact_target": 216,
+      "wrong_change": 3,
+      "control_cases": 200,
+      "control_misses": 0,
+      "wrong_control_change": 0
+    },
+    "de": {
+      "control_cases": 248,
+      "control_misses": 0,
+      "wrong_control_change": 0,
+      "typo_cases": 350,
+      "exact_target": 273,
+      "wrong_change": 9
+    },
+    "capitalized": {
+      "control_cases": 82,
+      "control_misses": 0,
+      "wrong_control_change": 0,
+      "typo_cases": 227,
+      "exact_target": 167,
+      "wrong_change": 1
+    }
+  },
+  "p95_ns": 1419786
+}

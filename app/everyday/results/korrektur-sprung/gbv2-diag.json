@@ -1,0 +1,124 @@
+{
+  "commit": "c6273955813bbc5d77ed4d50ffcb9164f56b9baa",
+  "fixture": "17d890f739239d9a535b20141f0d00da92721bae",
+  "sha256": "6ad55ef46992f1dde6622239b72c2ca6df16803e2354cdf1097e835fdee44fd0",
+  "summary": {
+    "all": {
+      "cases": 600,
+      "satz_right": 489,
+      "gboard_right": 496,
+      "only_gboard": 46,
+      "only_satz": 39
+    },
+    "en": {
+      "cases": 250,
+      "satz_right": 216,
+      "gboard_right": 200,
+      "only_gboard": 9,
+      "only_satz": 25
+    },
+    "lowercase": {
+      "cases": 373,
+      "satz_right": 322,
+      "gboard_right": 310,
+      "only_gboard": 16,
+      "only_satz": 28
+    },
+    "de": {
+      "cases": 350,
+      "satz_right": 273,
+      "gboard_right": 296,
+      "only_gboard": 37,
+      "only_satz": 14
+    },
+    "capitalized": {
+      "cases": 227,
+      "satz_right": 167,
+      "gboard_right": 186,
+      "only_gboard": 30,
+      "only_satz": 11
+    }
+  },
+  "cause": {
+    "A_lexikon_fehlt": {
+      "stark": 9,
+      "all": 29,
+      "gboard_right": 12,
+      "umlaut": 10,
+      "dreher": 6,
+      "dreher_slip": 4
+    },
+    "B_realwort": {
+      "dreher": 6,
+      "all": 27,
+      "gboard_right": 8,
+      "umlaut": 17,
+      "dreher_slip": 4
+    },
+    "D2_ausgabe": {
+      "stark": 1,
+      "all": 2,
+      "gboard_right": 1,
+      "dreher_slip": 1
+    },
+    "D_gate_lehnt_ab": {
+      "stark": 10,
+      "all": 19,
+      "gboard_right": 15,
+      "umlaut": 4,
+      "dreher_slip": 4,
+      "dreher": 1
+    },
+    "E_falscher_kandidat": {
+      "dreher_slip": 22,
+      "all": 34,
+      "gboard_right": 10,
+      "dreher": 6,
+      "umlaut": 1,
+      "stark": 5
+    },
+    "OK": {
+      "stark": 175,
+      "all": 489,
+      "gboard_right": 450,
+      "umlaut": 68,
+      "dreher_slip": 115,
+      "dreher": 131
+    }
+  },
+  "declined_by_sure": {
+    "capitalized 0.5-0.8": 1,
+    "capitalized 0.8-0.9": 7,
+    "capitalized 0.9-0.935": 5,
+    "capitalized 0.935-0.97": 1,
+    "lowercase 0.5-0.8": 2,
+    "lowercase 0.8-0.9": 1,
+    "lowercase 0.9-0.935": 2
+  },
+  "counterfactual_shift_bar": [
+    {
+      "bar": 0.97,
+      "newly_right": 0,
+      "wrong_word_for_typo": 0,
+      "changed_controls": 0
+    },
+    {
+      "bar": 0.95,
+      "newly_right": 0,
+      "wrong_word_for_typo": 0,
+      "changed_controls": 0
+    },
+    {
+      "bar": 0.935,
+      "newly_right": 1,
+      "wrong_word_for_typo": 0,
+      "changed_controls": 0
+    },
+    {
+      "bar": 0.9,
+      "newly_right": 6,
+      "wrong_word_for_typo": 0,
+      "changed_controls": 0
+    }
+  ]
+}

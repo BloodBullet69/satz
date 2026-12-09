@@ -1,0 +1,29 @@
+{
+    "build_commit":  "96956d0",
+    "apk_version":  "0.8.12 (62)",
+    "avd":  "KeyboardLab35",
+    "android":  "15",
+    "api":  35,
+    "date":  "2026-12-08",
+    "evidence":  "E",
+    "certificate_sha256_matches_release":  true,
+    "checks":  {
+                   "mark-correction":  {
+                                           "passed":  13,
+                                           "total":  13
+                                       },
+                   "sentence-capital":  {
+                                            "passed":  2,
+                                            "total":  2
+                                        },
+                   "selected-word":  {
+                                         "passed":  3,
+                                         "total":  3
+                                     },
+                   "typing":  {
+                                  "passed":  34,
+                                  "total":  34
+                              }
+               },
+    "crashes":  0
+}

@@ -1,0 +1,106 @@
+{
+  "split": "test18s",
+  "baseline": "a7fa7353f844ce7462bc6e725c0f68fcb0cbc1b9",
+  "candidate": "working tree (see the commit of this file)",
+  "panel_sha256": "d149a0cea75e71442aece462609ed1436b732ef9c915ca31bf77029c90ef26e8",
+  "sources": {
+    "t18/ler.conll": "b05bf29720519d3d4a871677189035390607140887e871e30e8abc68ed01581f",
+    "t18/germeval21-train.csv": "4ffb1f9a499193d499192c8614add7ccef7ff02b835c256925bc319ba16358e3"
+  },
+  "counts": {
+    "court/name/clean": {
+      "cases": 259,
+      "baseline_exact": 259,
+      "baseline_wrong_change": 0,
+      "candidate_exact": 259,
+      "candidate_wrong_change": 0,
+      "gained": 0,
+      "lost": 0,
+      "new_wrong": 0,
+      "new_wrong_weighted": 0
+    },
+    "all": {
+      "cases": 7330,
+      "baseline_exact": 4064,
+      "baseline_wrong_change": 26,
+      "candidate_exact": 5205,
+      "candidate_wrong_change": 31,
+      "gained": 1143,
+      "lost": 2,
+      "new_wrong": 5,
+      "new_wrong_weighted": 5
+    },
+    "court/name/umlaut": {
+      "cases": 33,
+      "baseline_exact": 0,
+      "baseline_wrong_change": 0,
+      "candidate_exact": 4,
+      "candidate_wrong_change": 0,
+      "gained": 4,
+      "lost": 0,
+      "new_wrong": 0,
+      "new_wrong_weighted": 0
+    },
+    "court/noun/clean": {
+      "cases": 3000,
+      "baseline_exact": 2998,
+      "baseline_wrong_change": 2,
+      "candidate_exact": 2996,
+      "candidate_wrong_change": 4,
+      "gained": 0,
+      "lost": 2,
+      "new_wrong": 2,
+      "new_wrong_weighted": 2
+    },
+    "court/noun/umlaut": {
+      "cases": 3000,
+      "baseline_exact": 0,
+      "baseline_wrong_change": 0,
+      "candidate_exact": 1087,
+      "candidate_wrong_change": 3,
+      "gained": 1087,
+      "lost": 0,
+      "new_wrong": 3,
+      "new_wrong_weighted": 3
+    },
+    "comments/noun/clean": {
+      "cases": 831,
+      "baseline_exact": 807,
+      "baseline_wrong_change": 24,
+      "candidate_exact": 807,
+      "candidate_wrong_change": 24,
+      "gained": 0,
+      "lost": 0,
+      "new_wrong": 0,
+      "new_wrong_weighted": 0
+    },
+    "comments/noun/umlaut": {
+      "cases": 207,
+      "baseline_exact": 0,
+      "baseline_wrong_change": 0,
+      "candidate_exact": 52,
+      "candidate_wrong_change": 0,
+      "gained": 52,
+      "lost": 0,
+      "new_wrong": 0,
+      "new_wrong_weighted": 0
+    }
+  },
+  "verdict": {
+    "gained": 1143,
+    "new_wrong_weighted": 5,
+    "allowed": 14.66,
+    "passes": true
+  },
+  "space_host_p95_ms": {
+    "baseline": 1.854,
+    "candidate": 1.994
+  },
+  "court_errors": [
+    "court/noun/clean: Auszahlungsbetrag -> Auszählungsbetrag (meant Auszahlungsbetrag)",
+    "court/noun/clean: Auszahlungsrichtlinie -> Auszählungsrichtlinie (meant Auszahlungsrichtlinie)",
+    "court/noun/umlaut: Auszahlungsanspruche -> Auszählungsansprüche (meant Auszahlungsansprüche)",
+    "court/noun/umlaut: Bruhwurfel -> Bruhwürfel (meant Brühwürfel)",
+    "court/noun/umlaut: Gansesager -> Gänsesager (meant Gänsesäger)"
+  ]
+}

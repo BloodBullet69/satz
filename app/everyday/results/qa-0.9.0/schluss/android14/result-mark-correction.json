@@ -1,0 +1,81 @@
+﻿{
+    "a_period":  {
+                     "typed":  "Ich habe heute | nciht P",
+                     "expected":  "Ich habe heute nicht.",
+                     "text":  "Ich habe heute nicht.",
+                     "ok":  true
+                 },
+    "b_comma":  {
+                    "typed":  "Wir sehen uns | mprgen C",
+                    "expected":  "Wir sehen uns morgen,",
+                    "text":  "Wir sehen uns morgen,",
+                    "ok":  true
+                },
+    "c_question_mark_shift":  {
+                                  "typed":  "Hast du noch eine | ^fraeg Q",
+                                  "expected":  "Hast du noch eine Frage?",
+                                  "text":  "Hast du noch eine Frage?",
+                                  "ok":  true
+                              },
+    "d_period_shift":  {
+                           "typed":  "Das ist ein | ^prblem P",
+                           "expected":  "Das ist ein Problem.",
+                           "text":  "Das ist ein Problem.",
+                           "ok":  true
+                       },
+    "e_next_sentence":  {
+                            "typed":  "Ich habe heute | nciht P S das",
+                            "expected":  "Ich habe heute nicht. Das",
+                            "text":  "Ich habe heute nicht. Das",
+                            "ok":  true
+                        },
+    "f_unknown_name":  {
+                           "typed":  "Wir fahren nach | ^ocracoke P",
+                           "expected":  "Wir fahren nach Ocracoke.",
+                           "text":  "Wir fahren nach Ocracoke.",
+                           "ok":  true
+                       },
+    "g_correct_word":  {
+                           "typed":  "Das ist | gut P",
+                           "expected":  "Das ist gut.",
+                           "text":  "Das ist gut.",
+                           "ok":  true
+                       },
+    "h_web_address":  {
+                          "typed":  "Siehe | www P example P org",
+                          "expected":  "Siehe www.example.org",
+                          "text":  "Siehe www.example.org",
+                          "ok":  true
+                      },
+    "h2_shop_address":  {
+                            "typed":  "Siehe | idealo P de",
+                            "expected":  "Siehe idealo.de",
+                            "text":  "Siehe idealo.de",
+                            "ok":  true
+                        },
+    "i_space_then_period":  {
+                                "typed":  "Ich habe heute | nciht S P",
+                                "expected":  "Ich habe heute nicht. ",
+                                "text":  "Ich habe heute nicht. ",
+                                "ok":  true
+                            },
+    "j_corrected":  {
+                        "typed":  "Ich komme | morgne P",
+                        "expected":  "Ich komme morgen.",
+                        "text":  "Ich komme morgen.",
+                        "ok":  true
+                    },
+    "k_delete_gives_back":  {
+                                "typed":  "D",
+                                "expected":  "Ich komme morgne",
+                                "text":  "Ich komme morgne",
+                                "ok":  true
+                            },
+    "l_mark_again_stays":  {
+                               "typed":  "P",
+                               "expected":  "Ich komme morgne.",
+                               "text":  "Ich komme morgne.",
+                               "ok":  true
+                           },
+    "passed":  true
+}

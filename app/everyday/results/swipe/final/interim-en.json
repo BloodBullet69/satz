@@ -1,0 +1,112 @@
+{
+ "set_sha256": "d7a382b9b5324de136e388a02d3519a9c91b09e6a56780cf2f5f39a9ccb75f71",
+ "items": 500,
+ "keyboards": {
+  "satz": [
+   {
+    "ime": "ink.satz.keyboard/ink.satz.SatzIME",
+    "sdk": 35
+   }
+  ],
+  "gboard": [
+   {
+    "ime": "com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME",
+    "sdk": 35
+   }
+  ]
+ },
+ "groups": {
+  "all": {
+   "n": 500,
+   "satz": 455,
+   "gboard": 435,
+   "both": 423,
+   "only_satz": 32,
+   "only_gboard": 12,
+   "neither": 33,
+   "satz_top3": 476,
+   "gboard_top3": 466,
+   "satz_nothing": 2,
+   "gboard_nothing": 1,
+   "satz_share": 0.91,
+   "gboard_share": 0.87,
+   "sign_test_p": 0.00366
+  },
+  "first word": {
+   "n": 52,
+   "satz": 49,
+   "gboard": 47,
+   "both": 47,
+   "only_satz": 2,
+   "only_gboard": 0,
+   "neither": 3,
+   "satz_top3": 50,
+   "gboard_top3": 48,
+   "satz_nothing": 0,
+   "gboard_nothing": 0,
+   "satz_share": 0.9423,
+   "gboard_share": 0.9038,
+   "sign_test_p": 0.5
+  },
+  "lang en layout qwerty": {
+   "n": 500,
+   "satz": 455,
+   "gboard": 435,
+   "both": 423,
+   "only_satz": 32,
+   "only_gboard": 12,
+   "neither": 33,
+   "satz_top3": 476,
+   "gboard_top3": 466,
+   "satz_nothing": 2,
+   "gboard_nothing": 1,
+   "satz_share": 0.91,
+   "gboard_share": 0.87,
+   "sign_test_p": 0.00366
+  },
+  "with words before": {
+   "n": 448,
+   "satz": 406,
+   "gboard": 388,
+   "both": 376,
+   "only_satz": 30,
+   "only_gboard": 12,
+   "neither": 30,
+   "satz_top3": 426,
+   "gboard_top3": 418,
+   "satz_nothing": 2,
+   "gboard_nothing": 1,
+   "satz_share": 0.9062,
+   "gboard_share": 0.8661,
+   "sign_test_p": 0.00792
+  }
+ },
+ "cases": "0 to 499",
+ "set": "gbswipe1",
+ "timing": {
+  "satz": {
+   "n": 500,
+   "answered": 498,
+   "ms_median": 8.0,
+   "ms_p95": 16,
+   "ms_max": 29,
+   "no_result": 2,
+   "errors": 0,
+   "late_swipes": 127,
+   "late_over_16ms": 1,
+   "late_max_ms": 135
+  },
+  "gboard": {
+   "n": 500,
+   "answered": 499,
+   "ms_median": 34,
+   "ms_p95": 68,
+   "ms_max": 111,
+   "no_result": 1,
+   "errors": 0,
+   "late_swipes": 446,
+   "late_over_16ms": 75,
+   "late_max_ms": 132
+  }
+ }
+}

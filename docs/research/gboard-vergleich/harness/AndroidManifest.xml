@@ -4,4 +4,5 @@
     <activity android:name=".Pad" android:exported="true" android:windowSoftInputMode="stateAlwaysVisible|adjustResize"/>
   </application>
   <instrumentation android:name=".Runner" android:targetPackage="ink.satz.compare"/>
+  <instrumentation android:name=".SwipeRunner" android:targetPackage="ink.satz.compare"/>
 </manifest>

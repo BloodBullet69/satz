@@ -1,0 +1,21 @@
+{
+ "mode": "swipe",
+ "build": "270f2c3",
+ "api": 35,
+ "stages": {
+  "on": {
+   "mode": "swipe-on",
+   "ok": true
+  },
+  "swipe": {
+   "ok": false,
+   "error": "After [\"swiped sentence with spaces and capitals\",\"punctuation takes the place of the swiped word's space\"] java.lang.AssertionError: Expected Das ist sehr gut. Heute ; got Das ist sehr gut. Here "
+  },
+  "fastTyping": "not run (VERIFY stops at the first failing stage)",
+  "restore": {
+   "mode": "swipe-restore",
+   "ok": true
+  }
+ },
+ "note": "VERIFY.ps1 writes result-swipe.json only when every stage passes; this file is written from the instrumentation output."
+}

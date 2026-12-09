@@ -13,7 +13,7 @@ final class SpaceCorrection {
         LENGTH, CASING, COMMON_TYPO, UNSUPPORTED_CHARACTERS, KNOWN_WORD,
         SHORT_CONTEXT_RULE, SHORT_CONTEXT_ACCEPTED, SHORT_CONTEXT_DECLINED,
         NO_CANDIDATE, SCORE_ACCEPTED, SCORE_DECLINED, MULTI_ACCEPTED,
-        TOUCH_ACCEPTED, TOUCH_DECLINED, UMLAUT_ACCEPTED
+        TOUCH_ACCEPTED, TOUCH_DECLINED, UMLAUT_ACCEPTED, COMPOUND_ACCEPTED
     }
 
     static final class Candidate {
@@ -39,6 +39,8 @@ final class SpaceCorrection {
     static final class Trace {
         Reason reason;
         Candidate first,second;
+        /** The compound reading CompoundGate was asked about and its inputs, or null (for fitting and checks). */
+        String compound;double[] compoundInputs;
     }
 
     private static String finish(Trace trace,Reason reason,String replacement){
@@ -69,6 +71,8 @@ final class SpaceCorrection {
     boolean englishOnly;
     /** With englishOnly the English share of each lexicon word (Predictor), 0 for a word that is no English word. */
     float[] english;
+    /** Both languages: lang.share as bytes (Predictor.share), or null. */
+    byte[] languages;
     SpaceCorrection(String[] words,float[] frequency,boolean[] capital,long[] histories,int[] offsets,int[] successors,float[] mass){
         this(words,frequency,capital,histories,offsets,successors,mass,null);
     }
@@ -367,6 +371,106 @@ final class SpaceCorrection {
         return ids[best];
     }
     boolean known(String typed){return Arrays.binarySearch(words,Predictor.norm(typed))>=0;}
+    /** Whether a Shift word the lexicon lacks may become a compound read from the taps as two lexicon words (compoundTouch). */
+    static final boolean COMPOUND=true;
+    /** Linking elements between the two parts of a compound; the empty one first. */
+    private static final String[] JOINTS={"","s","n","en","e","es","er"};
+    /** After these endings a German first part takes a linking s (Prüfungsprogramm, Freiheitsstrafe). */
+    private static final String[] S_ENDINGS={"ung","heit","keit","schaft","tum","ion","ling","ität"};
+    /** Readings whose linking forms are looked up, and what a form costs that the lexicon's compounds do not show. */
+    private static final int COMPOUND_TOP=12,ATTEST_SCAN=4000,ATTEST_CAP=9;
+    private static final double UNATTESTED=8,S_MISSING=8;
+    /** A part's taps may cost this much against its letters, and its first letter this much on the first or second tap. */
+    private static final double PART_TAPS=3*TouchDecoder.EDIT,PART_START=12;
+    /** How many lexicon words are stem, link and a lexicon noun of four letters or more, counted up to ATTEST_CAP. */
+    private int attested(String stem,String link){
+        String prefix=stem+link;int at=Arrays.binarySearch(words,prefix);if(at<0)at=-at-1;
+        int count=0;
+        for(int i=at,seen=0;i<words.length&&seen<ATTEST_SCAN&&words[i].startsWith(prefix);i++,seen++){
+            if(words[i].length()-prefix.length()<4)continue;
+            int r=Arrays.binarySearch(words,words[i].substring(prefix.length()));
+            if(r>=0&&capital[r]&&++count>=ATTEST_CAP)break;
+        }
+        return count;
+    }
+    /** Whether the letters as typed are a lexicon word of four letters or more, a linking element and a lexicon word of four or more. */
+    private boolean joined(String p){
+        int n=p.length();
+        for(int cut=4;cut<=n-4;cut++){
+            if(Arrays.binarySearch(words,p.substring(cut))<0)continue;
+            for(String k:JOINTS){int le=cut-k.length();if(le>=4&&p.startsWith(k,le)&&Arrays.binarySearch(words,p.substring(0,le))>=0)return true;}
+        }
+        return false;
+    }
+    /**
+     * A compound the lexicon lacks, read from the taps (docs/research/komposita-korrektur.md): the best reading of the tapped
+     * letters (8 to 24) as a lexicon word of four letters or more, a linking element and a lexicon noun of four or more, in
+     * lower case, with CompoundGate's inputs in g; null when there is none or when the rule abstains. Each part is decoded
+     * like a whole word (slips onto neighbouring keys, one missing or extra tap, one swap) within PART_TAPS, its first letter
+     * within PART_START of the first or second tap; the linking element is tapped as
+     * written, or a linking s was left out. A linking form that the lexicon's own compounds do not show for the first part,
+     * while they show another, ranks behind (Prüfungs-, not Prüfung-; Bundes-, not Bunds-), and so does a missing s after an
+     * ending that takes one. It abstains when the letters as typed already are two lexicon words (a correct compound the
+     * lexicon lacks, Katzenbaum), and when the reading would drop a final s (a genitive: Bürgerzentrums).
+     */
+    String compoundTouch(String p,double[][] cost,double[] g){
+        int n=p.length();
+        if(n<8||n>24||touch==null||compound(p)||joined(p))return null;
+        Object[][] lefts=new Object[n+1][],rights=new Object[n+1][];
+        java.util.Map<String,double[]> best=new java.util.HashMap<>();java.util.Map<String,String[]> parts=new java.util.HashMap<>();
+        for(int cut=4;cut<=n-4;cut++){
+            if(rights[cut]==null){List<Double> ts=new ArrayList<>();rights[cut]=new Object[]{touch.part(Arrays.copyOfRange(cost,cut,n),TouchDecoder.KEEP,ts,capital,PART_START),ts};}
+            List<String> rw=(List<String>)rights[cut][0];List<Double> rt=(List<Double>)rights[cut][1];
+            boolean head=false;
+            for(int j=0;j<rw.size()&&!head;j++)head=rw.get(j).length()>=4&&rt.get(j)+Math.log(frequency[Arrays.binarySearch(words,rw.get(j))])<=PART_TAPS;
+            if(!head)continue;
+            for(String k:JOINTS)for(int tapped=k.length();tapped>=0;tapped-=Math.max(1,k.length())){
+                if(tapped==0&&!k.isEmpty()&&!k.equals("s"))break;
+                int le=cut-tapped;if(le<4)continue;
+                double link=0;
+                if(tapped>0)for(int i=0;i<tapped;i++)link+=cost[le+i][TouchDecoder.SYMBOLS.indexOf(k.charAt(i))];
+                else if(!k.isEmpty())link=TouchDecoder.EDIT;
+                if(lefts[le]==null){List<Double> ts=new ArrayList<>();lefts[le]=new Object[]{touch.part(Arrays.copyOfRange(cost,0,le),TouchDecoder.KEEP,ts,null,PART_START),ts};}
+                List<String> lw=(List<String>)lefts[le][0];List<Double> lt=(List<Double>)lefts[le][1];
+                for(int i=0;i<lw.size();i++){
+                    String A=lw.get(i);if(A.length()<4)continue;
+                    int a=Arrays.binarySearch(words,A);double pa=-Math.log(frequency[a]),sa=Math.max(0,lt.get(i)-(float)pa);
+                    if(sa>PART_TAPS)continue;
+                    for(int j=0;j<rw.size();j++){
+                        String B=rw.get(j);if(B.length()<4)continue;
+                        int b=Arrays.binarySearch(words,B);double pb=-Math.log(frequency[b]),sb=Math.max(0,rt.get(j)-(float)pb);
+                        if(sb>PART_TAPS)continue;
+                        String c=A+k+B;if(c.equals(p))continue;
+                        double rank=sa+sb+link+.5*(pa+pb)+(k.isEmpty()?0:1);
+                        double[] old=best.get(c);if(old!=null&&old[0]<=rank)continue;
+                        best.put(c,new double[]{rank,sa,sb,link,pa,pb,le,n-cut,capital[a]?1:0,tapped,A.length()-le,B.length()-(n-cut)});
+                        parts.put(c,new String[]{A,k});
+                    }
+                }
+            }
+        }
+        if(best.isEmpty())return null;
+        List<String> keys=new ArrayList<>(best.keySet());
+        keys.sort((x,y)->{int c=Double.compare(best.get(x)[0],best.get(y)[0]);return c!=0?c:x.compareTo(y);});
+        if(keys.size()>COMPOUND_TOP)keys=keys.subList(0,COMPOUND_TOP);
+        java.util.Map<String,int[]> seen=new java.util.HashMap<>();
+        String first=null;double firstRank=Double.MAX_VALUE,nextRank=Double.MAX_VALUE;int firstOwn=0,firstOther=0;boolean firstEnding=false;
+        for(String c:keys){
+            String[] t=parts.get(c);int[] counts=seen.get(t[0]);
+            if(counts==null){counts=new int[JOINTS.length];for(int q=0;q<JOINTS.length;q++)counts[q]=attested(t[0],JOINTS[q]);seen.put(t[0],counts);}
+            int own=0,other=0;for(int q=0;q<JOINTS.length;q++){if(JOINTS[q].equals(t[1]))own=counts[q];else other=Math.max(other,counts[q]);}
+            boolean ending=false;for(String e:S_ENDINGS)ending|=t[0].endsWith(e);
+            double rank=best.get(c)[0]+(own==0&&other>0?UNATTESTED:0)+(ending&&!t[1].equals("s")?S_MISSING:0);
+            if(rank<firstRank){nextRank=firstRank;first=c;firstRank=rank;firstOwn=own;firstOther=other;firstEnding=ending;}
+            else if(rank<nextRank)nextRank=rank;
+        }
+        if(p.charAt(n-1)=='s'&&first.charAt(first.length()-1)!='s')return null;
+        double[] v=best.get(first);
+        g[0]=v[1];g[1]=v[2];g[2]=v[3];g[3]=v[4];g[4]=v[5];g[5]=v[6];g[6]=v[7];g[7]=v[8];g[8]=firstRank;g[9]=firstOwn;g[10]=firstOther;
+        g[11]=Math.min(CAP,nextRank-firstRank);g[12]=n;g[13]=parts.get(first)[1].length();g[14]=v[9];g[15]=edits(p,first);g[16]=v[10];g[17]=v[11];
+        g[18]=firstEnding?1:0;g[19]=wordlike(p);
+        return first;
+    }
     /** A lexicon word usually written in lowercase (will, ernst), not a name or a noun (paul, lena). */
     boolean lowercaseWord(String typed){int id=Arrays.binarySearch(words,Predictor.norm(typed));return id>=0&&!capital[id];}
     private static boolean horizontal(char a,char b,String[] rows){
@@ -434,6 +538,46 @@ final class SpaceCorrection {
     String correct(String typed,boolean german,boolean autoCapital,java.util.Set<String> patterns){
         return correct(typed,german,autoCapital,patterns,"");
     }
+    /** A lone "i" stands for the English pronoun "I" (maintainer, 08.12.2026): always when the typing language is English only,
+     *  otherwise when the bigram model gives "i" at least I_SHARE of the words after the word before it and the last words are
+     *  English enough (englishContext, from lang.share). German words have no "i" after them and German context fails the second
+     *  test (war, man, so, also are both), so German text, also with a lone letter i, stays as typed, and so does an "i" with
+     *  no word before it in the sentence (the start of a field without an automatic capital). Only the bare letter: "i)", "i." or "i.e." never reach
+     *  the space with "i" alone, and a capital the writer typed stays as it is. The thresholds were set on UD dev partitions
+     *  (app/everyday/english_i.py). */
+    static final float I_SHARE=.001f;
+    /** The mean English share the last I_WORDS known words need for that (dev grid in app/everyday/results/englisch-i/dev-grid.json). */
+    static final double I_CONTEXT=.7;static final int I_WORDS=3;
+    boolean englishI(String history){
+        if(englishOnly)return true;
+        String last=Vault.last(history==null?"":history);
+        if(last.isEmpty()||successorShare(last,"i")<I_SHARE)return false;
+        return languages!=null&&englishContext(history)>=I_CONTEXT; // without lang.share no English context can be told: no change
+    }
+    /** A lone "i" that begins a sentence (no word before it in the sentence) stands for "I" when the words of the sentence
+     *  before it (previous, normalized as SatzIME.contextOf keeps them) are English enough by the same test (I_CONTEXT over the
+     *  last I_WORDS known words, at least one of them known); always with English only. No bigram test: no word stands before it.
+     *  A German sentence before, or none (the start of a field), leaves it as typed: "i" for "ich" in dialect stays (G, 09.12.2026). */
+    boolean englishStart(String previous){
+        if(englishOnly)return true;
+        if(languages==null||previous==null||previous.trim().isEmpty())return false;
+        boolean known=false;for(String w:previous.trim().split(" "))if(Arrays.binarySearch(words,w)>=0){known=true;break;}
+        return known&&englishContext(previous)>=I_CONTEXT;
+    }
+    /** The mean English share of the last I_WORDS known words of the history (unknown words do not count; 1 without any). */
+    double englishContext(String history){
+        String[] h=history.trim().split(" ");double sum=0;int n=0;
+        for(int k=h.length-1;k>=0&&n<I_WORDS;k--){int id=Arrays.binarySearch(words,h[k]);if(id<0)continue;sum+=Math.min(1,Predictor.share(languages[id]&255));n++;}
+        return n==0?1:sum/n;
+    }
+    /** How much of the words after last in the bigram model is w (0 when last or w is unknown). */
+    float successorShare(String last,String w){
+        int previous=Arrays.binarySearch(words,last),ctx=previous<0?-1:Arrays.binarySearch(histories,(long)previous);
+        if(ctx<0)return 0;
+        for(int e=offsets[ctx];e<offsets[ctx+1];e++)if(words[successors[e]].equals(w))return mass[e];
+        return 0;
+    }
+    boolean capitalWord(String w){int id=Arrays.binarySearch(words,w);return id>=0&&capital[id];}
     String display(String normalized,boolean autoCapital){
         int id=Arrays.binarySearch(words,normalized);
         return autoCapital||(id>=0&&capital[id])?Predictor.upper(normalized):normalized;
@@ -450,6 +594,8 @@ final class SpaceCorrection {
      * a known or very short word, CAPITALIZED for a known word the lexicon writes with a capital). The letter rules above
      * no longer replace on their own; when they name the same word as the decoder, AGREE is enough,
      * which keeps their repairs of misspellings that were tapped exactly as spelled.
+     * A word begun with Shift by hand in mid-sentence is decided by ShiftGate alone, at its own THRESHOLD whatever its length
+     * (no STRICT, no AGREE, no second estimate).
      * Below the bar a second estimate decides for letters of four or more that are no known word (SpaceGateClean): how
      * likely the typed letters are what the writer meant. When that is unlikely enough against how sure the candidate
      * is, the word is replaced as well.
@@ -463,11 +609,11 @@ final class SpaceCorrection {
                    List<float[]> taps,boolean umlautKeys,TouchModel personal){
         if(taps==null||taps.size()!=typed.length()||!touchReady()||!located(typed,taps,german,umlautKeys))return correct(typed,german,autoCapital,patterns,history,trace);
         String p=typed.toLowerCase(Locale.ROOT);
-        // A word begun with Shift by hand (a German noun or a name in mid-sentence) was never judged. Now the gate
-        // judges it like an automatically capitalized word under the stricter bar CAPITALIZED: the typed form must not be a known
-        // word (except for its umlaut form, below), no letter rule replaces it on its own, and a final s is never dropped
-        // (a genitive the lexicon lacks: Feierabends, Wolfgangs). Since docs/research/grossschreibung.md the candidate may also
-        // be a word the lexicon writes in lower case.
+        // A word begun with Shift by hand (a German noun or a name in mid-sentence) has a gate of its own (ShiftGate,
+        // docs/research/korrektur-sprung.md): the typed form must not be a known word (except for its umlaut form, below), no
+        // letter rule and no second question replaces it, and a final s is never dropped (a genitive the lexicon lacks:
+        // Feierabends, Wolfgangs). Since docs/research/grossschreibung.md the candidate may also be a word the lexicon writes
+        // in lower case.
         boolean shifted=!autoCapital&&!p.equals(typed)&&Predictor.upper(p).equals(typed);
         Trace rules=trace!=null?trace:new Trace();
         String fixed=correct(typed,german,autoCapital||shifted,patterns,history,rules,false);
@@ -486,24 +632,26 @@ final class SpaceCorrection {
         float[] share=neuralShares(history);
         int id=touchCandidate(p,german,umlautKeys,taps,personal,history,share,f);
         boolean neural=share!=null;
-        double sure=id<0?0:neural?SpaceGateContext.probability(f):SpaceGate.probability(f);
+        // Shift words are mostly German nouns and names; an unknown one is a name or a compound far more often than an unknown
+        // word typed in lower case. ShiftGate was fitted on such words and also sees whether the lexicon capitalizes the candidate.
+        double sure=id<0?0:shifted?(neural?ShiftGateContext.probability(f,capital[id]):ShiftGate.probability(f,capital[id]))
+                :neural?SpaceGateContext.probability(f):SpaceGate.probability(f);
         double threshold=neural?SpaceGateContext.THRESHOLD:SpaceGate.THRESHOLD;
         boolean strict=id>=0&&(f[F_KNOWN]>0||p.length()<=3),agreed=false;
-        if(id>=0&&!strict&&sure>=SpaceGate.AGREE&&sure<threshold){
+        if(id>=0&&!shifted&&!strict&&sure>=SpaceGate.AGREE&&sure<threshold){
             // Only now the costly search for several errors is worth running.
-            if(fixed==null)fixed=correct(typed,german,autoCapital||shifted,patterns,history,null,true);
+            if(fixed==null)fixed=correct(typed,german,autoCapital,patterns,history,null,true);
             agreed=fixed!=null&&fixed.toLowerCase(Locale.ROOT).equals(words[id]);
         }
         rules.first=id<0?null:new Candidate(words[id],sure,(double)frequency[id],null,null,Math.exp(-f[F_CONTEXT]),false);
         rules.second=null;
         // A known word the lexicon writes with a capital (a name, a German noun) keeps the stricter bar of 0.6.8.
         int own=strict?Arrays.binarySearch(words,p):-1;
-        double bar=shifted?(neural?SpaceGateContext.CAPITALIZED:SpaceGate.CAPITALIZED):!strict?threshold:own>=0&&capital[own]?(neural?SpaceGateContext.CAPITALIZED:SpaceGate.CAPITALIZED):neural?SpaceGateContext.STRICT:SpaceGate.STRICT;
+        double bar=shifted?(neural?ShiftGateContext.THRESHOLD:ShiftGate.THRESHOLD):!strict?threshold:own>=0&&capital[own]?(neural?SpaceGateContext.CAPITALIZED:SpaceGate.CAPITALIZED):neural?SpaceGateContext.STRICT:SpaceGate.STRICT;
         // The second question (docs/research/starke-vertipper.md): below the bar the word is still replaced when the typed letters
         // are hardly what the writer meant, so that a miss puts a wrong word where a slip stood, not where a meant word stood.
-        // Only for letters that are no word of the lexicon, from four letters; for a word begun with Shift only with SHIFT_SECOND_QUESTION
-        // and a candidate the lexicon capitalizes.
-        boolean pays=id>=0&&!agreed&&sure<bar&&(!shifted||SHIFT_SECOND_QUESTION&&capital[id])&&!strict
+        // Only for letters that are no word of the lexicon, from four letters, and not for a word begun with Shift (ShiftGate decides it).
+        boolean pays=id>=0&&!agreed&&sure<bar&&!shifted&&!strict
                 &&SpaceGateClean.pays(sure,neural?SpaceGateCleanContext.probability(f):SpaceGateClean.probability(f));
         // A Shift word may become a word the lexicon writes in lower case too (a German noun that is also a verb or an English word,
         // an English word in a title or name), written with the capital as typed; a final s is still never dropped.
@@ -512,15 +660,28 @@ final class SpaceCorrection {
             int u=umlautKeys||englishOnly?-1:umlaut(p,shifted,history,share);
             if(u>=0){rules.first=new Candidate(words[u],null,(double)frequency[u],null,null,null,false);
                 return finish(rules,Reason.UMLAUT_ACCEPTED,capital[u]||!p.equals(typed)?Predictor.upper(words[u]):words[u]);}
+            // The same for a compound the lexicon lacks (Gemusesuppe for Gemüsesuppe), only for a word begun with Shift.
+            String c=shifted&&COMPOUND_UMLAUT&&!umlautKeys&&!englishOnly?compoundUmlaut(p):null;
+            if(c!=null){rules.first=new Candidate(c,null,null,null,null,null,false);return finish(rules,Reason.UMLAUT_ACCEPTED,Predictor.upper(c));}
+            // A compound the lexicon lacks, read from the taps as two lexicon words (Prüfungorogramme for Prüfungsprogramme): only
+            // for a word begun with Shift on the German layout, and CompoundGate decides.
+            if(shifted&&COMPOUND&&german&&!umlautKeys&&!englishOnly&&p.length()>=8){
+                double[] g=new double[CompoundGate.INPUTS];
+                c=compoundTouch(p,TouchDecoder.costs(p,taps,german,umlautKeys,personal),g);
+                if(c!=null){
+                    double sureCompound=CompoundGate.probability(g);
+                    rules.compound=c;rules.compoundInputs=g;
+                    if(sureCompound>=CompoundGate.THRESHOLD){rules.first=new Candidate(c,sureCompound,null,null,null,null,false);return finish(rules,Reason.COMPOUND_ACCEPTED,Predictor.upper(c));}
+                }
+            }
             return finish(rules,Reason.TOUCH_DECLINED,null);
         }
         return finish(rules,Reason.TOUCH_ACCEPTED,capital[id]||!p.equals(typed)?Predictor.upper(words[id]):words[id]);
     }
-    /** Whether the second question (SpaceGateClean) also decides words begun with Shift, for candidates the lexicon capitalizes
-     *  (stage "bold" of docs/research/grossschreibung.md); off by default. */
-    static final boolean SHIFT_SECOND_QUESTION=false;
     /** How much likelier, in log units, the umlaut form must be than the letters as typed, given the history (issue #60). */
     static final double UMLAUT_MARGIN=6;
+    /** Extra cost, in log units, of a Shift word typed as a lower-case-only German lexicon word (umlaut()). */
+    static final double LOWER_SHIFT=2.5;
     /**
      * The lexicon word that differs from the typed letters only by umlauts (a to ä, o to ö, u to ü) and is the most likely
      * one in this history, when it beats the letters as typed by UMLAUT_MARGIN; -1 otherwise. A typed word the lexicon does
@@ -545,7 +706,76 @@ final class SpaceCorrection {
         }
         if(best<0)return -1;
         double literalCost=literal<0?-Math.log(UNSEEN):context.cost(literal);
+        // A Shift word in mid-sentence whose letters the lexicon knows only as a German word in lower case (an adjective or a verb:
+        // Kurze, Geraten) is less likely meant as typed than its history says (docs/research/grossschreibung-rest.md). Not for a
+        // word with an English share, which is mostly a name here (Forster, Muller, Hauser).
+        if(shifted&&literal>=0&&!capital[literal]&&languages!=null&&(languages[literal]&255)==0)literalCost+=LOWER_SHIFT;
         return literalCost-bestCost>=UMLAUT_MARGIN?best:-1;
+    }
+    /** Whether a Shift word the lexicon lacks may become a compound of two lexicon nouns with umlauts (compoundUmlaut). */
+    static final boolean COMPOUND_UMLAUT=true;
+    /**
+     * Missing umlauts in a compound the lexicon lacks (docs/research/komposita-umlaute.md): the typed letters (8 to 24, a to z
+     * and ß, no umlaut, not a lexicon word) split into two parts of at least four letters, the second a lexicon noun, once one
+     * or more of a, o, u in them become ä, ö, ü. The first part is a lexicon noun, or a lexicon word as typed, or a lexicon
+     * noun followed by a linking s (Gefuhlsausbruch). Returns that compound in lower case, or null. It abstains when any split
+     * of the letters as typed is two lexicon words with a noun head (a correct compound the lexicon lacks, Katzenbaum; see below
+     * for a head the lexicon writes in lower case; after a linking s any lexicon head still blocks),
+     * when the splits allow more than one spelling (an umlaut form of the first part that is no noun counts as one too), and
+     * when a part at any split holds more than six of a, o, u.
+     */
+    String compoundUmlaut(String p){
+        int n=p.length();
+        if(n<8||n>24||Arrays.binarySearch(words,p)>=0)return null;
+        for(int i=0;i<n;i++){char c=p.charAt(i);if((c<'a'||c>'z')&&c!='ß')return null;}
+        String only=null;boolean noun=false;
+        for(int cut=4;cut<=n-4;cut++){
+            String left=p.substring(0,cut),right=p.substring(cut);
+            int l=Arrays.binarySearch(words,left),r=Arrays.binarySearch(words,right);
+            List<Integer> lefts=umlautForms(left,false),rights=umlautForms(right,true);
+            if(lefts==null||rights==null)return null;
+            // Two lexicon words as typed are a correct compound only with a noun as its head (Katzenbaum). A head the lexicon
+            // knows only in lower case (Wasserflache, Zahnarzte) is no noun as typed; still abstain when that head is English
+            // or ends in -en, -er or -ern (nominalized verbs, place names: Punktefahren, Haseldorfer, Freiburgern).
+            if(l>=0&&r>=0&&(capital[r]||languages==null||(languages[r]&255)!=0||right.endsWith("en")||right.endsWith("er")||right.endsWith("ern")))return null;
+            if(l>=0)lefts.add(l);
+            if(r>=0&&capital[r])rights.add(r);
+            for(int a:lefts)for(int b:rights){
+                String c=words[a]+words[b];
+                boolean ok=capital[a]||a==l;
+                if(only==null){only=c;noun=ok;}
+                else if(!only.equals(c))return null;
+                else noun|=ok;
+            }
+            // A linking s after a noun (Gefuhlsausbruch for Gefühlsausbruch).
+            if(cut>=5&&left.charAt(cut-1)=='s'){
+                String stem=left.substring(0,cut-1);int st=Arrays.binarySearch(words,stem);
+                if(st>=0&&capital[st]&&r>=0)return null;
+                List<Integer> stems=umlautForms(stem,true);
+                if(stems==null)return null;
+                if(st>=0&&capital[st])stems.add(st);
+                for(int a:stems)for(int b:rights){
+                    String c=words[a]+"s"+words[b];
+                    if(only==null)only=c;
+                    else if(!only.equals(c))return null;
+                    noun=true;
+                }
+            }
+        }
+        return only!=null&&noun?only:null;
+    }
+    /** The lexicon words (nouns only, if asked) that are part with one or more of its a, o, u as ä, ö, ü; null past six of them. */
+    private List<Integer> umlautForms(String part,boolean nouns){
+        int n=part.length(),slots=0;int[] at=new int[6];List<Integer> out=new ArrayList<>();
+        for(int i=0;i<n;i++){char c=part.charAt(i);if(c=='a'||c=='o'||c=='u'){if(slots==at.length)return null;at[slots++]=i;}}
+        char[] w=new char[n];
+        for(int mask=1;mask<1<<slots;mask++){
+            part.getChars(0,n,w,0);
+            for(int k=0;k<slots;k++)if((mask>>k&1)!=0){char c=w[at[k]];w[at[k]]=c=='a'?'ä':c=='o'?'ö':'ü';}
+            int id=Arrays.binarySearch(words,new String(w));
+            if(id>=0&&(!nouns||capital[id]))out.add(id);
+        }
+        return out;
     }
     private static boolean located(String typed,List<float[]> taps,boolean german,boolean umlautKeys){
         LetterGeometry g=LetterGeometry.of(german,umlautKeys);String keys=g.top.letters+g.middle.letters+g.bottom.letters;
@@ -579,6 +809,19 @@ final class SpaceCorrection {
         int id=touchCandidate(typed.toLowerCase(Locale.ROOT),german,umlautKeys,taps,personal,history,share,f);
         return id<0?null:words[id];
     }
+    /** For fitting and checks: ShiftGate's candidate and inputs for a word begun with Shift, with the candidate's capital flag in
+     *  {@code capitalized[0]}; null when the word is not one, the fixed rules settle it or nothing fits. */
+    String shiftInputs(String typed,boolean german,boolean umlautKeys,List<float[]> taps,TouchModel personal,String history,float[] share,double[] f,boolean[] capitalized){
+        String p=typed.toLowerCase(Locale.ROOT);
+        if(p.equals(typed)||!Predictor.upper(p).equals(typed)||taps==null||taps.size()!=typed.length()||!touchReady()||!located(typed,taps,german,umlautKeys))return null;
+        Trace rules=new Trace();
+        correct(typed,german,true,java.util.Collections.emptySet(),history,rules,false);
+        if(rules.reason==Reason.KNOWN_WORD||!open(typed,true,rules)||!open(typed,false,rules))return null;
+        int id=touchCandidate(p,german,umlautKeys,taps,personal,history,share,f);
+        if(id<0)return null;
+        capitalized[0]=capital[id];
+        return words[id];
+    }
     String correct(String typed,boolean german,boolean autoCapital,java.util.Set<String> patterns,String history,Trace trace){
         return correct(typed,german,autoCapital,patterns,history,trace,true);
     }
@@ -586,6 +829,10 @@ final class SpaceCorrection {
         if(trace!=null){
             trace.first=null;
             trace.second=null;
+        }
+        if(typed.equals("i")&&englishI(history)){
+            if(trace!=null)trace.first=new Candidate("I",null,null,null,null,null,false);
+            return finish(trace,Reason.SHORT_CONTEXT_RULE,"I");
         }
         if(typed.length()<3||typed.length()>24)return finish(trace,Reason.LENGTH,null);
         String p=typed.toLowerCase(Locale.ROOT);

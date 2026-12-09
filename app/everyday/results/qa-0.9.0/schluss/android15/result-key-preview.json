@@ -1,0 +1,74 @@
+﻿{
+    "theme":  {
+                  "mode":  "theme-satz-schwarz",
+                  "ok":  true
+              },
+    "on":  {
+               "mode":  "key-preview-on",
+               "ok":  true
+           },
+    "shown":  {
+                  "expected":  true,
+                  "window_before_first_press":  1,
+                  "first":  true,
+                  "cleared_on_release":  true,
+                  "popups_after_release":  1,
+                  "second":  true,
+                  "only_above_second":  true,
+                  "cleared_again":  true,
+                  "third":  true,
+                  "letter_follows_key":  true,
+                  "popups_after_pause":  1
+              },
+    "search":  {
+                   "expected":  true,
+                   "window_before_first_press":  1,
+                   "first":  true,
+                   "cleared_on_release":  true,
+                   "popups_after_release":  1,
+                   "second":  true,
+                   "only_above_second":  true,
+                   "cleared_again":  true,
+                   "third":  true,
+                   "letter_follows_key":  true,
+                   "popups_after_pause":  1
+               },
+    "password":  {
+                     "expected":  false,
+                     "window_before_first_press":  0,
+                     "first":  false,
+                     "cleared_on_release":  true,
+                     "popups_after_release":  0,
+                     "second":  false,
+                     "only_above_second":  true,
+                     "cleared_again":  true,
+                     "third":  false,
+                     "letter_follows_key":  true,
+                     "popups_after_pause":  0
+                 },
+    "off":  {
+                "mode":  "key-preview-off",
+                "ok":  true
+            },
+    "hidden":  {
+                   "expected":  false,
+                   "window_before_first_press":  0,
+                   "first":  false,
+                   "cleared_on_release":  true,
+                   "popups_after_release":  0,
+                   "second":  false,
+                   "only_above_second":  true,
+                   "cleared_again":  true,
+                   "third":  false,
+                   "letter_follows_key":  true,
+                   "popups_after_pause":  0
+               },
+    "restore":  {
+                    "mode":  "key-preview-restore",
+                    "ok":  true
+                },
+    "themeRestore":  {
+                         "mode":  "theme-restore",
+                         "ok":  true
+                     }
+}
