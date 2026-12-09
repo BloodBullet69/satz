@@ -7,6 +7,11 @@
 # Höchstens 4 Zeilen je Version, je Sprache höchstens 100 Zeichen. Jede Zeile beginnt mit dem Namen der Sache und
 # einem Doppelpunkt, danach ein Satz in Du-Form: was man jetzt tun kann oder was jetzt anders ist.
 
+== 0.9.2 65
+besser | Wischtippen: Zweimal in der Leiste gewählte Zusammensetzungen lernt Satz jetzt dauerhaft. | Swipe typing: Compounds you choose twice in the strip are now learned for good.
+besser | Englisches I: Mit QWERTY und beiden Sprachen wird ein einzelnes „i“ am Feldanfang zu „I“. | English I: With QWERTY and both languages, a lone "i" at the start of a field becomes "I".
+behoben | Wischtippen: Tippst du gleich nach dem Wischen woanders hin, landet das Wort dort nicht mehr. | Swipe typing: Tapping elsewhere right after a swipe no longer puts the word there.
+
 == 0.9.1 64
 besser | Wischtippen: Wische jetzt auch in der Adress- und Suchleiste deines Browsers. | Swipe typing: Now also works in your browser's address and search bar.
 

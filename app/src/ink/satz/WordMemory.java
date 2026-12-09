@@ -59,6 +59,14 @@ class WordMemory {
     /** A word outside the lexicon becomes the writer's own word once typed by hand (typed or restored) this often. */
     static final int OWN_TYPED=2;
     private java.util.function.ToIntFunction<String> lexicon;
+    /** The German words for swiping only (SwipeExtra), while swiping is loaded: one of them chosen in the strip OWN_TYPED
+     *  times becomes the writer's own word too (maintainer's approval of 09.12.2026, docs/research/swipe-gemischt-lernen.md). */
+    private java.util.function.Predicate<String> extra;
+    /** Where the memory reads that list itself when it needs it and the keyboard has not handed it over (swiping off,
+     *  or Settings alone): once, on its own thread, only when a word outside the lexicon was chosen OWN_TYPED times. */
+    private volatile java.util.function.Supplier<java.util.function.Predicate<String>> extraSource;private boolean extraLoading;
+    /** Told once the memory has read that list itself (Settings redraws "Learned words"). */
+    volatile Runnable extraLoaded;
     /** Per word its id in the lexicon of the view, cached: 0 not yet looked up, -1 not in the lexicon, else id + 1. */
     private int[] resolved=new int[256];
     private boolean publishQueued;
@@ -72,7 +80,11 @@ class WordMemory {
     private float[] recent=new float[256];
     private double inflate=1,recentTotal;
 
-    WordMemory(Context c){this(new AtomicFile(new File(c.getNoBackupFilesDir(),"memory.v1")));}
+    WordMemory(Context c){
+        this(new AtomicFile(new File(c.getNoBackupFilesDir(),"memory.v1")));
+        Context app=c.getApplicationContext()!=null?c.getApplicationContext():c;
+        extraSource=()->{try(java.io.InputStream in=app.getAssets().open(SwipeExtra.ASSET)){SwipeExtra e=SwipeExtra.load(in);return e.size()==0?null:e::contains;}catch(java.io.IOException|RuntimeException|OutOfMemoryError e){return null;}};
+    }
     WordMemory(AtomicFile file){this.file=file;io.execute(this::load);}
     /** Loads the snapshot on the memory's thread. An unreadable file stays untouched and nothing is counted. */
     private boolean load(){
@@ -238,6 +250,24 @@ class WordMemory {
     void lexicon(java.util.function.ToIntFunction<String> index){io.execute(()->{synchronized(this){lexicon=index;Arrays.fill(resolved,0);}publish();});}
     /** Counting a word republishes within PUBLISH_DELAY: a view costs a pass over all words, and a second does not
      *  matter for a word that already counts. Loading, forgetting and clearing publish at once. */
+    /** The swipe-only words (SwipeExtra.contains); a chosen one counts as described at extra. */
+    void extra(java.util.function.Predicate<String> words){io.execute(()->{synchronized(this){extra=words;}publish();});}
+    /** Drops the swipe-only words if they are still these. */
+    void releaseExtra(java.util.function.Predicate<String> words){if(words!=null)io.execute(()->{synchronized(this){if(extra!=words)return;extra=null;extraLoading=false;}publish();});}
+    private void loadExtra(){
+        java.util.function.Supplier<java.util.function.Predicate<String>> source=extraSource;java.util.function.Predicate<String> words=source==null?null:source.get();
+        synchronized(this){if(extra!=null||words==null)return;extra=words;}
+        publish();Runnable told=extraLoaded;if(told!=null)told.run();
+    }
+    /** The writer's own words that are theirs only by being chosen as swipe-only words, as shown; "Learned words"
+     *  lists them, so each can be forgotten on its own. Empty until the memory and that list are loaded; only words the
+     *  lexicon is known not to have (resolved), so a lexicon word chosen twice never asks for the list; without a
+     *  lexicon (no keyboard in this process yet) the list itself decides, as its words are never lexicon words. */
+    synchronized List<String> chosenOwn(){
+        List<String> out=new ArrayList<>();
+        for(int i=0;i<size;i++)if(names[i]!=null&&(resolved[i]<0||lexicon==null&&resolved[i]==0)&&!forgetting.contains(names[i])&&counts[i*STRIDE+Origin.TYPED.ordinal()]+counts[i*STRIDE+Origin.RESTORED.ordinal()]<OWN_TYPED&&chosenExtra(i))out.add(shown(i));
+        return out;
+    }
     /** Drops the lexicon if it is still this one (a newer keyboard may already have handed over its own). */
     void release(java.util.function.ToIntFunction<String> index){if(index!=null)io.execute(()->{synchronized(this){if(lexicon!=index)return;lexicon=null;Arrays.fill(resolved,0);}publish();});}
     private void publishSoon(){
@@ -272,13 +302,7 @@ class WordMemory {
             ownRecent[j]=(float)(recent[i]/inflate);if(ownRecent[j]<RECENT_FLOOR)ownRecent[j]=0;
             if(ownWord(i))for(int k=0;k<ORIGINS;k++)weights[j]+=WEIGHT[k]*counts[i*STRIDE+k];
             prefix[j]=ownWord(i)?OWN_PREFIX:RECENT_PREFIX;
-            String d=display.get(i);
-            if(d==null){
-                // Capitals mid-sentence say how the word is written: a name shows with its capital.
-                int seen=weight(i),slot=pairs.find(key(-1,i)),middle=seen-(slot<0?0:pairs.manual[slot]+pairs.assisted[slot]);
-                d=middle>0&&2*counts[i*STRIDE+CAPITAL]>=middle?Predictor.upper(names[i]):names[i];
-            }
-            shown[j]=d;
+            shown[j]=shown(i);
         }
         // Stage 2: the pairs grouped by their cue in two passes (count, then place), without sorting the table.
         int[] ownAt=new int[size];Arrays.fill(ownAt,-1);for(int j=0;j<own.size();j++)ownAt[own.get(j)]=j;
@@ -325,7 +349,13 @@ class WordMemory {
     static final int OWN_PREFIX=0,RECENT_PREFIX=3;
     private static final int FAR=-1,NEAR=-2;
     private static final String LETTERS="abcdefghijklmnopqrstuvwxyzäöüß";
-    private boolean confirmed(int i){return counts[i*STRIDE+Origin.RESTORED.ordinal()]>0;}
+    private boolean confirmed(int i){return counts[i*STRIDE+Origin.RESTORED.ordinal()]>0||chosenExtra(i);}
+    /** A swipe-only word the writer chose in the strip OWN_TYPED times: a real word, picked on purpose each time. */
+    private boolean chosenExtra(int i){
+        if(counts[i*STRIDE+Origin.CHOSEN.ordinal()]<OWN_TYPED)return false;
+        if(extra==null){if(extraSource!=null&&!extraLoading){extraLoading=true;io.execute(this::loadExtra);}return false;}
+        return extra.test(names[i]);
+    }
     private boolean nearLexicon(String w){
         StringBuilder b=new StringBuilder(w.length()+1);
         for(int i=0;i<=w.length();i++){
@@ -339,10 +369,18 @@ class WordMemory {
         }
         return false;
     }
-    private boolean ownWord(int i){return counts[i*STRIDE+Origin.TYPED.ordinal()]+counts[i*STRIDE+Origin.RESTORED.ordinal()]>=OWN_TYPED;}
+    private String shown(int i){
+        String d=display.get(i);if(d!=null)return d;
+        // Capitals mid-sentence say how the word is written: a name shows with its capital.
+        int seen=weight(i),slot=pairs.find(key(-1,i)),middle=seen-(slot<0?0:pairs.manual[slot]+pairs.assisted[slot]);
+        return middle>0&&2*counts[i*STRIDE+CAPITAL]>=middle?Predictor.upper(names[i]):names[i];
+    }
+    private boolean ownWord(int i){return counts[i*STRIDE+Origin.TYPED.ordinal()]+counts[i*STRIDE+Origin.RESTORED.ordinal()]>=OWN_TYPED||chosenExtra(i);}
 
     /** Removes the word with every pair it is part of. */
-    void forget(String word){erase(()->forgetNow(word));}
+    /** Words being forgotten on the memory's thread: chosenOwn leaves them out meanwhile, so a list redrawn at once does not show them again. */
+    private final Set<String> forgetting=new HashSet<>();
+    void forget(String word){String key=Predictor.norm(word);synchronized(this){forgetting.add(key);}erase(()->{forgetNow(word);forgetting.remove(key);});}
     private void forgetNow(String word){
         Integer id=ids.remove(Predictor.norm(word));if(id==null)return;
         for(int k=0;k<ORIGINS;k++)totals[k]-=counts[id*STRIDE+k];

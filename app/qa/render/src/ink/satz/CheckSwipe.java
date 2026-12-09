@@ -49,7 +49,12 @@ public class CheckSwipe {
         /** An editor that says no: to every deletion, or to the next so many texts it is given. */
         boolean noDelete;int noCommits;
         @Override public boolean deleteSurroundingText(int b,int a){return !noDelete&&super.deleteSurroundingText(b,a);}
-        @Override public boolean commitText(CharSequence v,int c){if(noCommits>0){noCommits--;return false;}return super.commitText(v,c);}
+        /** Runs once before the next text is taken: a tap of the writer that the editor handles first (#305). */
+        Runnable first;
+        /** An editor that gives at most so many characters before the cursor (0: all asked for). */
+        int shortBefore;
+        @Override public CharSequence getTextBeforeCursor(int n,int f){return super.getTextBeforeCursor(shortBefore>0?Math.min(n,shortBefore):n,f);}
+        @Override public boolean commitText(CharSequence v,int c){if(first!=null){Runnable r=first;first=null;r.run();}if(noCommits>0){noCommits--;return false;}return super.commitText(v,c);}
     }
     private static void idle(){Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();}
     private static void pass(long ms){Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(ms,TimeUnit.MILLISECONDS);}
@@ -289,6 +294,29 @@ public class CheckSwipe {
         assertEquals("Sag "+word+" was",value());
     }
     /**
+     * The tap moving the cursor reaches the editor after the keyboard's last check but before the word (#305, E: 1 of 21
+     * at 20 ms): the word written at the new place is taken out again, the space it took there goes back, the cursor stays.
+     */
+    @Test public void aMoveJustBeforeTheWordLandsDropsIt(){
+        open(true);
+        field("Sag bitte");lift(way("hallo"));ic.first=()->Selection.setSelection(ic.text,3);answer();report();pass(400);
+        assertNull("the move came while writing",ic.first);
+        assertEquals("before a space: nothing stays","Sag bitte",value());assertEquals("3-3",cursor());
+        field("Sag bitte");lift(way("hallo"));ic.first=()->Selection.setSelection(ic.text,1);answer();report();pass(400);
+        assertNull(ic.first);assertEquals("inside a word: nothing stays","Sag bitte",value());assertEquals("1-1",cursor());
+        field("Sag bitte",3,TEXT);lift(way("hallo"));ic.first=()->Selection.setSelection(ic.text,9);answer();report();pass(400);
+        assertNull(ic.first);assertEquals("at the end: nothing stays","Sag bitte",value());assertEquals("9-9",cursor());
+        // Lifted before a space (the word would take it), moved into a word: no letter after the new place goes (review of #305).
+        field("Sag bitte",3,TEXT);lift(way("hallo"));ic.first=()->Selection.setSelection(ic.text,1);answer();report();pass(400);
+        assertNull(ic.first);assertEquals("space at the lift, moved inside a word: no letter lost","Sag bitte",value());assertEquals("1-1",cursor());
+        // An editor that gives less text than asked keeps a word written where the finger lifted.
+        field("Das ist ein langer Satz und dann sag");ic.shortBefore=5;String word=hallo("Das ist ein langer Satz und dann sag"," "," ",false);
+        assertEquals("Das ist ein langer Satz und dann sag "+word+" ",value());ic.shortBefore=0;
+        // The next swipe writes as usual.
+        field("Sag bitte");word=hallo("Sag bitte"," "," ",false);
+        assertEquals("Sag bitte "+word+" ",value());
+    }
+    /**
      * Reports from the editor that only lag behind the keyboard's own writing (coalesced, older than the last key) do
      * not drop the swipe: the delayed check finds the cursor where the keyboard put it, and the word is written.
      */
@@ -348,6 +376,45 @@ public class CheckSwipe {
         }
         if(Boolean.getBoolean("check.show"))System.out.println("learned \""+meant+"\" over \""+first+"\" after "+(rounds+1)+" choices");
         assertTrue("the chosen reading comes first after a few choices",rounds<8);
+    }
+    /**
+     * A swipe-only word (SwipeExtra) chosen twice in the strip stays the writer's own word (maintainer's approval of
+     * 09.12.2026); chosen once it is not, and a word outside the lexicon and outside that list chosen twice is not either.
+     */
+    @Test public void swipeOnlyWordChosenTwiceStays()throws Exception{
+        open(true);field("");
+        WordMemory memory=ime.vault().memory;
+        memory.observe(WordMemory.START,"Segensreiche",WordMemory.Origin.CHOSEN,WordMemory.Field.CHAT);
+        memory.observe(WordMemory.START,"Xylozaubertrank",WordMemory.Origin.CHOSEN,WordMemory.Field.CHAT);
+        memory.observe(WordMemory.START,"Xylozaubertrank",WordMemory.Origin.CHOSEN,WordMemory.Field.CHAT);
+        memory.drain();
+        assertFalse("chosen once: not yet the writer's own word",own(memory,"segensreiche"));
+        memory.observe(WordMemory.START,"Segensreiche",WordMemory.Origin.CHOSEN,WordMemory.Field.CHAT);memory.drain();
+        assertTrue("chosen twice: the writer's own word",own(memory,"segensreiche"));
+        assertFalse("not a swipe-only word: chosen twice is not enough",own(memory,"xylozaubertrank"));
+    }
+    /** With swiping off the keyboard hands no list over: the memory reads it itself, and "Learned words" can list the word. */
+    @Test public void swipeOnlyWordStaysWithSwipingOff()throws Exception{
+        open(false);field("");
+        WordMemory memory=ime.vault().memory;
+        for(int i=0;i<2;i++)memory.observe(WordMemory.START,"Wochenendausflug",WordMemory.Origin.CHOSEN,WordMemory.Field.CHAT);
+        memory.drain();
+        assertTrue("the memory reads the list itself",await(()->{try{memory.drain();}catch(Exception e){throw new AssertionError(e);}return own(memory,"wochenendausflug");}));
+        assertTrue("listed for Learned words: "+memory.chosenOwn(),listed(memory,"wochenendausflug"));
+        ime.vault().forget("Wochenendausflug");
+        assertFalse("not listed while it is being forgotten",listed(memory,"wochenendausflug"));
+        memory.drain();
+        assertFalse("forgotten on its own",own(memory,"wochenendausflug"));
+        assertFalse("and no longer listed",listed(memory,"wochenendausflug"));
+        for(int i=0;i<2;i++)memory.observe(WordMemory.START,"Wochenendausflug",WordMemory.Origin.CHOSEN,WordMemory.Field.CHAT);
+        memory.drain();
+        assertTrue("chosen twice again: listed again",listed(memory,"wochenendausflug"));
+    }
+    private static boolean listed(WordMemory memory,String key){for(String w:memory.chosenOwn())if(Predictor.norm(w).equals(key))return true;return false;}
+    /** Whether the word is among the writer's own words of the view (not only a word that came lately). */
+    private static boolean own(WordMemory memory,String key){
+        WordMemory.View v=memory.view();if(v==null)return false;
+        int j=java.util.Arrays.binarySearch(v.own,key);return j>=0&&v.ownPrefix[j]==WordMemory.OWN_PREFIX;
     }
     /**
      * An editor that declines a deletion or a text (review of PR #267, as #255): nothing is written twice and nothing

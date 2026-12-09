@@ -1,0 +1,9 @@
+{
+ "run0": "I ",
+ "run1": "I ",
+ "run2": "I ",
+ "dumpsys": "inputType=0x0 imeOptions=0x0 fieldId=0x0 fieldName=null actionId=0 actionLabel=null",
+ "layoutPref": [
+  "<string name=\"layout\">QWERTY</string>"
+ ]
+}

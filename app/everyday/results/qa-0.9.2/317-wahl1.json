@@ -1,0 +1,13 @@
+{
+ "gewischt": "tischnachbarn",
+ "gewaehltSoll": "tischnachbar",
+ "feldNachWischen": "Tischnachbarn ",
+ "leiste": [
+  "tischnachbar",
+  "tischchen",
+  "tuchmacher"
+ ],
+ "gewaehlt": "tischnachbar",
+ "feldNachWahl": "tischnachbar ",
+ "feldDanach": "tischnachbar und "
+}

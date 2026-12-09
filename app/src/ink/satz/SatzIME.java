@@ -506,7 +506,7 @@ public final class SatzIME extends InputMethodService {
         if(Insights.current==health)Insights.current=null;
         finishEntry();destroyed=true;active=false;dictation.leave(false);unlisten();clipboard.removePrimaryClipChangedListener(offerListener);ui.removeCallbacks(clipOfferEnds);invalidatePending();vault.listeners.remove(settingsChanged);vault.setSpelling(null);vault.flush();vault.memory.save();vault.memory.release(lexicon);
         prefs.unregisterOnSharedPreferenceChangeListener(touchSettings);
-        worker.post(()->{if(predictor!=null)predictor.close();SwipeModel swipe=swipeModel;swipeModel=null;if(swipe!=null)swipe.close();});thread.quitSafely();super.onDestroy();
+        worker.post(()->{if(predictor!=null)predictor.close();vault.memory.releaseExtra(swipeExtraWords);SwipeModel swipe=swipeModel;swipeModel=null;if(swipe!=null)swipe.close();});thread.quitSafely();super.onDestroy();
     }
     private void syncEditor(){
         if(!active)return;InputConnection ic=getCurrentInputConnection();if(ic==null)return;
@@ -858,7 +858,9 @@ public final class SatzIME extends InputMethodService {
         List<float[]> taps=target==null&&!secret()&&decoderWord.equals(literal)&&decoderTaps.size()==literal.length()?decoderTaps:null;
         if(!learned)fixed=model.correct(literal,de(),autoCapital,personal?vault.practicePatterns():Collections.emptySet(),secret()&&!practiceI?"":target==null?history:target.context,trace,taps,de()&&prefs.getBoolean("umlautKeys",false),taps==null?null:touchModel);
         // A lone "i" that begins a sentence after an English one (SpaceCorrection.englishStart); not in protected fields.
-        if(fixed==null&&target==null&&literal.equals("i")&&history.isEmpty()&&(!secret()||practiceI)&&model.englishStart(previousSentence(ic))){
+        // At the start of a field (no sentence before) the English layout is the only sign of the language (#304, maintainer's
+        // choice): with QWERTY switched on it becomes "I", with QWERTZ an "i" for "ich" stays as typed.
+        if(fixed==null&&target==null&&literal.equals("i")&&history.isEmpty()&&(!secret()||practiceI)&&englishStart(ic,model,previousSentence(ic))){
             fixed="I";
         }
         String outcome=null;
@@ -909,6 +911,15 @@ public final class SatzIME extends InputMethodService {
         if(mark!=null&&BREAK.matcher(mark).find())history="";
         if(play!=null){play.word(fixed);play.corrected();if(mark!=null&&spaced)play.separator(mark.charAt(0));}
         refreshEditor(ic);predict();return true;
+    }
+    /** SpaceCorrection.englishStart, and at the start of a field (no letter before the "i") also the English layout (#304). */
+    private boolean englishStart(InputConnection ic,SpaceCorrection model,String previous){
+        if(model.englishStart(previous))return true;
+        if(!previous.isEmpty()||de())return false;
+        CharSequence s=ic.getTextBeforeCursor(192,0);String before=s==null?"":s.toString();
+        if(!composing.isEmpty()&&before.endsWith(composing))before=before.substring(0,before.length()-composing.length());
+        for(int i=0;i<before.length();i++)if(Character.isLetter(before.charAt(i)))return false;   // "Ich bin müde.\n- i" stays (review)
+        return true;
     }
     /** The words of the sentence before the one the cursor is in (normalized as contextOf keeps them), "" without one. */
     private String previousSentence(InputConnection ic){
@@ -1193,7 +1204,8 @@ public final class SatzIME extends InputMethodService {
         if(swipeModel!=null||swipeMissing||destroyed)return;
         try(java.io.InputStream in=getAssets().open("swipe.onnx")){swipeModel=SwipeModel.open(in);}catch(java.io.IOException|RuntimeException ignored){}
         swipeMissing=swipeModel==null;
-        if(swipeModel!=null&&swipeExtra==null)try(java.io.InputStream in=getAssets().open(SwipeExtra.ASSET)){swipeExtra=SwipeExtra.load(in);}catch(java.io.IOException|RuntimeException|OutOfMemoryError e){swipeExtra=SwipeExtra.NONE;}
+        if(swipeModel!=null&&swipeExtra==null){try(java.io.InputStream in=getAssets().open(SwipeExtra.ASSET)){swipeExtra=SwipeExtra.load(in);}catch(java.io.IOException|RuntimeException|OutOfMemoryError e){swipeExtra=SwipeExtra.NONE;}
+            swipeExtraWords=swipeExtra::contains;vault.memory.extra(swipeExtraWords);if(destroyed)vault.memory.releaseExtra(swipeExtraWords);}   // chosen twice in the strip, one stays the writer's own word
     }
     /**
      * Swiping over the letters writes words here: the switch is on, model and lexicon are loaded, and the field is a text
@@ -1210,7 +1222,7 @@ public final class SatzIME extends InputMethodService {
      * A swipe began (Board.swipeMove): what its answer needs is made ready while the finger is still on its way, so
      * the first swipe is answered as quickly as the later ones (the lexicon's keys once per layout, the model's first run).
      */
-    private boolean swipeWarm;private SwipeWords swipeWords;private SwipeExtra swipeExtra;   // on the prediction worker; swipeExtra: German words only for swiping, loaded with the model
+    private boolean swipeWarm;private SwipeWords swipeWords;private SwipeExtra swipeExtra;private java.util.function.Predicate<String> swipeExtraWords;   // on the prediction worker; swipeExtra: German words only for swiping, loaded with the model
     private SwipeWords swipeWords(){if(swipeWords==null||swipeWords.predictor!=predictor)swipeWords=new SwipeWords(predictor,swipeExtra);return swipeWords;}
     void swipeBegan(SwipeKeys keys){
         worker.post(()->{
@@ -1274,8 +1286,12 @@ public final class SatzIME extends InputMethodService {
             String tail=keptSpace||after==null||after.length()==0||Character.isLetterOrDigit(after.charAt(0))?" ":"",lead=gapBefore(ic.getTextBeforeCursor(1,0));
             // The word first: an editor that declines it has lost nothing. A space found after the cursor is then taken and
             // written again behind the cursor; if the editor keeps it, it stays where it is and the word gets none of its own.
+            // Between the check above and the editor taking the word the writer can still move the cursor (#305, E: 1 of 21
+            // taps 20 ms after lifting). So the word is read back before anything after the cursor is touched (landed): standing
+            // elsewhere, it is taken out there again and the swipe is dropped; the move stands and no letter of the writer's goes.
             boolean written;ic.beginBatchEdit();
             try{written=ic.commitText(lead+value,1);
+                if(written&&at!=null&&!landed(ic,at,lead+value))written=false;
                 if(written&&keptSpace&&!ic.deleteSurroundingText(0,1)){keptSpace=false;tail="";}
                 if(written&&!tail.isEmpty())ic.commitText(tail,1);}finally{ic.endBatchEdit();} // the space on its own, in the same batch (see SPACE_IN_BATCH)
             if(!written){swipedWord.left();syncEditor();return;}
@@ -1284,6 +1300,22 @@ public final class SatzIME extends InputMethodService {
             moved(lead.length()+value.length()+tail.length());
             swipeStood(ic,value,WordMemory.Origin.SWIPED);
         }finally{swipeOwn=false;}
+    }
+    /** How much of the text before the cursor at the lift landed compares (an editor may give less than asked, #305 review). */
+    private static final int LANDED_BEFORE=16;
+    /**
+     * Whether the swiped text (lead and word) was written where the finger lifted: the text before the cursor is the end of the
+     * one read then (at) followed by it, or a shorter part of that (an editor that gives less). When it is not, but the written
+     * text stands right before the cursor, the editor took it at a place the writer moved to in the meantime: it is taken out
+     * again and false is returned. Any other text (an editor that changed it) keeps the word: nothing of the writer's is deleted.
+     */
+    private boolean landed(InputConnection ic,String at,String wrote){
+        String want=at.substring(Math.max(0,at.length()-LANDED_BEFORE))+wrote;
+        CharSequence now=ic.getTextBeforeCursor(want.length(),0);
+        if(now==null)return true;String live=now.toString();
+        if(want.endsWith(live)||!live.endsWith(wrote))return true;
+        ic.deleteSurroundingText(wrote.length(),0);
+        return false;
     }
     /** The swiped word, or the reading chosen for it, stands in the text: what the memory counts once it is left standing, and the state after it. */
     private void swipeStood(InputConnection ic,String value,WordMemory.Origin origin){

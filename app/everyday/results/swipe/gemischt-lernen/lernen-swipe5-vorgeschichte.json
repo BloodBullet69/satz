@@ -1,0 +1,97 @@
+{
+ "split": "swipe-5-dev",
+ "origin": "CHOSEN",
+ "times": 1,
+ "pair": false,
+ "background": 5000,
+ "candidates": 735,
+ "cases": 735,
+ "near": 8,
+ "latency_ms": {
+  "before": {
+   "median": 2.4,
+   "p95": 234.91
+  },
+  "after": {
+   "median": 1.96,
+   "p95": 224.16
+  }
+ },
+ "commit": "e2fff26957d889d81645d33564b83b180c2496a7",
+ "groups": {
+  "D": {
+   "again right after": 97,
+   "again top3 after": 144,
+   "cases": 144,
+   "near lost": 12,
+   "near right before": 285,
+   "other lost": 0,
+   "other right after": 54,
+   "other right before": 52,
+   "other swipes": 58,
+   "other won": 2
+  },
+  "D extra": {
+   "again right after": 1,
+   "again top3 after": 4,
+   "cases": 4,
+   "near lost": 0,
+   "near right before": 0
+  },
+  "D lexicon": {
+   "again right after": 96,
+   "again top3 after": 140,
+   "cases": 140,
+   "near lost": 12,
+   "near right before": 285,
+   "other lost": 0,
+   "other right after": 54,
+   "other right before": 52,
+   "other swipes": 58,
+   "other won": 2
+  },
+  "E": {
+   "again right after": 409,
+   "again top3 after": 586,
+   "cases": 591,
+   "near lost": 67,
+   "near right before": 1586,
+   "other lost": 0,
+   "other right after": 285,
+   "other right before": 264,
+   "other swipes": 326,
+   "other won": 21
+  },
+  "E extra": {
+   "again right after": 0,
+   "again top3 after": 1,
+   "cases": 1,
+   "near lost": 0,
+   "near right before": 0
+  },
+  "E lexicon": {
+   "again right after": 409,
+   "again top3 after": 585,
+   "cases": 590,
+   "near lost": 67,
+   "near right before": 1586,
+   "other lost": 0,
+   "other right after": 285,
+   "other right before": 264,
+   "other swipes": 326,
+   "other won": 21
+  },
+  "all": {
+   "again right after": 506,
+   "again top3 after": 730,
+   "cases": 735,
+   "near lost": 79,
+   "near right before": 1871,
+   "other lost": 0,
+   "other right after": 339,
+   "other right before": 316,
+   "other swipes": 384,
+   "other won": 23
+  }
+ }
+}

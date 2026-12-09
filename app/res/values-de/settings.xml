@@ -94,6 +94,8 @@
     <string name="words_progress">%1$d von 3 Tagen</string>
     <string name="words_mistakes">Als Tippfehler bekannt</string>
     <string name="words_mistakes_caption">Diese Schreibweisen kennt Satz als Tippfehler von dir und lernt sie deshalb nicht als Wörter.</string>
+    <string name="words_swiped">Beim Wischen gelernt</string>
+    <string name="words_swiped_caption">Nach dem Wischen zweimal in der Leiste gewählt. Tippe ein Wort an, um es zu löschen.</string>
     <string name="words_search">Auf dieser Seite suchen</string>
     <string name="search_clear">Suche leeren</string>
     <string name="words_no_match">Kein Wort und kein Eintrag enthält „%1$s“.</string>

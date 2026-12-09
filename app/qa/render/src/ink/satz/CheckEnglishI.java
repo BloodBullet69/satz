@@ -74,6 +74,19 @@ public class CheckEnglishI {
         checkStart("Das war gut. ","Das war gut. i ");
         checkStart("","i ");
     }
+    /** At the start of a field the English layout decides (#304): QWERTY gives "I", QWERTZ keeps "i" (for "ich" in dialect). */
+    @Test public void fieldStartLayout(){
+        open();
+        layout("QWERTY");
+        checkStart("","I ");
+        checkStart("Das war gut. ","Das war gut. i ");           // a German sentence before still keeps it
+        check("Das war so i ","Das war so i ");                  // and so does German context in the sentence
+        checkStart("Ich bin müde.\n- ","Ich bin müde.\n- i ");     // a sentence without words after German text: no field start
+        checkStart("1. ","1. I ");
+        layout("QWERTZ");
+        checkStart("","i ");
+    }
+    private void layout(String l){ime.prefs.edit().putString("layout",l).commit();}
     /** The practice field corrects nothing but the lone English "i" (09.12.2026). */
     @Test public void practiceField(){
         open();

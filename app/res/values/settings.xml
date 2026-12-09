@@ -94,6 +94,8 @@
     <string name="words_progress">%1$d of 3 days</string>
     <string name="words_mistakes">Known as typos</string>
     <string name="words_mistakes_caption">Satz knows these spellings as typos of yours and so does not learn them as words.</string>
+    <string name="words_swiped">Learned from swiping</string>
+    <string name="words_swiped_caption">Chosen twice in the suggestion strip after a swipe. Tap a word to forget it.</string>
     <string name="words_search">Search this page</string>
     <string name="search_clear">Clear search</string>
     <string name="words_no_match">No word or entry contains “%1$s”.</string>

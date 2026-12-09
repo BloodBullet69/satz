@@ -1,0 +1,62 @@
+{
+ "split": "swipe-5-dev",
+ "origin": "CHOSEN",
+ "times": 2,
+ "pair": false,
+ "extra_own": false,
+ "after": 35000,
+ "only_extra": true,
+ "near_all": true,
+ "background": 5000,
+ "candidates": 5,
+ "cases": 5,
+ "near": 8,
+ "latency_ms": {
+  "before": {
+   "median": 192.19,
+   "p95": 319.14
+  },
+  "after": {
+   "median": 4.12,
+   "p95": 199.49
+  }
+ },
+ "commit": "cf662a64e01f264ad622d7c1102558db6b25d633",
+ "groups": {
+  "D": {
+   "again right after": 1,
+   "again top3 after": 4,
+   "cases": 4,
+   "near lost": 0,
+   "near right before": 8620
+  },
+  "D extra": {
+   "again right after": 1,
+   "again top3 after": 4,
+   "cases": 4,
+   "near lost": 0,
+   "near right before": 8620
+  },
+  "E": {
+   "again right after": 0,
+   "again top3 after": 1,
+   "cases": 1,
+   "near lost": 120,
+   "near right before": 13254
+  },
+  "E extra": {
+   "again right after": 0,
+   "again top3 after": 1,
+   "cases": 1,
+   "near lost": 120,
+   "near right before": 13254
+  },
+  "all": {
+   "again right after": 1,
+   "again top3 after": 5,
+   "cases": 5,
+   "near lost": 120,
+   "near right before": 21874
+  }
+ }
+}

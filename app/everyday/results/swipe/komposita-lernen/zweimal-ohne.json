@@ -1,0 +1,99 @@
+{
+ "split": "swipe-5-dev",
+ "origin": "CHOSEN",
+ "times": 2,
+ "pair": false,
+ "extra_own": false,
+ "after": 0,
+ "background": 5000,
+ "candidates": 735,
+ "cases": 735,
+ "near": 8,
+ "latency_ms": {
+  "before": {
+   "median": 2.33,
+   "p95": 234.69
+  },
+  "after": {
+   "median": 1.86,
+   "p95": 223.27
+  }
+ },
+ "commit": "cf662a64e01f264ad622d7c1102558db6b25d633",
+ "groups": {
+  "D": {
+   "again right after": 117,
+   "again top3 after": 144,
+   "cases": 144,
+   "near lost": 20,
+   "near right before": 285,
+   "other lost": 0,
+   "other right after": 55,
+   "other right before": 52,
+   "other swipes": 58,
+   "other won": 3
+  },
+  "D extra": {
+   "again right after": 1,
+   "again top3 after": 4,
+   "cases": 4,
+   "near lost": 0,
+   "near right before": 0
+  },
+  "D lexicon": {
+   "again right after": 116,
+   "again top3 after": 140,
+   "cases": 140,
+   "near lost": 20,
+   "near right before": 285,
+   "other lost": 0,
+   "other right after": 55,
+   "other right before": 52,
+   "other swipes": 58,
+   "other won": 3
+  },
+  "E": {
+   "again right after": 477,
+   "again top3 after": 589,
+   "cases": 591,
+   "near lost": 99,
+   "near right before": 1586,
+   "other lost": 0,
+   "other right after": 290,
+   "other right before": 264,
+   "other swipes": 326,
+   "other won": 26
+  },
+  "E extra": {
+   "again right after": 0,
+   "again top3 after": 1,
+   "cases": 1,
+   "near lost": 0,
+   "near right before": 0
+  },
+  "E lexicon": {
+   "again right after": 477,
+   "again top3 after": 588,
+   "cases": 590,
+   "near lost": 99,
+   "near right before": 1586,
+   "other lost": 0,
+   "other right after": 290,
+   "other right before": 264,
+   "other swipes": 326,
+   "other won": 26
+  },
+  "all": {
+   "again right after": 594,
+   "again top3 after": 733,
+   "cases": 735,
+   "near lost": 119,
+   "near right before": 1871,
+   "other lost": 0,
+   "other right after": 345,
+   "other right before": 316,
+   "other swipes": 384,
+   "other won": 29
+  }
+ }
+}

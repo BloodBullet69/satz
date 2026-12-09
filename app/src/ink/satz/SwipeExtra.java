@@ -29,11 +29,55 @@ final class SwipeExtra {
     /** ln of the share each word stands in with (frequency times SHARE). */
     final double[] weight;
 
-    private SwipeExtra(String text, int[] start, double[] weight) { this.text = text; this.start = start; this.weight = weight; }
+    private SwipeExtra(String text, int[] start, double[] weight) { this.text = text; this.start = start; this.weight = weight; sorted = sortIds(); }
 
     int size() { return weight.length; }
 
     String word(int i) { return text.substring(start[i], start[i + 1]); }
+
+    /** The words in order of their spelling (the file is ordered by frequency), built with the list. */
+    private int[] sorted;
+
+    /** Whether the word (any case) is one of these. */
+    boolean contains(String word) {
+        String w = word.toLowerCase(java.util.Locale.ROOT);
+        int lo = 0, hi = sorted.length - 1;
+        while (lo <= hi) {
+            int mid = (lo + hi) >>> 1, c = compare(sorted[mid], w);
+            if (c == 0) return true;
+            if (c < 0) lo = mid + 1; else hi = mid - 1;
+        }
+        return false;
+    }
+
+    /** Sorts the ids by spelling: a merge sort on plain ints, no boxing, no substrings. */
+    private int[] sortIds() {
+        int n = size();
+        int[] a = new int[n], b = new int[n];
+        for (int i = 0; i < n; i++) a[i] = i;
+        for (int width = 1; width < n; width *= 2) {
+            for (int lo = 0; lo < n; lo += 2 * width) {
+                int mid = Math.min(lo + width, n), hi = Math.min(lo + 2 * width, n), x = lo, y = mid, k = lo;
+                while (x < mid && y < hi) b[k++] = compare(a[x], a[y]) <= 0 ? a[x++] : a[y++];
+                while (x < mid) b[k++] = a[x++];
+                while (y < hi) b[k++] = a[y++];
+            }
+            int[] t = a; a = b; b = t;
+        }
+        return a;
+    }
+
+    private int compare(int x, int y) {
+        int a = start[x], n = start[x + 1] - a, c = start[y], m = start[y + 1] - c, l = Math.min(n, m);
+        for (int k = 0; k < l; k++) { int d = text.charAt(a + k) - text.charAt(c + k); if (d != 0) return d; }
+        return n - m;
+    }
+
+    private int compare(int x, String w) {
+        int a = start[x], n = start[x + 1] - a, m = Math.min(n, w.length());
+        for (int k = 0; k < m; k++) { int c = text.charAt(a + k) - w.charAt(k); if (c != 0) return c; }
+        return n - w.length();
+    }
 
     /** Lines "word TAB Zipf frequency"; words below the limits are left out. A broken file gives NONE. */
     static SwipeExtra load(InputStream in) {

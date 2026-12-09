@@ -16,10 +16,14 @@ import java.util.*;
  *        geometry, with <split>.trace and centres.tsv of train.py --emit, -Dbench.square=1: squared distances,
  *        -Dbench.wide=1|0: with or without the words the lexicon has only from its sentences (SwipeWords.WIDE),
  *        -Dbench.language=<L>[,<floor>[,<words>]]: weight of the sentence's language (SwipeWords.LANGUAGE),
+ *        -Dbench.languages=<L,floor,words>;...: several of these in one run, the places of each setting in turn,
  *        -Dbench.show=<file>: for looking at single swipes, the meant word and the first three readings of every
  *        line with the last weight; the file holds words of the data and stays out of the repository)
- * After the places of a line: whether the meant word is in the lexicon, and the time of the first reading.
- * Panel lines: row in the emit file, layout name, meant word, context.
+ * After the places of a line: whether the meant word is in the lexicon, and the time of the first weight's reading of
+ * the first setting; with several -Dbench.languages settings then that time for each setting. The settings take turns
+ * at reading a swipe first (row by row), so that each gets the cold first reading equally often.
+ * Panel lines: row in the emit file, layout name, meant word, context, and optionally the text before the swipe for
+ * its language (SwipeWords.read's before; without it the context stands for it). Rows must come in ascending order.
  */
 public final class SwipeReplay {
     public static void main(String[] a) throws Exception {
@@ -35,6 +39,10 @@ public final class SwipeReplay {
         SwipeWords.Tuning tuning = new SwipeWords.Tuning();
         tuning.keys = bonus; tuning.shape = shape; tuning.square = square;
         tuning.language = Double.parseDouble(tongue[0]); if (tongue.length > 1) tuning.languageFloor = Double.parseDouble(tongue[1]); if (tongue.length > 2) tuning.languageWords = Integer.parseInt(tongue[2]);
+        // -Dbench.languages=L,floor,words;L,floor,words;...: every setting of the language in one run, its places before the next
+        List<double[]> tongues = new ArrayList<>();
+        if (System.getProperty("bench.languages") == null) tongues.add(null);
+        else for (String one : System.getProperty("bench.languages").split(";")) { String[] p = one.split(","); tongues.add(new double[]{Double.parseDouble(p[0]), Double.parseDouble(p[1]), Double.parseDouble(p[2])}); }
         Map<String, double[][]> centres = new HashMap<>();   // layout name -> {{width}, u, v}
         if (shape != 0) for (String line : Files.readAllLines(dir.resolve("centres.tsv"), StandardCharsets.UTF_8)) {
             String[] p = line.split("\t"); if (p.length != 3) continue;
@@ -67,6 +75,7 @@ public final class SwipeReplay {
                 if (traces.readInt() != 0x53575452 || traces.readInt() != count || traces.readInt() != SwipeTrace.POINTS || traces.readInt() != SwipeTrace.FEATURES) throw new IOException("trace file does not belong to the emit file");
                 trace = new float[SwipeTrace.POINTS * SwipeTrace.FEATURES]; rawTrace = new byte[trace.length * 4];
             }
+            int lines = 0;
             for (String line; (line = panel.readLine()) != null; ) {
                 String[] f = line.split("\t", -1);
                 int want = Integer.parseInt(f[0]);
@@ -81,19 +90,26 @@ public final class SwipeReplay {
                 for (int t = 0; t < steps; t++) System.arraycopy(row, t * width, lp, t * (k + 1), k + 1);
                 predictor.context(f[3]);
                 if (neural && !predictor.neural()) throw new IllegalStateException("neural context model was switched off");
-                String target = Predictor.fold(f[2]);
-                long nanos = 0;
-                for (double w : weights) {
+                String target = Predictor.fold(f[2]), before = f.length > 4 ? f[4] : f[3];
+                int nt = tongues.size(), first = lines % nt;   // the settings in turn, each one first as often: the first reading of a swipe runs cold
+                int[][] places = new int[nt][weights.length]; long[] nanos = new long[nt]; String shown = null;
+                for (int j = 0; j < nt; j++) { int ti = (first + j) % nt; double[] t = tongues.get(ti);
+                    for (int wi = 0; wi < weights.length; wi++) { double w = weights[wi];
                     tuning.context = w; tuning.shape = c == null ? 0 : shape;
+                    if (t != null) { tuning.language = t[0]; tuning.languageFloor = t[1]; tuning.languageWords = (int) t[2]; }
                     long t0 = System.nanoTime();
-                    List<String> found = c == null ? reader.read(lp, layout, false, tuning, f[3], null, 0, null, null) : reader.read(lp, layout, false, tuning, f[3], trace, c[0][0], c[1], c[2]);
-                    if (w == weights[0]) nanos = System.nanoTime() - t0;   // the first reading of a swipe; later ones run warm
+                    List<String> found = c == null ? reader.read(lp, layout, false, tuning, before, null, 0, null, null) : reader.read(lp, layout, false, tuning, before, trace, c[0][0], c[1], c[2]);
+                    if (wi == 0) nanos[ti] = System.nanoTime() - t0;
                     int place = -1;
                     for (int i = 0; i < found.size() && place < 0; i++) if (Predictor.fold(Predictor.norm(found.get(i))).equals(target)) place = i;
-                    out.append(place).append('\t');
-                    if (show != null && w == weights[weights.length - 1]) show.append(f[2]).append('\t').append(String.join(",", found.subList(0, Math.min(3, found.size())))).append('\n');
-                }
-                out.append(predictor.lexiconId(f[2]) >= 0 ? 1 : 0).append('\t').append(nanos).append('\n');
+                    places[ti][wi] = place;
+                    if (show != null && wi == weights.length - 1 && ti == nt - 1) shown = f[2] + '\t' + String.join(",", found.subList(0, Math.min(3, found.size()))) + '\n';
+                } }
+                for (int[] p : places) for (int place : p) out.append(place).append('\t');
+                if (shown != null) show.append(shown);
+                out.append(predictor.lexiconId(f[2]) >= 0 ? 1 : 0).append('\t').append(nanos[0]);
+                if (nt > 1) for (long n : nanos) out.append('\t').append(n);
+                out.append('\n'); lines++;
                 if (out.length() > 1 << 16) { System.out.print(out); out.setLength(0); }
             }
         }

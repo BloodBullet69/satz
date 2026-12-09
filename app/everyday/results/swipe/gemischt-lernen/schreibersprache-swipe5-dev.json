@@ -1,0 +1,474 @@
+{
+ "set": "swipe-5-dev",
+ "splits": "swipe-1-dev,swipe-5-dev",
+ "settings": [
+  "3,0.1,5,0.5",
+  "3,0.1,5,0.07",
+  "3,0.1,5,0.29",
+  "3,0.1,5,0.93",
+  "3,0.1,5,0.71",
+  "3,0.1,5,0.4",
+  "3,0.1,5,0.6"
+ ],
+ "extra": "app/assets/swipe-extra.txt,1.5,0.01,6",
+ "every": 1,
+ "flags": [],
+ "commit": "6eceade7e7e9f97f502756ef859788222c683921",
+ "groups": {
+  "3,0.1,5,0.5": {
+   "D all": {
+    "n": 2564,
+    "top1": 2157,
+    "top3": 2301,
+    "won": 0,
+    "lost": 0,
+    "top1_share": 0.8413,
+    "top3_share": 0.8974
+   },
+   "D same": {
+    "n": 2287,
+    "top1": 1924,
+    "top3": 2051,
+    "won": 0,
+    "lost": 0,
+    "top1_share": 0.8413,
+    "top3_share": 0.8968
+   },
+   "D start": {
+    "n": 277,
+    "top1": 233,
+    "top3": 250,
+    "won": 0,
+    "lost": 0,
+    "top1_share": 0.8412,
+    "top3_share": 0.9025
+   },
+   "E all": {
+    "n": 15392,
+    "top1": 13327,
+    "top3": 13918,
+    "won": 0,
+    "lost": 0,
+    "top1_share": 0.8658,
+    "top3_share": 0.9042
+   },
+   "E same": {
+    "n": 13799,
+    "top1": 12038,
+    "top3": 12559,
+    "won": 0,
+    "lost": 0,
+    "top1_share": 0.8724,
+    "top3_share": 0.9101
+   },
+   "E start": {
+    "n": 1593,
+    "top1": 1289,
+    "top3": 1359,
+    "won": 0,
+    "lost": 0,
+    "top1_share": 0.8092,
+    "top3_share": 0.8531
+   },
+   "all": {
+    "n": 17956,
+    "top1": 15484,
+    "top3": 16219,
+    "won": 0,
+    "lost": 0,
+    "top1_share": 0.8623,
+    "top3_share": 0.9033
+   }
+  },
+  "3,0.1,5,0.07": {
+   "D all": {
+    "n": 2564,
+    "top1": 2161,
+    "top3": 2304,
+    "won": 7,
+    "lost": 3,
+    "top1_share": 0.8428,
+    "top3_share": 0.8986
+   },
+   "D same": {
+    "n": 2287,
+    "top1": 1926,
+    "top3": 2051,
+    "won": 4,
+    "lost": 2,
+    "top1_share": 0.8422,
+    "top3_share": 0.8968
+   },
+   "D start": {
+    "n": 277,
+    "top1": 235,
+    "top3": 253,
+    "won": 3,
+    "lost": 1,
+    "top1_share": 0.8484,
+    "top3_share": 0.9134
+   },
+   "E all": {
+    "n": 15392,
+    "top1": 13244,
+    "top3": 13887,
+    "won": 19,
+    "lost": 102,
+    "top1_share": 0.8604,
+    "top3_share": 0.9022
+   },
+   "E same": {
+    "n": 13799,
+    "top1": 12031,
+    "top3": 12554,
+    "won": 10,
+    "lost": 17,
+    "top1_share": 0.8719,
+    "top3_share": 0.9098
+   },
+   "E start": {
+    "n": 1593,
+    "top1": 1213,
+    "top3": 1333,
+    "won": 9,
+    "lost": 85,
+    "top1_share": 0.7615,
+    "top3_share": 0.8368
+   },
+   "all": {
+    "n": 17956,
+    "top1": 15405,
+    "top3": 16191,
+    "won": 26,
+    "lost": 105,
+    "top1_share": 0.8579,
+    "top3_share": 0.9017
+   }
+  },
+  "3,0.1,5,0.29": {
+   "D all": {
+    "n": 2564,
+    "top1": 2158,
+    "top3": 2304,
+    "won": 3,
+    "lost": 2,
+    "top1_share": 0.8417,
+    "top3_share": 0.8986
+   },
+   "D same": {
+    "n": 2287,
+    "top1": 1923,
+    "top3": 2053,
+    "won": 1,
+    "lost": 2,
+    "top1_share": 0.8408,
+    "top3_share": 0.8977
+   },
+   "D start": {
+    "n": 277,
+    "top1": 235,
+    "top3": 251,
+    "won": 2,
+    "lost": 0,
+    "top1_share": 0.8484,
+    "top3_share": 0.9061
+   },
+   "E all": {
+    "n": 15392,
+    "top1": 13311,
+    "top3": 13908,
+    "won": 9,
+    "lost": 25,
+    "top1_share": 0.8648,
+    "top3_share": 0.9036
+   },
+   "E same": {
+    "n": 13799,
+    "top1": 12038,
+    "top3": 12554,
+    "won": 5,
+    "lost": 5,
+    "top1_share": 0.8724,
+    "top3_share": 0.9098
+   },
+   "E start": {
+    "n": 1593,
+    "top1": 1273,
+    "top3": 1354,
+    "won": 4,
+    "lost": 20,
+    "top1_share": 0.7991,
+    "top3_share": 0.85
+   },
+   "all": {
+    "n": 17956,
+    "top1": 15469,
+    "top3": 16212,
+    "won": 12,
+    "lost": 27,
+    "top1_share": 0.8615,
+    "top3_share": 0.9029
+   }
+  },
+  "3,0.1,5,0.93": {
+   "D all": {
+    "n": 2564,
+    "top1": 2061,
+    "top3": 2262,
+    "won": 0,
+    "lost": 96,
+    "top1_share": 0.8038,
+    "top3_share": 0.8822
+   },
+   "D same": {
+    "n": 2287,
+    "top1": 1914,
+    "top3": 2049,
+    "won": 0,
+    "lost": 10,
+    "top1_share": 0.8369,
+    "top3_share": 0.8959
+   },
+   "D start": {
+    "n": 277,
+    "top1": 147,
+    "top3": 213,
+    "won": 0,
+    "lost": 86,
+    "top1_share": 0.5307,
+    "top3_share": 0.769
+   },
+   "E all": {
+    "n": 15392,
+    "top1": 13332,
+    "top3": 13918,
+    "won": 21,
+    "lost": 16,
+    "top1_share": 0.8662,
+    "top3_share": 0.9042
+   },
+   "E same": {
+    "n": 13799,
+    "top1": 12041,
+    "top3": 12561,
+    "won": 10,
+    "lost": 7,
+    "top1_share": 0.8726,
+    "top3_share": 0.9103
+   },
+   "E start": {
+    "n": 1593,
+    "top1": 1291,
+    "top3": 1357,
+    "won": 11,
+    "lost": 9,
+    "top1_share": 0.8104,
+    "top3_share": 0.8519
+   },
+   "all": {
+    "n": 17956,
+    "top1": 15393,
+    "top3": 16180,
+    "won": 21,
+    "lost": 112,
+    "top1_share": 0.8573,
+    "top3_share": 0.9011
+   }
+  },
+  "3,0.1,5,0.71": {
+   "D all": {
+    "n": 2564,
+    "top1": 2127,
+    "top3": 2287,
+    "won": 0,
+    "lost": 30,
+    "top1_share": 0.8296,
+    "top3_share": 0.892
+   },
+   "D same": {
+    "n": 2287,
+    "top1": 1921,
+    "top3": 2051,
+    "won": 0,
+    "lost": 3,
+    "top1_share": 0.84,
+    "top3_share": 0.8968
+   },
+   "D start": {
+    "n": 277,
+    "top1": 206,
+    "top3": 236,
+    "won": 0,
+    "lost": 27,
+    "top1_share": 0.7437,
+    "top3_share": 0.852
+   },
+   "E all": {
+    "n": 15392,
+    "top1": 13331,
+    "top3": 13918,
+    "won": 14,
+    "lost": 10,
+    "top1_share": 0.8661,
+    "top3_share": 0.9042
+   },
+   "E same": {
+    "n": 13799,
+    "top1": 12040,
+    "top3": 12560,
+    "won": 7,
+    "lost": 5,
+    "top1_share": 0.8725,
+    "top3_share": 0.9102
+   },
+   "E start": {
+    "n": 1593,
+    "top1": 1291,
+    "top3": 1358,
+    "won": 7,
+    "lost": 5,
+    "top1_share": 0.8104,
+    "top3_share": 0.8525
+   },
+   "all": {
+    "n": 17956,
+    "top1": 15458,
+    "top3": 16205,
+    "won": 14,
+    "lost": 40,
+    "top1_share": 0.8609,
+    "top3_share": 0.9025
+   }
+  },
+  "3,0.1,5,0.4": {
+   "D all": {
+    "n": 2564,
+    "top1": 2157,
+    "top3": 2305,
+    "won": 1,
+    "lost": 1,
+    "top1_share": 0.8413,
+    "top3_share": 0.899
+   },
+   "D same": {
+    "n": 2287,
+    "top1": 1924,
+    "top3": 2053,
+    "won": 1,
+    "lost": 1,
+    "top1_share": 0.8413,
+    "top3_share": 0.8977
+   },
+   "D start": {
+    "n": 277,
+    "top1": 233,
+    "top3": 252,
+    "won": 0,
+    "lost": 0,
+    "top1_share": 0.8412,
+    "top3_share": 0.9097
+   },
+   "E all": {
+    "n": 15392,
+    "top1": 13321,
+    "top3": 13912,
+    "won": 1,
+    "lost": 7,
+    "top1_share": 0.8654,
+    "top3_share": 0.9038
+   },
+   "E same": {
+    "n": 13799,
+    "top1": 12038,
+    "top3": 12557,
+    "won": 0,
+    "lost": 0,
+    "top1_share": 0.8724,
+    "top3_share": 0.91
+   },
+   "E start": {
+    "n": 1593,
+    "top1": 1283,
+    "top3": 1355,
+    "won": 1,
+    "lost": 7,
+    "top1_share": 0.8054,
+    "top3_share": 0.8506
+   },
+   "all": {
+    "n": 17956,
+    "top1": 15478,
+    "top3": 16217,
+    "won": 2,
+    "lost": 8,
+    "top1_share": 0.862,
+    "top3_share": 0.9032
+   }
+  },
+  "3,0.1,5,0.6": {
+   "D all": {
+    "n": 2564,
+    "top1": 2137,
+    "top3": 2287,
+    "won": 0,
+    "lost": 20,
+    "top1_share": 0.8335,
+    "top3_share": 0.892
+   },
+   "D same": {
+    "n": 2287,
+    "top1": 1922,
+    "top3": 2050,
+    "won": 0,
+    "lost": 2,
+    "top1_share": 0.8404,
+    "top3_share": 0.8964
+   },
+   "D start": {
+    "n": 277,
+    "top1": 215,
+    "top3": 237,
+    "won": 0,
+    "lost": 18,
+    "top1_share": 0.7762,
+    "top3_share": 0.8556
+   },
+   "E all": {
+    "n": 15392,
+    "top1": 13326,
+    "top3": 13918,
+    "won": 6,
+    "lost": 7,
+    "top1_share": 0.8658,
+    "top3_share": 0.9042
+   },
+   "E same": {
+    "n": 13799,
+    "top1": 12039,
+    "top3": 12560,
+    "won": 3,
+    "lost": 2,
+    "top1_share": 0.8725,
+    "top3_share": 0.9102
+   },
+   "E start": {
+    "n": 1593,
+    "top1": 1287,
+    "top3": 1358,
+    "won": 3,
+    "lost": 5,
+    "top1_share": 0.8079,
+    "top3_share": 0.8525
+   },
+   "all": {
+    "n": 17956,
+    "top1": 15463,
+    "top3": 16205,
+    "won": 6,
+    "lost": 27,
+    "top1_share": 0.8612,
+    "top3_share": 0.9025
+   }
+  }
+ }
+}

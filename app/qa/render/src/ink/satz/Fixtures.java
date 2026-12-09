@@ -97,7 +97,9 @@ final class Fixtures {
                     outcome[k]=x<general*.92?WordMemory.BOTH:x<general?WordMemory.GENERAL:x<personal?WordMemory.PERSONAL:WordMemory.NEITHER;}
                 vault.memory.countShadow(today-d,outcome);}
         }
-        vault.memory.drain();
+        // A swipe-only word chosen twice in the strip (WordMemory.chosenOwn); the memory reads that list itself.
+        for(int i=0;i<2;i++)vault.memory.observe(WordMemory.START,"Wochenendausflug",WordMemory.Origin.CHOSEN,WordMemory.Field.CHAT);
+        vault.memory.drain();vault.memory.drain();
         LinkedHashMap<String,String> s=new LinkedHashMap<>();s.put("fuzzy","evaluated");s.put("touch","evaluated");s.put("personal-errors","available");s.put("context","not-available");
         Insights.CorrectionDecision decision=new Insights.CorrectionDecision("Zwischnstand",Arrays.asList(new Insights.Candidate("Zwischenstand",.86f),new Insights.Candidate("Zwischenstands",.41f),new Insights.Candidate("Zwischenstück",.19f)),
             true,"applied",6.2,s,System.currentTimeMillis());

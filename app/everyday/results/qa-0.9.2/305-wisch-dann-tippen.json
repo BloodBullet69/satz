@@ -1,0 +1,170 @@
+[
+ {
+  "lauf": 1,
+  "vorher": "sag bitte",
+  "cursorVorher": [
+   9,
+   9
+  ],
+  "verzoegerungMs": 0,
+  "feld": "sag  bitte",
+  "cursor": [
+   4,
+   4
+  ]
+ },
+ {
+  "lauf": 2,
+  "vorher": "sag bitte",
+  "cursorVorher": [
+   9,
+   9
+  ],
+  "verzoegerungMs": 20,
+  "feld": "sag bitte ",
+  "cursor": [
+   3,
+   3
+  ]
+ },
+ {
+  "lauf": 3,
+  "vorher": "sag bitte",
+  "cursorVorher": [
+   9,
+   9
+  ],
+  "verzoegerungMs": 50,
+  "feld": "sag bitte hallo ",
+  "cursor": [
+   3,
+   3
+  ]
+ },
+ {
+  "lauf": 4,
+  "vorher": "sag bitte",
+  "cursorVorher": [
+   9,
+   9
+  ],
+  "verzoegerungMs": 0,
+  "feld": "sag bitte ",
+  "cursor": [
+   3,
+   3
+  ]
+ },
+ {
+  "lauf": 5,
+  "vorher": "sag bitte",
+  "cursorVorher": [
+   9,
+   9
+  ],
+  "verzoegerungMs": 20,
+  "feld": "sag bitte ",
+  "cursor": [
+   3,
+   3
+  ]
+ },
+ {
+  "lauf": 6,
+  "vorher": "sag bitte",
+  "cursorVorher": [
+   9,
+   9
+  ],
+  "verzoegerungMs": 50,
+  "feld": "sag bitte hallo ",
+  "cursor": [
+   3,
+   3
+  ]
+ },
+ {
+  "lauf": 7,
+  "vorher": "sag bitte",
+  "cursorVorher": [
+   9,
+   9
+  ],
+  "verzoegerungMs": 0,
+  "feld": "sag bitte ",
+  "cursor": [
+   3,
+   3
+  ]
+ },
+ {
+  "lauf": 8,
+  "vorher": "sag bitte",
+  "cursorVorher": [
+   9,
+   9
+  ],
+  "verzoegerungMs": 20,
+  "feld": "sag bitte ",
+  "cursor": [
+   3,
+   3
+  ]
+ },
+ {
+  "lauf": 9,
+  "vorher": "sag bitte",
+  "cursorVorher": [
+   9,
+   9
+  ],
+  "verzoegerungMs": 50,
+  "feld": "sag bitte hallo ",
+  "cursor": [
+   3,
+   3
+  ]
+ },
+ {
+  "lauf": 10,
+  "vorher": "sag bitte",
+  "cursorVorher": [
+   9,
+   9
+  ],
+  "verzoegerungMs": 0,
+  "feld": "sag bitte ",
+  "cursor": [
+   3,
+   3
+  ]
+ },
+ {
+  "lauf": 11,
+  "vorher": "sag bitte",
+  "cursorVorher": [
+   9,
+   9
+  ],
+  "verzoegerungMs": 20,
+  "feld": "sag bitte ",
+  "cursor": [
+   3,
+   3
+  ]
+ },
+ {
+  "lauf": 12,
+  "vorher": "sag bitte",
+  "cursorVorher": [
+   9,
+   9
+  ],
+  "verzoegerungMs": 50,
+  "feld": "sag bitte hallo ",
+  "cursor": [
+   3,
+   3
+  ]
+ }
+]

@@ -82,7 +82,7 @@ public final class Settings extends Activity {
     @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);String p=asked(intent);if(p!=null&&!page.equals(SETUP))go(p);}
     /** An import of the speech model advanced or finished. */
     private final Runnable modelChanged=()->{if(!isFinishing()&&(page.equals("Dictation")||page.equals("Keyboard")))redrawInFront();};
-    @Override public void onDestroy(){Kit.closeCards(this);closeNotice();vault.listeners.remove(changed);Insights.engineListeners.remove(engineChanged);vault.entries.changed=null;Profile.get(this).changed=null;if(VoiceModel.changed==modelChanged)VoiceModel.changed=null;vault.flush();super.onDestroy();}
+    @Override public void onDestroy(){Kit.closeCards(this);closeNotice();vault.listeners.remove(changed);Insights.engineListeners.remove(engineChanged);vault.entries.changed=null;if(vault.memory.extraLoaded==extraLoaded)vault.memory.extraLoaded=null;Profile.get(this).changed=null;if(VoiceModel.changed==modelChanged)VoiceModel.changed=null;vault.flush();super.onDestroy();}
     @Override public void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putString("page",page);b.putStringArrayList("trail",trail);}
     @Override public void onBackPressed(){if(page.equals("Design")&&design.back())return;if(page.equals(SETUP))finishSetup();else if(!page.equals("Keyboard"))back();else super.onBackPressed();}
 
@@ -1251,9 +1251,11 @@ public final class Settings extends Activity {
     private void wordsPage(){
         if(!vault.ready){ui.paragraph(body,getString(vault.failed?R.string.storage_unavailable:R.string.storage_opening));return;}
         vault.entries.changed=()->body.post(()->{if(page.equals("Learned words")&&!isFinishing())wordsChanged();});
+        vault.memory.extraLoaded=extraLoaded;
         JSONArray a=vault.list("learn");int words=0,entries=0;
         for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&o.optString("ctx").isEmpty())words++;}
         for(EntryMemory.Kind kind:EntryMemory.Kind.values())entries+=vault.entries.entries(kind).size();
+        words+=swiped().size();
         // Without its field a search must not go on filtering: the list has shrunk below the point where the field is shown.
         if(words+entries<SEARCH_FROM)wordQuery="";
         if(words==0&&entries==0){
@@ -1290,6 +1292,7 @@ public final class Settings extends Activity {
         for(EntryMemory.Kind kind:EntryMemory.Kind.values())for(EntryMemory.Entry e:vault.entries.entries(kind)){
             entries++;if(query.isEmpty()||e.text.toLowerCase(Locale.ROOT).contains(query)){kinds.add(kind);remembered.add(e);}
         }
+        List<String> swiped=new ArrayList<>();for(String w:swiped()){all++;if(query.isEmpty()||w.toLowerCase(Locale.ROOT).contains(query))swiped.add(w);}
         if(all==0&&entries==0){draw();return;}
         java.text.Collator abc=java.text.Collator.getInstance();Comparator<JSONObject> name=(x,y)->abc.compare(x.optString("text"),y.optString("text"));
         learned.sort(Comparator.comparingInt((JSONObject o)->-o.optInt("days")).thenComparing(name));
@@ -1312,6 +1315,13 @@ public final class Settings extends Activity {
             if(more>0)ui.actionRow(group,0,getString(R.string.list_show_more,Kit.number(more)),()->{wordsShown[section]=shown+more;fillWords();});
             if(!paused(false))ui.caption(wordList,getString(captions[part]));
         }
+        if(!swiped.isEmpty()){
+            // Swipe-only words chosen twice in the strip: the writer's own words without a line in "learn"; each can go on its own.
+            swiped.sort(java.text.Collator.getInstance());
+            ui.sectionLabel(wordList,getString(R.string.words_swiped),Kit.number(swiped.size()));LinearLayout list=ui.settingsGroup(wordList);
+            for(String word:swiped)ui.row(list,0,true,word,null,null,()->confirm(getString(R.string.pred_forget_pair,word),()->vault.forget(word)));
+            if(!paused(false))ui.caption(wordList,getString(R.string.words_swiped_caption));
+        }
         if(!remembered.isEmpty()){
             ui.sectionLabel(wordList,getString(R.string.entries_title),Kit.number(remembered.size()));LinearLayout list=ui.settingsGroup(wordList);
             for(int i=0;i<remembered.size();i++){
@@ -1322,6 +1332,16 @@ public final class Settings extends Activity {
             ui.caption(wordList,getString(paused(false)||!prefs.getBoolean("learnEntries",true)?R.string.entries_unused:R.string.entries_detail));
         }
         if(wordList.getChildCount()==0)ui.emptyState(ui.card(wordList),R.drawable.ic_lucide_search,null,getString(R.string.words_no_match,wordQuery.trim()));
+    }
+    /** The memory has read the swipe-only words itself: "Learned words" may have more to list. Dropped in onDestroy. */
+    private final Runnable extraLoaded=()->body.post(()->{if(page.equals("Learned words")&&!isFinishing())wordsChanged();});
+    /** The writer's own words learned only by choosing a swipe-only word twice (WordMemory.chosenOwn), not also in "learn". */
+    private List<String> swiped(){
+        java.util.Set<String> typed=new java.util.HashSet<>();JSONArray a=vault.list("learn");
+        for(int i=0;i<a.length();i++){JSONObject o=a.optJSONObject(i);if(o!=null&&o.optString("ctx").isEmpty())typed.add(Predictor.norm(o.optString("text")));}
+        List<String> out=new ArrayList<>();
+        for(String w:vault.memory.chosenOwn()){String key=Predictor.norm(w);if(!typed.contains(key))out.add(w);}
+        return out;
     }
     private static int entryIcon(EntryMemory.Kind kind){
         switch(kind){case EMAIL:return R.drawable.ic_lucide_mail;case NAME:return R.drawable.ic_lucide_user;case POSTAL:return R.drawable.ic_lucide_map_pin;default:return R.drawable.ic_lucide_globe;}
@@ -1472,7 +1492,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.9.1";
+        String version="0.9.2";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));
