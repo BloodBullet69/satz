@@ -23,6 +23,8 @@ public final class SatzIME extends InputMethodService {
     final Dictation dictation=new Dictation(this);
     String composing="",history="",pending="",pendingCtx="",learningContext="";
     boolean restricted,privateMode,numeric,symbols,shift,locked,active,midword,raw;
+    /** A text field where a swipe may write a word, even if it asks for no suggestions or learning (a browser's address or search bar): never a password, e-mail address or incognito field. */
+    private boolean swipeField;
     /** "Neu in Satz" not read since an update (WhatsNew.unread), checked each time the keyboard shows: Board draws a dot on Settings. */
     boolean newsUnread;
     /** Charakter for this field (Lively or Playful, not protected); null in Classic, so the hooks below cost a null check. */
@@ -400,6 +402,10 @@ public final class SatzIME extends InputMethodService {
             v==InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS||v==InputType.TYPE_TEXT_VARIATION_URI||
             (!prose&&(type&InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)!=0)||(e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)!=0;
         addressField=cls==InputType.TYPE_CLASS_TEXT&&v==InputType.TYPE_TEXT_VARIATION_URI;
+        // Browsers mark their address and search bar as a web address that asks for no suggestions (#310). A swipe there writes
+        // the word like a tap would; nothing is learned or counted, because the field stays restricted (secret()).
+        swipeField=cls==InputType.TYPE_CLASS_TEXT&&!raw&&!passwordField(e)&&v!=InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS&&
+            v!=InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS&&(e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)==0;
         // For a clip copied with the keyboard hidden only what protects the copied content counts: a password or a field that asks
         // not to learn (an incognito tab). A browser page without a focused field is TYPE_NULL and would otherwise block every copy.
         clipProtected=cls==InputType.TYPE_CLASS_TEXT&&(v==InputType.TYPE_TEXT_VARIATION_PASSWORD||v==InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD||v==InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD)||
@@ -985,9 +991,11 @@ public final class SatzIME extends InputMethodService {
     }
     void choose(String value){
         editedFrom="";
-        if((secret()&&!addressSuggestions)||value==null||value.isEmpty())return;
-        InputConnection ic=getCurrentInputConnection();if(ic==null)return;
-        if(swipedWord.offers(value)){if(!replaceSwipe(ic,value)){swipedWord.left();syncEditor();}return;}
+        if(value==null||value.isEmpty())return;
+        InputConnection ic=getCurrentInputConnection();
+        // A reading of the swipe is offered in a restricted field too, whatever its suggestion switch says (#310).
+        if(ic!=null&&swipedWord.offers(value)){if(!replaceSwipe(ic,value)){swipedWord.left();syncEditor();}return;}
+        if(secret()&&!addressSuggestions||ic==null)return;
         if(entryOffers.contains(value)){chooseEntry(ic,value);return;}
         clearUndo();
         if(midword||resumed&&!restoredSpelling){
@@ -1188,12 +1196,13 @@ public final class SatzIME extends InputMethodService {
         if(swipeModel!=null&&swipeExtra==null)try(java.io.InputStream in=getAssets().open(SwipeExtra.ASSET)){swipeExtra=SwipeExtra.load(in);}catch(java.io.IOException|RuntimeException|OutOfMemoryError e){swipeExtra=SwipeExtra.NONE;}
     }
     /**
-     * Swiping over the letters writes words here: the switch is on, model and lexicon are loaded, and the field is one
-     * where the keyboard suggests and learns (never a password, an address, private mode or a field the editor protects).
+     * Swiping over the letters writes words here: the switch is on, model and lexicon are loaded, and the field is a text
+     * field (swipeField: also a browser's address or search bar, #310; never a password, e-mail address, incognito field or
+     * private mode). In a restricted field the swipe reads without the personal memory and nothing is learned.
      * Not with TalkBack's touch exploration, where a finger moving over the keys reads them out.
      */
     boolean swipeOn(){
-        if(!active||!prefs.getBoolean("swipe",false)||swipeModel==null||spelling==null||(secret()&&!(restricted&&voicePreviewEditor()&&!privateMode&&!prefs.getBoolean("private",false)))||raw||numeric||symbols||dictation.showing()||practiceEditor())return false;
+        if(!active||!prefs.getBoolean("swipe",false)||swipeModel==null||spelling==null||!(swipeField||restricted&&voicePreviewEditor())||privateMode||prefs.getBoolean("private",false)||raw||numeric||symbols||dictation.showing()||practiceEditor())return false;
         android.view.accessibility.AccessibilityManager a=getSystemService(android.view.accessibility.AccessibilityManager.class);
         return a==null||!a.isTouchExplorationEnabled();
     }
@@ -1226,7 +1235,7 @@ public final class SatzIME extends InputMethodService {
         CharSequence behind=ic.getTextBeforeCursor(1,0),before=ic.getTextBeforeCursor(SwipeWords.BEFORE,0);String written=before==null?"":before.toString();
         CharSequence chosen=ic.getSelectedText(0);String at=before==null?null:written,marked=chosen==null?"":chosen.toString();   // where the finger lifted, for writeSwipe
         boolean sentence=prefs.getBoolean("capital",true)&&behind!=null&&behind.length()==1&&".!?".indexOf(behind.charAt(0))>=0;
-        boolean engine=prefs.getBoolean("learn",true),upper=shift||sentence,caps=locked;Set<String> mistakes=engine?vault.mistakes():null;
+        boolean engine=prefs.getBoolean("learn",true)&&(!secret()||voicePreviewEditor()),upper=shift||sentence,caps=locked;Set<String> mistakes=engine?vault.mistakes():null;   // restricted field (#310): no personal memory
         String h=history,document=useEditor()?editorText:"";
         worker.post(()->{
             List<String> words=Collections.emptyList();

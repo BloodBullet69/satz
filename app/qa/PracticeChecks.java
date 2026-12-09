@@ -27,11 +27,12 @@ public class PracticeChecks extends Instrumentation {
     public void onStart(){
         Bundle out=new Bundle();SharedPreferences pref=getTargetContext().getSharedPreferences("preferences",0);
         Map<String,?> orig=pref.getAll();String[] backup={null};Vault[] vault={null};
-        String[] touchGroups={"touch","touchHistogram"};JSONObject[] touchBackup=new JSONObject[touchGroups.length];boolean[] touched={false};
+        // clear("practice") also drops the declined corrections, so they are kept aside with the touch data (#300).
+        String[] touchGroups={"touch","touchHistogram","declined"};Object[] touchBackup=new Object[touchGroups.length];boolean[] touched={false};
         try{
             runOnMainSync(()->vault[0]=Vault.get(getTargetContext()));
             for(int i=0;i<80;i++){boolean[] ready={false};runOnMainSync(()->ready[0]=vault[0].ready);if(ready[0])break;SystemClock.sleep(50);}
-            pref.edit().putBoolean("learn",true).putBoolean("private",false).putBoolean("touchPersonal",true).putLong("practiceDay",-1).commit();
+            pref.edit().putBoolean("learn",true).putBoolean("private",false).putBoolean("touchPersonal",true).putLong("practiceDay",-1).putString(Lang.PREF,Lang.BOTH).commit();   // the prompts below are the bilingual ones (#301)
             // Practice picks the day's focus from slips and touch data when it opens (#121), so both are set aside first:
             // without them the day's sentences are PracticeSet.today(day).
             Throwable[] setup={null};
@@ -39,7 +40,7 @@ public class PracticeChecks extends Instrumentation {
                 Vault v=vault[0];require(v.ready,"vault");backup[0]=v.list("practice").toString();
                 java.lang.reflect.Field state=Vault.class.getDeclaredField("data");state.setAccessible(true);
                 JSONObject data=(JSONObject)state.get(v);
-                for(int i=0;i<touchGroups.length;i++)touchBackup[i]=data.optJSONObject(touchGroups[i]);
+                for(int i=0;i<touchGroups.length;i++)touchBackup[i]=data.opt(touchGroups[i]);
                 touched[0]=true;v.clear("practice");v.clear("touch");
             }catch(Throwable failure){setup[0]=failure;}});
             if(setup[0]!=null)throw setup[0];
@@ -125,8 +126,8 @@ public class PracticeChecks extends Instrumentation {
                 vault[0].flush();
             }catch(Exception bad){throw new AssertionError(bad);}}});
             SharedPreferences.Editor restore=pref.edit();
-            for(String key:new String[]{"learn","private","touchPersonal","practiceIndex","practiceLimit","practiceDay"}){
-                Object val=orig.get(key);if(val==null)restore.remove(key);else if(val instanceof Long)restore.putLong(key,(Long)val);else if(val instanceof Integer)restore.putInt(key,(Integer)val);else restore.putBoolean(key,(Boolean)val);
+            for(String key:new String[]{"learn","private","touchPersonal","practiceIndex","practiceLimit","practiceDay",Lang.PREF}){
+                Object val=orig.get(key);if(val==null)restore.remove(key);else if(val instanceof Long)restore.putLong(key,(Long)val);else if(val instanceof Integer)restore.putInt(key,(Integer)val);else if(val instanceof String)restore.putString(key,(String)val);else restore.putBoolean(key,(Boolean)val);
             }restore.commit();
         }
         finish(out.containsKey("error")?Activity.RESULT_CANCELED:Activity.RESULT_OK,out);

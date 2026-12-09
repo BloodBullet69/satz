@@ -1,0 +1,116 @@
+{
+ "stufe": "E",
+ "build": "6de1b07",
+ "versionName": "0.9.1",
+ "versionCode": 64,
+ "apk_sha256": "354ec9eea8d2c9844667b2ef6923cff9507f41fe07f14394575713b155d74463",
+ "zertifikat_sha256": "052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+ "emulator": "Android 15 (API 35, google_apis), Systemsprache de-DE, Chrome vorinstalliert, Satz de-en QWERTY, Wischtippen an, Satzanfang-Großschreibung aus (Gerätezustand)",
+ "wischweg": "gRPC-Touch des Emulators, gerade Linien durch die Tastenmitten, 8 ms je Punkt",
+ "a_adressleiste": {
+  "feld": "Chrome url_bar, inputType 0x80011 (URI, NO_SUGGESTIONS)",
+  "gewischt": "hallo",
+  "feld_danach": "hallo ",
+  "leiste": [
+   "halo",
+   "hall",
+   "Hal"
+  ],
+  "getippt": "halo",
+  "feld_nach_tipp": "halo ",
+  "bestanden": true
+ },
+ "a_web_suchfeld": {
+  "feld": "<input type=search> auf einer data:-Seite in Chrome (inputType 0x40a1)",
+  "gewischt": "wetter",
+  "feld_danach": "were (Bild a-suchfeld-gewischt.png)",
+  "leiste": [
+   "we're",
+   "Werte",
+   "werter"
+  ],
+  "bestanden": "Wischen schreibt ein Wort und zeigt Lesarten; die Erkennung von 'wetter' ist falsch, gleich wie im normalen Feld (c)"
+ },
+ "b_inkognito": {
+  "feld": "Chrome-Inkognito url_bar, imeOptions 0x12000002 (NO_PERSONALIZED_LEARNING)",
+  "gewischt": "hallo",
+  "feld_danach": "leer (nur Platzhalter)",
+  "leiste": [],
+  "bestanden": true
+ },
+ "c_normales_feld": {
+  "feld": "ink.satz.test Fixture, Textfeld",
+  "woerter": [
+   {
+    "gewischt": "hallo",
+    "feld": "hallo ",
+    "leiste": "['halo', 'hall', 'Hal']"
+   },
+   {
+    "gewischt": "danke",
+    "feld": "danke ",
+    "leiste": "['dankte', 'Dame', 'sammle']"
+   },
+   {
+    "gewischt": "morgen",
+    "feld": "morgen ",
+    "leiste": "['northern', 'moorhen', 'morgenn']"
+   },
+   {
+    "gewischt": "haus",
+    "feld": "Haus ",
+    "leiste": "['has', 'Harrys', 'hats']"
+   },
+   {
+    "gewischt": "zeit",
+    "feld": "Zeit ",
+    "leiste": "['zweit', 'zeig', 'Zeug']"
+   },
+   {
+    "gewischt": "wetter",
+    "feld": "were ",
+    "leiste": "[\"we're\", 'Werte', 'werter']"
+   },
+   {
+    "gewischt": "heute",
+    "feld": "heute ",
+    "leiste": "['heure', 'here', 'heir']"
+   }
+  ],
+  "bestanden": true,
+  "hinweis": "6 von 7 richtig; wetter -> were"
+ },
+ "d_nicht_gelernt": {
+  "vorher": {
+   "woerter_gezaehlt": 8,
+   "verschiedene": 8,
+   "wortpaare": 7,
+   "gelernte_woerter": 7
+  },
+  "nach_adressleiste": {
+   "gewischt": "danke morgen danke morgen",
+   "woerter_gezaehlt": 8,
+   "verschiedene": 8,
+   "wortpaare": 7,
+   "gelernte_woerter": 7
+  },
+  "gegenprobe_textarea": {
+   "gewischt": "danke morgen danke morgen",
+   "woerter_gezaehlt": 11,
+   "verschiedene": 10,
+   "wortpaare": 10,
+   "gelernte_woerter": 7
+  },
+  "liste_gelernte_woerter": [
+   "Ab",
+   "Es",
+   "Grüße",
+   "Hallo",
+   "Hello",
+   "Ok",
+   "team"
+  ],
+  "bestanden": true,
+  "hinweis": "'Hallo' stand schon vor dieser Prüfung in der Liste (frühere Läufe); weder 'halo' noch 'danke'/'morgen' kamen hinzu"
+ }
+}

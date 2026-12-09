@@ -163,6 +163,8 @@ final class Vault {
         queueFlush();
     }
     long touchGeneration(){return touchGeneration;}
+    /** Counts clears of what practice aims at (slips, touch data, learned words), so a day's practice focus is read anew (#298). In memory only. */
+    private long focusGeneration;long focusGeneration(){return focusGeneration;}
     /** Changes after every TOUCH_MODEL_STEP recorded taps, a reset and the load, so a reader rebuilds its key model only then. */
     long touchRevision(){return touchRevision;}
     /**
@@ -723,6 +725,7 @@ final class Vault {
         if(group.equals("practice"))invalidateCorrections();
         if(group.equals("learn"))refreshIndex=true;
         if(group.equals("practice")||group.equals("learn"))data.remove("declined");
+        if(group.equals("practice")||group.equals("learn")||group.equals("touch"))focusGeneration++;
         if(group.equals("learn")){memory.clear();entries.clear();}
         if(group.equals("activityDays"))memory.clearShadow();
         changed();flush();

@@ -24,12 +24,15 @@ public final class PracticeActivity extends Activity {
         long day;int index;String text="";final Map<String,String> errors=new LinkedHashMap<>();
         /** The day's weak spots, fixed when the day starts; null until the Vault has loaded. */
         PracticeSet.Focus focus;
+        /** Vault.focusGeneration when focus was read: a clear since then makes it stale (#298). */
+        long focusFrom=-1;
     }
     /**
      * The day's focus for as long as the process lives, so closing and reopening practice keeps the day's sentences.
      * Touch histograms grow with every tap; after the process ends the focus is read anew and its keys may differ.
+     * Clearing slips, touch data or learned words also reads it anew (#298).
      */
-    private static PracticeSet.Focus dayFocus;private static long dayFocusDay=-1;
+    private static PracticeSet.Focus dayFocus;private static long dayFocusDay=-1,dayFocusFrom=-1;
     private Draft draft;private int practiceLimit;private String prompt;private SharedPreferences prefs;
     private Kit ui;private LinearLayout body;private Kit.Sheet sheet;private Charts.StepRail rail;private EditText input;private TextView message,counter,check;private Vault vault;
     /** Whether the typed line matches the sentence, so the check button is the next step. */
@@ -44,7 +47,7 @@ public final class PracticeActivity extends Activity {
     /** Picks the day's focus once the Vault has loaded, and shows it at once unless the writer is in the middle of a sentence. */
     private final Runnable vaultLoaded=()->{
         if(draft==null||draft.focus!=null||!vault.ready)return;
-        draft.focus=focusFor(draft.day);
+        refocus();
         // A sentence begun without the focus stays; later sentences come from the focused list (they may repeat one sentence).
         if(input!=null&&input.length()==0){draw();focus();}
     };
@@ -82,25 +85,35 @@ public final class PracticeActivity extends Activity {
     @Override public Object onRetainNonConfigurationInstance(){
         if(input!=null)draft.text=input.getText().toString();return draft;
     }
-    @Override public void onResume(){super.onResume();activePractice=new java.lang.ref.WeakReference<>(this);if(draft!=null&&draft.day!=Vault.day())startDay();}
+    @Override public void onResume(){super.onResume();activePractice=new java.lang.ref.WeakReference<>(this);if(draft!=null&&draft.day!=Vault.day())startDay();else dropStaleFocus();}
+    /**
+     * The focus came from data that was cleared since, or learning is off now (#298): the next sentences come without it.
+     * A sentence already begun stays as it is; the focus is read anew once the field is empty again (next sentence or reopen).
+     */
+    private void dropStaleFocus(){if(staleFocus()&&(input==null||input.length()==0)){refocus();draw();focus();}}
+    private boolean staleFocus(){
+        return draft!=null&&draft.focus!=null&&!draft.focus.targets.isEmpty()&&vault.ready&&(!capture()||draft.focusFrom!=vault.focusGeneration());
+    }
+    private void refocus(){draft.focus=focusFor(draft.day);draft.focusFrom=vault.focusGeneration();}
     @Override public void onPause(){if(activePractice.get()==this)activePractice.clear();touches.clear();super.onPause();}
     @Override public void onDestroy(){prefs.unregisterOnSharedPreferenceChangeListener(touchSettings);vault.listeners.remove(vaultLoaded);super.onDestroy();}
     /** Weak spots only while personal learning is on: practice then aims at what Satz learned, otherwise it stays mixed. */
     private PracticeSet.Focus focusFor(long day){
         boolean english=Lang.englishOnly(prefs);
         if(!capture())return PracticeSet.Focus.none(english);
-        if(dayFocusDay!=day||dayFocus.english!=english){dayFocus=vault.practiceFocus(day,english);dayFocusDay=day;}
+        long from=vault.focusGeneration();
+        if(dayFocusDay!=day||dayFocus.english!=english||dayFocusFrom!=from){dayFocus=vault.practiceFocus(day,english);dayFocusDay=day;dayFocusFrom=from;}
         return dayFocus;
     }
     private PracticeSet.Focus focus(boolean known){return draft.focus!=null&&draft.focus.english==Lang.englishOnly(prefs)?draft.focus:known?null:PracticeSet.Focus.none(Lang.englishOnly(prefs));}
     private void startDay(){
         long day=Vault.day();int index=prefs.getLong("practiceDay",-1)==day?prefs.getInt("practiceIndex",0):0;
         if(draft.day!=day||draft.index!=index){
-            PracticeSet.Focus kept=draft.day==day?draft.focus:null;
-            draft=new Draft();draft.day=day;draft.index=index;draft.focus=kept;
+            PracticeSet.Focus kept=draft.day==day?draft.focus:null;long keptFrom=draft.focusFrom;
+            draft=new Draft();draft.day=day;draft.index=index;draft.focus=kept;draft.focusFrom=keptFrom;
         }
         // The focus stays as it was when the day's practice began, so the day's sentences do not change under the writer.
-        if(draft.focus==null&&vault.ready)draft.focus=focusFor(day);
+        if(draft.focus==null&&vault.ready)refocus();
         practiceLimit=prefs.getLong("practiceDay",-1)==day?Math.max(10,prefs.getInt("practiceLimit",10)):10;draw();
     }
     private void draw(){
@@ -203,7 +216,9 @@ public final class PracticeActivity extends Activity {
     }
     /** Moves on to the next sentence in place: the keyboard stays up and only the sheet changes. */
     private void advance(){
-        touches.clear();input.setText("");draft.errors.clear();tick(check);show(true);
+        touches.clear();input.setText("");draft.errors.clear();
+        if(staleFocus()){refocus();draw();focus();return;}   // the next sentence without the cleared focus (#298)
+        tick(check);show(true);
         if(!reducedMotion(this)){
             sheet.model.setAlpha(0);sheet.model.setTranslationY(dp(this,ENTER_OFFSET));
             sheet.model.animate().alpha(1).translationY(0).setDuration(MS_MEDIUM).setInterpolator(enter()).start();

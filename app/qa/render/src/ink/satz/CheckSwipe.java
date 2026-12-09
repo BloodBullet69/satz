@@ -69,11 +69,12 @@ public class CheckSwipe {
         assertTrue("vault opens",await(()->ime.vault().ready));
         ime.vault().clear("learn");                 // each check starts with nothing learned (the vault outlives a check)
     }
-    private void field(String initial,int cursor,int type){
+    private void field(String initial,int cursor,int type){field(initial,cursor,type,0);}
+    private void field(String initial,int cursor,int type,int options){
         ic=new Field(new View(ime));ic.text.append(initial);Selection.setSelection(ic.text,cursor);
         try{java.lang.reflect.Field f=android.inputmethodservice.InputMethodService.class.getDeclaredField("mStartedInputConnection");f.setAccessible(true);f.set(ime,ic);}
         catch(ReflectiveOperationException e){throw new AssertionError(e);}
-        EditorInfo e=new EditorInfo();e.inputType=type;e.packageName="org.example";e.fieldId=type;e.initialSelStart=e.initialSelEnd=cursor;
+        EditorInfo e=new EditorInfo();e.inputType=type;e.imeOptions=options;e.packageName="org.example";e.fieldId=type;e.initialSelStart=e.initialSelEnd=cursor;
         ime.onStartInput(e,false);ime.onStartInputView(e,false);sel=-1;report();lay();
         assertTrue("lexicon loads",await(()->get("spelling")!=null));
         if(prefs.getBoolean("swipe",false)&&type==TEXT)assertTrue("swipe model loads",await(()->ime.swipeOn()));
@@ -402,9 +403,39 @@ public class CheckSwipe {
         assertFalse(ime.swipeOn());swipe("hallo");assertEquals("password","",value());
         field("",0,InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
         assertFalse(ime.swipeOn());swipe("hallo");assertEquals("e-mail address","",value());
+        field("",0,InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI,EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        assertFalse("incognito address bar",ime.swipeOn());swipe("hallo");assertEquals("incognito address bar","",value());
         field("");prefs.edit().putBoolean("private",true).commit();
         assertFalse("private mode",ime.swipeOn());
         prefs.edit().putBoolean("private",false).commit();
+    }
+    /**
+     * A browser's address or search bar (#310): a web address field that asks for no suggestions, as browsers mark it,
+     * and a plain search field without suggestions. The swipe writes the word and offers its readings; nothing is learned.
+     */
+    @Test public void addressAndSearchBarsSwipe(){
+        open(true);
+        int[] bars={InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI,
+            InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
+            InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
+            InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS};
+        for(int k=0;k<2*bars.length;k++){
+            int type=bars[k/2];field("",0,type,EditorInfo.IME_ACTION_GO);String name="type "+Integer.toHexString(type)+(k%2==1?", suggestions off":"");
+            if(k%2==1)ime.toggleAddressSuggestions();   // the field's own suggestion switch (address fields) does not matter to the swipe
+            assertTrue(name+": restricted",ime.secret());
+            assertTrue(name+": swipe model",await(()->ime.swipeOn()));
+            swipe("hallo");String written=value();
+            assertTrue(name+": a word with its space \""+written+"\"",written.matches("\\p{L}+ "));
+            if(EXACT)assertEquals(name,"hallo ",written.toLowerCase(java.util.Locale.ROOT));
+            assertEquals(name+": the memory waits with nothing","",get("observed"));
+            List<String> readings=strip();
+            assertFalse(name+": readings offered",readings.isEmpty());
+            if(!readings.isEmpty()){   // a reading tapped in the strip takes the word's place here too
+                String other=readings.get(0);ime.choose(other);report();assertEquals(name+": reading chosen",other+" ",value());
+                assertEquals(name+": nothing counted for the reading","",get("observed"));
+            }
+        }
+        assertEquals("nothing learned",0,ime.vault().memory.words());
     }
     /** For looking, nothing is required: clean swipes of the words in -Dcheck.words (commas between them, "." taps the period, "|" opens a fresh field), written to the file in -Dcheck.report. */
     @Test public void wordsForLooking()throws Exception{

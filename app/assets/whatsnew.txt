@@ -7,6 +7,9 @@
 # Höchstens 4 Zeilen je Version, je Sprache höchstens 100 Zeichen. Jede Zeile beginnt mit dem Namen der Sache und
 # einem Doppelpunkt, danach ein Satz in Du-Form: was man jetzt tun kann oder was jetzt anders ist.
 
+== 0.9.1 64
+besser | Wischtippen: Wische jetzt auch in der Adress- und Suchleiste deines Browsers. | Swipe typing: Now also works in your browser's address and search bar.
+
 == 0.9.0 63
 neu | Wischtippen (Beta): Schalte es unter Tasten und Darstellung ein und wische über die Buchstaben. | Swipe typing (beta): Turn it on under Keys and appearance and slide over the letters.
 besser | Korrektur: Repariert mehr Vertipper in großgeschriebenen Wörtern und direkt vor Satzzeichen. | Correction: Fixes more slips in capitalized words and right before punctuation.
