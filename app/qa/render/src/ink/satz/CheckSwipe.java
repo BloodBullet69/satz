@@ -464,6 +464,22 @@ public class CheckSwipe {
         touch(down,MotionEvent.ACTION_UP,last[0],last[1]);
         prefs.edit().remove("swipeTrail").commit();
     }
+    /** The form chosen on the page "Swipe trail" (10.12.2026): "Off" draws nothing, a longer length keeps the trail longer, the old switch still counts while no form is chosen. */
+    @Test public void trailFormsFollowTheSettings(){
+        open(true);field("");
+        List<float[]> way=way("hallo");float[] last=way.get(way.size()-1);
+        Runnable swipe=()->{long down=SystemClock.uptimeMillis();touch(down,MotionEvent.ACTION_DOWN,way.get(0)[0],way.get(0)[1]);
+            for(int i=1;i<way.size();i++){pass(EVERY);touch(down,MotionEvent.ACTION_MOVE,way.get(i)[0],way.get(i)[1]);}};
+        prefs.edit().putString(SwipeTrail.PREF_STYLE,"aus").commit();
+        swipe.run();assertTrue(ime.board.swiping());assertFalse("no trail with the form Off",trailAlive());
+        touch(SystemClock.uptimeMillis(),MotionEvent.ACTION_UP,last[0],last[1]);
+        prefs.edit().putString(SwipeTrail.PREF_STYLE,"tasten").putInt(SwipeTrail.PREF_LENGTH,4).putBoolean("swipeTrail",false).commit();
+        swipe.run();assertTrue("a chosen form wins over the old switch",trailAlive());
+        pass(EVERY);touch(SystemClock.uptimeMillis(),MotionEvent.ACTION_UP,last[0],last[1]);
+        pass(SwipeTrail.Kind.KEYS.fade+20);assertTrue("still fading with the longest length",trailAlive());
+        pass(SwipeTrail.Kind.KEYS.fade*SwipeTrail.LENGTH[4]/100);assertFalse("gone after its own fade",trailAlive());
+        prefs.edit().remove(SwipeTrail.PREF_STYLE).remove(SwipeTrail.PREF_LENGTH).remove("swipeTrail").commit();
+    }
     @Test public void protectedFieldsDoNotSwipe(){
         open(true);
         field("",0,InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);

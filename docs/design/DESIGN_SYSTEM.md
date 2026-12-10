@@ -154,6 +154,7 @@ Fehlt eine Schriftdatei, fällt `Style.sans()` auf die System-Sans zurück. Die 
 | Token | Wert | Wo |
 |---|---|---|
 | `screenHorizontal` | 16 | Seitenrand links/rechts |
+| `contentMax` | 640 | Größte Inhaltsbreite einer Seite (plus Seitenrand); breiter (Tablet, Fold) steht die Spalte samt Kopfleiste in der Mitte |
 | `screenTop` | 24 | Oberkante → Titel (unter der Statusleiste) |
 | `titleToContent` | 16 | Titelblock → erste Karte |
 | `gridGap` | 10 | Zwischen Karten und Kacheln (vertikal und horizontal) |

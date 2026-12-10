@@ -39,6 +39,7 @@ behoben | Tastenvorschau: Erscheint wieder zuverlässig. | Key preview: Shows up
 Regeln, bei jeder Version gleich:
 
 - **Kopf:** `== <versionName> <versionCode>`, neueste Version oben. Mit `leise` am Ende (`== 0.9.1 64 leise`) steht die Version nur in der Liste, ohne Fenster; für Releases ohne etwas, das man im Alltag bemerkt.
+- **Hauptneuerung:** Eine Zeile mit `neu!` statt `neu` hebt sich in der App ab (eigener getönter Block mit Namen in Akzentfarbe und der gewohnten Beschriftung „Neu“, oberhalb der übrigen Zeilen). Nur für etwas, das man im Alltag als große Neuerung bemerkt (zum Beispiel Wischtippen, geteilte Tastatur, neue Designs), höchstens 2 je Version; Kleinigkeiten und Fehlerkorrekturen bleiben `besser` oder `behoben`.
 - **Zeilen:** 1 bis 4, in der Reihenfolge `neu`, `besser`, `behoben` (in der App: Neu, Verbessert, Behoben). Gibt es mehr, nur das Wichtigste; der Rest steht in der Release-Notiz.
 - **Form:** `<Name der Sache>: <ein Satz>.` Höchstens 100 Zeichen je Sprache. Der Name ist das Wort, das die App für die Sache benutzt („Tastenvorschau“, „Nur Englisch“).
 - **Ton:** Du-Form, Präsens, Alltagssprache. Neues sagt, wie man es benutzt oder wo man es findet („Halte …“, „Unter Design › Charakter.“). Behobenes sagt, was jetzt nicht mehr passiert. Menüwege exakt wie in der App (`values-de`, `values`).

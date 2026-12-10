@@ -35,6 +35,8 @@ public class CheckWhatsNew {
         List<WhatsNew.Version> all=WhatsNew.all(c);
         assertFalse("versions in the file",all.isEmpty());
         for(int i=1;i<all.size();i++)assertTrue("newest first",all.get(i-1).code>all.get(i).code);
+        int majors=0;for(WhatsNew.Line l:all.get(0).lines)if(l.major){majors++;assertEquals("only something new is a main novelty",WhatsNew.NEW,l.kind);}
+        assertTrue("main novelties are few (0..2) in the newest version: "+majors,majors<=2);
         for(WhatsNew.Version v:all){assertTrue(v.name+" 1..4 lines",v.lines.size()>=1&&v.lines.size()<=4);for(WhatsNew.Line l:v.lines)assertNotNull(v.name+" lead",l.lead);}
         String english=all.get(0).lines.get(0).lead;
         RuntimeEnvironment.setQualifiers("de");String german=WhatsNew.all(c).get(0).lines.get(0).lead;

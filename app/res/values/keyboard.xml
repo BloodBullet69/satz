@@ -2,6 +2,8 @@
 <!-- Texts of the keyboard itself (Board, dictation strip, toasts), visible and spoken. Code and tests address keys by fixed English ids (KeyNames, #103), not by these texts. -->
 <resources>
     <string name="kb_space">Space</string>
+    <string name="kb_split_on">Split keyboard on</string>
+    <string name="kb_split_off">Split keyboard off</string>
     <string name="kb_return_to_keys">Return to keys</string>
     <string name="kb_panel_clipboard">Clipboard</string>
     <string name="kb_panel_snippets">Snippets</string>

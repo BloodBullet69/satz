@@ -1,0 +1,24 @@
+{
+  "release": "0.9.4",
+  "commit": "3036e9d",
+  "versionCode": 67,
+  "apk_sha256": "10adfa39e270e656464f6f6fcc340114240add6841bea43154dada816dc8fd3b",
+  "certificate_sha256": "052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "permissions": ["android.permission.RECORD_AUDIO", "android.permission.VIBRATE"],
+  "baseline_apk": {"version": "0.9.3", "source": "GitHub release satz-0.9.3", "sha256": "408d9d9a831f892c1dff50f4a82fe7bc2569be98c9120b0d53053abe84bd0542"},
+  "level": "E",
+  "checks": [
+    {"id": "1-update", "device": "phone AVD Pixel 6, Android 16", "result": "pass", "detail": "install -r over official 0.9.3: SHA-256 of all app data files identical; marker setting kept; 'New in Satz 0.9.4' with 4 lines (2 new, 1 improved, 1 fixed); crash buffer empty"},
+    {"id": "4-phone", "device": "phone AVD", "result": "pass", "detail": "portrait keyboard, settings home and Keys and appearance 0 differing pixels vs 0.9.3 below the status bar; no 'Split keyboard' row; landscape settings 640 dp centred"},
+    {"id": "3-trail-forms", "device": "phone AVD", "result": "pass", "detail": "Tail, Thread, Pixels, Ink, Key glow, Off each selectable, pref swipeTrailStyle follows, description changes, preview plays, no crash"},
+    {"id": "3-trail-swipe", "device": "phone AVD", "result": "pass", "detail": "swiping 'hallo' in a text field writes 'Hallo ' with Tail, Pixels, Key glow (trail visible) and Off (no trail)"},
+    {"id": "3-stepper-trail-page", "device": "phone AVD", "result": "pass", "detail": "vertical swipes starting on the rail and on the labels of Strength/Length scroll the page, value unchanged; tap and horizontal drag on the rail still set the value"},
+    {"id": "3-stepper-character-page", "device": "phone AVD", "result": "finding", "detail": "the Character page does not scroll on this screen; a mostly vertical swipe that starts on the stepper rail selects the stop under the lift point (Classic -> Lively when ending over the Lively column; straight vertical keeps the start stop). On the scrollable trail page this does not happen."},
+    {"id": "5-verify", "device": "phone AVD", "result": "pass", "settings": "37/37", "typing": "34/34", "note": "run with default umlautKeys (the AVD had umlautKeys=true, which the settings test does not expect)"},
+    {"id": "2-tablet-normal", "device": "tablet AVD Android 16, 2560x1600 @320", "result": "pass", "detail": "letter keys x 324-2236 = 956 dp, centred, key height 46 dp; 'Split keyboard' row present, off"},
+    {"id": "2-tablet-split", "device": "tablet AVD", "result": "pass", "detail": "two-finger gesture apart: splitKeys=true, nothing typed, halves x 4-664 and 1956-2556, middle free; all letters and both space keys give exactly 'Qwertzuiop asdfghjkl yxcvbnm '; swipe 'was' in split mode writes nothing; gesture together: splitKeys=false, 956 dp again, swipe 'was' writes 'Was '"},
+    {"id": "2-tablet-rotate", "device": "tablet AVD", "result": "pass", "detail": "split on: portrait one space key, full width (not split), typing works; back to landscape two space keys (split), field text kept; crash buffer empty"},
+    {"id": "2-fold", "device": "Pixel Fold AVD Android 16", "result": "pass", "detail": "inner landscape full width, 46 dp; two-finger gesture does not split (types 'G', same as before #343); no 'Split keyboard' row; closed and opened with text: 'Offen zu' kept, keyboard shown, no crash"}
+  ],
+  "not_checked": ["real tablet, real foldable, maintainer's phone", "Thread and Ink in a real text field (only preview)", "width steps one by one, colour choices in a field", "trail latency on a device", "TalkBack announcement and vibration on split/merge", "dictation and character effects in split mode", "split/merge animation (tablet AVD has animations off)", "Android 17 phone AVD (emulator bug, issue 205)"]
+}

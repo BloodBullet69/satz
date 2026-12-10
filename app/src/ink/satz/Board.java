@@ -24,7 +24,7 @@ final class Board implements CharakterPlay.Stage {
     private long lastShift;
     /** The design the keyboard paints with (Settings, page "Design"); read again on every full render. */
     KeyboardTheme.Look look;private KeyboardTheme.Look painted;
-    Board(SatzIME service){s=service;root=new Surface(s);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(dp(s,2),0,dp(s,2),dp(s,3));root.setClipToPadding(false);
+    Board(SatzIME service){s=service;root=new Surface(s);root.setOrientation(LinearLayout.VERTICAL);root.setPadding(edge(),0,edge(),dp(s,3));root.setClipToPadding(false);
         root.getViewTreeObserver().addOnGlobalLayoutListener(this::fitNavigation);render();}
     private View microphone;
     /** Fingers on the keyboard window, and keys to rebuild once the last one lifts (#171). */
@@ -37,15 +37,61 @@ final class Board implements CharakterPlay.Stage {
     private final class Surface extends LinearLayout{
         /** Paint layer of "Charakter" over strip and keys; null in Classic, where nothing more is drawn. */
         EffectLayer fx;
-        Surface(android.content.Context c){super(c);}
+        Surface(android.content.Context c){super(c);setWillNotDraw(false);} // draw runs also without a background of its own (split keys)
+        /**
+         * Split keys leave the room between the halves free: the design's background is painted around it, the app shows
+         * through, and touches there go to the app (free, SatzIME.onComputeInsets). Joined keys paint it as always.
+         */
+        @Override public void draw(android.graphics.Canvas canvas){
+            if(backdrop!=null&&getBackground()==null){
+                android.graphics.Path cut=band!=null?band:splitting?free():null;backdrop.setBounds(0,0,getWidth(),getHeight());
+                canvas.save();if(cut!=null)canvas.clipOutPath(cut);backdrop.draw(canvas);canvas.restore();
+                // While the free room opens or closes, the background fades over it.
+                if(band!=null&&bandAlpha>0){canvas.save();canvas.clipPath(band);backdrop.setAlpha(Math.round(255*bandAlpha));backdrop.draw(canvas);backdrop.setAlpha(255);canvas.restore();}
+                // The strip's own fill likewise: whole outside the room, fading inside it (its halves carry it when settled split).
+                if(band!=null&&strip!=null&&strip.getBackground()==null&&look!=null){
+                    android.graphics.Paint fill=new android.graphics.Paint();fill.setColor(look.stripFill);
+                    canvas.save();canvas.clipRect(0,strip.getTop(),getWidth(),strip.getBottom());canvas.clipOutPath(band);canvas.drawRect(0,strip.getTop(),getWidth(),strip.getBottom(),fill);canvas.restore();
+                    if(bandAlpha>0){fill.setAlpha(Math.round(fill.getAlpha()*bandAlpha));canvas.save();canvas.clipPath(band);canvas.drawRect(0,strip.getTop(),getWidth(),strip.getBottom(),fill);canvas.restore();}
+                }
+            }
+            super.draw(canvas);
+        }
         @Override protected void dispatchDraw(android.graphics.Canvas canvas){super.dispatchDraw(canvas);if(fx!=null)fx.draw(canvas);
             long now=SystemClock.uptimeMillis();if(trail.alive(now)){trail.draw(canvas,now);postInvalidateOnAnimation();}}
         @Override public boolean dispatchTouchEvent(MotionEvent e){
             int a=e.getActionMasked();
             fingers=a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL?0:a==MotionEvent.ACTION_POINTER_UP?e.getPointerCount()-1:e.getPointerCount();
-            try{return super.dispatchTouchEvent(e);}
+            try{
+                if(a==MotionEvent.ACTION_DOWN)pinched=false; // a new touch, even if the last one never ended
+                if(pinched){if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL)pinched=false;return true;} // the rest of the gesture
+                if(pinch(e)){
+                    // The keys under both fingers let go without writing; the keys change once both fingers have lifted (render).
+                    MotionEvent cancel=MotionEvent.obtain(e);cancel.setAction(MotionEvent.ACTION_CANCEL);super.dispatchTouchEvent(cancel);cancel.recycle();
+                    pinched=true;toggleSplit();return true;
+                }
+                return super.dispatchTouchEvent(e);
+            }
             finally{if(fingers==0&&renderLater){renderLater=false;render();}}
         }
+        /** Two fingers that landed on the keys and now draw apart (or together), each by PINCH_EACH dp at least. */
+        private int pinchFirst=-1,pinchSecond=-1;private float firstX,secondX;private boolean pinched;
+        private boolean pinch(MotionEvent e){
+            int a=e.getActionMasked();
+            if(a==MotionEvent.ACTION_DOWN||e.getPointerCount()!=2||a==MotionEvent.ACTION_POINTER_UP||a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){pinchFirst=pinchSecond=-1;return false;}
+            if(!wide(s)||s.getResources().getConfiguration().orientation!=2||!panel.isEmpty()||searching||s.dictation.showing())return false;
+            if(a==MotionEvent.ACTION_POINTER_DOWN){
+                boolean leftFirst=e.getX(0)<=e.getX(1);
+                pinchFirst=e.getPointerId(leftFirst?0:1);pinchSecond=e.getPointerId(leftFirst?1:0);
+                firstX=Math.min(e.getX(0),e.getX(1));secondX=Math.max(e.getX(0),e.getX(1));return false;
+            }
+            if(a!=MotionEvent.ACTION_MOVE||pinchFirst<0)return false;
+            int i=e.findPointerIndex(pinchFirst),j=e.findPointerIndex(pinchSecond);if(i<0||j<0)return false;
+            float left=e.getX(i)-firstX,right=e.getX(j)-secondX,each=dp(s,PINCH_EACH);
+            boolean split=split(s,s.prefs);
+            return split?left>=each&&right<=-each:left<=-each&&right>=each;
+        }
+        
     }
     /**
      * The toolbar reaches both edges of the screen: it takes back the side padding that keeps the keys off the edge, so no
@@ -67,18 +113,167 @@ final class Board implements CharakterPlay.Stage {
         }
         int overlap=Math.max(0,Math.min(nav,xy[1]+root.getHeight()-display.heightPixels+nav));
         int bottom=dp(s,3)+Math.max(dp(s,s.prefs.getInt("lift",0)),overlap);
-        if(root.getPaddingBottom()!=bottom)root.setPadding(dp(s,2),0,dp(s,2),bottom);
+        if(root.getPaddingBottom()!=bottom||root.getPaddingLeft()!=edge())root.setPadding(edge(),0,edge(),bottom);
     }
     void reset(){fingers=0;renderLater=false;panel="";searching=false;query="";family="";tools=false;moreSymbols=false;candidates=Collections.emptyList();render();root.post(alternates::warm);} // the key preview window stands before the first tap
     void end(){swipeEnd();flowWords=0;note=null;fingers=0;renderLater=false;autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.close();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
-    /** Key height: in landscape its own setting (35 dp before it existed, when landscape took at most 35 dp). */
-    int height(){return s.getResources().getConfiguration().orientation==2?s.prefs.getInt("heightLand",35):s.prefs.getInt("height",46);}
+    /** Key height: in landscape its own setting (35 dp before it existed, when landscape took at most 35 dp). A large screen
+     *  (tablet, inner screen of a fold) has room for the keys in both directions: it keeps the portrait setting when turned. */
+    int height(){return s.getResources().getConfiguration().orientation==2&&!large(s)?s.prefs.getInt("heightLand",35):s.prefs.getInt("height",46);}
+    /** A large screen: 600 dp or more in its shorter direction, as Android counts tablets. Phones, also turned, never are. */
+    static boolean large(android.content.Context c){return c.getResources().getConfiguration().smallestScreenWidthDp>=600;}
+    /**
+     * Keys on a wide large screen (a tablet turned sideways, 900 dp and more): they stay at most WIDE_KEYS dp wide in the
+     * middle, the keyboard's own colour on both sides, so keys keep near the proportions of a tablet held upright instead of
+     * growing to 128 dp by 35 dp (docs/research/tablet-fold-0.9.3.md). 960 dp, since 720 dp left too much
+     * room beside them (10.12.2026, #338). Upright tablets and fold screens keep the full width.
+     */
+    static final int WIDE_KEYS=960,WIDE_FROM=900;
+    /** A wide large screen: keys kept to WIDE_KEYS, split keys possible. */
+    static boolean wide(android.content.Context c){return large(c)&&c.getResources().getConfiguration().screenWidthDp>=WIDE_FROM;}
+    /** Room on each side of the keys (px), 0 except on a wide large screen wider than WIDE_KEYS. */
+    static int side(android.content.Context c){
+        return wide(c)?dp(c,Math.max(0,(c.getResources().getConfiguration().screenWidthDp-WIDE_KEYS)/2)):0;
+    }
+    /** Width the keyboard's keys and strip use (px): the screen, or WIDE_KEYS on a wide large screen. */
+    static int keysWidth(android.content.Context c){return c.getResources().getDisplayMetrics().widthPixels-2*side(c);}
+    private int edge(){return dp(s,2)+side(s);}
+    /**
+     * Split keys on a wide large screen (#338): the letters in two halves at the edges, under the thumbs of hands holding
+     * a tablet turned sideways, together SPLIT_KEYS dp wide, the room between them empty. Switched by drawing two fingers
+     * apart on the keys and back by pushing them together (Surface), or in the settings; off by default. Each half keeps the
+     * keys of its side of the usual layout, so the touch decoder counts the rows as if the gap were not there (tapKey).
+     */
+    static final int SPLIT_KEYS=600,PINCH_EACH=48;static final String SPLIT="splitKeys";
+    static boolean split(android.content.Context c,android.content.SharedPreferences p){return wide(c)&&c.getResources().getConfiguration().orientation==2&&p.getBoolean(SPLIT,false);} // turned sideways only, as the setting says
+    /** Letters (and digits) of the left half in split keys; everything else goes right. */
+    private String leftHand(){return s.de()?"12345qwertasdfgyxcv":"12345qwertasdfgzxcv";}
+    /** The typing rows of this render stand split: they reach the screen edges and carry a gap (split, render). */
+    private boolean splitting;
+    private static final Object GAP="gap";
+    /** The empty room between the halves: as wide as the row less the keys, a touch there writes nothing. */
+    private View gap(){return gap(0);}
+    private View gap(int less){
+        View g=new View(s);g.setTag(GAP);
+        g.setLayoutParams(new LinearLayout.LayoutParams(Math.max(0,s.getResources().getDisplayMetrics().widthPixels-2*dp(s,2)-dp(s,SPLIT_KEYS)-less),-1,0));return g;
+    }
+    /** Split keys on or off, after a pinch on the keys; told by a short pulse and to TalkBack. */
+    private void toggleSplit(){
+        boolean on=!split(s,s.prefs);s.prefs.edit().putBoolean(SPLIT,on).apply();
+        if(s.prefs.getBoolean("haptic",true))root.performHapticFeedback(Build.VERSION.SDK_INT>=30?HapticFeedbackConstants.CONFIRM:HapticFeedbackConstants.KEYBOARD_TAP);
+        root.announceForAccessibility(str(on?R.string.kb_split_on:R.string.kb_split_off));
+        morph=true;render();
+    }
+    /** The next render follows a switch between split and joined keys: its keys glide from where they stood (glide). */
+    private boolean morph;
+    /** The free room while it opens or closes, and how much of the background still covers it (1 painted, 0 free); null when settled. */
+    private android.graphics.Path band;private float bandAlpha;private android.animation.ValueAnimator fade;
+    /** Where each named key and strip item stands now: left edge in the window and width (px), the first of a name. */
+    private Map<String,int[]> places(){Map<String,int[]> m=new HashMap<>();places(root,m);return m;}
+    private static void places(ViewGroup g,Map<String,int[]> m){
+        for(int k=0;k<g.getChildCount();k++){
+            View v=g.getChildAt(k);String id=KeyNames.id(v);
+            if(id.isEmpty()){if(v instanceof ViewGroup)places((ViewGroup)v,m);continue;}
+            if(v.getWidth()>0&&!m.containsKey(id)){int[] xy=new int[2];v.getLocationInWindow(xy);m.put(id,new int[]{xy[0],v.getWidth()});}
+        }
+    }
+    /**
+     * Split or joined (toggleSplit): every key that was there before glides from its old place and width to its new one,
+     * one calm movement of GLIDE ms, easing out; keys new to the layout (the second Space) fade in. Joining first covers the
+     * free room with the background as the halves move in; splitting opens it once they have arrived. Nothing moves when the
+     * system's animations are off. Touches on the free room reach the app only once it is open (insets).
+     */
+    private static final int GLIDE=260,FADE=160;
+    private void glide(Map<String,int[]> was,android.graphics.Path closing){
+        if(fade!=null)fade.cancel();
+        if(!android.animation.ValueAnimator.areAnimatorsEnabled()||was.isEmpty()){band=null;root.setBackground(splitting?null:backdrop);root.invalidate();return;}
+        band=closing;bandAlpha=closing!=null?0:1;if(closing!=null){root.setBackground(null);strip.setBackground(null);}
+        root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener(){
+            @Override public boolean onPreDraw(){
+                root.getViewTreeObserver().removeOnPreDrawListener(this);
+                android.view.animation.Interpolator ease=new android.view.animation.PathInterpolator(.2f,0,0,1);
+                Map<String,int[]> now=places();List<View> views=new ArrayList<>();collect(root,views);java.util.Set<String> seen=new HashSet<>();
+                // Keys start where they stood, often outside their new, narrower row: nothing clips them while they glide (E, 10.12.2026).
+                List<ViewGroup> open=new ArrayList<>();for(View v:views)for(View p=(View)v.getParent();p instanceof ViewGroup;p=p==root?null:(View)p.getParent())if(!open.contains(p))open.add((ViewGroup)p);
+                // Afterwards each takes its usual flags again (the keyboard draws into its padding, Board()), also when two glides overlap.
+                for(ViewGroup g:open){g.setClipChildren(false);g.setClipToPadding(false);}
+                root.postDelayed(()->{for(ViewGroup g:open){g.setClipChildren(true);g.setClipToPadding(g!=root);}},GLIDE+20);
+                for(View v:views){
+                    String id=KeyNames.id(v);int[] from=seen.add(id)?was.get(id):null,to=now.get(id);
+                    if(from==null||to==null||to[1]==0){v.setAlpha(0);v.animate().alpha(1).setDuration(GLIDE).setInterpolator(ease).start();continue;}
+                    // A key with a cap (Space, ?123, Enter, the strip's items) takes its old width along; its words keep their shape
+                    // (textScaleX against the stretch). Letters and signs without a cap only move their middle, never stretched.
+                    boolean words=v instanceof TextView,cap=v.getBackground()!=null&&!(v instanceof AlternateKeys.KeyFace);
+                    if(!words&&!cap){
+                        v.setTranslationX(from[0]+from[1]/2f-to[0]-to[1]/2f);v.animate().translationX(0).setDuration(GLIDE).setInterpolator(ease).start();continue;
+                    }
+                    v.setPivotX(0);v.setScaleX(from[1]/(float)to[1]);v.setTranslationX(from[0]-to[0]);
+                    ViewPropertyAnimator go=v.animate().translationX(0).scaleX(1).setDuration(GLIDE).setInterpolator(ease);
+                    if(words){TextView t=(TextView)v;t.setTextScaleX(1/t.getScaleX());go.setUpdateListener(a->t.setTextScaleX(1/Math.max(.05f,t.getScaleX()))).withEndAction(()->t.setTextScaleX(1));}
+                    go.start();
+                }
+                if(band==null)band=free(); // splitting: the room to open
+                if(band==null)return true;
+                boolean opening=closing==null;
+                fade=android.animation.ValueAnimator.ofFloat(opening?1:0,opening?0:1);fade.setDuration(FADE);fade.setStartDelay(opening?GLIDE:0);
+                fade.addUpdateListener(a->{bandAlpha=(float)a.getAnimatedValue();root.invalidate();});
+                fade.addListener(new android.animation.AnimatorListenerAdapter(){
+                    boolean cancelled;
+                    @Override public void onAnimationCancel(android.animation.Animator a){cancelled=true;}
+                    @Override public void onAnimationEnd(android.animation.Animator a){
+                        if(cancelled)return;band=null;fade=null;
+                        if(!splitting){root.setBackground(backdrop);strip.setBackgroundColor(look.stripFill);}root.invalidate();root.requestLayout(); // the insets follow the next layout
+                    }
+                });
+                fade.start();return true;
+            }
+        });
+    }
+    private static void collect(ViewGroup g,List<View> out){
+        for(int k=0;k<g.getChildCount();k++){View v=g.getChildAt(k);if(!KeyNames.id(v).isEmpty())out.add(v);else if(v instanceof ViewGroup)collect((ViewGroup)v,out);}
+    }
+    /** Puts the gap into a typing row: after the last key of the left hand, else where the row's weight is halved. */
+    private void splitRow(LinearLayout r){
+        String left=leftHand();int at=-1;
+        for(int k=0;k<r.getChildCount();k++){String id=KeyNames.id(r.getChildAt(k));if(id.length()==1&&left.indexOf(id.charAt(0))>=0)at=k+1;}
+        if(at<0){
+            float total=0,sum=0,best=Float.MAX_VALUE;
+            for(int k=0;k<r.getChildCount();k++)total+=((LinearLayout.LayoutParams)r.getChildAt(k).getLayoutParams()).weight;
+            for(int k=0;k<r.getChildCount();k++){sum+=((LinearLayout.LayoutParams)r.getChildAt(k).getLayoutParams()).weight;float d=Math.abs(sum-total/2);if(d<=best){best=d;at=k+1;}}
+        }
+        if(at>0)r.addView(gap(),at);
+    }
+    /** The free room of split keys in the keyboard's coordinates: one straight band, as wide as the narrowest gap of strip and rows, down to the edge; null without one. */
+    private android.graphics.Path free(){
+        int left=Integer.MIN_VALUE,right=Integer.MAX_VALUE,top=-1;
+        for(int i=0;i<root.getChildCount();i++){
+            View row=root.getChildAt(i);if(!(row instanceof LinearLayout))continue;View g=row.findViewWithTag(GAP);if(g==null||g.getWidth()<=0)continue;
+            left=Math.max(left,row.getLeft()+g.getLeft());right=Math.min(right,row.getLeft()+g.getRight());if(top<0)top=row.getTop();
+        }
+        if(top<0||right<=left)return null;
+        android.graphics.Path path=new android.graphics.Path();path.addRect(left,top,right,root.getHeight(),android.graphics.Path.Direction.CW);return path;
+    }
+    /** Touches on the free room of split keys pass to the app below; everything else stays with the keyboard. */
+    void insets(android.inputmethodservice.InputMethodService.Insets out){
+        android.graphics.Path free=splitting&&band==null&&root.isAttachedToWindow()?free():null;if(free==null)return;
+        int[] at=new int[2];root.getLocationInWindow(at);
+        android.graphics.Region keys=new android.graphics.Region(at[0],at[1],at[0]+root.getWidth(),at[1]+root.getHeight()),hole=new android.graphics.Region();
+        free.offset(at[0],at[1]);hole.setPath(free,keys);keys.op(hole,android.graphics.Region.Op.DIFFERENCE);
+        out.touchableInsets=android.inputmethodservice.InputMethodService.Insets.TOUCHABLE_INSETS_REGION;out.touchableRegion.set(keys);
+    }
+    /** Width of the gap in a typing row (px), 0 without one. */
+    private static int gapIn(LinearLayout row){View g=row.findViewWithTag(GAP);return g==null?0:g.getWidth();}
     /** The person's key assignment, read again on every render so a change in the settings shows on the next keyboard. */
     private KeyCustom custom=KeyCustom.of(null);
     void render(){
         if(fingers>0&&panel.isEmpty()&&!s.dictation.showing()){renderLater=true;return;}
+        if(fade==null)band=null; // a glide whose first frame never came leaves no hole behind
+        Map<String,int[]> was=morph?places():null;android.graphics.Path closing=morph&&splitting?free():null;morph=false;
         renderLater=false;custom=KeyCustom.of(s.prefs);alternates.cancel();swipeEnd();swipeKeys=null;timer.removeCallbacksAndMessages(null);paintRoot();
+        if(root.getPaddingLeft()!=edge())root.setPadding(edge(),0,edge(),root.getPaddingBottom()); // turned: the strip below takes its edges from it
         if(s.dictation.showing()){panel="";searching=false;microphone=null;}
+        splitting=split(s,s.prefs)&&panel.isEmpty()&&!searching&&!(s.numeric&&!s.symbols);
+        android.graphics.drawable.Drawable back=splitting||band!=null?null:backdrop;if(root.getBackground()!=back)root.setBackground(back); // split: Surface.draw paints around the free room
         if(panel.equals("Cursor")){cursorPanel();return;}
         voiceReady=VoiceModel.available(s)||VoiceDraft.file(s).exists();
         root.removeAllViews();addStrip();
@@ -116,13 +311,18 @@ final class Board implements CharakterPlay.Stage {
         key(bottom,s.symbols?"ABC":"?123","Symbols",1.4f,CONTROL,()->{s.symbols=!s.symbols;render();});
         key(bottom,",","Comma",.8f,CONTROL,()->s.separator(","));
         if(!s.secret())icon(bottom,"Emoji",.9f,CONTROL,look.text(KeyboardTheme.Part.PUNCT),()->open("Emoji"));
-        View space=key(bottom,searching?str(R.string.kb_space):spaceLabel(),"Space",4.2f,SPACE,()->s.separator(" "));
+        // Split keys: Space under each thumb, the gap between; the left one names the languages.
+        float leftSpace=1.9f+(s.secret()?.9f:0);
+        View space=key(bottom,searching?str(R.string.kb_space):spaceLabel(),"Space",splitting?leftSpace:4.2f,SPACE,()->s.separator(" "));
         if(!searching)cursorGesture(space);
+        if(splitting){bottom.addView(gap());cursorGesture(key(bottom,"","Space",4.2f-1.9f,SPACE,()->s.separator(" ")));}
         key(bottom,".","Period",.8f,CONTROL,()->s.separator("."));
         String action=actionLabel();
         if(action.isEmpty())icon(bottom,"Enter",1.4f,ACTION,look.text(KeyboardTheme.Part.ACTION),s::enter);
         else fitText((TextView)key(bottom,actionText(action),action,1.4f,ACTION,s::enter),14*look.scale(),8);
+        if(splitting)for(int i=0;i<root.getChildCount();i++){View row=root.getChildAt(i);if(row!=strip&&row!=bottom&&row instanceof LinearLayout)splitRow((LinearLayout)row);}
         placeNow();
+        if(was!=null)glide(was,closing);
     }
     /**
      * Keys rebuilt while typing (Shift let go after a capital, a sentence end) take their places at once, not with the next
@@ -173,12 +373,18 @@ final class Board implements CharakterPlay.Stage {
         switch(action){case "Go":return str(R.string.kb_action_go);case "Search":return str(R.string.kb_action_search);case "Send":return str(R.string.kb_action_send);
         case "Next":return str(R.string.kb_action_next);case "Done":return str(R.string.kb_action_done);default:return action;}
     }
-    private LinearLayout keyRow(int h){LinearLayout r=row(s);root.addView(r,-1,dp(s,h));return r;}
+    private LinearLayout keyRow(int h){
+        LinearLayout r=row(s);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,dp(s,h));
+        if(splitting){lp.leftMargin=-side(s);lp.rightMargin=-side(s);} // the halves reach the edges, past the room kept beside the keys
+        root.addView(r,lp);return r;
+    }
     private void spacer(LinearLayout r,float w){r.addView(new View(s),new LinearLayout.LayoutParams(0,1,w));}
+    /** The design's background behind strip and keys. */
+    private android.graphics.drawable.Drawable backdrop;
     /** Paints the design's background behind strip and keys, and the system's navigation signs to match it. */
     private void paintRoot(){
         look=KeyboardTheme.current(s,s.prefs);if(look==painted)return;
-        boolean first=painted==null;painted=look;root.setBackground(look.backdrop());
+        boolean first=painted==null;painted=look;backdrop=look.backdrop();root.setBackground(backdrop);
         if(!first||!look.dark())navigationSigns(!look.dark());
     }
     /** Dark navigation signs over a light design, light ones over a dark design (the system's default). */
@@ -385,9 +591,10 @@ final class Board implements CharakterPlay.Stage {
         }
         if(!swipe.swiping())return false;
         if(!was)s.swipeBegan(keys);
-        if(!was&&s.prefs.getBoolean("swipeTrail",true)){
-            // The way up to here belongs to the swipe too.
-            trail.start(look.accentColor,dp(s,8),reducedMotion(s));
+        SwipeTrail.Setup trailSetup;
+        if(!was&&(trailSetup=SwipeTrail.Setup.of(s.prefs)).kind!=SwipeTrail.Kind.OFF){
+            // The way up to here belongs to the swipe too. The form and its settings come from the page "Swipe trail" (10.12.2026).
+            trail.start(trailSetup,look.accentColor,look.text(KeyboardTheme.Part.LETTER),look.hint,dp(s,8)/8f,reducedMotion(s),keys);
             SwipeTrace t=swipe.trace;for(int i=0;i<t.size();i++)trail.add(keys.x(t.u(i)),keys.y(t.v(i)),(long)t.millis(i));
         }
         root.postInvalidateOnAnimation();return true;
@@ -426,8 +633,10 @@ final class Board implements CharakterPlay.Stage {
                     }
                 }
                 // Tap position for the touch decoder, in row-width and key-height shares. Nothing visible changes.
-                s.tapPoint=row.getWidth()>0&&key.getHeight()>0?new float[]{(key.getLeft()+x)/row.getWidth(),y/key.getHeight()}:null;
-                s.tapRowWidth=row.getWidth();
+                // Split keys: the gap is left out, so the shares are those of the keys without it (the decoder knows no gap).
+                int gap=gapIn(row);float along=key.getLeft()+x-(gap>0&&key.getLeft()>=row.findViewWithTag(GAP).getRight()?gap:0);
+                s.tapPoint=row.getWidth()-gap>0&&key.getHeight()>0?new float[]{along/(row.getWidth()-gap),y/key.getHeight()}:null;
+                s.tapRowWidth=row.getWidth()-gap;
                 try{(chosen.equals(letter)?key:adjacent).performClick();}
                 finally{letterTouch=null;s.tapPoint=null;}
                 return;
@@ -468,7 +677,7 @@ final class Board implements CharakterPlay.Stage {
     private List<android.view.inputmethod.InlineSuggestion> autofillSource=Collections.emptyList();
     private boolean autofillShown(){return !autofill.isEmpty()&&!tools&&panel.isEmpty()&&s.autofillAllowed();}
     static android.view.inputmethod.InlineSuggestionsRequest autofillRequest(android.content.Context s){
-        int width=s.getResources().getDisplayMetrics().widthPixels;
+        int width=keysWidth(s);
         android.widget.inline.InlinePresentationSpec spec=new android.widget.inline.InlinePresentationSpec.Builder(
             new android.util.Size(dp(s,48),dp(s,32)),new android.util.Size(width*3/4,dp(s,36))).setStyle(autofillStyle(s)).build();
         return new android.view.inputmethod.InlineSuggestionsRequest.Builder(Collections.singletonList(spec)).setMaxSuggestionCount(6).build();
@@ -540,7 +749,7 @@ final class Board implements CharakterPlay.Stage {
         String p=candidatePrefix,h=candidateHistory;SatzIME.RevisitedWord target=candidateTarget;
         for(String word:s.entriesBesideChips(candidates)){
             TextView v=label(s,word,14,look.panelText);v.setSingleLine(true);v.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            v.setMaxWidth(s.getResources().getDisplayMetrics().widthPixels*3/4);v.setPadding(dp(s,12),0,dp(s,12),0);KeyNames.name(v,"Suggest "+word,s.getString(R.string.kb_a11y_suggest,word));
+            v.setMaxWidth(keysWidth(s)*3/4);v.setPadding(dp(s,12),0,dp(s,12),0);KeyNames.name(v,"Suggest "+word,s.getString(R.string.kb_a11y_suggest,word));
             surface(v,look.panelControl,12);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-2,dp(s,32));lp.setMargins(dp(s,3),0,dp(s,3),0);autofillEntries.addView(v,lp);
             v.setOnClickListener(clicked->{s.feedback(clicked);if(p.equals(s.composing)&&h.equals(s.history)&&target==s.revisited)s.choose(word);});
@@ -574,6 +783,24 @@ final class Board implements CharakterPlay.Stage {
                 return false;
             });
         }
+        splitStrip();
+    }
+    /**
+     * Split keys split the strip too: what it holds goes into two halves above the keys,
+     * divided where its weight is halved, and the room between stays free like the gap below. Dictation keeps the whole strip.
+     */
+    private void splitStrip(){
+        if(!splitting||s.dictation.showing()){if(strip.getPaddingLeft()!=root.getPaddingLeft())strip.setPadding(root.getPaddingLeft(),0,root.getPaddingRight(),0);return;}
+        List<View> items=new ArrayList<>();float total=0;
+        for(int k=0;k<strip.getChildCount();k++){View v=strip.getChildAt(k);items.add(v);total+=((LinearLayout.LayoutParams)v.getLayoutParams()).weight;}
+        int at=0;float sum=0,best=Float.MAX_VALUE;
+        for(int k=0;k<items.size();k++){sum+=((LinearLayout.LayoutParams)items.get(k).getLayoutParams()).weight;float d=Math.abs(sum-total/2);if(d<best){best=d;at=k+1;}}
+        strip.removeAllViews();strip.setBackground(null);strip.setPadding(dp(s,2),0,dp(s,2),0);
+        LinearLayout left=row(s),right=row(s);left.setBackgroundColor(look.stripFill);right.setBackgroundColor(look.stripFill);
+        for(int k=0;k<items.size();k++)(k<at?left:right).addView(items.get(k));
+        // The left half of the keys reaches half a key further in (a s d f g, staggered), so the strip's left half does as well:
+        // 5.5 keys left, 5 right, and the strip ends straight where the free room begins (free).
+        strip.addView(left,new LinearLayout.LayoutParams(0,-1,11));strip.addView(gap(dp(s,SPLIT_KEYS/20f)));strip.addView(right,new LinearLayout.LayoutParams(0,-1,10));
     }
     private void paintContents(){
         if(strip==null)return;strip.removeAllViews();strip.setBackgroundColor(look.stripFill);offerShown=false;
@@ -684,7 +911,7 @@ final class Board implements CharakterPlay.Stage {
     void open(String name){
         tools=false;
         if(name.equals("Layout")){s.switchLayout();return;}
-        if(name.equals("Cursor")){panel=name;cursorPanel();return;}
+        if(name.equals("Cursor")){panel=name;render();return;} // through render: it ends split keys first (review on #343)
         if(s.secret())return;
         if(name.equals("Emoji")){category=s.prefs.getBoolean("learn",true)&&s.vault().list("emoji").length()>0?"Recent":EmojiCatalog.GROUPS[0];tabOffset=0;s.loadEmojis();}panel=name;searching=false;query="";family="";if(name.equals("Clipboard"))s.vault().expire();render();
     }

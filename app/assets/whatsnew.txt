@@ -7,6 +7,12 @@
 # Höchstens 4 Zeilen je Version, je Sprache höchstens 100 Zeichen. Jede Zeile beginnt mit dem Namen der Sache und
 # einem Doppelpunkt, danach ein Satz in Du-Form: was man jetzt tun kann oder was jetzt anders ist.
 
+== 0.9.4 67
+neu! | Geteilte Tastatur: Ziehe auf dem Tablet quer zwei Finger auseinander, dann teilt sie sich. | Split keyboard: On a tablet in landscape, draw two fingers apart and the keyboard splits.
+neu! | Wischspur: Wähle unter Design › Wischspur eine von fünf Formen und stelle sie ein. | Swipe trail: Under Design › Swipe trail, pick one of five shapes and adjust it.
+besser | Tablet: Quer steht die Tastatur in der Mitte, mit höheren Tasten, statt über die ganze Breite. | Tablet: In landscape the keyboard sits in the middle with taller keys instead of full width.
+behoben | Stufenregler: Beim Scrollen ändert sich kein Wert mehr. | Step sliders: Scrolling a page no longer changes a value.
+
 == 0.9.3 66
 neu | Meine Angaben: Du hinterlegst bis zu fünf E-Mail-Adressen und Telefonnummern und weitere Vornamen. | My details: You can store up to five email addresses and phone numbers, and further first names.
 neu | Vorschlag: Eine oft getippte E-Mail-Adresse schlägt Satz dir zum Übernehmen vor, nie von selbst. | Suggestion: Satz suggests an email address you often type; it is only added when you accept.
@@ -21,7 +27,7 @@ behoben | Wischtippen: Tippst du gleich nach dem Wischen woanders hin, landet da
 besser | Wischtippen: Wische jetzt auch in der Adress- und Suchleiste deines Browsers. | Swipe typing: Now also works in your browser's address and search bar.
 
 == 0.9.0 63
-neu | Wischtippen (Beta): Schalte es unter Tasten und Darstellung ein und wische über die Buchstaben. | Swipe typing (beta): Turn it on under Keys and appearance and slide over the letters.
+neu! | Wischtippen (Beta): Schalte es unter Tasten und Darstellung ein und wische über die Buchstaben. | Swipe typing (beta): Turn it on under Keys and appearance and slide over the letters.
 besser | Korrektur: Repariert mehr Vertipper in großgeschriebenen Wörtern und direkt vor Satzzeichen. | Correction: Fixes more slips in capitalized words and right before punctuation.
 besser | Lizenzen: Du klappst sie unter Über Satz nach Art auf. | Licenses: You can open them by kind under About Satz.
 behoben | Zwischenablage: Gelöschte Einträge kommen nicht mehr zurück. | Clipboard: Deleted entries no longer come back.

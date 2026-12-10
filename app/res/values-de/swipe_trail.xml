@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="swipe_trail_title">Wischspur</string>
+    <string name="swipe_trail_try">Wische über die Tastatur, um die Spur auszuprobieren.</string>
+    <string name="swipe_trail_off_hint">Beim Wischen wird nichts gezeichnet.</string>
+    <string name="swipe_trail_still">Animationen sind in Android entfernt: Die Spur bleibt beim Wischen ruhig stehen und verschwindet beim Loslassen.</string>
+    <string name="swipe_trail_form">Form</string>
+    <string-array name="swipe_trail_forms"><item>Schweif</item><item>Faden</item><item>Pixel</item><item>Tinte</item><item>Tastenleuchten</item><item>Aus</item></string-array>
+    <string-array name="swipe_trail_descriptions">
+        <item>Ein kurzer Schweif in der Akzentfarbe, am Finger am breitesten.</item>
+        <item>Ein feiner Strich mit einem weichen Lichtpunkt unter dem Finger.</item>
+        <item>Die Spur zerfällt in feine eckige Pixel, wie die Welle beim Diktieren.</item>
+        <item>Ein Strich wie mit dem Füller: breit, wo du langsam wischst, dünn, wo du schnell wischst.</item>
+        <item>Keine Linie: Die Tasten, über die du wischst, leuchten kurz auf.</item>
+        <item>Wischen schreibt weiter Wörter, nur die Spur wird nicht gezeichnet.</item>
+    </string-array>
+    <string name="swipe_trail_strength">Stärke</string>
+    <string-array name="swipe_trail_strengths"><item>Zart</item><item>Leicht</item><item>Normal</item><item>Kräftig</item><item>Voll</item></string-array>
+    <string name="swipe_trail_length">Dauer</string>
+    <string-array name="swipe_trail_lengths"><item>Kurz</item><item>Knapp</item><item>Normal</item><item>Länger</item><item>Lang</item></string-array>
+    <string name="swipe_trail_width">Breite</string>
+    <string-array name="swipe_trail_widths"><item>Fein</item><item>Schmal</item><item>Normal</item><item>Breit</item><item>Dick</item></string-array>
+    <string name="swipe_trail_color">Farbe</string>
+    <string-array name="swipe_trail_colors"><item>Wie die Form</item><item>Akzent</item><item>Schriftfarbe</item><item>Grau</item></string-array>
+    <string name="swipe_trail_reset">Stärke, Dauer, Breite und Farbe zurücksetzen</string>
+    <string name="swipe_trail_footer">Die Spur wird nur beim Wischen gezeichnet und nie gespeichert.</string>
+</resources>

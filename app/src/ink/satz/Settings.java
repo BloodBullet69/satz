@@ -24,7 +24,7 @@ public final class Settings extends Activity {
     private android.content.SharedPreferences prefs;private Vault vault;private LinearLayout body;private String page="Keyboard";
     private Kit ui;private Theme t;
     /** The page "Design" keeps its filter and try-out state while it is redrawn. */
-    private DesignPage design;private AdvancedKeysPage advanced;private MilestonesPage milestones;
+    private DesignPage design;private AdvancedKeysPage advanced;private MilestonesPage milestones;private SwipeTrailPage swipeTrail;
     /** Pages below the current one, oldest first: Back returns to where the user came from, not always to the home. */
     private final ArrayList<String> trail=new ArrayList<>();
     /** The page on screen (null before the first draw), whether the next draw follows a Back, and where each page was scrolled to. */
@@ -49,7 +49,7 @@ public final class Settings extends Activity {
      * another app. What was missed is drawn when the window gets the focus back (onResume draws anyway).
      */
     private void redrawInFront(){if(hasWindowFocus())draw();else stale=true;}
-    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);design=new DesignPage(this,prefs,this::draw);advanced=new AdvancedKeysPage(this,prefs,this::draw);milestones=new MilestonesPage(this,prefs,this::draw);design.charakter.milestones=()->go("Milestones");design.charakterPage=()->go("Charakter");shownNight=getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK;shownOrientation=getResources().getConfiguration().orientation;
+    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);design=new DesignPage(this,prefs,this::draw);advanced=new AdvancedKeysPage(this,prefs,this::draw);milestones=new MilestonesPage(this,prefs,this::draw);swipeTrail=new SwipeTrailPage(this,prefs,this::draw);design.swipeTrailPage=()->go(SwipeTrailPage.PAGE);design.charakter.milestones=()->go("Milestones");design.charakterPage=()->go("Charakter");shownNight=getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK;shownOrientation=getResources().getConfiguration().orientation;
         page=prefs.getBoolean("setupSeen",false)?"Keyboard":SETUP;
         // The profile chip of the autofill service opens its page; no other page can be opened from outside.
         // The dictation key opens its page when the speech model is missing.
@@ -124,6 +124,7 @@ public final class Settings extends Activity {
         else if(page.equals("Design"))design.build(ui,body);
         else if(page.equals(AdvancedKeysPage.PAGE))advanced.build(ui,body);
         else if(page.equals("Milestones"))milestones.build(ui,body);
+        else if(page.equals(SwipeTrailPage.PAGE))swipeTrail.build(ui,body);
         else if(Variant.PAGE!=null&&page.equals(Variant.PAGE.name()))Variant.PAGE.build(this,ui,body,this::draw);
         else if(page.equals("Charakter"))design.charakter.build(ui,body);
         else if(page.equals("About"))about();
@@ -158,7 +159,7 @@ public final class Settings extends Activity {
         switch(page){
         case "Learning activity":case "Diagnostics":return "Intelligence";
         case "Milestones":return "Charakter";
-        case "Charakter":return "Design";
+        case "Charakter":case SwipeTrailPage.PAGE:return "Design";
         case "Toolbar":case "Touch accuracy":case "Design":case AdvancedKeysPage.PAGE:return "Keys and appearance";
         case "Learned words":case "Learned corrections":case "Personal dictionary":case "Text shortcuts":case "Personal details":return "Prediction and learning";
         case WhatsNew.PAGE:return "About";
@@ -189,6 +190,7 @@ public final class Settings extends Activity {
         case AdvancedKeysPage.PAGE:return getString(R.string.adv_title);
         case "Milestones":return getString(R.string.milestones_title);
         case "Charakter":return getString(R.string.charakter_title);
+        case SwipeTrailPage.PAGE:return getString(R.string.swipe_trail_title);
         default:if(Variant.PAGE!=null&&page.equals(Variant.PAGE.name()))return Variant.PAGE.title(this);
             int notice=notice(page);return notice<0?page:getResources().getStringArray(R.array.about_notices)[notice];
         }
@@ -535,7 +537,8 @@ public final class Settings extends Activity {
         int[] heights={36,40,46,50,54},landHeights={30,35,40,46};
         ui.valueRow(keys,0,heightName,prefs.getInt("height",46)+"\u00A0dp",()->pick(heightName,getResources().getStringArray(R.array.keys_heights),index(prefs.getInt("height",46),heights),i->{prefs.edit().putInt("height",heights[i]).apply();draw();}));
         String landName=getString(R.string.keys_height_landscape);
-        ui.valueRow(keys,0,landName,prefs.getInt("heightLand",35)+"\u00A0dp",()->pick(landName,getResources().getStringArray(R.array.keys_heights_landscape),index(prefs.getInt("heightLand",35),landHeights),i->{prefs.edit().putInt("heightLand",landHeights[i]).apply();draw();}));
+        // A tablet or fold screen keeps the portrait height when turned (Board.height): the landscape row would change nothing there.
+        if(!Board.large(this))ui.valueRow(keys,0,landName,prefs.getInt("heightLand",35)+"\u00A0dp",()->pick(landName,getResources().getStringArray(R.array.keys_heights_landscape),index(prefs.getInt("heightLand",35),landHeights),i->{prefs.edit().putInt("heightLand",landHeights[i]).apply();draw();}));
         toggle(keys,getString(R.string.keys_numbers),null,"numbers",true);
         // With English only the keyboard is always QWERTY and offers no umlauts (SatzIME.de, Board.character), so the layout, umlaut keys
         // and "hold a" rows are hidden; their stored choices do nothing there and stay for a return to both languages.
@@ -543,12 +546,16 @@ public final class Settings extends Activity {
         if(!english)ui.valueRow(keys,0,holdAName,prefs.getBoolean("aUmlaut",false)?"ä":"@",()->pick(holdAName,new String[]{"@","ä / Ä"},prefs.getBoolean("aUmlaut",false)?1:0,i->{prefs.edit().putBoolean("aUmlaut",i==1).apply();draw();}));
         toggle(keys,getString(R.string.keys_hints),null,"hints",true);
         toggle(keys,getString(R.string.keys_preview),null,"keyPreview",false);
-        // Swipe typing is a Beta and off until switched on; its trail (the maintainer's choice of 08.12.2026) can be switched off.
+        // Swipe typing is a Beta and off until switched on; its trail (the maintainer's choice of 08.12.2026, forms and settings of 10.12.2026)
+        // has a page of its own under Design; this row leads there too.
         // Offered only where the build carries the swipe model: without it the switch would do nothing.
         boolean swipeModel;try(java.io.InputStream in=getAssets().open("swipe.onnx")){swipeModel=true;}catch(java.io.IOException e){swipeModel=false;}
         if(swipeModel)toggle(keys,getString(R.string.keys_swipe),getString(english?R.string.keys_swipe_detail_english:R.string.keys_swipe_detail),"swipe",false); // with English only it reads English words alone (SwipeWords)
-        if(swipeModel&&prefs.getBoolean("swipe",false))toggle(keys,getString(R.string.keys_swipe_trail),null,"swipeTrail",true);
+        if(swipeModel&&prefs.getBoolean("swipe",false))ui.valueRow(keys,0,getString(R.string.swipe_trail_title),SwipeTrailPage.chosen(this,prefs),()->go(SwipeTrailPage.PAGE));
         toggle(keys,getString(R.string.keys_capital),null,"capital",true);
+        // Split keys (Board.split) exist only on a wide large screen turned sideways; on one that never gets that wide the row would do nothing.
+        android.content.res.Configuration screen=getResources().getConfiguration();
+        if(Board.large(this)&&Math.max(screen.screenWidthDp,screen.screenHeightDp)>=Board.WIDE_FROM)toggle(keys,getString(R.string.keys_split),getString(R.string.keys_split_detail),Board.SPLIT,false);
 
         ui.sectionLabel(body,getString(R.string.keys_section_feel));
         LinearLayout feel=ui.settingsGroup(body);
@@ -588,13 +595,13 @@ public final class Settings extends Activity {
 
     // ---- touch (pilot intelligence screen) -----------------------------------------------------
 
-    /** Human label for a touch profile "DE+/46/1/9": layout · key height · orientation · ≈key width. */
+    /** Human label for a touch profile "DE+/46/1/9" (height "L35" or "T46" in landscape, SatzIME.profileHeight): layout · key height · orientation · ≈key width. */
     private String profileLabel(String profile){
         String[] p=profile.split("/");if(p.length<4)return profile;
         String layout=p[0].startsWith("DE")?(p[0].endsWith("+")?"QWERTZ + ÄÖÜ":"QWERTZ"):"QWERTY";
         String orientation=getString("2".equals(p[2])?R.string.touch_landscape:R.string.touch_portrait);
         int width;try{width=Integer.parseInt(p[3])*4;}catch(NumberFormatException e){width=0;}
-        return layout+" · "+(p[1].startsWith("L")?p[1].substring(1):p[1])+"\u00A0dp · "+orientation+(width>0?" · ≈"+width+"\u00A0dp":"");
+        return layout+" · "+(p[1].startsWith("L")||p[1].startsWith("T")||p[1].startsWith("S")?p[1].substring(1):p[1])+"\u00A0dp · "+orientation+(p[1].startsWith("S")?" · "+getString(R.string.touch_split):"")+(width>0?" · ≈"+width+"\u00A0dp":"");
     }
     /** Short name of a touch profile for captions: layout and orientation ("QWERTZ, Hochformat"). */
     private String profileName(String profile){
@@ -1546,7 +1553,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.9.3";
+        String version="0.9.4";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

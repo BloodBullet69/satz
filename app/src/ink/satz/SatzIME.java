@@ -243,7 +243,12 @@ public final class SatzIME extends InputMethodService {
      *  earlier profile has, so taps on other key sizes never join a calibration learned at 35 dp. */
     private String profileHeight(){
         int land=prefs.getInt("heightLand",35);
-        return getResources().getConfiguration().orientation==2&&land!=35?"L"+land:String.valueOf(prefs.getInt("height",46));
+        boolean turned=getResources().getConfiguration().orientation==2;
+        // A large screen keeps the portrait height when turned (Board.height): "T" plus its dp, a name no earlier profile has, since
+        // its landscape taps were learned on 35 dp keys under the portrait height's name (inner fold screen, same width as before).
+        // Split keys (Board.split) are typed with the thumbs: "S" plus its dp, so their taps learn apart from the joined keys.
+        if(turned&&Board.large(this))return (Board.split(this,prefs)?"S":"T")+prefs.getInt("height",46);
+        return turned&&land!=35?"L"+land:String.valueOf(prefs.getInt("height",46));
     }
     private boolean touchLearning(){
         return active&&!privateMode&&!prefs.getBoolean("private",false)&&prefs.getBoolean("learn",true);
@@ -360,6 +365,8 @@ public final class SatzIME extends InputMethodService {
         return literalDistance*literalDistance-nextDistance*nextDistance+advantage>0?neighbor:physical;
     }
     @Override public boolean onEvaluateFullscreenMode(){return false;}
+    /** Split keys on a tablet leave the room between their halves to the app (Board.insets); otherwise the system's insets. */
+    @Override public void onComputeInsets(Insets out){super.onComputeInsets(out);if(board!=null)board.insets(out);}
     /** Every editor change Satz makes goes through this wrapper, which notes the time; reading passes through unchanged. */
     @Override public InputConnection getCurrentInputConnection(){
         InputConnection ic=super.getCurrentInputConnection();if(ic==null)return null;
@@ -1214,7 +1221,7 @@ public final class SatzIME extends InputMethodService {
      * Not with TalkBack's touch exploration, where a finger moving over the keys reads them out.
      */
     boolean swipeOn(){
-        if(!active||!prefs.getBoolean("swipe",false)||swipeModel==null||spelling==null||!(swipeField||restricted&&voicePreviewEditor())||privateMode||prefs.getBoolean("private",false)||raw||numeric||symbols||dictation.showing()||practiceEditor())return false;
+        if(!active||!prefs.getBoolean("swipe",false)||swipeModel==null||spelling==null||!(swipeField||restricted&&voicePreviewEditor())||privateMode||prefs.getBoolean("private",false)||raw||numeric||symbols||dictation.showing()||practiceEditor()||Board.split(this,prefs))return false; // the swipe model knows no gap (#338)
         android.view.accessibility.AccessibilityManager a=getSystemService(android.view.accessibility.AccessibilityManager.class);
         return a==null||!a.isTouchExplorationEnabled();
     }

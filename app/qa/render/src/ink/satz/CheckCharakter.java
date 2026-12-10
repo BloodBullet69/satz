@@ -95,6 +95,25 @@ public class CheckCharakter {
         rail.dispatchTouchEvent(android.view.MotionEvent.obtain(0,30,android.view.MotionEvent.ACTION_UP,rail.getWidth()-5,y,0));
         assertEquals("one report, the stop where the finger lifted",Collections.singletonList(2),got);
     }
+    /** A swipe up or down that starts on the rail scrolls the page and leaves the value (E finding on PR #344, three steppers on the page "Swipe trail"). */
+    @Test public void stepperLeavesVerticalSwipesToThePage(){
+        android.content.Context c=org.robolectric.RuntimeEnvironment.getApplication();Kit ui=new Kit(c);
+        android.widget.LinearLayout parent=new android.widget.LinearLayout(c);List<Integer> got=new ArrayList<>();
+        android.widget.LinearLayout box=ui.stepper(parent,new String[]{"A","B","C","D","E"},4,got::add);
+        parent.measure(android.view.View.MeasureSpec.makeMeasureSpec(900,android.view.View.MeasureSpec.EXACTLY),android.view.View.MeasureSpec.makeMeasureSpec(0,android.view.View.MeasureSpec.UNSPECIFIED));parent.layout(0,0,900,parent.getMeasuredHeight());
+        android.view.View rail=box.getChildAt(0);float y=rail.getHeight()/2f;
+        rail.dispatchTouchEvent(android.view.MotionEvent.obtain(0,0,android.view.MotionEvent.ACTION_DOWN,40,y,0));
+        rail.dispatchTouchEvent(android.view.MotionEvent.obtain(0,10,android.view.MotionEvent.ACTION_MOVE,46,y-80,0));
+        rail.dispatchTouchEvent(android.view.MotionEvent.obtain(0,20,android.view.MotionEvent.ACTION_CANCEL,46,y-200,0));
+        assertTrue("a vertical swipe changes nothing: "+got,got.isEmpty());
+        rail.dispatchTouchEvent(android.view.MotionEvent.obtain(0,12,android.view.MotionEvent.ACTION_DOWN,40,y,0));
+        rail.dispatchTouchEvent(android.view.MotionEvent.obtain(0,14,android.view.MotionEvent.ACTION_MOVE,60,y-80,0));
+        rail.dispatchTouchEvent(android.view.MotionEvent.obtain(0,16,android.view.MotionEvent.ACTION_UP,200,y-120,0));
+        assertTrue("a vertical swipe the page did not scroll still changes nothing on lifting: "+got,got.isEmpty());
+        rail.dispatchTouchEvent(android.view.MotionEvent.obtain(0,30,android.view.MotionEvent.ACTION_DOWN,5,y,0));
+        rail.dispatchTouchEvent(android.view.MotionEvent.obtain(0,40,android.view.MotionEvent.ACTION_UP,5,y,0));
+        assertEquals("a tap still chooses",Collections.singletonList(0),got);
+    }
     @Test public void bestsAreNumbersOnly()throws Exception{
         open();prefs.edit().putInt(Charakter.PREF,Charakter.LIVELY).commit();field(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         assertNotNull(ime.play);

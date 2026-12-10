@@ -30,6 +30,8 @@ final class DesignPage {
     final CharakterCard charakter;
     /** Opens the page "Charakter" (Settings); the stepper lives there, not on this page (maintainer's wish of 2026-12-04). */
     Runnable charakterPage;
+    /** Opens the page "Swipe trail" (Settings); shown while swipe typing is on. */
+    Runnable swipeTrailPage;
     DesignPage(Settings a,SharedPreferences prefs,Runnable redraw){this.a=a;this.prefs=prefs;this.redraw=redraw;charakter=new CharakterCard(a,prefs,redraw);}
 
     void build(Kit ui,LinearLayout body){
@@ -81,6 +83,7 @@ final class DesignPage {
         if(charakterPage!=null){
             String[] levels=a.getResources().getStringArray(R.array.charakter_levels);
             LinearLayout more=ui.settingsGroup(body);ui.navRow(more,R.drawable.ic_lucide_sparkles,a.getString(R.string.charakter_title),levels[Charakter.level(prefs)],charakterPage);
+            if(swipeTrailPage!=null&&SwipeTrailPage.offered(a,prefs))ui.navRow(more,R.drawable.ic_lucide_waypoints,a.getString(R.string.swipe_trail_title),SwipeTrailPage.chosen(a,prefs),swipeTrailPage);
         }
         // Room under the last tiles for the try field that floats over the page.
         body.setPadding(body.getPaddingLeft(),body.getPaddingTop(),body.getPaddingRight(),body.getPaddingBottom()+ui.d(TRY_ROOM));

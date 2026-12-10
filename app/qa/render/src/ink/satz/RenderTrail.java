@@ -16,9 +16,12 @@ import org.robolectric.annotation.GraphicsMode;
 /**
  * The swipe trail (SwipeTrail) over the real keyboard: a finger runs through the keys of a word at an even pace, and
  * the trail is drawn at four moments (half way, at the last key, 100 ms and 220 ms after lifting), plus the still
- * form for removed animations. One sheet per design. The times are given to the trail directly, so the images repeat
- * exactly. Shows only the drawing; the trail inside the keyboard is checked by CheckSwipe. Desktop check (R).
- *   SATZ_RENDER_CLASS=ink.satz.RenderTrail render.sh x x <out> [-Drender.themes=satz-schwarz,satz-hell] [-Drender.word=hallo] [-Drender.width=8]
+ * form for removed animations. One sheet per design and form (render.forms, the ids of SwipeTrail.Kind; "schweif" alone
+ * is the sheet of 08.12.2026). render.setup gives strength, length and width stops and the colour ("4,3,2,akzent").
+ * The times are given to the trail directly, so the images repeat exactly. Shows only the drawing; the trail inside
+ * the keyboard is checked by CheckSwipe. Desktop check (R).
+ *   SATZ_RENDER_CLASS=ink.satz.RenderTrail render.sh x x <out> [-Drender.themes=satz-schwarz,satz-hell] [-Drender.word=hallo]
+ *     [-Drender.forms=schweif,faden,pixel,tinte,tasten] [-Drender.setup=2,2,2,eigen]
  */
 @RunWith(org.robolectric.RobolectricTestRunner.class)
 @Config(sdk=35)
@@ -40,6 +43,12 @@ public class RenderTrail {
         for(View at=v;at!=root;at=(View)at.getParent()){x+=at.getLeft();y+=at.getTop();}
         return new float[]{x,y};
     }
+    /** The letter keys of the real keyboard as SwipeTrail sees them (for the form "tasten"). */
+    private SwipeKeys keys(){
+        String letters="qwertzuiopasdfghjklyxcvbnm";char[] l=new char[letters.length()];float[] x=new float[l.length],y=new float[l.length];int n=0;
+        for(char ch:letters.toCharArray()){View v=find((ViewGroup)root,String.valueOf(ch));if(v==null)continue;float[] c=centre(String.valueOf(ch));l[n]=ch;x[n]=c[0];y[n]=c[1];n++;}
+        return SwipeKeys.of(l,x,y,n);
+    }
     /** The finger's way through the word's keys: straight between the centres, a little rounded by smoothing. */
     private List<float[]> way(String word){
         List<float[]> corners=new ArrayList<>();
@@ -59,10 +68,12 @@ public class RenderTrail {
         FrameLayout host=new FrameLayout(a);host.addView(root,new FrameLayout.LayoutParams(-1,-2));a.setContentView(host);
         File out=new File(System.getProperty("render.out","out"));out.mkdirs();
         String word=System.getProperty("render.word","hallo");
-        float width=Float.parseFloat(System.getProperty("render.width","8"))*a.getResources().getDisplayMetrics().density;
+        float unit=a.getResources().getDisplayMetrics().density;
+        String[] setupArg=System.getProperty("render.setup","2,2,2,eigen").split(",");
+        String[] forms=System.getProperty("render.forms","schweif,faden,pixel,tinte,tasten").split(",");
         Paint label=new Paint();label.setColor(0xffeeeeee);label.setTextSize(34);label.setAntiAlias(true);
         StringBuilder timing=new StringBuilder();
-        for(String id:System.getProperty("render.themes","satz-schwarz,satz-hell").split(",")){
+        for(String id:System.getProperty("render.themes","satz-schwarz,satz-hell").split(","))for(String form:forms){
             prefs.edit().putString("theme",id).commit();ime.board.reset();ime.board.suggestions(Arrays.asList("hallo","halle","hallo!"));idle();lay();
             KeyboardTheme.Look look=KeyboardTheme.current(ime,prefs);
             List<float[]> way=way(word);long last=(long)way.get(way.size()-1)[2];
@@ -70,18 +81,21 @@ public class RenderTrail {
             long[] at={last/2,last,last+100,last+220,last};
             List<Bitmap> frames=new ArrayList<>();
             for(int f=0;f<at.length;f++){
-                boolean still=f==4;SwipeTrail trail=new SwipeTrail();trail.start(look.accentColor,width,still);
+                boolean still=f==4;SwipeTrail trail=new SwipeTrail();
+                SwipeTrail.Setup setup=new SwipeTrail.Setup(SwipeTrail.Kind.of(form),SwipeTrail.STRENGTH[Integer.parseInt(setupArg[0])]/100f,SwipeTrail.LENGTH[Integer.parseInt(setupArg[1])]/100f,
+                    SwipeTrail.WIDTH[Integer.parseInt(setupArg[2])]/100f,SwipeTrail.Tint.of(setupArg[3]));
+                trail.start(setup,look.accentColor,look.text(KeyboardTheme.Part.LETTER),look.hint,unit,still,keys());
                 for(float[] p:way)if(p[2]<=at[f])trail.add(p[0],p[1],(long)p[2]);
                 if(at[f]>last)trail.end();
                 Bitmap b=Bitmap.createBitmap(W,root.getHeight(),Bitmap.Config.ARGB_8888);Canvas c=new Canvas(b);root.draw(c);trail.draw(c,at[f]);frames.add(b);
                 if(f==1){long[] ns=new long[200];Bitmap scratch=Bitmap.createBitmap(W,root.getHeight(),Bitmap.Config.ARGB_8888);Canvas sc=new Canvas(scratch);
                     for(int i=0;i<50;i++)trail.draw(sc,at[f]);for(int i=0;i<ns.length;i++){long s=System.nanoTime();trail.draw(sc,at[f]);ns[i]=System.nanoTime()-s;}
-                    Arrays.sort(ns);timing.append(id).append(": trail draw median ").append(ns[100]/1000).append(" µs, p95 ").append(ns[190]/1000).append(" µs (desktop Skia, software canvas)\n");}
+                    Arrays.sort(ns);timing.append(id).append(" ").append(form).append(": trail draw median ").append(ns[100]/1000).append(" µs, p95 ").append(ns[190]/1000).append(" µs (desktop Skia, software canvas)\n");}
             }
             int fh=frames.get(0).getHeight();Bitmap sheet=Bitmap.createBitmap(W*2+20,(fh+56)*3,Bitmap.Config.ARGB_8888);Canvas c=new Canvas(sheet);c.drawColor(0xff101010);
-            for(int f=0;f<frames.size();f++){int x=(f%2)*(W+20),y=(f/2)*(fh+56);c.drawText(names[f]+"  ·  "+id+"  ·  „"+word+"“",x+8,y+40,label);c.drawBitmap(frames.get(f),x,y+56,null);}
-            try(OutputStream o=new FileOutputStream(new File(out,id+"-wischspur.png"))){sheet.compress(Bitmap.CompressFormat.PNG,100,o);}
-            System.out.println("drawn "+id);
+            for(int f=0;f<frames.size();f++){int x=(f%2)*(W+20),y=(f/2)*(fh+56);c.drawText(names[f]+"  ·  "+form+"  ·  "+id+"  ·  „"+word+"“",x+8,y+40,label);c.drawBitmap(frames.get(f),x,y+56,null);}
+            try(OutputStream o=new FileOutputStream(new File(out,id+"-"+form+"-wischspur.png"))){sheet.compress(Bitmap.CompressFormat.PNG,100,o);}
+            System.out.println("drawn "+id+" "+form);
         }
         System.out.print(timing);
         try(Writer w=new FileWriter(new File(out,"timing.txt"))){w.write(timing.toString());}

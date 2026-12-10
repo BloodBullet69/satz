@@ -197,6 +197,7 @@
     "40": { "$value": 40, "$type": "dimension" },
     "semantic": {
       "screenHorizontal": { "$value": "{spacing.16}", "$type": "dimension" },
+      "contentMax": { "$value": 640, "$type": "dimension", "$description": "Widest a screen's content column grows (plus screenHorizontal on each side); wider screens centre it" },
       "screenTop":        { "$value": "{spacing.24}", "$type": "dimension" },
       "titleToContent":   { "$value": "{spacing.16}", "$type": "dimension" },
       "gridGap":          { "$value": "{spacing.10}", "$type": "dimension", "$description": "Between cards / tiles, vertical and horizontal" },

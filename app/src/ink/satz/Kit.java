@@ -70,7 +70,8 @@ final class Kit {
         scroll=new ScrollView(c){
             @Override public boolean dispatchTouchEvent(MotionEvent e){if(e.getActionMasked()==MotionEvent.ACTION_DOWN)restoring=-1;return super.dispatchTouchEvent(e);}
         };scroll.setFillViewport(true);root.addView(scroll,new FrameLayout.LayoutParams(-1,-1));
-        LinearLayout body=column();body.setPadding(d(SCREEN_H),d(SCREEN_TOP),d(SCREEN_H),d(SCREEN_TOP+8));scroll.addView(body);
+        LinearLayout body=capped(LinearLayout.VERTICAL);body.setPadding(d(SCREEN_H),d(SCREEN_TOP),d(SCREEN_H),d(SCREEN_TOP+8));
+        scroll.addView(body,new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER_HORIZONTAL));
         // While it fades in, the bar is only a picture: touches go to the page under it. From BAR_ACTIVE on it takes them
         // all, so a tap on the bar never reaches a row it covers.
         bar=new LinearLayout(c){
@@ -78,7 +79,7 @@ final class Kit {
         };
         bar.setOrientation(LinearLayout.VERTICAL);bar.setBackgroundColor(t.background);bar.setAlpha(0);bar.setVisibility(View.INVISIBLE);
         bar.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        LinearLayout row=line();row.setPadding(d(SCREEN_H),0,d(SCREEN_H),0);
+        LinearLayout row=capped(LinearLayout.HORIZONTAL);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(d(SCREEN_H),0,d(SCREEN_H),0);bar.setGravity(Gravity.CENTER_HORIZONTAL);
         barTitle=text("",Type.BAR_TITLE,t.textPrimary);barTitle.setSingleLine();barTitle.setEllipsize(TextUtils.TruncateAt.END);
         row.addView(barTitle,new LinearLayout.LayoutParams(0,-2,1));bar.addView(row,new LinearLayout.LayoutParams(-1,d(TOP_BAR)));
         View rule=new View(c);rule.setBackgroundColor(t.outline);bar.addView(rule,new LinearLayout.LayoutParams(-1,Math.max(1,d(1))));
@@ -88,6 +89,16 @@ final class Kit {
             bar.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),0);return i;});
         scroll.setOnScrollChangeListener((v,x,y,ox,oy)->{syncBar(y);if(onScroll!=null)onScroll.accept(y);});
         a.setContentView(root);return body;
+    }
+    /** A row or column no wider than CONTENT_MAX plus its padding; its parent places it (the screen: in the middle). */
+    private LinearLayout capped(int orientation){
+        LinearLayout l=new LinearLayout(c){
+            @Override protected void onMeasure(int w,int h){
+                int max=d(CONTENT_MAX)+getPaddingLeft()+getPaddingRight();
+                if(MeasureSpec.getSize(w)>max)w=MeasureSpec.makeMeasureSpec(max,MeasureSpec.getMode(w)==MeasureSpec.UNSPECIFIED?MeasureSpec.AT_MOST:MeasureSpec.getMode(w));
+                super.onMeasure(w,h);
+            }
+        };l.setOrientation(orientation);return l;
     }
     /** Compact bar opacity: 0 while the large title is fully visible, 1 once it has left the top of the screen. */
     private void syncBar(int y){
@@ -665,11 +676,20 @@ final class Kit {
             sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_SELECTED);if(moved!=null)moved.run();if(!dragging)report();
         }
         private void report(){if(value==reported)return;reported=value;if(changed!=null)changed.accept(value);}
+        /** Where the finger landed; the rail takes the touch only once it moves sideways, so a vertical swipe still scrolls the page (E, PR #344). */
+        private float downX,downY;private boolean vertical;
         @Override public boolean onTouchEvent(MotionEvent e){
-            int a=e.getActionMasked();
-            if(a==MotionEvent.ACTION_DOWN){getParent().requestDisallowInterceptTouchEvent(true);dragging=true;}
-            if(a==MotionEvent.ACTION_DOWN||a==MotionEvent.ACTION_MOVE||a==MotionEvent.ACTION_UP){
-                float span=(getWidth()-2*pad())/(names.length-1);choose(Math.round((e.getX()-pad())/span),true);
+            int a=e.getActionMasked();float span=(getWidth()-2*pad())/(names.length-1);
+            if(a==MotionEvent.ACTION_DOWN){downX=e.getX();downY=e.getY();dragging=false;vertical=false;return true;}
+            if(vertical)return false;                                      // a vertical swipe the page could not scroll must not pick a step on lifting (E, 0.9.4)
+            if(a==MotionEvent.ACTION_MOVE&&!dragging){
+                float dx=Math.abs(e.getX()-downX),dy=Math.abs(e.getY()-downY),slop=ViewConfiguration.get(c).getScaledTouchSlop();
+                if(dx<slop&&dy<slop)return true;
+                if(dy>=dx){vertical=true;return false;}                                   // up or down: the page scrolls and takes the touch
+                getParent().requestDisallowInterceptTouchEvent(true);dragging=true;
+            }
+            if(a==MotionEvent.ACTION_MOVE||a==MotionEvent.ACTION_UP){
+                choose(Math.round((e.getX()-pad())/span),true);
                 if(a==MotionEvent.ACTION_UP){dragging=false;performClick();report();}return true;
             }
             if(a==MotionEvent.ACTION_CANCEL){dragging=false;report();return true;}

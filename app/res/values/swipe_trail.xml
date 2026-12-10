@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Page "Swipe trail" under Design (SwipeTrailPage, SwipeTrail); DECISIONS.md 2026-12-10 -->
+    <string name="swipe_trail_title">Swipe trail</string>
+    <string name="swipe_trail_try">Swipe across the keyboard to try the trail.</string>
+    <string name="swipe_trail_off_hint">Nothing is drawn while you swipe.</string>
+    <string name="swipe_trail_still">Animations are removed in Android: the trail stays still while you swipe and goes when you lift.</string>
+    <string name="swipe_trail_form">Form</string>
+    <string-array name="swipe_trail_forms"><item>Tail</item><item>Thread</item><item>Pixels</item><item>Ink</item><item>Key glow</item><item>Off</item></string-array>
+    <string-array name="swipe_trail_descriptions">
+        <item>A short tail in the accent colour, widest at your finger.</item>
+        <item>A fine line with a soft point of light under your finger.</item>
+        <item>The trail falls into fine square pixels, like the wave while dictating.</item>
+        <item>A line like a fountain pen: wide where you swipe slowly, thin where you swipe fast.</item>
+        <item>No line: the keys you swipe over light up briefly.</item>
+        <item>Swiping still writes words; only the trail is not drawn.</item>
+    </string-array>
+    <string name="swipe_trail_strength">Strength</string>
+    <string-array name="swipe_trail_strengths"><item>Faint</item><item>Light</item><item>Normal</item><item>Strong</item><item>Full</item></string-array>
+    <string name="swipe_trail_length">How long it stays</string>
+    <string-array name="swipe_trail_lengths"><item>Short</item><item>Shorter</item><item>Normal</item><item>Longer</item><item>Long</item></string-array>
+    <string name="swipe_trail_width">Width</string>
+    <string-array name="swipe_trail_widths"><item>Fine</item><item>Narrow</item><item>Normal</item><item>Wide</item><item>Bold</item></string-array>
+    <string name="swipe_trail_color">Colour</string>
+    <string-array name="swipe_trail_colors"><item>As designed</item><item>Accent</item><item>Letters</item><item>Grey</item></string-array>
+    <string name="swipe_trail_reset">Reset strength, length, width and colour</string>
+    <string name="swipe_trail_footer">The trail is only drawn while you swipe and is never stored.</string>
+</resources>

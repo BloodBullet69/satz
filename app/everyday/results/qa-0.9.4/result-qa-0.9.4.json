@@ -1,0 +1,25 @@
+{
+  "release": "0.9.4",
+  "commit": "7a7530b",
+  "versionCode": 67,
+  "apk_sha256": "21842847e1b21456358af51e7d4b934430fb9256fcde8e5fd0d838afb765fed8",
+  "certificate_sha256": "052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f",
+  "permissions": ["android.permission.RECORD_AUDIO", "android.permission.VIBRATE"],
+  "baseline_apk": {"version": "0.9.3", "source": "GitHub release satz-0.9.3", "sha256": "408d9d9a831f892c1dff50f4a82fe7bc2569be98c9120b0d53053abe84bd0542"},
+  "level": "E",
+  "checks": [
+    {"id": "1-update", "device": "Pixel 6 AVD, Android 16 (API 36), 1080x2400 @420", "result": "pass",
+     "detail": "install -r 0.9.4 over official 0.9.3: SHA-256 of all app data files (memory.v1, personal.v1, preferences.xml, context.xml) identical before/after; marker setting (number row off) kept; 'New in Satz 0.9.4' window with 2 lines (both Improved); crash buffer empty"},
+    {"id": "4-phone-portrait", "device": "Pixel 6 AVD", "result": "pass",
+     "detail": "keyboard, settings home and Keys and appearance compared 0.9.3 vs 0.9.4 below the status bar: settings pages 0 differing pixels; keyboard only the blinking text cursor (315 px in x 50-55)"},
+    {"id": "4-phone-landscape", "device": "Pixel 6 AVD", "result": "pass",
+     "detail": "settings content 640 dp (x 359-2039 of 2400) centered; row 'Key height in landscape' still present on phone; typing 'abc ' gives 'Abc '"},
+    {"id": "5-verify-settings", "device": "Pixel 6 AVD", "result": "pass", "passed": 37, "failed": 0,
+     "note": "first run stopped at 'enable dedicated umlaut row' because this AVD had umlautKeys=true in its prefs (test expects the default); rerun with the default value passed 37/37"},
+    {"id": "2-tablet-landscape", "device": "Tablet AVD, Android 16 (API 36), 2560x1600 @320 landscape", "result": "pass",
+     "detail": "letter keys x 564-1996 (716 dp, centred on 1280), key height 92 px = 46 dp; settings home, Keys and appearance and setup content x 640-1920 (640 dp, centred); 'Key height in landscape' absent; 'New in Satz 0.9.4' window shown after update; typing 'tablet' gives 'Tablet'; crash buffer empty"},
+    {"id": "3-fold", "device": "Pixel Fold AVD, Android 16 (API 36), inner 2208x1840 @420", "result": "pass",
+     "detail": "inner landscape: keys full width (x 5-2203), key height 121 px = 46 dp; typed 'Offen', closed (outer display): text kept, keyboard shown, typed ' zu'; opened: 'Offen zu' kept, keyboard shown; second close/open cycle same; IME process alive, crash buffer empty"}
+  ],
+  "not_checked": ["real tablet / real foldable", "Samsung multi-window", "fold half-open (hinge) posture", "tablet portrait", "touch profile T46 separation (only via code review in PR 339)", "phone landscape keyboard vs 0.9.3 pixel comparison", "Android 17 phone AVD (emulator bug, issue 205)"]
+}

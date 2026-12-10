@@ -172,6 +172,7 @@
     <string name="touch_footer">Tippmuster bleiben auf diesem Gerät.</string>
     <string name="touch_portrait">Hochformat</string>
     <string name="touch_landscape">Querformat</string>
+    <string name="touch_split">geteilt</string>
     <string name="touch_other_profiles">%1$d weitere Profile unten</string>
     <string name="voice_ready">Bereit</string>
     <string name="voice_needs_mic">Mikrofon aus</string>
@@ -333,6 +334,8 @@
     <string name="keys_hold_a">A gedrückt halten für</string>
     <string name="keys_hints">Zweitbelegung auf den Tasten zeigen</string>
     <string name="keys_capital">Satzanfänge großschreiben</string>
+    <string name="keys_split">Geteilte Tastatur</string>
+    <string name="keys_split_detail">Im Querformat auf dem Tablet: zwei Hälften unter den Daumen. Auch mit zwei Fingern auf den Tasten auseinanderziehen und zusammenschieben.</string>
     <string name="keys_haptics">Tastenvibration</string>
     <string name="keys_haptic_style">Vibrationsstärke</string>
     <string-array name="keys_haptic_levels"><item>Sehr leicht</item><item>Leicht</item><item>Mittel</item><item>Kräftig</item><item>Sehr kräftig</item></string-array>
@@ -344,7 +347,6 @@
     <string name="keys_swipe">Wischtippen (Beta)</string>
     <string name="keys_swipe_detail">Über die Buchstaben wischen schreibt das Wort, auf Deutsch und Englisch.</string>
     <string name="keys_swipe_detail_english">Über die Buchstaben wischen schreibt ein englisches Wort.</string>
-    <string name="keys_swipe_trail">Wischspur zeigen</string>
     <string name="keys_accent">Akzentfarbe</string>
     <string-array name="keys_accents"><item>Salbei</item><item>Eis</item><item>Aprikose</item><item>Lavendel</item></string-array>
     <string name="keys_lift">Abstand nach unten</string>

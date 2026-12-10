@@ -20,7 +20,7 @@ final class Vault {
     private final AtomicFile file;
     static final String ALIAS="ink.satz.private.v1";
     private static final String TOUCH_HISTOGRAM="touchHistogram";
-    private static final Pattern TOUCH_PROFILE=Pattern.compile("(?:DE[+]?|EN)(?:/[0-9]{1,5}){3}");
+    private static final Pattern TOUCH_PROFILE=Pattern.compile("(?:DE[+]?|EN)/[LTS]?[0-9]{1,5}(?:/[0-9]{1,5}){2}"); // height "L35", "T46" or "S46" in landscape (SatzIME.profileHeight)
     private static final String TOUCH_LETTERS="abcdefghijklmnopqrstuvwxyzäöüß";
     private static final int MAX_TOUCH_PROFILES=24,MAX_TOUCH_SAMPLES=512,TOUCH_MODEL_STEP=20;
     private long touchGeneration,touchRevision;private int touchRecorded;

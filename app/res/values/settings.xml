@@ -172,6 +172,7 @@
     <string name="touch_footer">Touch patterns stay on this device.</string>
     <string name="touch_portrait">portrait</string>
     <string name="touch_landscape">landscape</string>
+    <string name="touch_split">split</string>
     <string name="touch_other_profiles">%1$d other profiles below</string>
     <string name="voice_ready">Ready</string>
     <string name="voice_needs_mic">Mic off</string>
@@ -333,6 +334,8 @@
     <string name="keys_hold_a">Hold A for</string>
     <string name="keys_hints">Secondary symbol hints</string>
     <string name="keys_capital">Capitalize sentence starts</string>
+    <string name="keys_split">Split keyboard</string>
+    <string name="keys_split_detail">On a tablet turned sideways: two halves under your thumbs. Also by drawing two fingers apart on the keys and pushing them together.</string>
     <string name="keys_haptics">Key haptics</string>
     <string name="keys_haptic_style">Vibration strength</string>
     <string-array name="keys_haptic_levels"><item>Very light</item><item>Light</item><item>Medium</item><item>Strong</item><item>Very strong</item></string-array>
@@ -344,7 +347,6 @@
     <string name="keys_swipe">Swipe typing (Beta)</string>
     <string name="keys_swipe_detail">Glide over the letters to write a word, in German and English.</string>
     <string name="keys_swipe_detail_english">Glide over the letters to write an English word.</string>
-    <string name="keys_swipe_trail">Show swipe trail</string>
     <string name="keys_accent">Accent colour</string>
     <string-array name="keys_accents"><item>Sage</item><item>Ice</item><item>Apricot</item><item>Lavender</item></string-array>
     <string name="keys_lift">Bottom spacing</string>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="kb_space">Leertaste</string>
+    <string name="kb_split_on">Geteilte Tastatur an</string>
+    <string name="kb_split_off">Geteilte Tastatur aus</string>
     <string name="kb_return_to_keys">Zurück zu den Tasten</string>
     <string name="kb_panel_clipboard">Zwischenablage</string>
     <string name="kb_panel_snippets">Textkürzel</string>

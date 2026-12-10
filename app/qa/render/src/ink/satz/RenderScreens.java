@@ -32,7 +32,7 @@ import org.robolectric.annotation.GraphicsMode;
 @Config(sdk=35)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class RenderScreens {
-    static final String[] ALL={"Keyboard","Intelligence","Learning activity","Diagnostics","Touch accuracy","Prediction and learning","Keys and appearance","Dictation","Privacy","About","What's new","Toolbar","Design","Advanced keys","Charakter","Milestones","Learned words","Learned corrections","Personal dictionary","Text shortcuts","Personal details","Setup"};
+    static final String[] ALL={"Keyboard","Intelligence","Learning activity","Diagnostics","Touch accuracy","Prediction and learning","Keys and appearance","Dictation","Privacy","About","What's new","Toolbar","Design","Advanced keys","Charakter","Milestones","Swipe trail","Learned words","Learned corrections","Personal dictionary","Text shortcuts","Personal details","Setup"};
 
     /** The typing practice in four moments: a sentence waiting, being typed (with one mistake when filled), typed completely, and the daily goal reached. */
     static final String[] PRACTICE={"Practice","Practice typing","Practice ready","Practice done"};
@@ -42,7 +42,9 @@ public class RenderScreens {
         String state=System.getProperty("render.state","empty"),outDir=System.getProperty("render.out","out/png"),pagesArg=System.getProperty("render.pages","all");
         String locale=System.getProperty("render.locale","de");
         Locale.setDefault(Locale.forLanguageTag(locale.equals("de")?"de-DE":"en-US"));
-        RuntimeEnvironment.setQualifiers(locale+"-w411dp-h"+System.getProperty("render.height","2400")+"dp-420dpi");
+        // -Drender.width=<dp> renders a wider screen (a tablet: 1280 with -Drender.sw=800), smallest width as Android counts it.
+        String sw=System.getProperty("render.sw","");
+        RuntimeEnvironment.setQualifiers(locale+(sw.isEmpty()?"":"-sw"+sw+"dp")+"-w"+System.getProperty("render.width","411")+"dp-h"+System.getProperty("render.height","2400")+"dp-420dpi");
         RuntimeEnvironment.setFontScale(Float.parseFloat(System.getProperty("render.font","1")));
         Context app=RuntimeEnvironment.getApplication();
         SharedPreferences prefs=app.getSharedPreferences("preferences",0);

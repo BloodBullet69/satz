@@ -75,6 +75,9 @@ final class Style {
     static final float DISABLED_ALPHA=.38f;
     /** Compact top bar that takes over once the large screen title has scrolled away (dp). */
     static final int TOP_BAR=56,BAR_FADE=20;
+    /** Widest a screen's content grows (dp, plus SCREEN_H on each side): on a tablet or a fold screen the column stands in the
+     *  middle, so a row's title and its switch stay together. Phones are narrower and keep the full width. */
+    static final int CONTENT_MAX=640;
     /** Tint of the keyboard's dictation glyph, as Board draws it on CTRL; the dictation page shows the key with it. */
     static final int VOICE_INK=0xffe6e3ff;
     /** Height of the keyboard's strip above the keys, as Board draws it; the toolbar page mirrors it in its preview. */

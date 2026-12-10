@@ -1,0 +1,70 @@
+{
+  "issue": 338,
+  "commit": "5c5137a",
+  "date": "2026-12-10",
+  "level": "E",
+  "verdict": "pass after fixes (891fa28)",
+  "blocking": [
+    "split: keyboard background missing under both halves (keys transparent, labels unreadable on light apps)"
+  ],
+  "checks": {
+    "normal_landscape_960dp_centered": "pass",
+    "pinch_split_on": "pass",
+    "pinch_split_off": "pass",
+    "pinch_types_nothing_tablet": "pass",
+    "settings_row_toggle_tablet": "pass",
+    "middle_transparent_incl_strip": "pass",
+    "middle_touch_reaches_app": "pass",
+    "halves_have_background": "fail",
+    "typing_all_letters_both_spaces": "pass (exact: 'Qwertzuiop asdfghjkl yxcvbnm ')",
+    "symbols_split": "works, same background finding",
+    "tools_split": "pass",
+    "emoji_clipboard_numpad_full_width": "pass",
+    "rotate_portrait_joined_landscape_split": "pass",
+    "fold_inner_no_split_no_row": "pass",
+    "phone_no_split_no_row": "pass",
+    "crash_log_empty": "pass"
+  },
+  "animation": {
+    "key_glide": "smooth, ~270 ms, ~15 frames",
+    "background": "snaps off at split start and on at join end; no fade visible",
+    "glitches": [
+      "join: one frame with full-width strip, keys missing, only space bar",
+      "split: strip already split with clipped word in first frame",
+      "space label stretched during glide"
+    ],
+    "verdict": "not yet calm"
+  },
+  "suspected_cause_level_T": "Board.Surface (LinearLayout) has willNotDraw once its background is null, so draw(Canvas) with the backdrop and the fade is never called; setWillNotDraw(false) or paint in dispatchDraw",
+  "pre_existing": "Fold: two-finger gesture types 'G' (same on 53375da)",
+  "recheck": {
+    "commit": "cb8c65a",
+    "level": "E",
+    "verdict": "pass with one finding",
+    "checks": {
+      "halves_opaque_on_light_app": "pass",
+      "middle_free": "pass",
+      "middle_touch_reaches_app": "pass",
+      "typing_exact": "pass",
+      "split_background_no_jump": "pass",
+      "middle_fades": "pass (3-4 frames on emulator)",
+      "space_label_not_stretched": "pass",
+      "join_no_glitch_frame": "fail: outer keys missing for 2-3 frames (~50-80 ms) at join start, 3/3 recordings",
+      "strip_on_split": "minor: left suggestion clipped in first frame",
+      "crash_log_empty": "pass"
+    },
+    "suspected_cause_level_T": "keys translated back to their old place at the edge lie outside the narrower joined rows and are clipped; setClipChildren(false) on rows/strip during the glide"
+  },
+  "recheck2": {
+    "commit": "891fa28",
+    "level": "E",
+    "verdict": "pass",
+    "recordings": "split 3x, join 3x",
+    "checks": {
+      "join_outer_keys_present_from_first_frame": "pass (3/3)",
+      "split_left_suggestion_not_clipped": "pass (3/3)",
+      "typing_exact": "pass",
+      "crash_log_empty": "pass"
+    }
+  }
+}

@@ -39,7 +39,10 @@ final class WhatsNew {
 
     static final class Line{
         final int kind;final String lead,text;
-        Line(int kind,String lead,String text){this.kind=kind;this.lead=lead;this.text=text;}
+        /** A main novelty (kind written "neu!" in the file): it stands out from the small things and fixes. */
+        final boolean major;
+        Line(int kind,String lead,String text){this(kind,lead,text,false);}
+        Line(int kind,String lead,String text,boolean major){this.kind=kind;this.lead=lead;this.text=text;this.major=major;}
     }
     static final class Version{
         final String name;final long code;final boolean quiet;final List<Line> lines=new ArrayList<>();
@@ -60,9 +63,11 @@ final class WhatsNew {
                     continue;
                 }
                 String[] part=line.split("\\|",-1);if(v==null||part.length!=3)continue;
-                int kind=kind(part[0].trim());String text=part[german?1:2].trim();if(kind<0||text.isEmpty())continue;
+                String tag=part[0].trim();boolean major=tag.endsWith("!");if(major)tag=tag.substring(0,tag.length()-1).trim();
+                int kind=kind(tag);String text=part[german?1:2].trim();if(kind<0||text.isEmpty())continue;
+                major&=kind==NEW;   // only something new can be a main novelty
                 int colon=text.indexOf(": ");
-                v.lines.add(colon>0?new Line(kind,text.substring(0,colon),text.substring(colon+2)):new Line(kind,null,text));
+                v.lines.add(colon>0?new Line(kind,text.substring(0,colon),text.substring(colon+2),major):new Line(kind,null,text,major));
             }
         }catch(IOException missing){return new ArrayList<>();}
         out.removeIf(v->v.lines.isEmpty());
@@ -116,12 +121,31 @@ final class WhatsNew {
         }
         return s.append(l.text);
     }
+    /** A main novelty: the name in the accent colour and the row title's weight, then its sentence in primary text. */
+    static CharSequence majorLine(Context c,Line l,Style.Theme t){
+        SpannableStringBuilder s=new SpannableStringBuilder();
+        if(l.lead!=null){
+            s.append(l.lead).append(": ");
+            s.setSpan(new TypefaceSpan(Style.typeface(c,Type.ROW_TITLE)),0,s.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            s.setSpan(new ForegroundColorSpan(t.accent),0,s.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return s.append(l.text);
+    }
     /** The lines of one version, grouped by kind under a small label (New, Improved, Fixed), in that order. */
     static void lines(Kit ui,ViewGroup parent,Version v){
         Context c=parent.getContext();boolean first=true;
+        // Main novelties come first, each on its own tonal block: accent name, primary sentence, the usual "New" label
+        // (the label, not the colour alone, says what it is). The small things follow under their kind.
+        for(Line l:v.lines)if(l.major){
+            LinearLayout block=ui.column();block.setBackground(bg(ui.t.accentContainer,R_INNER,c));
+            int pad=ui.d(INLINE_GAP*2);block.setPadding(pad,pad,pad,pad);
+            ui.add(block,ui.text(c.getString(R.string.whatsnew_new),Type.OVERLINE,ui.t.accent),0);
+            ui.add(block,ui.text(majorLine(c,l,ui.t),Type.BODY,ui.t.textPrimary),STACK_TIGHT);
+            ui.add(parent,block,first?0:INLINE_GAP);first=false;
+        }
         for(int kind=NEW;kind<=FIXED;kind++){
             boolean any=false;
-            for(Line l:v.lines)if(l.kind==kind){
+            for(Line l:v.lines)if(l.kind==kind&&!l.major){
                 if(!any){TextView label=ui.text(c.getString(KIND_LABELS[kind]),Type.OVERLINE,ui.t.textTertiary);ui.add(parent,label,first?0:TITLE_TO_CONTENT);any=true;first=false;}
                 ui.add(parent,ui.text(line(c,l,ui.t),Type.BODY,ui.t.textSecondary),INLINE_GAP);
             }
