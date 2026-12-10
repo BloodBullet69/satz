@@ -1416,24 +1416,29 @@ public final class Settings extends Activity {
 
     // ---- my details (autofill profile) ---------------------------------------------------------
 
-    private static final int[] PROFILE_LABELS={R.string.profile_given,R.string.profile_family,R.string.profile_company,R.string.profile_street,
-        R.string.profile_house,R.string.profile_extra,R.string.profile_postal,R.string.profile_city,R.string.profile_country,R.string.profile_email,R.string.profile_phone};
+    /** The rows of the page in their order, with their names (Profile.Field keeps the order of the file instead). */
+    private static final Profile.Field[] PROFILE_ROWS={Profile.Field.GIVEN,Profile.Field.MIDDLE,Profile.Field.FAMILY,Profile.Field.COMPANY,Profile.Field.STREET,Profile.Field.HOUSE,
+        Profile.Field.EXTRA,Profile.Field.POSTAL,Profile.Field.CITY,Profile.Field.COUNTRY,Profile.Field.EMAIL,Profile.Field.PHONE};
+    private static final int[] PROFILE_LABELS={R.string.profile_given,R.string.profile_middle,R.string.profile_family,R.string.profile_company,R.string.profile_street,
+        R.string.profile_house,R.string.profile_extra,R.string.profile_postal,R.string.profile_city,R.string.profile_country,R.string.profile_emails,R.string.profile_phones};
     /** How many details are given, for the rows that lead to the page; a dash while the file is unreadable.
      *  Right after the process starts the file may still be loading: the page redraws once it is read (#215). */
     private String profileSummary(){
-        Profile profile=Profile.get(this);String[] values=profile.values();
-        if(values==null){if(!profile.failed()){String at=page;profile.read(v->{if(v!=null)runOnUiThread(()->{if(!isDestroyed()&&page.equals(at))draw();});});}return "—";}
-        int n=0;for(String v:values)if(!v.isEmpty())n++;
+        Profile profile=Profile.get(this);int n=profile.count();
+        if(n<0){if(!profile.failed()){String at=page;profile.read(v->{if(v!=null)runOnUiThread(()->{if(!isDestroyed()&&page.equals(at))draw();});});}return "—";}
         return n==0?getString(R.string.profile_none):Kit.number(n);
     }
-    /** The details Satz fills into forms as autofill service: typed here only, kept encrypted, deleted here. */
+    /** The details Satz fills into forms as autofill service: typed or confirmed here only, kept encrypted, deleted here. */
     private void profilePage(){
         Profile profile=Profile.get(this);
         profile.changed=()->body.post(()->{if(page.equals("Personal details"))draw();});
+        // The answer "not mine" is written on the entries' own thread; the page follows once it is taken.
+        vault.entries.changed=()->body.post(()->{if(page.equals("Personal details")&&!isFinishing())draw();});
         ui.paragraph(body,getString(R.string.profile_detail));
-        if(!prefs.getBoolean("learn",true)||!prefs.getBoolean("learnEntries",true))ui.caption(body,getString(R.string.profile_off));
-        String[] values=profile.values();
-        if(values==null){
+        boolean on=prefs.getBoolean("learn",true)&&prefs.getBoolean("learnEntries",true);
+        if(!on)ui.caption(body,getString(R.string.profile_off));
+        Profile.Details details=profile.details();
+        if(details==null){
             ui.paragraph(body,getString(profile.failed()?R.string.storage_unavailable:R.string.storage_opening));
             // An unreadable file can still be deleted, so the details stay erasable (and can be typed anew afterwards).
             if(profile.failed()){LinearLayout actions=ui.column();ui.add(body,actions,TITLE_TO_CONTENT);
@@ -1441,10 +1446,24 @@ public final class Settings extends Activity {
             return;
         }
         if(profile.unsaved())ui.caption(body,getString(R.string.profile_unsaved));
+        // An e-mail address typed on several days may be the writer's own: Satz asks, and only their answer adds it
+        // (docs/research/meine-angaben-mehrere.md). One at a time, only while Satz learns personal details and there is room.
+        String suggested=on&&details.emails.size()<Profile.MAX_VALUES?vault.entries.suggestion(profile::shows):null;
+        if(suggested!=null){
+            int days=0;for(EntryMemory.Entry e:vault.entries.entries(EntryMemory.Kind.EMAIL))if(e.text.equals(suggested))days=e.uses;
+            ui.sectionLabel(body,getString(R.string.profile_suggest_section));
+            ui.row(ui.settingsGroup(body),0,true,suggested,getString(R.string.profile_suggest_detail,days),ui.chevron(),()->suggestion(profile,suggested));
+            ui.sectionLabel(body,getString(R.string.profile_values));
+        }
         LinearLayout group=ui.settingsGroup(body);
-        for(Profile.Field f:Profile.Field.values()){
-            String value=values[f.ordinal()],label=getString(PROFILE_LABELS[f.ordinal()]);
-            ui.row(group,0,true,label,value.isEmpty()?getString(R.string.profile_empty):value,ui.chevron(),()->editProfile(profile,f,label,value));
+        for(int i=0;i<PROFILE_ROWS.length;i++){
+            Profile.Field f=PROFILE_ROWS[i];String label=getString(PROFILE_LABELS[i]);List<String> all=details.all(f);
+            String shown=all.isEmpty()?getString(R.string.profile_empty):all.size()==1?all.get(0):getResources().getQuantityString(R.plurals.profile_more,all.size()-1,all.get(0),all.size()-1);
+            ui.row(group,0,true,label,shown,ui.chevron(),()->{
+                if(!Profile.several(f))editProfile(profile,f,label,all.isEmpty()?"":all.get(0),-1);
+                else if(all.size()<2)editProfile(profile,f,getString(single(f)),all.isEmpty()?"":all.get(0),all.isEmpty()?-1:0);
+                else profileList(profile,f);
+            });
         }
         ui.sectionLabel(body,getString(R.string.profile_service_section));
         LinearLayout service=ui.settingsGroup(body);
@@ -1462,19 +1481,54 @@ public final class Settings extends Activity {
                 });
         }
         ui.caption(body,getString(R.string.profile_privacy));
-        boolean any=false;for(String v:values)if(!v.isEmpty())any=true;
-        if(any){LinearLayout actions=ui.column();ui.add(body,actions,TITLE_TO_CONTENT);
+        if(profile.count()>0){LinearLayout actions=ui.column();ui.add(body,actions,TITLE_TO_CONTENT);
             ui.destructiveButton(actions,getString(R.string.profile_clear),()->confirm(getString(R.string.profile_clear_confirm),profile::clear));}
     }
-    private void editProfile(Profile profile,Profile.Field f,String label,String value){
+    private static int single(Profile.Field f){return f==Profile.Field.EMAIL?R.string.profile_email:R.string.profile_phone;}
+    private static int adding(Profile.Field f){return f==Profile.Field.EMAIL?R.string.profile_add_email:R.string.profile_add_phone;}
+    /** The question about a remembered e-mail address: taken, it joins the details; "not mine" stops the question, the entry stays. */
+    private void suggestion(Profile profile,String address){
+        Kit.Ask ask=ui.ask(getString(R.string.profile_suggest_question),address+"\n\n"+getString(R.string.profile_suggest_explain));
+        ask.action(getString(R.string.profile_suggest_decline),Kit.QUIET,()->vault.entries.decline(address));
+        ask.action(getString(R.string.profile_suggest_take),Kit.PRIMARY,()->profile.add(Profile.Field.EMAIL,address));
+        ask.secure().show();
+    }
+    /** Several e-mail addresses or phone numbers: the default first, each opens to change it, then the row that adds one. */
+    private void profileList(Profile profile,Profile.Field f){
+        List<String> all=profile.all(f);
+        Kit.Ask ask=ui.ask(getString(f==Profile.Field.EMAIL?R.string.profile_emails:R.string.profile_phones),getString(f==Profile.Field.EMAIL?R.string.profile_emails_detail:R.string.profile_phones_detail));
+        for(int i=0;i<all.size();i++){int at=i;
+            ask.pad(ui.row(ask.body,0,true,all.get(i),i==0?getString(R.string.profile_default):null,ui.chevron(),()->{ask.close();editProfile(profile,f,getString(single(f)),all.get(at),at);}));}
+        if(all.size()<Profile.MAX_VALUES)ask.pad(ui.actionRow(ask.body,0,getString(adding(f)),()->{ask.close();editProfile(profile,f,getString(adding(f)),"",-1);}));
+        else ui.add(ask.inset(),ui.text(getString(R.string.profile_full),Type.LABEL,t.textSecondary),0);
+        ask.action(getString(R.string.profile_done),Kit.QUIET,null);
+        ask.secure().show();
+    }
+    /** One value to type or change. index is its place among several values (-1: a field with one value, or a value to add). */
+    private void editProfile(Profile profile,Profile.Field f,String label,String value,int index){
         Kit.Ask ask=ui.ask(label,null);
         EditText v=field(label,value);v.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(Profile.MAX_LENGTH)});
         int text=android.text.InputType.TYPE_CLASS_TEXT;
         v.setInputType(f==Profile.Field.EMAIL?text|android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS:f==Profile.Field.PHONE?android.text.InputType.TYPE_CLASS_PHONE
-            :f==Profile.Field.GIVEN||f==Profile.Field.FAMILY?text|android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME|android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            :f==Profile.Field.GIVEN||f==Profile.Field.FAMILY||f==Profile.Field.MIDDLE?text|android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME|android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
             :text|android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         ui.add(ask.inset(),v,0);
-        ask.action(getString(android.R.string.cancel),Kit.QUIET,null);ask.action(getString(R.string.settings_save),Kit.PRIMARY,()->profile.set(f,v.getText().toString()));
+        boolean several=Profile.several(f);List<String> all=several?profile.all(f):null;
+        if(several&&index>=0){
+            ask.body.addView(ui.space(INLINE_GAP));
+            // With one value the card is the one it always was, plus the way to a second; among several, each can lead or go.
+            if(all.size()==1&&all.size()<Profile.MAX_VALUES)ask.pad(ui.actionRow(ask.body,0,getString(f==Profile.Field.EMAIL?R.string.profile_add_more_email:R.string.profile_add_more_phone),
+                ()->{ask.close();editProfile(profile,f,getString(adding(f)),"",-1);}));
+            if(index>0)ask.pad(ui.actionRow(ask.body,0,getString(R.string.profile_make_default),()->{ask.close();List<String> next=new ArrayList<>(all);next.add(0,next.remove(index));profile.setAll(f,next);}));
+            if(all.size()>1)ask.pad(ui.destructiveRow(ask.body,getString(R.string.settings_remove),()->{ask.close();List<String> next=new ArrayList<>(all);next.remove(index);profile.setAll(f,next);}));
+        }
+        ask.action(getString(android.R.string.cancel),Kit.QUIET,null);
+        ask.action(getString(R.string.settings_save),Kit.PRIMARY,()->{
+            String typed=v.getText().toString();
+            if(!several)profile.set(f,typed);
+            else if(index<0)profile.add(f,typed);
+            else{List<String> next=new ArrayList<>(all);next.set(index,typed);profile.setAll(f,next);}
+        });
         // The card is a window of its own: it shows a personal value and needs the page's capture protection too.
         ask.secure().typing(value.isEmpty()?v:null).show();
     }
@@ -1492,7 +1546,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.9.2";
+        String version="0.9.3";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

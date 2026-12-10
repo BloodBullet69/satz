@@ -19,13 +19,15 @@ import javax.crypto.spec.GCMParameterSpec;
  * encrypted file, the kind and the entry) with the days of its first and last use and the number of uses, so an address typed once,
  * or again in the same sitting (a typo repeated while retrying a form), is never stored. An entry close to one already
  * kept (at most two letters apart, a likely typo of it) needs three uses. Per kind at most MAX_ENTRIES entries and MAX_SEEN check
- * values; an entry not used for EXPIRE_DAYS days is dropped. Written whole, encrypted with the Vault key, on its own
+ * values; an entry not used for EXPIRE_DAYS days is dropped. An e-mail address given on SUGGEST_DAYS days is suggested for
+ * the writer's own details (Profile) until they take it or say it is not theirs; that answer is kept as a check value with
+ * the entry (docs/research/meine-angaben-mehrere.md). Written whole, encrypted with the Vault key, on its own
  * thread like WordMemory; the keyboard reads an immutable snapshot.
  */
 class EntryMemory {
     enum Kind { EMAIL, NAME, POSTAL, WEB }
-    static final int MAX_ENTRIES=32,MAX_SEEN=64,EXPIRE_DAYS=180,MAX_LENGTH=120;
-    private static final int MAGIC=0x53454e31,VERSION=2,HASH=16;
+    static final int MAX_ENTRIES=32,MAX_SEEN=64,EXPIRE_DAYS=180,MAX_LENGTH=120,SUGGEST_DAYS=3;
+    private static final int MAGIC=0x53454e31,VERSION=3,HASH=16;
     static final Pattern EMAIL=Pattern.compile("[\\p{L}\\p{N}._%+\\-]{1,64}@[\\p{L}\\p{N}\\-]+(\\.[\\p{L}\\p{N}\\-]+)*\\.[\\p{L}]{2,24}");
     private static final Pattern WEB=Pattern.compile("(https?://)?[\\p{L}\\p{N}\\-]+(\\.[\\p{L}\\p{N}\\-]+)+(/\\S*)?");
 
@@ -42,6 +44,8 @@ class EntryMemory {
     private final List<List<Entry>> entries=new ArrayList<>();
     /** Per kind: check value → {day of the last use, days with a use}. */
     private final List<LinkedHashMap<String,int[]>> seen=new ArrayList<>();
+    /** Check values of the remembered e-mail addresses the writer said are not their own. */
+    private final Set<String> declined=new HashSet<>();
     /** Immutable per kind, most used first; read by the keyboard without a lock. */
     private volatile List<List<Entry>> snapshot=Collections.emptyList();
     /** Called on the storage thread after each new snapshot (the settings page redraws its list). */
@@ -55,7 +59,7 @@ class EntryMemory {
     private void reset(){
         entries.clear();seen.clear();
         for(int k=0;k<Kind.values().length;k++){entries.add(new ArrayList<>());seen.add(new LinkedHashMap<>());}
-        salt=null;dirty=false;
+        declined.clear();salt=null;dirty=false;
     }
     private void load(){
         try{
@@ -143,6 +147,35 @@ class EntryMemory {
         int day=today();List<Entry> out=new ArrayList<>();for(Entry e:all.get(kind.ordinal()))if(day-e.day<=EXPIRE_DAYS)out.add(e);return out;
     }
 
+    /**
+     * The remembered e-mail address to ask about, or null: the most used one given on at least SUGGEST_DAYS days that is not
+     * known (already one of the details) and that the writer has not said is someone else's. Names are never suggested: the
+     * name typed most often is rarely one's own.
+     */
+    synchronized String suggestion(java.util.function.Predicate<String> known){
+        if(!ready)return null;
+        List<Entry> list=new ArrayList<>(entries.get(Kind.EMAIL.ordinal()));int day=today();
+        list.sort((a,b)->a.uses!=b.uses?b.uses-a.uses:a.day!=b.day?b.day-a.day:a.text.compareTo(b.text));
+        for(Entry e:list){
+            if(e.uses<SUGGEST_DAYS||day-e.day>EXPIRE_DAYS||known.test(e.text))continue;
+            if(!declined.contains(check(Kind.EMAIL,key(Kind.EMAIL,e.text))))return e.text;
+        }
+        return null;
+    }
+    /** The writer said this remembered e-mail address is not their own: it stays an entry and is not suggested again. */
+    void decline(String given){
+        String text=clean(Kind.EMAIL,given);if(text==null)return;
+        io.execute(()->{
+            synchronized(this){if(!ready)return;if(declined.add(check(Kind.EMAIL,key(Kind.EMAIL,text))))dirty=true;prune();}
+            publish();saveSoon();
+        });
+    }
+    /** An answer goes with its entry: check values of addresses no longer remembered are dropped. */
+    private void prune(){
+        if(declined.isEmpty())return;
+        Set<String> kept=new HashSet<>();for(Entry e:entries.get(Kind.EMAIL.ordinal()))kept.add(check(Kind.EMAIL,key(Kind.EMAIL,e.text)));
+        if(declined.retainAll(kept))dirty=true;
+    }
     /** Forgets one entry in every kind, also its check value. */
     void forget(String given){
         io.execute(()->{
@@ -152,6 +185,7 @@ class EntryMemory {
                     String text=clean(kind,given);if(text==null)continue;String key=key(kind,text);
                     if(entries.get(kind.ordinal()).removeIf(e->key(kind,e.text).equals(key)))dirty=true;
                     if(seen.get(kind.ordinal()).remove(check(kind,key))!=null)dirty=true;
+                    if(kind==Kind.EMAIL&&declined.remove(check(kind,key)))dirty=true;
                 }
             }
             publish();saveSoon();
@@ -169,6 +203,7 @@ class EntryMemory {
     private void expire(int day){
         for(List<Entry> list:entries)if(list.removeIf(e->day-e.day>EXPIRE_DAYS))dirty=true;
         for(LinkedHashMap<String,int[]> first:seen)if(first.values().removeIf(v->day-v[0]>EXPIRE_DAYS))dirty=true;
+        prune();
     }
     /** At most two letters apart (left out, added or changed): Levenshtein distance up to 2. */
     static boolean close(String a,String b){
@@ -241,7 +276,8 @@ class EntryMemory {
     private byte[] bytes(){
         try{
             ByteArrayOutputStream buffer=new ByteArrayOutputStream();DataOutputStream out=new DataOutputStream(buffer);
-            out.writeInt(MAGIC);out.writeInt(VERSION);
+            // Without an answer "not mine" the file stays in the form version 0.9.2 reads, so going back loses nothing.
+            out.writeInt(MAGIC);out.writeInt(declined.isEmpty()?2:VERSION);
             byte[] s=salt==null?new byte[0]:salt;out.writeByte(s.length);out.write(s);
             out.writeByte(Kind.values().length);
             for(int k=0;k<Kind.values().length;k++){
@@ -250,6 +286,8 @@ class EntryMemory {
                 TreeMap<String,int[]> checks=new TreeMap<>(seen.get(k));
                 out.writeShort(checks.size());for(Map.Entry<String,int[]> c:checks.entrySet()){out.writeUTF(c.getKey());out.writeInt(c.getValue()[0]);out.writeShort(c.getValue()[1]);out.writeInt(c.getValue()[2]);}
             }
+            // Since version 3: the answers "not mine", sorted like the check values.
+            if(!declined.isEmpty()){out.writeShort(declined.size());for(String c:new TreeSet<>(declined))out.writeUTF(c);}
             out.flush();return buffer.toByteArray();
         }catch(IOException e){throw new IllegalStateException(e);}
     }
@@ -264,6 +302,7 @@ class EntryMemory {
             LinkedHashMap<String,int[]> checks=k<seen.size()?seen.get(k):new LinkedHashMap<>();
             m=in.readUnsignedShort();for(int i=0;i<m;i++){String c=in.readUTF();int last=in.readInt(),days=in.readUnsignedShort();checks.put(c,new int[]{last,days,version>1?in.readInt():last});}
         }
+        if(version>2)for(int m=in.readUnsignedShort();m>0;m--)declined.add(in.readUTF());
     }
     /**
      * One stay in an entry field, kept in memory only: the field's text as last seen, whether something other than the writer's

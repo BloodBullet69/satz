@@ -15,7 +15,8 @@ import java.util.*;
 
 /**
  * Satz as Android autofill service (variant B, docs/research/formular-ausfuellen.md): one tap fills name, address, e-mail and
- * phone from the profile the writer typed in the settings into every field of a form. Only active when the writer chose Satz in
+ * phone from the profile the writer typed in the settings into every field of a form; in an e-mail or phone field each
+ * further address or number is one more suggestion (docs/research/meine-angaben-mehrere.md). Only active when the writer chose Satz in
  * the Android settings. Reads of other apps only how their fields describe themselves (ProfileFields), never their contents;
  * never offers to save (no SaveInfo), never fills passwords, codes or cards. Off with learning, personal details or private mode.
  */
@@ -91,25 +92,36 @@ public final class SatzAutofill extends AutofillService {
         for(int i=0;i<node.getChildCount();i++)walk(node.getChildAt(i),out);
     }
 
-    /** One data set for the whole form; each field shows the value it will get, in the menu and as a chip in the keyboard. */
-    private FillResponse response(List<Found> fields,Found focus,String[] profile,Object inlineRequest){
-        ProfileFields.Slot[] slots=new ProfileFields.Slot[fields.size()];String[] sections=new String[slots.length];
-        for(int i=0;i<slots.length;i++){slots[i]=fields.get(i).slot;sections[i]=fields.get(i).section;}
+    /** One data set for the whole form, and one more for each further e-mail address and phone number. A field shows the value
+     *  it will get, in the menu and as a chip in the keyboard; a further address or number shows only in the fields of its kind
+     *  (a field without a presentation is filled but does not offer the data set). */
+    private FillResponse response(List<Found> fields,Found focus,Profile.Details profile,Object inlineRequest){
+        ProfileFields.Slot[] slots=new ProfileFields.Slot[fields.size()];String[] sections=new String[slots.length];boolean[] offered=new boolean[slots.length];
+        for(int i=0;i<slots.length;i++){slots[i]=fields.get(i).slot;sections[i]=fields.get(i).section;offered[i]=fields.get(i).offered;}
         // The whole form decides the values (a house number field of its own keeps the number out of the street); only fields
         // that may be filled get one.
-        String[] values=ProfileFields.fill(slots,sections,profile);
-        for(int i=0;i<values.length;i++)if(!fields.get(i).offered)values[i]=null;
-        int focusAt=fields.indexOf(focus);
-        if(values[focusAt]==null)return null;
-        Dataset.Builder data=new Dataset.Builder();
-        for(int i=0;i<values.length;i++){
-            if(values[i]==null)continue;
-            RemoteViews menu=new RemoteViews(getPackageName(),android.R.layout.simple_list_item_1);menu.setTextViewText(android.R.id.text1,values[i]);
-            AutofillValue value=AutofillValue.forText(values[i]);
-            InlinePresentation chip=Build.VERSION.SDK_INT>=30?chip(inlineRequest,values[i]):null;
-            if(chip!=null)data.setValue(fields.get(i).id,value,menu,chip);else data.setValue(fields.get(i).id,value,menu);
+        List<ProfileFields.Offer> sets=ProfileFields.datasets(slots,sections,offered,fields.indexOf(focus),profile);
+        if(sets.isEmpty())return null;
+        FillResponse.Builder response=new FillResponse.Builder();
+        // No more chips in one field than the keyboard asked for; a further address beyond that stays in the menu at the field.
+        int chips=Build.VERSION.SDK_INT>=30&&inlineRequest instanceof android.view.inputmethod.InlineSuggestionsRequest
+            ?((android.view.inputmethod.InlineSuggestionsRequest)inlineRequest).getMaxSuggestionCount():0;
+        int[] shown=new int[ProfileFields.Slot.values().length];
+        for(ProfileFields.Offer set:sets){
+            // How many data sets a field of this kind shows before this one: the first, and the earlier ones of its kind.
+            int before=set.only==null?0:++shown[set.only.ordinal()];
+            Dataset.Builder data=new Dataset.Builder();
+            for(int i=0;i<set.values.length;i++){
+                String text=set.values[i];if(text==null)continue;
+                AutofillValue value=AutofillValue.forText(text);
+                if(set.only!=null&&slots[i]!=set.only){data.setValue(fields.get(i).id,value);continue;}
+                RemoteViews menu=new RemoteViews(getPackageName(),android.R.layout.simple_list_item_1);menu.setTextViewText(android.R.id.text1,text);
+                InlinePresentation chip=before<chips?chip(inlineRequest,text):null;
+                if(chip!=null)data.setValue(fields.get(i).id,value,menu,chip);else data.setValue(fields.get(i).id,value,menu);
+            }
+            response.addDataset(data.build());
         }
-        return new FillResponse.Builder().addDataset(data.build()).build();
+        return response.build();
     }
     /** The chip in the format androidx.autofill.inline v1 renders: the value as title, tapping the attribution opens the profile. */
     private InlinePresentation chip(Object request,String title){

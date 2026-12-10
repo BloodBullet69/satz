@@ -11,7 +11,7 @@ import java.util.*;
  * of the rest of the form (independent review of the autofill service: words alone misread fields like "Firmenname" or "Name on card").
  */
 final class ProfileFields {
-    enum Slot { GIVEN, FAMILY, NAME, COMPANY, STREET, HOUSE, EXTRA, POSTAL, CITY, POSTAL_CITY, FAMILY_GIVEN, COUNTRY, EMAIL, PHONE, SECRET }
+    enum Slot { GIVEN, MIDDLE, FAMILY, NAME, COMPANY, STREET, HOUSE, EXTRA, POSTAL, CITY, POSTAL_CITY, FAMILY_GIVEN, COUNTRY, EMAIL, PHONE, SECRET }
     private ProfileFields(){}
     /** A slot and whether it is sure: from an autofill hint, autocomplete, the field's own type or the browser's prediction. */
     static final class Match {
@@ -21,10 +21,10 @@ final class ProfileFields {
     private static final Match NONE=new Match(null,true);
 
     private static final Map<String,Slot> HINTS=new HashMap<>();
-    /** Known hints that name something else (region, middle name, birthday): the field stays empty, whatever its words say. */
+    /** Known hints that name something else (region, name prefix, birthday): the field stays empty, whatever its words say. */
     private static final Set<String> OTHER=new HashSet<>(Arrays.asList(
-        "postaladdressregion","address-level1","address-level3","address-level4","postaladdressextendedpostalcode","personmiddlename",
-        "personnameprefix","personnamesuffix","additional-name","honorific-prefix","honorific-suffix","nickname","sex","gender","bday",
+        "postaladdressregion","address-level1","address-level3","address-level4","postaladdressextendedpostalcode","personmiddleinitial",
+        "personnameprefix","personnamesuffix","honorific-prefix","honorific-suffix","nickname","sex","gender","bday",
         "bday-day","bday-month","bday-year","birthdategeneric","birthdateday","birthdatemonth","birthdateyear","transaction-amount",
         "transaction-currency","language","photo","url","impp","tel-country-code","tel-area-code","tel-local","tel-local-prefix","tel-local-suffix",
         "tel-extension","phonecountrycode","username","newusername"));
@@ -37,6 +37,7 @@ final class ProfileFields {
         for(String h:new String[]{"name","personname"})HINTS.put(h,Slot.NAME);
         for(String h:new String[]{"persongivenname","given-name"})HINTS.put(h,Slot.GIVEN);
         for(String h:new String[]{"personfamilyname","family-name"})HINTS.put(h,Slot.FAMILY);
+        for(String h:new String[]{"personmiddlename","additional-name"})HINTS.put(h,Slot.MIDDLE);
         for(String h:new String[]{"postaladdressstreetaddress","street-address","address-line1","postaladdress"})HINTS.put(h,Slot.STREET);
         for(String h:new String[]{"address-line2","address-line3","postaladdressextendedaddress","postaladdressapartment"})HINTS.put(h,Slot.EXTRA);
         for(String h:new String[]{"postaladdresslocality","address-level2"})HINTS.put(h,Slot.CITY);
@@ -112,7 +113,7 @@ final class ProfileFields {
     private static boolean denied(List<String> said){
         return has(said,new String[]{"search","suche","query","coupon","gutschein","voucher","promo","message","nachricht","comment","kommentar","betreff",
             "subject","captcha","birth","geburt","countrycode","vorwahl","nickname","displayname","username","benutzer","login","anmelde","account","konto",
-            "filename","dateiname","steuer","spitzname","middle","mittelname","honorific","nameprefix","namesuffix","citycode","areacode","website","homepage","webadresse","webaddress","ipaddress","maiden","mutter","haustier",
+            "filename","dateiname","steuer","spitzname","honorific","nameprefix","namesuffix","citycode","areacode","website","homepage","webadresse","webaddress","ipaddress","maiden","mutter","haustier",
             "sicherheitsfrage","securityquestion","stadtteil","ortsteil","district","bezirk","nummerzusatz","hausnrzusatz"},
             new String[]{"q","dob","tax","vat","date","datum","user","url","web"});
     }
@@ -123,6 +124,10 @@ final class ProfileFields {
     private static Slot words(List<String> said){
         if(said.isEmpty())return null;
         if(denied(said))return null;
+        // A field that asks for the further given names gets them; an initial, or "middle" with anything else, stays empty.
+        if(has(said,new String[]{"middlename","namemiddle","additionalname","mittelname","zweitname","zweitervorname","weiterevornamen","weiterervorname"},new String[0]))
+            return has(said,new String[]{"initial"},new String[0])?null:Slot.MIDDLE;
+        if(has(said,new String[]{"middle"},new String[0]))return null;
         if(has(said,new String[]{"email","emailaddress"},new String[]{"mail"}))return Slot.EMAIL;
         if(has(said,new String[]{"phone","telefon","mobilnummer","mobilfunk","handy","mobilenumber"},new String[]{"tel","mobil","mobile","fon"}))return Slot.PHONE;
         // Combined labels ("PLZ / Ort", "Straße und Hausnummer", "Vor- und Nachname") get both values in one field.
@@ -157,7 +162,8 @@ final class ProfileFields {
 
     /**
      * The value for each field of one form, or null where it stays empty. A street field takes the house number too when the form
-     * has no field of its own for it; a name field the whole name. Secrets and unknown fields stay empty.
+     * has no field of its own for it; a name field given and family name (the further given names only where a field asks for
+     * them). Secrets and unknown fields stay empty.
      */
     static String[] fill(Slot[] slots,String[] profile){return fill(slots,new String[slots.length],profile);}
     /** The address section of a field from its autocomplete ("section-a shipping", "billing"), "" when it names none. */
@@ -179,6 +185,7 @@ final class ProfileFields {
             switch(s){
             case NAME:value=join(" ",at(profile,Profile.Field.GIVEN),at(profile,Profile.Field.FAMILY));break;
             case GIVEN:value=at(profile,Profile.Field.GIVEN);break;
+            case MIDDLE:value=at(profile,Profile.Field.MIDDLE);break;
             case FAMILY:value=at(profile,Profile.Field.FAMILY);break;
             case COMPANY:value=at(profile,Profile.Field.COMPANY);break;
             case STREET:value=house?at(profile,Profile.Field.STREET):join(" ",at(profile,Profile.Field.STREET),at(profile,Profile.Field.HOUSE));break;
@@ -193,6 +200,35 @@ final class ProfileFields {
             default:value=at(profile,Profile.Field.PHONE);break;
             }
             out[i]=value.isEmpty()?null:value;
+        }
+        return out;
+    }
+    /** One tap of an offer: the value of every field (null where it stays empty), and the kind of field it shows in (null: every field). */
+    static final class Offer {
+        final String[] values;final Slot only;
+        Offer(String[] values,Slot only){this.values=values;this.only=only;}
+    }
+    /**
+     * What Satz offers for one form, each entry one tap: the first fills every field that may be filled with the default
+     * values and shows in each of them. Then one more for each further e-mail address and phone number: the same form with
+     * that one in every field of its kind, shown only in the fields of that kind. Android asks once per form and keeps the
+     * answer for the fields focused later (emulator check of c87b1e0), so the further ones cannot wait for the focus.
+     * offered says which fields may be filled at all; empty when the field in focus gets nothing.
+     */
+    static List<Offer> datasets(Slot[] slots,String[] sections,boolean[] offered,int focus,Profile.Details details){
+        List<Offer> out=new ArrayList<>();
+        String[] first=fill(slots,sections,details.values);
+        for(int i=0;i<first.length;i++)if(!offered[i])first[i]=null;
+        if(focus<0||focus>=first.length||first[focus]==null)return out;
+        out.add(new Offer(first,null));
+        for(Slot kind:new Slot[]{Slot.EMAIL,Slot.PHONE}){
+            boolean asked=false;for(int i=0;i<first.length;i++)if(slots[i]==kind&&first[i]!=null)asked=true;
+            List<String> all=kind==Slot.EMAIL?details.emails:details.phones;
+            for(int k=1;asked&&k<all.size();k++){
+                String[] next=first.clone();
+                for(int i=0;i<next.length;i++)if(slots[i]==kind&&next[i]!=null)next[i]=all.get(k);
+                out.add(new Offer(next,kind));
+            }
         }
         return out;
     }

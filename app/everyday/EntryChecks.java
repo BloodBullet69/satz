@@ -160,6 +160,53 @@ final class EntryChecks {
         se2.observe(E,"zzz.alt@example.org",day);se2.observe(E,"seen1@example.org",day);se2.drain();
         check("check_values_drop_oldest",se2.complete(E,"zzz",1).isEmpty()&&se2.complete(E,"seen1",1).size()==1);
 
+        // Suggestion for the writer's own details (docs/research/meine-angaben-mehrere.md): an e-mail address given on three
+        // days, the most used first, never a name, never one already known or answered with "not mine".
+        File sf=new File(dir,"suggest.v1");Memory su=open(sf);
+        su.observe(E,"zwei.tage@example.org",day-5);su.observe(E,"zwei.tage@example.org",day-4);su.drain();
+        check("suggest_not_before_three_days",su.suggestion(x->false)==null);
+        su.observe(E,"zwei.tage@example.org",day-3);
+        for(int d=0;d<5;d++)su.observe(E,"oft.getippt@example.org",day-d);
+        for(int d=0;d<6;d++)su.observe(N,"Jana Weber",day-d);
+        su.drain();
+        check("suggest_most_used_email","oft.getippt@example.org".equals(su.suggestion(x->false)));
+        check("suggest_skips_known","zwei.tage@example.org".equals(su.suggestion(x->x.equalsIgnoreCase("OFT.getippt@example.org"))));
+        check("suggest_never_a_name",su.suggestion(x->x.contains("@"))==null);
+        // Until the first answer the file keeps the form 0.9.2 reads (version 2); with an answer it is version 3.
+        check("file_version2_without_answer",plain(sf).charAt(7)==2);
+        su.decline("Oft.Getippt@example.org");su.drain();
+        check("file_version3_with_answer",plain(sf).charAt(7)==3);
+        check("declined_not_suggested_again","zwei.tage@example.org".equals(su.suggestion(x->false)));
+        check("declined_stays_an_entry",su.complete(E,"oft.",1).size()==1);
+        String suPlain=plain(sf);Memory su2=open(sf);
+        check("declined_kept_in_file","zwei.tage@example.org".equals(su2.suggestion(x->false)));
+        check("declined_kept_without_text",suPlain.indexOf("oft.getippt@example.org")==suPlain.lastIndexOf("oft.getippt@example.org"));
+        su2.decline("zwei.tage@example.org");su2.drain();
+        check("suggest_none_left",su2.suggestion(x->false)==null);
+        // Forgetting the entry forgets the answer: learned anew on three days, the address is asked about again.
+        su2.forget("oft.getippt@example.org");su2.drain();
+        for(int d=0;d<3;d++)su2.observe(E,"oft.getippt@example.org",day-d);
+        su2.drain();
+        check("forget_drops_answer","oft.getippt@example.org".equals(su2.suggestion(x->false)));
+        // An answer goes when its entry expires.
+        File xf=new File(dir,"suggest-expire.v1");Memory sx=open(xf);
+        for(int d=0;d<3;d++)sx.observe(E,"alt.adresse@example.org",day-EntryMemory.EXPIRE_DAYS-d);
+        sx.decline("alt.adresse@example.org");sx.drain();
+        Memory sx2=open(xf);
+        for(int d=0;d<3;d++)sx2.observe(E,"alt.adresse@example.org",day-d);
+        sx2.drain();
+        check("expired_entry_drops_answer","alt.adresse@example.org".equals(sx2.suggestion(x->false)));
+        // A file as 0.9.2 wrote it (version 2, no answers) reads as before.
+        File of=new File(dir,"old-entries.v1");
+        ByteArrayOutputStream ob=new ByteArrayOutputStream();DataOutputStream oo=new DataOutputStream(ob);
+        oo.writeInt(0x53454e31);oo.writeInt(2);oo.writeByte(0);oo.writeByte(4);
+        oo.writeShort(1);oo.writeUTF("alt.format@example.org");oo.writeInt(4);oo.writeInt(day);oo.writeShort(0);
+        for(int k=1;k<4;k++){oo.writeShort(0);oo.writeShort(0);}
+        oo.flush();Cipher oc=Cipher.getInstance("AES/GCM/NoPadding");oc.init(Cipher.ENCRYPT_MODE,KEY);byte[] oe=oc.doFinal(ob.toByteArray());
+        try(FileOutputStream w=new FileOutputStream(of)){w.write(oc.getIV());w.write(oe);}
+        Memory om=open(of);
+        check("version2_file_reads_unchanged",om.entries(E).size()==1&&om.entries(E).get(0).uses==4&&"alt.format@example.org".equals(om.suggestion(x->false)));
+
         // Clear deletes the file.
         c.clear();c.drain();
         check("clear",!h.exists()&&c.complete(E,"person",3).isEmpty());

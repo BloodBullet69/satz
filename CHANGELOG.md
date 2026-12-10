@@ -2,6 +2,10 @@
 
 What changed in each version of Satz, newest first. Detailed notes and known limitations are in [docs/releases](docs/releases). Signed APKs are on the [releases page](https://github.com/BloodBullet69/satz/releases). Numbers like PR #63 or Issue #58 in these notes refer to the development history, which is not public.
 
+## Version 0.9.3
+
+Better: under My details you can now store up to five email addresses and five phone numbers, and a field for middle names. In an email or phone field Satz offers the other ones too, and each fills the whole form. An email address that you typed yourself on at least three days appears at the top of the page as a suggestion; it is only added when you tap Add, and Not mine means it is never suggested again. Names are never suggested.
+
 ## Version 0.9.2
 
 Better: a German compound that you choose twice in the suggestion strip after swiping is now learned for good; you find it under Learned words › Learned from swiping and can forget each one there. With the QWERTY layout and both languages, a lone "i" at the very start of a field becomes "I". Fixed: if you tap a new cursor position right after a swipe, the swiped word no longer lands there and no letter behind it disappears.

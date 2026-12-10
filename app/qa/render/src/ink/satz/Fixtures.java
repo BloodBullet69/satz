@@ -58,6 +58,11 @@ final class Fixtures {
         for(int day:new int[]{now-6,now-2,now}){vault.entries.observe(EntryMemory.Kind.EMAIL,"mara.beispiel@example.org",day);vault.entries.observe(EntryMemory.Kind.NAME,"Mara Beispiel",day);}
         for(int day:new int[]{now-4,now-1})vault.entries.observe(EntryMemory.Kind.POSTAL,"Musterweg 12",day);
         vault.entries.drain();
+        // My details: invented values, two e-mail addresses; the remembered address above is not among them and is suggested.
+        Profile profile=Profile.get(app);profile.drain();
+        String[][] details={{"GIVEN","Mara"},{"FAMILY","Beispiel"},{"STREET","Musterweg"},{"HOUSE","12"},{"POSTAL","12345"},{"CITY","Beispielstadt"},{"COUNTRY","Deutschland"},{"PHONE","0151 5550100"}};
+        for(String[] d:details)profile.set(Profile.Field.valueOf(d[0]),d[1]);
+        profile.setAll(Profile.Field.EMAIL,Arrays.asList("mara@beispiel.example","m.beispiel@firma.example"));profile.drain();
         vault.saveItem("dictionary","Satzlabor","Satzlabor");vault.saveItem("dictionary","Lindenallee","Lindenallee");vault.saveItem("dictionary","Parakeet","Parakeet");
         vault.saveItem("shortcuts","mfg","Mit freundlichen Grüßen");vault.saveItem("shortcuts","lg","Liebe Grüße");vault.saveItem("shortcuts","adr","Musterweg 12, 12345 Beispielstadt");
         // Practice calibration per key, as DesignFixtures seeds it.

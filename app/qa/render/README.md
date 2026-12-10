@@ -22,7 +22,7 @@ python3 app/qa/render/sheet.py blatt.png 520 2600 Vorher::alt.png Nachher::neu.p
 
 Seiten heißen wie in `Settings` (`Keyboard`, `Intelligence`, `Learning activity`, `Diagnostics`,
 `Touch accuracy`, `Prediction and learning`, `Keys and appearance`, `Dictation`, `Privacy`, `About`, `Toolbar`,
-`Learned words`, `Learned corrections`, `Personal dictionary`, `Text shortcuts`, `Setup`). Die Tippübung hat vier
+`Learned words`, `Learned corrections`, `Personal dictionary`, `Text shortcuts`, `Personal details`, `Setup`). Die Tippübung hat vier
 Momente: `Practice` (Satz wartet), `Practice typing` (mitten im Satz, befüllt mit einem Vertipper), `Practice ready`
 (Satz vollständig) und `Practice done` (Tagesziel erreicht). Weitere Schalter: `-Drender.font=<Faktor>` (Schriftgröße
 des Systems, Standard 1), `-Drender.height=<dp>` (Standard 2400), `-Drender.motion=1` (Animationen nicht auf den

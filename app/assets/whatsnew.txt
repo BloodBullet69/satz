@@ -7,6 +7,11 @@
 # Höchstens 4 Zeilen je Version, je Sprache höchstens 100 Zeichen. Jede Zeile beginnt mit dem Namen der Sache und
 # einem Doppelpunkt, danach ein Satz in Du-Form: was man jetzt tun kann oder was jetzt anders ist.
 
+== 0.9.3 66
+neu | Meine Angaben: Du hinterlegst bis zu fünf E-Mail-Adressen und Telefonnummern und weitere Vornamen. | My details: You can store up to five email addresses and phone numbers, and further first names.
+neu | Vorschlag: Eine oft getippte E-Mail-Adresse schlägt Satz dir zum Übernehmen vor, nie von selbst. | Suggestion: Satz suggests an email address you often type; it is only added when you accept.
+besser | Formulare: Im E-Mail- und Telefonfeld bietet Satz auch deine weiteren Angaben an. | Forms: In an email or phone field, Satz also offers your other entries.
+
 == 0.9.2 65
 besser | Wischtippen: Zweimal in der Leiste gewählte Zusammensetzungen lernt Satz jetzt dauerhaft. | Swipe typing: Compounds you choose twice in the strip are now learned for good.
 besser | Englisches I: Mit QWERTY und beiden Sprachen wird ein einzelnes „i“ am Feldanfang zu „I“. | English I: With QWERTY and both languages, a lone "i" at the start of a field becomes "I".

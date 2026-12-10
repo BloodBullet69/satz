@@ -144,7 +144,9 @@ final class ProfileChecks {
         field(f,GIVEN,null,"text",null,TEXT,"NAME_FIRST");
         field(f,FAMILY,null,"text",null,TEXT,"NAME_LAST");
         field(f,FULL,null,"text",null,TEXT,"NAME_FULL");
-        field(f,null,null,"text",null,TEXT,"NAME_MIDDLE");
+        // Since docs/research/meine-angaben-mehrere.md a field that asks for the further given names gets them (before: left empty).
+        field(f,ProfileFields.Slot.MIDDLE,null,"text",null,TEXT,"NAME_MIDDLE");
+        field(f,null,null,"text",null,TEXT,"NAME_MIDDLE_INITIAL");
         field(f,null,null,"text",null,TEXT,"NAME_HONORIFIC_PREFIX");
         field(f,STREET,null,"text",null,TEXT,"ADDRESS_HOME_LINE1");
         field(f,EXTRA,null,"text",null,TEXT,"ADDRESS_HOME_LINE2");
@@ -260,6 +262,50 @@ final class ProfileChecks {
         p[Profile.Field.GIVEN.ordinal()]="";
         check("fill_name_without_given","Mustermann".equals(ProfileFields.fill(new ProfileFields.Slot[]{FULL},p)[0]));
 
+        // Further given names: only a field that asks for them, never as part of a whole name; an initial stays empty.
+        ProfileFields.Slot MID=ProfileFields.Slot.MIDDLE;
+        check("middle_from_hints",ProfileFields.classify(h("personMiddleName"),null,null,NAME)==MID&&ProfileFields.classify(null,"text","additional-name",TEXT,"mname")==MID
+            &&ProfileFields.match(null,"text","additional-name",null,TEXT).sure);
+        check("middle_from_words",ProfileFields.classify(null,"text",null,TEXT,"middleName","Middle name")==MID&&ProfileFields.classify(null,"text",null,TEXT,"Zweitname")==MID
+            &&ProfileFields.classify(null,"text",null,TEXT,"Weitere Vornamen")==MID&&ProfileFields.classify(null,"text",null,TEXT,"Zweiter Vorname (optional)")==MID
+            &&!ProfileFields.match(null,"text",null,null,TEXT,"Zweitname").sure);
+        check("middle_initial_empty",ProfileFields.classify(h("personMiddleInitial"),null,null,TEXT)==null&&ProfileFields.classify(null,"text",null,TEXT,"Middle initial")==null
+            &&ProfileFields.classify(null,"text",null,TEXT,"mi","M.I.")==null&&ProfileFields.classify(null,"text",null,TEXT,"Middle")==null);
+        check("middle_leaves_others",ProfileFields.classify(null,"text",null,TEXT,"Vorname")==GIVEN&&ProfileFields.classify(null,"text",null,TEXT,"Nachname")==FAMILY
+            &&ProfileFields.classify(null,"text",null,TEXT,"Name der Mittelschule")==null);
+        p[Profile.Field.GIVEN.ordinal()]="Erika";p[Profile.Field.MIDDLE.ordinal()]="Maria";
+        String[] mid=ProfileFields.fill(new ProfileFields.Slot[]{GIVEN,MID,FAMILY,FULL,ProfileFields.Slot.FAMILY_GIVEN},p);
+        check("fill_middle_only_where_asked","Erika".equals(mid[0])&&"Maria".equals(mid[1])&&"Erika Mustermann".equals(mid[3])&&"Mustermann, Erika".equals(mid[4]));
+        p[Profile.Field.MIDDLE.ordinal()]="";
+        check("fill_middle_empty",ProfileFields.fill(new ProfileFields.Slot[]{MID},p)[0]==null);
+
+        // Several e-mail addresses and phone numbers: one tap per address, only in a field of that kind.
+        p[Profile.Field.PHONE.ordinal()]="0151 5550100";
+        Profile.Details several=new Profile.Details(p,Arrays.asList("erika@example.org","e.mustermann@example.com","em@example.net"),Arrays.asList("0151 5550100","030 5550199"));
+        ProfileFields.Slot[] form={GIVEN,FAMILY,MAIL,TEL,SECRET,MAIL};String[] none=new String[form.length];boolean[] every={true,true,true,true,true,true};
+        // Android asks once per form, whatever field has the focus then: every further address and number is in the answer,
+        // each shown only in the fields of its kind (emulator check of c87b1e0: focus on the name first lost the second address).
+        List<ProfileFields.Offer> inName=ProfileFields.datasets(form,none,every,0,several),inMail=ProfileFields.datasets(form,none,every,2,several);
+        check("first_set_shows_everywhere",inName.get(0).only==null&&"erika@example.org".equals(inName.get(0).values[2])&&"0151 5550100".equals(inName.get(0).values[3]));
+        check("further_sets_whatever_the_focus",inName.size()==4&&inMail.size()==4&&inName.get(1).only==MAIL&&inName.get(2).only==MAIL&&inName.get(3).only==TEL
+            &&"e.mustermann@example.com".equals(inName.get(1).values[2])&&"em@example.net".equals(inName.get(2).values[2])&&"030 5550199".equals(inName.get(3).values[3]));
+        boolean sameWhateverFocus=true;for(int k=0;k<4;k++)sameWhateverFocus&=Arrays.equals(inName.get(k).values,inMail.get(k).values)&&inName.get(k).only==inMail.get(k).only;
+        check("sets_same_for_every_focus",sameWhateverFocus);
+        check("further_email_fills_whole_form","Erika".equals(inMail.get(1).values[0])&&"Mustermann".equals(inMail.get(1).values[1])&&"0151 5550100".equals(inMail.get(1).values[3])
+            &&"e.mustermann@example.com".equals(inMail.get(1).values[5])&&inMail.get(1).values[4]==null);
+        check("further_phone_keeps_default_email","erika@example.org".equals(inName.get(3).values[2])&&"Erika".equals(inName.get(3).values[0]));
+        check("nothing_in_secret_or_empty_focus",ProfileFields.datasets(form,none,every,4,several).isEmpty()
+            &&ProfileFields.datasets(new ProfileFields.Slot[]{COMPANY,MAIL},new String[2],new boolean[]{true,true},0,several).isEmpty());
+        // A form without a phone field gets no data set for a further number; one whose e-mail field may not be filled none for a further address.
+        check("no_further_set_without_its_field",ProfileFields.datasets(new ProfileFields.Slot[]{GIVEN,MAIL},new String[2],new boolean[]{true,true},0,several).size()==3
+            &&ProfileFields.datasets(new ProfileFields.Slot[]{GIVEN,MAIL},new String[2],new boolean[]{true,false},0,several).size()==1);
+        // A field that may not be filled (read from words alone, not in focus) stays empty in every set.
+        List<ProfileFields.Offer> held=ProfileFields.datasets(form,none,new boolean[]{true,true,true,true,true,false},2,several);
+        check("unsure_field_empty_in_every_set",held.size()==4&&held.get(0).values[5]==null&&held.get(2).values[5]==null);
+        Profile.Details single=new Profile.Details(p,Collections.singletonList("erika@example.org"),Collections.singletonList("0151 5550100"));
+        check("single_values_as_before",ProfileFields.datasets(form,none,every,2,single).size()==1&&ProfileFields.datasets(form,none,every,2,single).get(0).only==null
+            &&Arrays.equals(ProfileFields.datasets(form,none,every,2,single).get(0).values,ProfileFields.fill(form,none,p)));
+
         // Storage.
         File dir=new File(args[0]);dir.mkdirs();File file=new File(dir,"profile.v1");
         Store s=new Store(file);s.drain();
@@ -299,6 +345,49 @@ final class ProfileChecks {
         flaky.broken=false;flaky.set(Profile.Field.CITY,"Musterstadt");flaky.drain();
         Store reread=new Store(flakyFile);reread.drain();
         check("write_retried_same_value",!flaky.unsaved()&&"Musterstadt".equals(reread.values()[Profile.Field.CITY.ordinal()]));
+
+        // Several values: the first is the default, cleaned, no repeats, at most MAX_VALUES; kept through the file.
+        File manyFile=new File(dir,"many.v1");Store many=new Store(manyFile);many.drain();
+        many.set(Profile.Field.EMAIL,"erika@example.org");many.add(Profile.Field.EMAIL," e.mustermann@example.com ");many.add(Profile.Field.EMAIL,"ERIKA@example.org");
+        many.add(Profile.Field.PHONE,"0151 5550100");many.set(Profile.Field.MIDDLE,"Maria");many.drain();
+        check("add_appends_without_repeat",many.all(Profile.Field.EMAIL).equals(Arrays.asList("erika@example.org","e.mustermann@example.com")));
+        check("first_added_is_default","0151 5550100".equals(many.values()[Profile.Field.PHONE.ordinal()])&&many.all(Profile.Field.PHONE).size()==1);
+        check("count_all_values",many.count()==4);
+        check("shows_further_value",many.shows("E.Mustermann@example.com")&&!many.shows("e.mustermann@example"));
+        Store manyAgain=new Store(manyFile);manyAgain.drain();
+        check("several_roundtrip",manyAgain.all(Profile.Field.EMAIL).equals(many.all(Profile.Field.EMAIL))&&"Maria".equals(manyAgain.values()[Profile.Field.MIDDLE.ordinal()])
+            &&manyAgain.details().emails.size()==2&&manyAgain.details().phones.size()==1);
+        byte[] manyBlob=Files.readAllBytes(manyFile.toPath());
+        check("several_encrypted",!new String(manyBlob,StandardCharsets.ISO_8859_1).contains("mustermann"));
+        manyAgain.setAll(Profile.Field.EMAIL,Arrays.asList("e.mustermann@example.com","erika@example.org"));manyAgain.drain();
+        check("set_all_reorders_default","e.mustermann@example.com".equals(manyAgain.values()[Profile.Field.EMAIL.ordinal()])&&manyAgain.all(Profile.Field.EMAIL).size()==2);
+        manyAgain.set(Profile.Field.EMAIL,"");manyAgain.drain();
+        check("emptied_default_next_takes_over",manyAgain.all(Profile.Field.EMAIL).equals(Collections.singletonList("erika@example.org")));
+        manyAgain.set(Profile.Field.EMAIL,"neu@example.org");manyAgain.drain();
+        check("set_replaces_default_in_place",manyAgain.all(Profile.Field.EMAIL).equals(Collections.singletonList("neu@example.org")));
+        List<String> eight=new ArrayList<>();for(int i=0;i<8;i++)eight.add("a"+i+"@example.org");
+        manyAgain.setAll(Profile.Field.EMAIL,eight);manyAgain.add(Profile.Field.EMAIL,"zu.viel@example.org");manyAgain.drain();
+        check("at_most_max_values",manyAgain.all(Profile.Field.EMAIL).size()==Profile.MAX_VALUES&&!manyAgain.shows("zu.viel@example.org"));
+        manyAgain.setAll(Profile.Field.EMAIL,Collections.emptyList());manyAgain.setAll(Profile.Field.PHONE,Collections.emptyList());manyAgain.set(Profile.Field.MIDDLE,"");manyAgain.drain();
+        check("several_all_empty_deletes_file",!manyFile.exists()&&manyAgain.isEmpty());
+        manyAgain.setAll(Profile.Field.EMAIL,Arrays.asList("a@example.org","b@example.org"));manyAgain.drain();manyAgain.clear();manyAgain.drain();
+        check("clear_forgets_further_values",manyAgain.all(Profile.Field.EMAIL).isEmpty()&&manyAgain.count()==0&&!manyAgain.shows("b@example.org"));
+
+        // A file as 0.9.2 wrote it (version 1, eleven fields, one value each) reads unchanged; nothing is lost by the update.
+        File oldFile=new File(dir,"old.v1");
+        ByteArrayOutputStream oldBytes=new ByteArrayOutputStream();DataOutputStream old=new DataOutputStream(oldBytes);
+        String[] oldValues={"Erika","Mustermann","","Musterstraße","12a","","12345","Musterstadt","Deutschland","erika@example.org","0151 5550100"};
+        old.writeInt(0x53505231);old.writeInt(1);old.writeByte(oldValues.length);for(String v:oldValues)old.writeUTF(v);old.flush();
+        Cipher oc=Cipher.getInstance("AES/GCM/NoPadding");oc.init(Cipher.ENCRYPT_MODE,KEY);byte[] oldEnc=oc.doFinal(oldBytes.toByteArray());
+        try(FileOutputStream o=new FileOutputStream(oldFile)){o.write(oc.getIV());o.write(oldEnc);}
+        Store upgraded=new Store(oldFile);upgraded.drain();
+        boolean sameValues=upgraded.values()!=null;if(sameValues)for(int i=0;i<oldValues.length;i++)sameValues&=oldValues[i].equals(upgraded.values()[i]);
+        check("version1_file_reads_unchanged",sameValues&&"".equals(upgraded.values()[Profile.Field.MIDDLE.ordinal()])
+            &&upgraded.all(Profile.Field.EMAIL).equals(Collections.singletonList("erika@example.org"))&&upgraded.count()==9);
+        upgraded.add(Profile.Field.EMAIL,"e.mustermann@example.com");upgraded.drain();
+        Store upgradedAgain=new Store(oldFile);upgradedAgain.drain();
+        boolean kept=upgradedAgain.values()!=null;if(kept)for(int i=0;i<oldValues.length;i++)kept&=oldValues[i].equals(upgradedAgain.values()[i]);
+        check("version1_file_kept_after_first_change",kept&&upgradedAgain.all(Profile.Field.EMAIL).size()==2);
 
         JSONObject out=new JSONObject();
         out.put("fields_right",right);out.put("fields_wrong",wrong);out.put("secrets_total",secretsTotal);out.put("secrets_never_filled",secretsKept);
