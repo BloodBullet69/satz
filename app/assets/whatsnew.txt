@@ -7,6 +7,12 @@
 # Höchstens 4 Zeilen je Version, je Sprache höchstens 100 Zeichen. Jede Zeile beginnt mit dem Namen der Sache und
 # einem Doppelpunkt, danach ein Satz in Du-Form: was man jetzt tun kann oder was jetzt anders ist.
 
+== 0.10.3 71
+neu! | Rückgängig: Tippe in der Toolbar auf Rückgängig, dann stehen Rückgängig und Wiederholen bereit. | Undo: Tap Undo in the toolbar, then Undo and Redo stay ready in the strip.
+neu! | Leiste: Nach „morgen“, „12*7=“ oder „Pizza“ bietet sie Datum, Ergebnis oder Emoji an. | Strip: After "tomorrow", "12*7=" or "pizza" it offers the date, the result or an emoji.
+neu | Markierter Text: Die Leiste bietet Abc, ABC, abc, Anführungszeichen und Klammern an. | Selected text: The strip offers Abc, ABC, abc, quotes and brackets.
+neu | Leiste: Jetzt schwarz mit feiner Linie. Weitere Varianten unter Design › Leiste. | Strip: Now black with a fine line. More looks under Design › Strip.
+
 == 0.9.4 67
 neu! | Geteilte Tastatur: Ziehe auf dem Tablet quer zwei Finger auseinander, dann teilt sie sich. | Split keyboard: On a tablet in landscape, draw two fingers apart and the keyboard splits.
 neu! | Wischspur: Wähle unter Design › Wischspur eine von fünf Formen und stelle sie ein. | Swipe trail: Under Design › Swipe trail, pick one of five shapes and adjust it.

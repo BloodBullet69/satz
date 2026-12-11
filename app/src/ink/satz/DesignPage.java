@@ -32,6 +32,8 @@ final class DesignPage {
     Runnable charakterPage;
     /** Opens the page "Swipe trail" (Settings); shown while swipe typing is on. */
     Runnable swipeTrailPage;
+    /** Opens the page "Strip design" (StripPage). */
+    Runnable stripPage;
     DesignPage(Settings a,SharedPreferences prefs,Runnable redraw){this.a=a;this.prefs=prefs;this.redraw=redraw;charakter=new CharakterCard(a,prefs,redraw);}
 
     void build(Kit ui,LinearLayout body){
@@ -57,7 +59,14 @@ final class DesignPage {
         Theme t=ui.t;KeyboardTheme.Design shown=KeyboardTheme.shown(a,prefs);KeyboardTheme.Look look=KeyboardTheme.current(a,prefs);
         ui.subtitle(body,a.getString(R.string.design_intro));
         LinearLayout hero=ui.card(body);
-        KeyboardPreview picture=new KeyboardPreview(a,look);picture.corners(R_INNER);hero.addView(picture,Kit.fill());
+        FrameLayout frame=new FrameLayout(a);hero.addView(frame,Kit.fill());
+        KeyboardPreview picture=new KeyboardPreview(a,look);picture.corners(R_INNER);frame.addView(picture,new FrameLayout.LayoutParams(-1,-2));
+        List<KeyboardTheme.Design> all=KeyboardTheme.all(a);int at=0;for(int i=0;i<all.size();i++)if(all.get(i).id.equals(shown.id))at=i;
+        gestures(picture,all,at);
+        // DESIGN-TODO: Kit has no page indicator; these dots are the simplest one (position of the design among all).
+        Dots dots=new Dots(a,all.size(),at,t.accent,t.outlineEmphasis);ui.add(hero,dots,10);
+        legend(hero,shown);
+        if(!prefs.getBoolean(GUIDE_SEEN,false))frame.addView(new Guide(a,picture,t),new FrameLayout.LayoutParams(-1,-1));
         TextView name=ui.text(shown.name(a),Type.HERO_TITLE,t.textPrimary);name.setAccessibilityHeading(true);ui.add(hero,name,16);
         ui.add(hero,ui.text(shown.description(a),Type.BODY,t.textSecondary),STACK_TIGHT);
         if(!shown.palette.options.isEmpty())accents(hero,shown,look);
@@ -68,6 +77,12 @@ final class DesignPage {
             ui.switchRow(group,0,a.getString(R.string.design_follow_system),a.getString(R.string.design_follow_detail,light.name(a),dark.name(a)),
                 prefs.getBoolean(KeyboardTheme.PREF_SYSTEM,false),on->{prefs.edit().putBoolean(KeyboardTheme.PREF_SYSTEM,on).apply();redraw.run();});
             ((View)group.getChildAt(0)).setPadding(0,ui.d(12),0,ui.d(4));
+        }
+        if(charakterPage!=null){
+            String[] levels=a.getResources().getStringArray(R.array.charakter_levels);
+            LinearLayout more=ui.settingsGroup(body);ui.navRow(more,R.drawable.ic_lucide_sparkles,a.getString(R.string.charakter_title),levels[Charakter.level(prefs)],charakterPage);
+            if(stripPage!=null)ui.navRow(more,R.drawable.ic_lucide_palette,a.getString(R.string.strip_title),StripPage.chosen(a,prefs),stripPage);
+            if(swipeTrailPage!=null&&SwipeTrailPage.offered(a,prefs))ui.navRow(more,R.drawable.ic_lucide_waypoints,a.getString(R.string.swipe_trail_title),SwipeTrailPage.chosen(a,prefs),swipeTrailPage);
         }
         chips(body);
         List<KeyboardTheme.Design> list=new ArrayList<>();
@@ -80,17 +95,134 @@ final class DesignPage {
                 if(j<list.size())line.addView(tile(list.get(j),shown,false),lp);else line.addView(new View(a),lp);
             }
         }
-        if(charakterPage!=null){
-            String[] levels=a.getResources().getStringArray(R.array.charakter_levels);
-            LinearLayout more=ui.settingsGroup(body);ui.navRow(more,R.drawable.ic_lucide_sparkles,a.getString(R.string.charakter_title),levels[Charakter.level(prefs)],charakterPage);
-            if(swipeTrailPage!=null&&SwipeTrailPage.offered(a,prefs))ui.navRow(more,R.drawable.ic_lucide_waypoints,a.getString(R.string.swipe_trail_title),SwipeTrailPage.chosen(a,prefs),swipeTrailPage);
-        }
         // Room under the last tiles for the try field that floats over the page.
         body.setPadding(body.getPaddingLeft(),body.getPaddingTop(),body.getPaddingRight(),body.getPaddingBottom()+ui.d(TRY_ROOM));
         LinearLayout bar=floating(true);
         TextView field=ui.text(a.getString(R.string.design_try),Type.BODY,t.textSecondary);field.setPadding(ui.d(20),0,ui.d(20),0);
         field.setBackground(pressable(a,t.surfaceRaised,R_FULL));field.setMinHeight(ui.d(BUTTON_H));field.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
         field.setOnClickListener(v->startTrying());bar.addView(field,Kit.fill());
+    }
+    /**
+     * The big picture answers three gestures (maintainer, 2026-12-11): sideways across the keys steps to the next or previous design
+     * in the order of the grid, sideways across the strip to the next or previous strip preset, and a tap on the dictation key
+     * to its next look. Up and down still scroll the page; TalkBack gets the same as actions. The first gesture, like a tap on
+     * the guide, puts the guide away for good.
+     */
+    private void gestures(KeyboardPreview picture,List<KeyboardTheme.Design> all,int here){
+        final int slop=android.view.ViewConfiguration.get(a).getScaledTouchSlop();final float[] down=new float[2];final boolean[] mine={false};
+        Runnable next=()->{seen();choose(all.get((here+1)%all.size()),picture);},previous=()->{seen();choose(all.get((here-1+all.size())%all.size()),picture);};
+        picture.setOnTouchListener((v,e)->{
+            switch(e.getActionMasked()){
+                case MotionEvent.ACTION_DOWN:down[0]=e.getX();down[1]=e.getY();mine[0]=false;return true;
+                case MotionEvent.ACTION_MOVE:{float dx=e.getX()-down[0],dy=e.getY()-down[1];
+                    if(!mine[0]&&Math.abs(dx)>slop&&Math.abs(dx)>Math.abs(dy)*SWIPE_SLANT){mine[0]=true;v.getParent().requestDisallowInterceptTouchEvent(true);}return true;}
+                case MotionEvent.ACTION_UP:{float dx=e.getX()-down[0],dy=e.getY()-down[1];boolean swipe=mine[0]&&Math.abs(dx)>v.getWidth()*SWIPE_SHARE;mine[0]=false;
+                    boolean onStrip=down[1]<=picture.stripArea().bottom;android.graphics.RectF mic=picture.micArea();
+                    if(swipe&&onStrip)strip(dx<0?1:-1,v);
+                    else if(swipe)(dx<0?next:previous).run();
+                    else if(Math.abs(dx)<slop&&Math.abs(dy)<slop&&mic!=null&&mic.contains(down[0],down[1]))voice(v);
+                    return true;}
+                case MotionEvent.ACTION_CANCEL:mine[0]=false;return true;
+                default:return false;
+            }
+        });
+        picture.setContentDescription(all.get(here).name(a));
+        boolean mic=VoiceModel.available(a)||VoiceDraft.file(a).exists();
+        picture.setAccessibilityDelegate(new View.AccessibilityDelegate(){
+            @Override public void onInitializeAccessibilityNodeInfo(View host,android.view.accessibility.AccessibilityNodeInfo info){
+                super.onInitializeAccessibilityNodeInfo(host,info);
+                info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(R.id.design_next,a.getString(R.string.design_next)));
+                info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(R.id.design_previous,a.getString(R.string.design_previous)));
+                info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(R.id.design_strip_next,a.getString(R.string.design_strip_next)));
+                if(mic)info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(R.id.design_voice_next,a.getString(R.string.design_voice_next)));
+            }
+            @Override public boolean performAccessibilityAction(View host,int action,android.os.Bundle args){
+                if(action==R.id.design_next){next.run();return true;}if(action==R.id.design_previous){previous.run();return true;}
+                if(action==R.id.design_strip_next){strip(1,host);return true;}if(action==R.id.design_voice_next&&mic){voice(host);return true;}
+                return super.performAccessibilityAction(host,action,args);
+            }
+        });
+    }
+    /** The next (step 1) or previous strip preset; a strip mixed by hand starts again at the default. */
+    private void strip(int step,View v){
+        int i=StripStyle.preset(prefs),n=StripStyle.PRESETS.length,to=i<0?StripStyle.DEFAULT:(i+step+n)%n;
+        tick(v);seen();SharedPreferences.Editor e=prefs.edit();StripStyle.preset(e,to);e.apply();redraw.run();
+    }
+    /** The dictation key's next look (Classic, Light, Quiet), the rest of the strip unchanged. */
+    private void voice(View v){
+        String[] looks=StripStyle.VALUES[4];int i=Arrays.asList(looks).indexOf(StripStyle.of(prefs).voice);
+        tick(v);seen();StripStyle.set(prefs,StripStyle.VOICE,looks[(i+1)%looks.length]);redraw.run();
+    }
+    /** The three gestures, always in view under the picture, each with what it changes now. */
+    private void legend(LinearLayout hero,KeyboardTheme.Design shown){
+        LinearLayout box=ui.column();ui.add(hero,box,12);
+        legendLine(box,R.string.design_swipe_keys,shown.name(a));
+        legendLine(box,R.string.design_swipe_strip,StripPage.chosen(a,prefs));
+        if(VoiceModel.available(a)||VoiceDraft.file(a).exists()){
+            String[] names=a.getResources().getStringArray(R.array.strip_voices);int i=Arrays.asList(StripStyle.VALUES[4]).indexOf(StripStyle.of(prefs).voice);
+            legendLine(box,R.string.design_tap_mic,names[Math.max(0,i)]);
+        }
+    }
+    private void legendLine(LinearLayout box,int what,String now){
+        LinearLayout line=ui.line();if(box.getChildCount()>0){LinearLayout.LayoutParams lp=Kit.fill();lp.topMargin=ui.d(4);box.addView(line,lp);}else box.addView(line,Kit.fill());
+        line.addView(ui.text(a.getString(what),Type.BODY_SMALL,ui.t.textSecondary),new LinearLayout.LayoutParams(0,-2,1));
+        line.addView(ui.text(now,Type.LABEL,ui.t.textPrimary));
+    }
+    static final String GUIDE_SEEN="designGuideSeen";
+    private void seen(){if(!prefs.getBoolean(GUIDE_SEEN,false))prefs.edit().putBoolean(GUIDE_SEEN,true).apply();}
+    /** A swipe counts past this share of the picture's width, and only when it runs this much more sideways than up or down. */
+    private static final float SWIPE_SHARE=.18f,SWIPE_SLANT=1.5f;
+
+    /** Where the shown design stands among all: one dot each, the shown one in the accent. */
+    private static final class Dots extends View{
+        private final int count,at,on,off;private final android.graphics.Paint p=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        Dots(Context c,int count,int at,int on,int off){super(c);this.count=count;this.at=at;this.on=on;this.off=off;setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);}
+        @Override protected void onMeasure(int w,int h){setMeasuredDimension(MeasureSpec.getSize(w),dp(getContext(),DESIGN_DOT));}
+        @Override protected void onDraw(android.graphics.Canvas c){
+            float d=dp(getContext(),DESIGN_DOT),g=dp(getContext(),DESIGN_DOT_GAP),step=Math.min(d+g,getWidth()/(float)Math.max(1,count)),x=(getWidth()-step*(count-1))/2f;
+            for(int i=0;i<count;i++){p.setColor(i==at?on:off);c.drawCircle(x+i*step,d/2,d/2,p);}
+        }
+    }
+    /**
+     * Shown over the picture until the first gesture or a tap on it: the strip and the dictation key outlined, arrows at the
+     * sides of the keys, and what each gesture does.
+     */
+    private final class Guide extends View{
+        private final KeyboardPreview picture;private final Theme t;
+        private final android.graphics.Paint line=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG),fill=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG),text=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        Guide(Context c,KeyboardPreview picture,Theme t){
+            super(c);this.picture=picture;this.t=t;
+            line.setStyle(android.graphics.Paint.Style.STROKE);line.setStrokeWidth(dp(c,COACH_STROKE));line.setColor(t.accent);
+            text.setTextSize(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,COACH_TEXT_SP,c.getResources().getDisplayMetrics()));text.setTypeface(Style.sans(c,500));text.setColor(t.textPrimary);
+            setContentDescription(c.getString(R.string.design_coach_keys)+". "+c.getString(R.string.design_coach_strip)+". "+c.getString(R.string.design_coach_close));
+            setOnClickListener(v->{seen();if(getParent()!=null)((ViewGroup)getParent()).removeView(this);});
+        }
+        @Override protected void onDraw(android.graphics.Canvas c){
+            Context x=getContext();float r=dp(x,R_INNER);
+            fill.setColor(COACH_DIM);c.drawRoundRect(0,0,picture.getWidth(),picture.getHeight(),r,r,fill);
+            android.graphics.RectF strip=picture.stripArea(),mic=picture.micArea();float in=dp(x,COACH_STROKE)*2,radius=strip.height()/2-in;
+            android.graphics.RectF band=new android.graphics.RectF(strip.left+in,strip.top+in,(mic!=null?mic.left:strip.right)-in,strip.bottom-in);
+            c.drawRoundRect(band,radius,radius,line);
+            if(mic!=null){float m=Math.min(mic.width(),mic.height())/2-in;c.drawCircle(mic.centerX(),mic.centerY(),m,line);}
+            float mid=(strip.bottom+picture.getHeight())/2f,a=dp(x,COACH_ARROW),side=dp(x,COACH_ARROW)+in;
+            arrow(c,side,mid,a,-1);arrow(c,picture.getWidth()-side,mid,a,1);
+            float gap=dp(x,COACH_GAP);
+            pill(c,x.getString(R.string.design_coach_strip),band.left,strip.bottom+gap,false);
+            if(mic!=null)pill(c,x.getString(R.string.design_coach_mic),mic.right-in,strip.bottom+gap+pillHeight()+gap,true);
+            pill(c,x.getString(R.string.design_coach_keys),picture.getWidth()/2f-text.measureText(x.getString(R.string.design_coach_keys))/2f-dp(x,COACH_PAD_H),mid-pillHeight()/2f,false);
+            String close=x.getString(R.string.design_coach_close);text.setColor(t.textSecondary);line.setAlpha(0);
+            pill(c,close,picture.getWidth()/2f-text.measureText(close)/2f-dp(x,COACH_PAD_H),picture.getHeight()-gap-pillHeight(),false);
+            line.setColor(t.accent);text.setColor(t.textPrimary);
+        }
+        private float pillHeight(){return text.getTextSize()+dp(getContext(),COACH_PAD_V)*2;}
+        private void pill(android.graphics.Canvas c,String s,float x,float y,boolean fromRight){
+            float h=pillHeight(),w=text.measureText(s)+dp(getContext(),COACH_PAD_H)*2;if(fromRight)x-=w;
+            android.graphics.RectF box=new android.graphics.RectF(x,y,x+w,y+h);fill.setColor(t.surface);c.drawRoundRect(box,h/2,h/2,fill);c.drawRoundRect(box,h/2,h/2,line);
+            android.graphics.Paint.FontMetrics f=text.getFontMetrics();c.drawText(s,x+dp(getContext(),COACH_PAD_H),y+h/2-(f.ascent+f.descent)/2,text);
+        }
+        private void arrow(android.graphics.Canvas c,float cx,float cy,float size,int dir){
+            android.graphics.Path p=new android.graphics.Path();p.moveTo(cx-dir*size/3,cy-size/2);p.lineTo(cx+dir*size/3,cy);p.lineTo(cx-dir*size/3,cy+size/2);c.drawPath(p,line);
+        }
     }
     /** Space kept free under the content for the floating try field (dp). */
     private static final int TRY_ROOM=72,FADE=28;

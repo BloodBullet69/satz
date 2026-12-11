@@ -37,7 +37,7 @@ public final class PracticeActivity extends Activity {
     private Kit ui;private LinearLayout body;private Kit.Sheet sheet;private Charts.StepRail rail;private EditText input;private TextView message,counter,check;private Vault vault;
     /** Whether the typed line matches the sentence, so the check button is the next step. */
     private boolean ready;
-    private boolean capture(){return prefs.getBoolean("learn",true)&&!prefs.getBoolean("private",false);}
+    private boolean capture(){return prefs.getBoolean("learn",true)&&!LearnPause.privateNow(prefs);}
     private static java.lang.ref.WeakReference<PracticeActivity> activePractice=new java.lang.ref.WeakReference<>(null);
     private final Map<Integer,TouchSample> touches=new HashMap<>();
     private long touchGeneration;

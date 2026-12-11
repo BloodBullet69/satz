@@ -367,6 +367,14 @@ final class KeyboardTheme {
             return new InsetDrawable(face,Style.dp(c,Style.VOICE_INSET_H),Style.dp(c,Style.VOICE_INSET_V),Style.dp(c,Style.VOICE_INSET_H),Style.dp(c,Style.VOICE_INSET_V));
         }
 
+        /**
+         * Whether the strip's text, muted signs and accent read on the keyboard's own background, so the strip can stand on it
+         * without its band (StripStyle "black"); light designs mostly cannot, and keep the band.
+         */
+        boolean stripOnBackground(){
+            List<Integer> base=p.background.colours();
+            return worst(stripText,base)>=TEXT&&worst(stripMuted,base)>=TEXT&&worst(stripPrimary,base)>=TEXT;
+        }
         /** The rule this look breaks, or null (FORMAT.md, "Kontrastregeln"). */
         String broken(){
             List<Integer> base=p.background.colours();

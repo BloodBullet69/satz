@@ -15,7 +15,7 @@ import ink.satz.keyboard.R;
  * SwipeTrail and "Off", and for the chosen form its strength, how long it stays, its width and its colour. On top a
  * small keyboard in the chosen design: a finger swiping over it draws the trail as the keyboard would; after a change
  * the word "wischen" is swiped over it once. Nothing moves by itself, and nothing of a swipe here is kept.
- * Offered while swipe typing is on (the page "Design" and the page "Keys and appearance" lead here).
+ * Offered while swipe typing is on (the page "Design" and the page "Typing and swiping" under "Keys and appearance" lead here).
  */
 final class SwipeTrailPage {
     static final String PAGE="Swipe trail";

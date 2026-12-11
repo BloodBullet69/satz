@@ -29,9 +29,22 @@ final class KeyboardPreview extends ViewGroup {
     }
     /** The drawn keyboard, for an effect layer; its first child is the strip, then the rows of keys. */
     Stage stage(){return board;}
-    KeyboardPreview(Context c,KeyboardTheme.Look look){
+    KeyboardPreview(Context c,KeyboardTheme.Look look){this(c,look,StripStyle.of(c.getSharedPreferences("preferences",Context.MODE_PRIVATE)),false,false);}
+    /**
+     * The keyboard with a given strip design (page "Strip design"): with words in the strip, or with the tools (tools), and
+     * the whole keyboard or the strip alone (stripOnly).
+     */
+    KeyboardPreview(Context c,KeyboardTheme.Look look,StripStyle style,boolean tools,boolean stripOnly){
         super(c);setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        board=build(c,look);addView(board);
+        board=build(c,look,style,tools,stripOnly);addView(board);
+    }
+    /** Where the strip sits in this picture (px of the picture), for the Design page's gestures and guide. */
+    android.graphics.RectF stripArea(){View st=board.getChildAt(0);float k=board.getScaleX();return new android.graphics.RectF(st.getLeft()*k,st.getTop()*k,st.getRight()*k,st.getBottom()*k);}
+    /** Where the dictation key sits in this picture, or null without one. */
+    android.graphics.RectF micArea(){
+        ViewGroup st=(ViewGroup)board.getChildAt(0);float k=board.getScaleX();
+        for(int i=0;i<st.getChildCount();i++){View v=st.getChildAt(i);if("Microphone".equals(KeyNames.id(v)))return new android.graphics.RectF((st.getLeft()+v.getLeft())*k,(st.getTop()+v.getTop())*k,(st.getLeft()+v.getRight())*k,(st.getTop()+v.getBottom())*k);}
+        return null;
     }
     /** Rounds the picture's corners (dp). */
     void corners(int radiusDp){
@@ -48,17 +61,31 @@ final class KeyboardPreview extends ViewGroup {
     @Override public boolean onInterceptTouchEvent(MotionEvent e){return true;}
     @Override public boolean onTouchEvent(MotionEvent e){return false;}
 
-    private static Stage build(Context c,KeyboardTheme.Look look){
+    private static Stage build(Context c,KeyboardTheme.Look look,StripStyle style,boolean tools,boolean stripOnly){
         float density=c.getResources().getDisplayMetrics().density;
         Stage root=new Stage(c);root.setBackground(look.backdrop());root.setPadding(dp(c,2),0,dp(c,2),dp(c,3));root.setClipToPadding(false);
         // Strip: tools sign, three sample words, dictation key, as Board lays out an ordinary text field.
         LinearLayout strip=row(c);LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,dp(c,STRIP_H));sp.leftMargin=sp.rightMargin=-dp(c,2);
-        strip.setPadding(dp(c,2),0,dp(c,2),0);strip.setBackgroundColor(look.stripFill);root.addView(strip,sp);
-        cell(c,strip,new Icon(c,"Tools",look.stripPrimary),.68f);
-        String[] words=c.getResources().getStringArray(R.array.design_sample_words);
-        for(int i=0;i<3&&i<words.length;i++){TextView w=label(c,words[i],16,i==0?look.stripPrimary:look.stripText);w.setSingleLine(true);cell(c,strip,w,2);}
+        // The strip design (StripStyle) as Board draws it; without one, the band as always.
+        String back=style.back(!tools,look);
+        strip.setPadding(dp(c,2+StripStyle.capsulePad(back)),0,dp(c,2),0);strip.setBackgroundColor(look.stripFill);root.addView(strip,sp);
+        cell(c,strip,new Icon(c,"Tools",StripStyle.knobTint(back,look)),.68f);
+        android.content.SharedPreferences chosen=c.getSharedPreferences("preferences",Context.MODE_PRIVATE);
+        if(tools){
+            for(String name:chosen.getString("tools",Board.TOOLS).split(","))if(!name.isEmpty()&&!(name.equals("Layout")&&Lang.englishOnly(chosen)))cell(c,strip,new Icon(c,name,look.stripMuted),1);
+            cell(c,strip,new Icon(c,"Settings",look.stripMuted),1);
+        }else{
+            String[] words=c.getResources().getStringArray(R.array.design_sample_words);
+            for(int i=0;i<3&&i<words.length;i++){
+                TextView w=label(c,words[i],16,style.word(i==0,look));w.setSingleLine(true);
+                if(i==0&&style.bright)w.setTypeface(android.graphics.Typeface.create(w.getTypeface(),600,false));cell(c,strip,w,2);
+                if(back.equals(StripStyle.CAPSULE))Board.fitText(w,16,4); // the capsule leaves less room; at large type a word shrinks rather than losing its end
+            }
+        }
         // The dictation key only where the keyboard shows one too, that is once the speech model is there.
-        if(VoiceModel.available(c)||VoiceDraft.file(c).exists()){View mic=new Icon(c,"Microphone",look.voiceInk());cell(c,strip,mic,.95f);mic.setBackground(look.voiceKey(c,false));}
+        if(VoiceModel.available(c)||VoiceDraft.file(c).exists())cell(c,strip,StripStyle.voicePreview(c,style.voice,look),.95f);
+        if(!back.equals(StripStyle.BAND))strip.setBackground(style.surface(c,back,look,strip));
+        if(stripOnly){root.setPadding(dp(c,2),0,dp(c,2),0);return root;}
         // Number row and letters in the layout and typing language the keyboard has (as Board and SatzIME.de()), then the bottom row.
         android.content.SharedPreferences prefs=c.getSharedPreferences("preferences",Context.MODE_PRIVATE);
         boolean english=Lang.englishOnly(prefs),german=!english&&prefs.getString("layout","QWERTZ").equals("QWERTZ");

@@ -144,6 +144,12 @@ public final class SatzIME extends InputMethodService {
     private final EntryMemory.Visit entryVisit=new EntryMemory.Visit();
     /** When Satz last changed the editor (uptime). A change of the field's text long after that came from outside. */
     private volatile long ownEditAt;private static final long OWN_EDIT_MS=1000;
+    /** Undo and Redo of Satz's own edits, in memory only (EditTrack, EditHistory). */
+    final EditTrack track=new EditTrack();
+    /** Locking the screen forgets every Undo history. */
+    private final android.content.BroadcastReceiver screenOff=new android.content.BroadcastReceiver(){
+        @Override public void onReceive(android.content.Context c,Intent i){track.clear();if(board!=null)board.paintStrip();}
+    };
     private volatile Own ownWrapper;
     private final Set<String> entryOffers=new HashSet<>();
     private volatile SpaceCorrection spelling;
@@ -185,6 +191,8 @@ public final class SatzIME extends InputMethodService {
         if("learn".equals(key)||"private".equals(key)||"touchPersonal".equals(key)||"touchEverydayStats".equals(key)){
             clearTouchDraft();touchModel=null;touchModelProfile="";
         }
+        // Private input switched on in Settings while a field stays open: Undo forgets every field's text at once (review B3).
+        if("private".equals(key)&&p.getBoolean("private",false))track.clear();
         // A design chosen in Settings (same process) shows at once, also while the keyboard is open under the try field.
         if(board!=null&&(KeyboardTheme.PREF_THEME.equals(key)||KeyboardTheme.PREF_ACCENT.equals(key)||KeyboardTheme.PREF_SYSTEM.equals(key)))board.render();
         // Typing languages chosen in Settings: the keyboard's texts follow at once, the lexicon on the prediction worker.
@@ -207,6 +215,9 @@ public final class SatzIME extends InputMethodService {
         vault.listeners.add(settingsChanged);clipboard=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
         thread=new HandlerThread("Satz prediction",android.os.Process.THREAD_PRIORITY_BACKGROUND);thread.start();worker=new Handler(thread.getLooper());
         worker.post(this::loadModel);
+        android.content.IntentFilter off=new android.content.IntentFilter(Intent.ACTION_SCREEN_OFF);
+        if(Build.VERSION.SDK_INT>=33)registerReceiver(screenOff,off,android.content.Context.RECEIVER_NOT_EXPORTED);else registerReceiver(screenOff,off);
+        track.allowed=()->!secret();
     }
     /**
      * On the prediction worker: the lexicon and the neural model, for the typing languages chosen (Lang). Runs again when
@@ -379,21 +390,23 @@ public final class SatzIME extends InputMethodService {
         Own(InputConnection target){super(target,false);this.target=target;}
         private void mark(){ownEditAt=SystemClock.uptimeMillis();}
         @Override public boolean beginBatchEdit(){mark();return super.beginBatchEdit();}
-        @Override public boolean commitText(CharSequence t,int p){mark();return super.commitText(t,p);}
-        @Override public boolean setComposingText(CharSequence t,int p){mark();return super.setComposingText(t,p);}
-        @Override public boolean setComposingRegion(int a,int b){mark();return super.setComposingRegion(a,b);}
-        @Override public boolean finishComposingText(){mark();return super.finishComposingText();}
-        @Override public boolean deleteSurroundingText(int a,int b){mark();return super.deleteSurroundingText(a,b);}
-        @Override public boolean deleteSurroundingTextInCodePoints(int a,int b){mark();return super.deleteSurroundingTextInCodePoints(a,b);}
-        @Override public boolean sendKeyEvent(KeyEvent e){mark();return super.sendKeyEvent(e);}
-        @Override public boolean commitCompletion(CompletionInfo c){mark();return super.commitCompletion(c);}
+        // Each edit is also noted for Undo and Redo (EditTrack) just before it goes to the editor; reading is not.
+        @Override public boolean commitText(CharSequence t,int p){mark();track.commit(target,t,p);return super.commitText(t,p);}
+        @Override public boolean setComposingText(CharSequence t,int p){mark();track.compose(target,t,p);return super.setComposingText(t,p);}
+        @Override public boolean setComposingRegion(int a,int b){mark();track.composeRegion(a,b);return super.setComposingRegion(a,b);}
+        @Override public boolean finishComposingText(){mark();track.finishComposing();return super.finishComposingText();}
+        @Override public boolean deleteSurroundingText(int a,int b){mark();track.delete(target,a,b);return super.deleteSurroundingText(a,b);}
+        @Override public boolean deleteSurroundingTextInCodePoints(int a,int b){mark();track.lost();return super.deleteSurroundingTextInCodePoints(a,b);}
+        @Override public boolean sendKeyEvent(KeyEvent e){mark();if(e.getAction()==KeyEvent.ACTION_DOWN)track.lost();return super.sendKeyEvent(e);}
+        @Override public boolean commitCompletion(CompletionInfo c){mark();track.lost();return super.commitCompletion(c);}
         @Override public boolean commitCorrection(CorrectionInfo c){mark();return super.commitCorrection(c);}
-        @Override public boolean performContextMenuAction(int id){mark();return super.performContextMenuAction(id);}
-        @Override public boolean setSelection(int a,int b){mark();return super.setSelection(a,b);}
-        @Override public boolean commitContent(InputContentInfo c,int f,Bundle o){mark();return super.commitContent(c,f,o);}
+        @Override public boolean performContextMenuAction(int id){mark();track.lost();return super.performContextMenuAction(id);}
+        @Override public boolean setSelection(int a,int b){mark();track.select(a,b);return super.setSelection(a,b);}
+        @Override public boolean commitContent(InputContentInfo c,int f,Bundle o){mark();track.lost();return super.commitContent(c,f,o);}
     }
     @Override public View onCreateInputView(){board=new Board(this);board.stage(play);if(pendingAutofill!=null){board.autofill(pendingAutofill);pendingAutofill=null;}return board.root;}
     @Override public void onStartInput(EditorInfo e,boolean restarting){
+        LearnPause.expire(prefs,System.currentTimeMillis());textUndo.clear(); // an hour of private input that ran out is over before the field is read (#323)
         keepRevision();trackRevision(null); // a restart without onFinishInput also leaves the word
         // A restart of the same field (the app or autofill set its text) is not leaving it: no half-typed entry is handed over.
         // A restart with another kind or another field is (Chrome moves between form fields this way).
@@ -408,7 +421,7 @@ public final class SatzIME extends InputMethodService {
             v==InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD||v==InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS||
             v==InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS||v==InputType.TYPE_TEXT_VARIATION_URI||
             (!prose&&(type&InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)!=0)||(e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)!=0;
-        addressField=cls==InputType.TYPE_CLASS_TEXT&&v==InputType.TYPE_TEXT_VARIATION_URI;
+        addressField=cls==InputType.TYPE_CLASS_TEXT&&v==InputType.TYPE_TEXT_VARIATION_URI;offerless=passwordField(e);
         // Browsers mark their address and search bar as a web address that asks for no suggestions (#310). A swipe there writes
         // the word like a tap would; nothing is learned or counted, because the field stays restricted (secret()).
         swipeField=cls==InputType.TYPE_CLASS_TEXT&&!raw&&!passwordField(e)&&v!=InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS&&
@@ -442,6 +455,8 @@ public final class SatzIME extends InputMethodService {
         // A field known as a password only by its placeholder is otherwise ordinary text: it also records none (sensitiveField).
         sensitiveField=privateMode||clipProtected||passwordField(e);if(sensitiveField)CorrectionDiagnostics.clear();
         selectionStart=e.initialSelStart;selection=e.initialSelEnd;selectionRange=selectionStart!=selection;expected=-1;symbols=false;locked=false;
+        // Undo history: never in protected fields, private input, raw editors or a field that may be a password field.
+        track.field(autofillField,keepsHistory(),selectionStart,selection);
         // Satz never restarts a field: other text after a restart was set from outside (TextView.setText, so also autofill).
         if(entryLearning&&!leaving)readEntry(false); // after the selection of the restarted field is known
     }
@@ -489,7 +504,7 @@ public final class SatzIME extends InputMethodService {
         return true;
     }
     @Override public void onStartInputView(EditorInfo e,boolean restarting){
-        super.onStartInputView(e,restarting);active=true;newsUnread=WhatsNew.unread(this,prefs);privateMode=prefs.getBoolean("private",false);
+        super.onStartInputView(e,restarting);active=true;newsUnread=WhatsNew.unread(this,prefs);privateMode=prefs.getBoolean("private",false);schedulePauseEnd();
         if(play!=null)play.finish();play=CharakterPlay.open(this);if(board!=null)board.stage(play);
         if(prefs.getBoolean("swipe",false))worker.post(this::loadSwipe);
         if(board!=null)board.reset();syncEditor();listen();captureClip();clipboard.removePrimaryClipChangedListener(offerListener);clipboard.addPrimaryClipChangedListener(offerListener);
@@ -511,6 +526,7 @@ public final class SatzIME extends InputMethodService {
     @Override public void onFinishInput(){keepRevision();trackRevision(null);finishEntry();active=false;dictation.leave(false);invalidatePending();vault.memory.save();vault.entries.save();super.onFinishInput();}
     @Override public void onDestroy(){
         if(Insights.current==health)Insights.current=null;
+        track.clear();try{unregisterReceiver(screenOff);}catch(IllegalArgumentException e){}
         finishEntry();destroyed=true;active=false;dictation.leave(false);unlisten();clipboard.removePrimaryClipChangedListener(offerListener);ui.removeCallbacks(clipOfferEnds);invalidatePending();vault.listeners.remove(settingsChanged);vault.setSpelling(null);vault.flush();vault.memory.save();vault.memory.release(lexicon);
         prefs.unregisterOnSharedPreferenceChangeListener(touchSettings);
         worker.post(()->{if(predictor!=null)predictor.close();vault.memory.releaseExtra(swipeExtraWords);SwipeModel swipe=swipeModel;swipeModel=null;if(swipe!=null)swipe.close();});thread.quitSafely();super.onDestroy();
@@ -682,7 +698,7 @@ public final class SatzIME extends InputMethodService {
         editorText=text==null?"":EditorMemory.bounded(text.toString());
     }
     @Override public void onUpdateSelection(int os,int oe,int ns,int ne,int cs,int ce){
-        super.onUpdateSelection(os,oe,ns,ne,cs,ce);selectionStart=ns;selection=ne;selectionRange=ns!=ne;
+        super.onUpdateSelection(os,oe,ns,ne,cs,ce);selectionStart=ns;selection=ne;selectionRange=ns!=ne;track.reported(ns,ne,cs,ce);
         if(entryLearning)readEntry(SystemClock.uptimeMillis()-ownEditAt<OWN_EDIT_MS); // also while the keyboard is hidden (a hardware keyboard edits on)
         if(!active||os==ns&&oe==ne)return;
         if(dictation.showing()&&!dictation.verifying())dictation.leave(true);
@@ -712,7 +728,7 @@ public final class SatzIME extends InputMethodService {
             if(field!=null){field.beginBatchEdit();try{undoCorrection(field,true);letter(value,touch);}finally{field.endBatchEdit();}return;}}
         clipTyped(false);
         restoredSpelling=false;
-        if(board.searching){board.search(value);return;}board.typing();
+        if(board.searching){board.search(value);return;}board.typing();track.kind(EditHistory.Kind.TYPE);
         InputConnection ic=getCurrentInputConnection();if(ic==null)return;
         unglue(ic,value,!shift&&value.equals(value.toLowerCase(Locale.ROOT)));
         commitPending();
@@ -756,7 +772,7 @@ public final class SatzIME extends InputMethodService {
         if(!board.searching&&unmarks(text)){InputConnection field=getCurrentInputConnection(); // a digit right behind that full stop
             if(field!=null){field.beginBatchEdit();try{undoCorrection(field,true);separator(text);}finally{field.endBatchEdit();}return;}}
         clipTyped(true);
-        if(board.searching){board.search(text);return;}InputConnection ic=getCurrentInputConnection();if(ic==null)return;
+        if(board.searching){board.search(text);return;}InputConnection ic=getCurrentInputConnection();if(ic==null)return;track.kind(EditHistory.Kind.TYPE);
         // A Space pressed out of habit after a chosen suggestion or glued punctuation writes nothing and leaves the space as it
         // was: punctuation still takes its place. A space wanted before punctuation: Delete right after the swap, or Delete and Space.
         // After glued punctuation that Space confirms the space as typed: Delete then removes it, and a further mark stays apart.
@@ -900,7 +916,8 @@ public final class SatzIME extends InputMethodService {
             if(target!=null){
                 if(!target.same(wordAtCursor(ic))||!ic.setComposingRegion(target.start,target.cursor+(reuse?1:0)))return false;
             }
-            if(!ic.commitText(fixed,1)){ic.finishComposingText();return false;}
+            EditHistory.Kind was=track.kind(EditHistory.Kind.CORRECT);boolean fixedIn;try{fixedIn=ic.commitText(fixed,1);}finally{track.kind(was);}
+            if(!fixedIn){ic.finishComposingText();return false;}
             spaced=ic.commitText(tail,1); // the space on its own, in the same batch (see SPACE_IN_BATCH)
         }finally{ic.endBatchEdit();}
         confirmTouchWord();
@@ -958,6 +975,9 @@ public final class SatzIME extends InputMethodService {
     /** inner: the keyboard takes its own replacement before a full stop back (unmarks); the full stop stays. */
     private boolean undoCorrection(InputConnection ic,boolean inner){
         if(undoLiteral.isEmpty())return false;
+        EditHistory.Kind was=track.kind(EditHistory.Kind.CORRECT);try{return undoCorrectionNow(ic,inner);}finally{track.kind(was);}
+    }
+    private boolean undoCorrectionNow(InputConnection ic,boolean inner){
         org.json.JSONObject countedDay=countedCorrectionDay;
         String typed=undoLiteral,written=undoWritten;int end=undoEnd;clearUndo();
         if(end<written.length()||selectionRange)return false;
@@ -1008,13 +1028,14 @@ public final class SatzIME extends InputMethodService {
         return active&&!secret()&&!practiceEditor()?vault.countActivity(kind):null;
     }
     void choose(String value){
-        editedFrom="";
+        editedFrom="";track.kind(EditHistory.Kind.PICK);
         if(value==null||value.isEmpty())return;
         InputConnection ic=getCurrentInputConnection();
         // A reading of the swipe is offered in a restricted field too, whatever its suggestion switch says (#310).
         if(ic!=null&&swipedWord.offers(value)){if(!replaceSwipe(ic,value)){swipedWord.left();syncEditor();}return;}
         if(secret()&&!addressSuggestions||ic==null)return;
         if(entryOffers.contains(value)){chooseEntry(ic,value);return;}
+        if(value.equals(emojiOffer)){chooseEmoji(ic,value);return;}   // an emoji for another word than the one now typed writes nothing
         clearUndo();
         if(midword||resumed&&!restoredSpelling){
             clearTouchDraft();revisionStart=-1;
@@ -1183,7 +1204,7 @@ public final class SatzIME extends InputMethodService {
                 (info.inputType&(InputType.TYPE_MASK_CLASS|InputType.TYPE_MASK_VARIATION))==InputType.TYPE_CLASS_TEXT);
     }
     boolean commitDictation(String value){
-        InputConnection ic=getCurrentInputConnection();
+        InputConnection ic=getCurrentInputConnection();track.kind(EditHistory.Kind.INSERT);
         if(!active||!dictationAllowed()||ic==null||!ic.commitText(value,1))return false;
         invalidatePending();board.reset();syncEditor();return true;
     }
@@ -1191,7 +1212,7 @@ public final class SatzIME extends InputMethodService {
         ic.finishComposingText();invalidatePending();syncEditor();
     }
     void insert(String value){
-        if(secret())return;InputConnection ic=getCurrentInputConnection();if(ic==null)return;
+        if(secret())return;InputConnection ic=getCurrentInputConnection();if(ic==null)return;track.kind(EditHistory.Kind.INSERT);
         ic.finishComposingText();ic.commitText(value,1);invalidatePending();expected=-1;board.reset();syncEditor();
     }
     // ---- Swipe typing (switch "swipe", Beta, off by default; docs/research/swipe-tippen.md) ----------------------
@@ -1273,7 +1294,7 @@ public final class SatzIME extends InputMethodService {
         });
     }
     private void writeSwipe(List<String> words,boolean caps,String at,String marked){
-        InputConnection ic=getCurrentInputConnection();
+        InputConnection ic=getCurrentInputConnection();track.kind(EditHistory.Kind.PICK);
         if(ic==null||!composing.isEmpty()||!swipeOn()){predict();return;}
         // A move whose report has not reached the keyboard yet (#294, review): the text before the cursor or the selection
         // is no longer what it was when the finger lifted. The swipe is dropped, the report then does the rest.
@@ -1353,7 +1374,7 @@ public final class SatzIME extends InputMethodService {
     }
     /** A reading of the swipe tapped in the strip takes the swiped word's place; the memory then counts it as chosen. */
     private boolean replaceSwipe(InputConnection ic,String value){
-        if(!swipeStands(ic))return false;
+        if(!swipeStands(ic))return false;track.kind(EditHistory.Kind.PICK);
         swipeOwn=true;
         try{
             String old=swipedWord.word();boolean written;ic.beginBatchEdit();
@@ -1382,7 +1403,7 @@ public final class SatzIME extends InputMethodService {
     void delete(){
         restoredSpelling=false;
         if(board.searching){board.searchBack();return;}
-        InputConnection ic=getCurrentInputConnection();if(ic==null)return;pending="";learningContext="";dropObservation();
+        InputConnection ic=getCurrentInputConnection();if(ic==null)return;pending="";learningContext="";dropObservation();track.kind(EditHistory.Kind.DELETE);
         if(play!=null)play.deleted();
         if(takeBackSwipe(ic))return;
         int reglue=this.reglue;this.reglue=-1;
@@ -1441,7 +1462,7 @@ public final class SatzIME extends InputMethodService {
             spelling.correct(word,de(),autoCapital,Collections.emptySet(),history)==null;
     }
     void enter(){
-        if(board.searching){board.stopSearch();return;}
+        if(board.searching){board.stopSearch();return;}track.kind(EditHistory.Kind.TYPE);
         EditorInfo e=getCurrentInputEditorInfo();InputConnection ic=getCurrentInputConnection();if(ic==null||e==null)return;
         int action=e.imeOptions&EditorInfo.IME_MASK_ACTION;
         if((e.imeOptions&EditorInfo.IME_FLAG_NO_ENTER_ACTION)==0&&action!=EditorInfo.IME_ACTION_NONE&&action!=EditorInfo.IME_ACTION_UNSPECIFIED){
@@ -1477,14 +1498,109 @@ public final class SatzIME extends InputMethodService {
     }
     void switchLayout(){if(englishOnly())return;prefs.edit().putString("layout",de()?"QWERTY":"QWERTZ").apply();board.render();predict();}
     void privacy(){
-        privateMode=!privateMode;if(privateMode){CorrectionDiagnostics.clear();entryVisit.forget();entryLearning=false;entryWasPrivate=true;}
+        privateMode=!privateMode;if(privateMode){CorrectionDiagnostics.clear();entryVisit.forget();entryLearning=false;entryWasPrivate=true;track.clear();}
         // Turned off: offers return; readEntry keeps this field out.
         else{EditorInfo editor=getCurrentInputEditorInfo();entryLearning=editor!=null&&entryLearning(editor);}
-        addressSuggestions=optionalFieldSuggestions&&!privateMode;prefs.edit().putBoolean("private",privateMode).apply();InputConnection ic=getCurrentInputConnection();if(ic!=null)ic.finishComposingText();
+        addressSuggestions=optionalFieldSuggestions&&!privateMode;(pausing?prefs.edit():prefs.edit().remove(LearnPause.PREF)).putBoolean("private",privateMode).apply(); // by hand, either way, ends a learning pause (#323)
+        InputConnection ic=getCurrentInputConnection();if(ic!=null)ic.finishComposingText();
         invalidatePending();board.reset();syncEditor();listen();
         // Charakter keeps nothing from private writing: on, the play ends at once (what came before stays a best); off, it starts again.
         if(play!=null){play.finish();play=null;}if(!privateMode)play=CharakterPlay.open(this);board.stage(play);
     }
+    // ---- learning pause (#323) -------------------------------------------------------------------
+    /** Holding Private: private input for an hour (LearnPause); held again during the pause, the hour starts anew. Private input
+     *  that is on for good stays so. Tapping Private works as before and also ends a pause. */
+    void pausePrivacy(){
+        if(privateMode&&LearnPause.until(prefs)==0)return;
+        LearnPause.start(prefs,System.currentTimeMillis());
+        if(!privateMode){pausing=true;try{privacy();}finally{pausing=false;}}else board.reset();
+        schedulePauseEnd();
+    }
+    /** Set while pausePrivacy turns private input on, so privacy() keeps the pause's end. */
+    private boolean pausing;
+    /** End of the running pause, or 0. */
+    long pauseUntil(){return privateMode?LearnPause.until(prefs):0;}
+    private final Runnable pauseEnd=()->{
+        // The pause is over: private input goes off as by a tap, also with the keyboard open; otherwise look again later.
+        if(LearnPause.expire(prefs,System.currentTimeMillis())){if(privateMode&&active)privacy();else privateMode=prefs.getBoolean("private",false);}
+        else schedulePauseEnd();
+    };
+    private void schedulePauseEnd(){
+        ui.removeCallbacks(pauseEnd);long until=LearnPause.until(prefs);
+        if(until>0)ui.postDelayed(pauseEnd,Math.max(0,Math.min(LearnPause.HOUR,until-System.currentTimeMillis()))+50);
+    }
+
+    // ---- Undo and Redo (the maintainer's choice A of 2026-12-10, docs/research/rueckgaengig.md) ---------------------------------------
+    /** A history is kept where nothing protects the field: no password or protected field, no private input, no raw editor. */
+    private boolean keepsHistory(){return !secret()&&!raw&&!offerless;}
+    boolean canUndo(){EditHistory h=track.history();return active&&!secret()&&h!=null&&h.canUndo();}
+    boolean canRedo(){EditHistory h=track.history();return active&&!secret()&&h!=null&&h.canRedo();}
+    /** Changes with every new edit and with another field's history: the strip's Undo row stays until it changes. */
+    long editMark(){EditHistory h=track.history();return h==null?-1:((long)System.identityHashCode(h)<<32)|(h.edits()&0xffffffffL);}
+    /** The text a deletion of marked text took away, while nothing else happened after it and the offer was not put away. */
+    String deletedOffer(){
+        EditHistory h=track.history();EditHistory.Step last=active&&h!=null&&!board.searching?h.last():null;
+        return last!=null&&last.kind==EditHistory.Kind.CUT&&!last.dismissed&&!last.removed.trim().isEmpty()?last.removed:null;
+    }
+    void dismissDeletedOffer(){EditHistory h=track.history();EditHistory.Step last=h==null?null:h.last();if(last!=null)last.dismissed=true;board.paintStrip();}
+    /** Takes back (or does again) Satz's newest step in this field. The field must still show exactly what the step left, or
+     *  nothing changes and the history ends there: no text is lost, nothing is written twice. */
+    void undoEdit(boolean redo){
+        InputConnection ic=getCurrentInputConnection();if(ic==null||!active||board.searching)return;
+        if(secret()){track.clear();board.paintStrip();return;}
+        int revising=keepRevision();
+        int at=track.undo(ic,redo);
+        invalidatePending();revisionStart=revising;
+        if(at>=0){expected=at;selectionStart=selection=at;selectionRange=false;}else expected=-1;
+        syncEditor();board.paintStrip();
+    }
+
+    // ---- actions for marked text (#320) -----------------------------------------------------------
+    /** The markings before each action of the row, newest last, while the field still shows the newest result (memory only).
+     *  Undo takes them back one at a time and stays in the strip until the row is back at its start (maintainer, 2026-12-11). */
+    private final java.util.ArrayDeque<TextActions.Undo> textUndo=new java.util.ArrayDeque<>();
+    /** Marked text gets the actions in the strip; never in protected fields, never longer than TextActions.MAX. */
+    boolean textActionsOffered(){
+        int length=Math.abs(selection-selectionStart);
+        // Private input and a learning pause keep them: they store and learn nothing (review of #353). Protected fields do not.
+        return active&&selectionRange&&composing.isEmpty()&&!restricted&&!raw&&!numeric&&length<=TextActions.MAX&&!dictation.showing();
+    }
+    /** German quotes „…“ unless the typing language is English only; the layout does not decide (QWERTY with German, E of #353). */
+    boolean germanQuotes(){return !englishOnly();}
+    /** Undo is offered while the marking is still the result of the last action at the same place. */
+    boolean textUndoOffered(){
+        TextActions.Undo u=textUndo.peekLast();int start=Math.min(selectionStart,selection);
+        return u!=null&&selectionRange&&start==u.start&&Math.abs(selection-selectionStart)==u.after.length();
+    }
+    void textAction(TextActions.Kind kind){
+        InputConnection ic=getCurrentInputConnection();if(ic==null||!textActionsOffered())return;track.kind(EditHistory.Kind.INSERT);
+        int start=Math.min(selectionStart,selection),end=Math.max(selectionStart,selection);
+        // Read whole or not at all: a marking the editor gives back cut short is never rewritten.
+        CharSequence marked=ic.getSelectedText(0);if(!TextActions.whole(marked,start,end))return;
+        String before=marked.toString(),after=TextActions.apply(kind,before,germanQuotes());
+        // A result past the limit could not be marked whole again, so neither undone nor taken further: not written (review).
+        if(after==null||after.length()>TextActions.MAX)return;
+        // The row goes on only while the marking is still the last result, also in its text (review of #353).
+        // Each action of the row is one step back; a marking that is not the row's last result starts a new row.
+        TextActions.Undo last=textUndo.peekLast();if(last==null||!textUndoOffered()||!last.after.contentEquals(marked))textUndo.clear();
+        replaceMarking(ic,after,start);textUndo.addLast(new TextActions.Undo(before,after,start));
+        while(textUndo.size()>TextActions.STEPS)textUndo.removeFirst();board.textActionDone();
+    }
+    void undoTextAction(){
+        InputConnection ic=getCurrentInputConnection();TextActions.Undo u=textUndo.peekLast();if(ic==null||u==null||!textUndoOffered())return;track.kind(EditHistory.Kind.INSERT);
+        int start=Math.min(selectionStart,selection),end=Math.max(selectionStart,selection);
+        CharSequence marked=ic.getSelectedText(0);if(!TextActions.whole(marked,start,end))return;
+        String back=u.back(marked,start);if(back==null)return;
+        // The step before stays: its result is what the marking shows now, so Undo stays for it (three actions, three taps).
+        replaceMarking(ic,back,start);textUndo.removeLast();board.textActionDone();
+    }
+    /** One batch: the marking becomes text and stays marked, so the next action takes it up. */
+    private void replaceMarking(InputConnection ic,String text,int start){
+        commitPending();clearUndo();invalidatePending();expected=-1;
+        ic.beginBatchEdit();try{ic.finishComposingText();ic.commitText(text,1);ic.setSelection(start,start+text.length());}finally{ic.endBatchEdit();}
+        selectionStart=start;selection=start+text.length();selectionRange=!text.isEmpty(); // as the editor will report it
+    }
+
     /** Vibration strength 0–4. Levels 1–3 are the three earlier styles (tick, click, heavy click), which a stored hapticStyle 0–2 becomes. */
     static int hapticLevel(android.content.SharedPreferences prefs){
         return Math.max(0,Math.min(4,prefs.contains("hapticLevel")?prefs.getInt("hapticLevel",2):Math.max(0,Math.min(2,prefs.getInt("hapticStyle",1)))+1));
@@ -1515,10 +1631,20 @@ public final class SatzIME extends InputMethodService {
         }
         v.performHapticFeedback(level<=1?HapticFeedbackConstants.CLOCK_TICK:level>=3?HapticFeedbackConstants.VIRTUAL_KEY:HapticFeedbackConstants.KEYBOARD_TAP);
     }}
-    void settings(){startActivity(new Intent(this,Settings.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));}
+    /** Settings at their start page, whatever page was left open there (maintainer, 2026-12-11): an open Settings gets the
+     * intent too (onNewIntent), as a task that is only brought to the front would show its last page. */
+    void settings(){settings(null);}
+    /** Nothing in the field around the cursor, read from the editor (the strip editor's Tools tap; not on every key). */
+    boolean fieldEmpty(){
+        InputConnection ic=getCurrentInputConnection();if(ic==null||!composing.isEmpty())return false;
+        CharSequence before=ic.getTextBeforeCursor(1,0),after=ic.getTextAfterCursor(1,0);return (before==null||before.length()==0)&&(after==null||after.length()==0);
+    }
+    /** Settings at one of the pages the keyboard may open directly (Settings.asked), such as "Design" from the strip editor. */
+    void settings(String page){startActivity(new Intent(this,Settings.class).putExtra("page",page).putExtra(Settings.FRESH,true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP));}
     void predict(){
         int ticket=++revision;if(queued!=null)worker.removeCallbacks(queued);
         if(!active||board==null)return;
+        offer=findOffer();   // emojiOffer stays until the next strip: chooseEmoji checks it against the word typed
         // While the swiped word stands untouched the strip offers the swipe's other readings.
         if(!swipeOwn&&!swipeKept())swipedWord.left();
         if(swipedWord.word()!=null&&swipeEnd>=0){
@@ -1613,11 +1739,71 @@ public final class SatzIME extends InputMethodService {
                 String carried=predictor.phrase(result,p);
                 if(carried!=null&&!result.contains(carried))result.add(Math.min(2,result.size()),carried);
             }
+            // A word that clearly names an emoji brings it to the third place while it is typed (EmojiWords).
+            String emoji=emojiFor(p,target==null&&!reviewing&&!generic);
+            if(emoji!=null){result.remove(emoji);result.add(Math.min(2,result.size()),emoji);}
+            final String emojiShown=emoji;
             List<String> generalStrip=general!=null?general:base;
             if(entryField){result.removeAll(offers);result.addAll(0,offers);}
             else for(String e:offers)if(!result.contains(e))result.add(Math.min(1,result.size()),e);
-            ui.post(()->{if(active&&ticket==revision&&board!=null){entryOffers.clear();entryOffers.addAll(offers);board.suggestions(result);if(shadow)recordShadow(p,result,generalStrip);}});
+            ui.post(()->{if(active&&ticket==revision&&board!=null){entryOffers.clear();entryOffers.addAll(offers);emojiOffer=emojiShown;emojiWord=p;board.suggestions(result);if(shadow)recordShadow(p,emojiShown==null?result:withoutEmoji(result,emojiShown),generalStrip);}});
         };worker.post(queued);
+    }
+    // A date after "morgen" or "Freitag" (#322), a result after "12*7=" or "5 km in mi" (#321): one place in the strip, only on a tap.
+    private StripOffer offer;
+    /** A field that may be a password field (also one named so only by its placeholder): never an offer there. */
+    private boolean offerless;
+    StripOffer stripOffer(){return active&&offer!=null&&!secret()&&!offerless&&!selectionRange?offer:null;}
+    /** Reads the end of the text before the cursor where an offer can be: after a word, a space or a sign, or at a unit after "in". */
+    private StripOffer findOffer(){
+        if(secret()||offerless||midword||selectionRange||revisited!=null||board.searching)return null;
+        // While a word is typed the text is read only for a unit after "in" ("5 km in mi"), so not on every letter.
+        if(!composing.isEmpty()&&(StripOffer.Unit.of(composing)==null||!history.matches("(?:.* )?(?:in|to|into|nach)")))return null;
+        InputConnection ic=getCurrentInputConnection();if(ic==null)return null;
+        CharSequence before=ic.getTextBeforeCursor(64,0);if(before==null||before.length()==0)return null;
+        String t=before.toString();if(t.length()==64){int cut=t.indexOf(' ');if(cut<0)return null;t=t.substring(cut+1);} // a whole start
+        StripOffer o=composing.isEmpty()&&t.endsWith(" ")&&!t.endsWith("= ")?StripOffer.date(t,java.time.LocalDate.now()):null;
+        return o!=null?o:StripOffer.calc(t,de());
+    }
+    /** The tap on the offer: what it names is checked against the text once more, then written as one edit. */
+    void useStripOffer(StripOffer o){
+        InputConnection ic=getCurrentInputConnection();if(ic==null||o==null||!o.toString().equals(String.valueOf(findOffer())))return;
+        clearUndo();commitPending();track.kind(EditHistory.Kind.INSERT);
+        ic.beginBatchEdit();
+        try{
+            if(!composing.isEmpty()){ic.finishComposingText();composing="";clearDecoder();}
+            CharSequence gone=o.remove==0?"":ic.getTextBeforeCursor(o.remove,0);
+            if(gone==null||gone.length()!=o.remove)return;
+            boolean removed=o.remove==0||ic.deleteSurroundingText(o.remove,0);
+            if(removed){moved(-o.remove);
+                // An editor that took the deletion but refuses the text gets back what was there.
+                if(ic.commitText(o.insert,1))moved(o.insert.length());else if(o.remove>0&&ic.commitText(gone,1))moved(o.remove);}
+        }finally{ic.endBatchEdit();}
+        offer=null;resumed=false;midword=false;CharSequence b=ic.getTextBeforeCursor(192,0);history=contextOf(b==null?"":b.toString());
+        refreshEditor(ic);predict();
+    }
+    // Emoji in the strip (EmojiWords): read once on the worker, offered only for the word it was found for.
+    private volatile java.util.Map<String,String> emojiWords;private boolean emojiWordsFailed;
+    private String emojiOffer,emojiWord="";
+    /** The word is written by choose() because its emoji was tapped: it was typed whole, so the memory counts it as typed. */
+    /** The emoji for the word being typed, on the worker thread; null where none, off, or in a protected field. */
+    private String emojiFor(String word,boolean plain){
+        if(!plain||word.length()<2||secret()||offerless||!prefs.getBoolean("emojiSuggest",true))return null;
+        if(emojiWords==null&&!emojiWordsFailed){
+            try(java.io.InputStream in=getAssets().open("emoji.tsv")){emojiWords=EmojiWords.read(in);}catch(java.io.IOException e){emojiWordsFailed=true;}
+        }
+        java.util.Map<String,String> m=emojiWords;return m==null?null:m.get(word.toLowerCase(Locale.ROOT));
+    }
+    private static List<String> withoutEmoji(List<String> strip,String emoji){List<String> l=new ArrayList<>(strip);l.remove(emoji);return l;}
+    /** The emoji tapped in the strip: the word is ended as if chosen, the emoji follows with its own space, in one edit. */
+    private boolean chooseEmoji(InputConnection ic,String emoji){
+        if(composing.isEmpty()||!composing.equals(emojiWord)||!emoji.equals(emojiOffer))return false;
+        // Wahl des Maintainers (10.12.2026): das Emoji ersetzt das getippte Wort, es wird nicht gelernt und nicht gezählt.
+        String word=composing;emojiOffer=null;clearUndo();clearTouchDraft();track.kind(EditHistory.Kind.PICK);
+        if(!ic.commitText(emoji+" ",1))return true;
+        moved(emoji.length()+1-word.length());autoSpaceEnd=expected;ownSpaceEnd=expected;halfway=expected-1;
+        composing="";resumed=false;midword=false;history=contextOf(history+" ");shift=locked;clearDecoder();entryOffers.clear();
+        predict();return true;
     }
     private List<String> explicitOnly(String p){
         if(p.isEmpty())return Collections.emptyList();return vault.explicit(p);
@@ -1693,7 +1879,7 @@ public final class SatzIME extends InputMethodService {
     private void paste(String value){
         if(secretClipField()?!SecretClip.text(value,numeric):!clipField(value))return;InputConnection ic=getCurrentInputConnection();if(ic==null)return;
         // Pasted, not typed: the field's value is not learned as a typed entry (EntryMemory learns only what was typed).
-        ic.finishComposingText();ic.commitText(value,1);entryVisit.pasted();invalidatePending();expected=-1;board.reset();syncEditor();
+        track.kind(EditHistory.Kind.INSERT);ic.finishComposingText();ic.commitText(value,1);entryVisit.pasted();invalidatePending();expected=-1;board.reset();syncEditor();
     }
     /** A key typed while the offer shows passes it over in this field; it comes back in another field until its time is up.
      * Moving the cursor, or the selection a copy leaves behind, does not pass it over. */

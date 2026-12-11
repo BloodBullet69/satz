@@ -39,6 +39,8 @@ public class RenderThemes {
         FakeKeyStore.install();
         SatzIME ime=Robolectric.buildService(SatzIME.class).create().get();
         SharedPreferences prefs=ime.getSharedPreferences("preferences",0);prefs.edit().putBoolean("clips",true).commit();
+        // -Drender.strip=classic: the strip as up to 0.10.2 (preset Classic), for the pixel comparison with older commits.
+        if(System.getProperty("render.strip","").equals("classic"))prefs.edit().putString("stripToolsBack","band").putString("stripWordsBack","band").putString("stripLine","off").putString("stripLead","accent").putString("voiceKey","classic").putString("stripStyle","classic").commit();
         long now=System.currentTimeMillis();
         ime.vault().clip("Treffen wir uns um halb acht am Bahnhof?",now-3600_000L);ime.vault().clip("satz.example/rezept",now-60_000L);
         View root=ime.onCreateInputView();

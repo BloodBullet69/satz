@@ -11,6 +11,10 @@ import static ink.satz.Style.*;
 import ink.satz.keyboard.R;
 
 final class Board implements CharakterPlay.Stage {
+    /** The strip's tools until the writer chooses their own. Cursor is off by default since 11.12.2026 (maintainer), for room. */
+    static final String TOOLS="Clipboard,Emoji,Snippets,Layout,Undo";
+    /** Every tool the strip can hold, in the order of the toolbar page and of the strip editor. */
+    static final String[] ALL_TOOLS={"Clipboard","Emoji","Snippets","Layout","Cursor","Undo"};
     /**
      * What a key or a panel cell is painted as. Typing rows take the cap of their key class from the design
      * (KeyboardTheme); rows outside the typing area (panels, strip) take the panel colours of the design.
@@ -19,7 +23,11 @@ final class Board implements CharakterPlay.Stage {
     final SatzIME s;final LinearLayout root;private LinearLayout strip;
     String panel="";boolean searching;private String query="";
     private final AlternateKeys alternates=new AlternateKeys(this);
-    private boolean offerShown,tools,moreSymbols;private List<String> candidates=Collections.emptyList();
+    private boolean offerShown,tools,moreSymbols,undoing;
+    /** The strip editor is open (a tap on Tools in an empty ordinary field, the maintainer's choice of 2026-12-11); only in memory. */
+    boolean editing;
+    /** What the strip was last drawn on (StripStyle.back) and its colour where it is the band, else 0. */
+    private String stripBack=StripStyle.BAND;private int stripBand;private long undoMark;private List<String> candidates=Collections.emptyList();
     private String category=EmojiCatalog.GROUPS[0],family="";private int tabOffset;private final Handler timer=new Handler(Looper.getMainLooper());
     private long lastShift;
     /** The design the keyboard paints with (Settings, page "Design"); read again on every full render. */
@@ -49,8 +57,8 @@ final class Board implements CharakterPlay.Stage {
                 // While the free room opens or closes, the background fades over it.
                 if(band!=null&&bandAlpha>0){canvas.save();canvas.clipPath(band);backdrop.setAlpha(Math.round(255*bandAlpha));backdrop.draw(canvas);backdrop.setAlpha(255);canvas.restore();}
                 // The strip's own fill likewise: whole outside the room, fading inside it (its halves carry it when settled split).
-                if(band!=null&&strip!=null&&strip.getBackground()==null&&look!=null){
-                    android.graphics.Paint fill=new android.graphics.Paint();fill.setColor(look.stripFill);
+                if(band!=null&&strip!=null&&strip.getBackground()==null&&look!=null&&stripBand!=0){
+                    android.graphics.Paint fill=new android.graphics.Paint();fill.setColor(stripBand);
                     canvas.save();canvas.clipRect(0,strip.getTop(),getWidth(),strip.getBottom());canvas.clipOutPath(band);canvas.drawRect(0,strip.getTop(),getWidth(),strip.getBottom(),fill);canvas.restore();
                     if(bandAlpha>0){fill.setAlpha(Math.round(fill.getAlpha()*bandAlpha));canvas.save();canvas.clipPath(band);canvas.drawRect(0,strip.getTop(),getWidth(),strip.getBottom(),fill);canvas.restore();}
                 }
@@ -115,8 +123,8 @@ final class Board implements CharakterPlay.Stage {
         int bottom=dp(s,3)+Math.max(dp(s,s.prefs.getInt("lift",0)),overlap);
         if(root.getPaddingBottom()!=bottom||root.getPaddingLeft()!=edge())root.setPadding(edge(),0,edge(),bottom);
     }
-    void reset(){fingers=0;renderLater=false;panel="";searching=false;query="";family="";tools=false;moreSymbols=false;candidates=Collections.emptyList();render();root.post(alternates::warm);} // the key preview window stands before the first tap
-    void end(){swipeEnd();flowWords=0;note=null;fingers=0;renderLater=false;autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.close();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
+    void reset(){fingers=0;renderLater=false;panel="";searching=false;query="";family="";tools=false;undoing=false;editing=false;moreSymbols=false;candidates=Collections.emptyList();render();root.post(alternates::warm);} // the key preview window stands before the first tap
+    void end(){tipHide();swipeEnd();flowWords=0;note=null;fingers=0;renderLater=false;autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.close();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
     /** Key height: in landscape its own setting (35 dp before it existed, when landscape took at most 35 dp). A large screen
      *  (tablet, inner screen of a fold) has room for the keys in both directions: it keeps the portrait setting when turned. */
     int height(){return s.getResources().getConfiguration().orientation==2&&!large(s)?s.prefs.getInt("heightLand",35):s.prefs.getInt("height",46);}
@@ -222,7 +230,7 @@ final class Board implements CharakterPlay.Stage {
                     @Override public void onAnimationCancel(android.animation.Animator a){cancelled=true;}
                     @Override public void onAnimationEnd(android.animation.Animator a){
                         if(cancelled)return;band=null;fade=null;
-                        if(!splitting){root.setBackground(backdrop);strip.setBackgroundColor(look.stripFill);}root.invalidate();root.requestLayout(); // the insets follow the next layout
+                        if(!splitting){root.setBackground(backdrop);strip.setBackground(StripStyle.of(s.prefs).surface(s,stripBack,look,strip));}root.invalidate();root.requestLayout(); // the insets follow the next layout
                     }
                 });
                 fade.start();return true;
@@ -423,7 +431,7 @@ final class Board implements CharakterPlay.Stage {
             surface(v,panelFill(role),radius);
             lp.setMargins(dp(s,2),dp(s,2),dp(s,2),dp(s,2));
         }
-        r.addView(v,lp);
+        r.addView(v,lp);hover(v);
         // Keys and the strip answer the finger as it lands, like the system keyboards; a release, or a key the finger
         // slid off, gives no second pulse. Rows in a scrolling list keep it on the click, so a scroll does not buzz.
         if(r.getParent()==root){v.setOnTouchListener(new Release(null));v.setOnClickListener(clicked->run.run());}
@@ -458,11 +466,47 @@ final class Board implements CharakterPlay.Stage {
             }
         }
     }
+    /**
+     * Stylus (or mouse) hovering over a sign without touching (maintainer, 2026-12-11): the cell shows its hover highlight, which
+     * the pressable surfaces draw for the hovered state, and after a short rest its name in a small label above it
+     * ("Undo", "Settings"). Only hover events do this: a finger never hovers, so typing and long presses stay as they were.
+     * Letters and words show their text already and get no label. View.setTooltipText is not used: it would also answer a
+     * finger's long press.
+     */
+    private void hover(View v){
+        v.setOnHoverListener((x,e)->{
+            switch(e.getActionMasked()){
+                case MotionEvent.ACTION_HOVER_ENTER:tipFor=x;timer.removeCallbacks(tipShow);timer.postDelayed(tipShow,HOVER_TIP_MS);break;
+                case MotionEvent.ACTION_HOVER_EXIT:if(tipFor==x)tipHide();break;
+                default:break;
+            }
+            return false; // the view's own hover handling (the highlight) still runs
+        });
+    }
+    private View tipFor;private PopupWindow tip;
+    private final Runnable tipShow=this::showTip;
+    private void showTip(){
+        View v=tipFor;if(v==null||!v.isAttachedToWindow()||!v.isShown())return;
+        CharSequence name=v.getContentDescription();if(name==null||name.length()==0||!(v instanceof Icon||v instanceof ViewGroup))return;
+        TextView label=label(s,name.toString(),HOVER_TIP_SP,look.popupText);label.setSingleLine(true);label.setPadding(dp(s,HOVER_TIP_PAD_H),dp(s,HOVER_TIP_PAD_V),dp(s,HOVER_TIP_PAD_H),dp(s,HOVER_TIP_PAD_V));
+        label.setBackground(bg(look.popupFill,HOVER_TIP_RADIUS,s));label.setElevation(dp(s,HOVER_TIP_ELEVATION));label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        label.measure(View.MeasureSpec.UNSPECIFIED,View.MeasureSpec.UNSPECIFIED);int w=label.getMeasuredWidth(),h=label.getMeasuredHeight();
+        if(tip!=null)tip.dismiss();
+        tip=new PopupWindow(label,w,h,false);tip.setTouchable(false);tip.setFocusable(false);tip.setAnimationStyle(0);
+        int[] at=new int[2];v.getLocationOnScreen(at);
+        int x=Math.max(0,Math.min(at[0]+(v.getWidth()-w)/2,s.getResources().getDisplayMetrics().widthPixels-w)),y=at[1]-h-dp(s,HOVER_TIP_GAP);
+        try{tip.showAtLocation(root,Gravity.NO_GRAVITY,x,y);}catch(RuntimeException gone){tip=null;} // the window went away meanwhile
+    }
+    /** The label showing under the stylus, or null (for the desktop check CheckHover). */
+    String tipText(){return tip!=null&&tip.isShowing()?((TextView)tip.getContentView()).getText().toString():null;}
+    private void tipHide(){timer.removeCallbacks(tipShow);tipFor=null;if(tip!=null){tip.dismiss();tip=null;}}
     /** The key whose long press acted in the current touch: its release clicks nothing. */
     private View held;
     private void hold(View v,View.OnLongClickListener action){v.setOnLongClickListener(x->{boolean done=action.onLongClick(x);if(done)held=x;return done;});}
     /** Haptic pulse on touch down; a key with its own touch handling calls this from its ACTION_DOWN. */
     boolean pressed(View v,MotionEvent e){
+        if(e.getActionMasked()==MotionEvent.ACTION_DOWN&&editing&&v.getParent()!=strip&&!(v.getParent() instanceof View&&((View)v.getParent()).getParent()==strip)){editing=false;paintStrip();}
+        if(e.getActionMasked()==MotionEvent.ACTION_DOWN&&tipFor!=null)tipHide();
         if(e.getActionMasked()==MotionEvent.ACTION_DOWN){s.feedback(v);if(s.play!=null&&v.getParent() instanceof LinearLayout&&typing((LinearLayout)v.getParent()))s.play.key(v);}
         return false;
     }
@@ -650,7 +694,7 @@ final class Board implements CharakterPlay.Stage {
         double dy=(y+source.getTop()-target.getTop())/target.getHeight()-.5;
         return Insights.KeyStats.bin(dx,dy);
     }
-    void typing(){tools=false;}
+    void typing(){tools=false;undoing=false;editing=false;}
     void alternate(String c){
         if(Character.isLetter(c.codePointAt(0))||c.equals("'")||searching)s.letter(c,letterTouch);else s.separator(c);
     }
@@ -757,23 +801,130 @@ final class Board implements CharakterPlay.Stage {
     }
     private void tool(LinearLayout r,String name,Runnable action){
         Icon v=KeyNames.name(new Icon(s,name,look.stripMuted),name);fit(r,v,1,NONE,10,action);
+        // Undo shows dimmed while there is nothing to take back; it stays in its place so the strip does not shift.
+        // With only Redo left it stays active and opens the Undo row, where Redo waits (review of #361).
+        if(name.equals("Undo")&&!s.canUndo()&&!s.canRedo()){v.setAlpha(.38f);v.setEnabled(false);}
         // After an update whose news were not read yet, a small yellow dot on Settings (WhatsNew; maintainer's choice of 2026-12-08).
         if(name.equals("Settings")&&s.newsUnread){v.badge=Style.NEWS_DOT;v.badgeRing=look.stripFill;KeyNames.name(v,name,s.getString(R.string.kb_a11y_settings_news));}
         // Holding the clipboard tool inserts what was copied last, at the cursor (maintainer's wish of 2026-12-04).
         if(name.equals("Clipboard"))hold(v,x->{x.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);s.quickPaste();return true;});
+        // Holding Private pauses learning for an hour (#323, maintainer's choice of 2026-12-10); a tap stays private until turned off.
+        if(name.equals("Private"))hold(v,x->{x.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);s.pausePrivacy();return true;});
+    }
+    /** The strip again after an action on marked text, so Undo shows at once. */
+    void textActionDone(){paintStrip();}
+    /** Actions for marked text in place of the tools (#320): Abc, ABC, abc, quotes, brackets, then Undo. */
+    private void textActions(LinearLayout strip){
+        String[][] actions={{"Abc","TITLE"},{"ABC","UPPER"},{"abc","LOWER"},{s.germanQuotes()?"„ “":"“ ”","QUOTES"},{"( )","PARENS"}};
+        int[] names={R.string.kb_a11y_text_title,R.string.kb_a11y_text_upper,R.string.kb_a11y_text_lower,R.string.kb_a11y_text_quotes,R.string.kb_a11y_text_parens};
+        for(int i=0;i<actions.length;i++){
+            TextActions.Kind kind=TextActions.Kind.valueOf(actions[i][1]);
+            TextView v=label(s,actions[i][0],15,look.stripText);v.setSingleLine(true);KeyNames.name(v,"Text "+actions[i][1].toLowerCase(Locale.ROOT),s.getString(names[i]));
+            fit(strip,v,1,NONE,10,()->s.textAction(kind));
+        }
+        // Undo keeps its place at the end, dimmed until an action was made: the actions do not shift, and it stays after a tap
+        // while there is more to take back (three actions, three taps; maintainer, 2026-12-11).
+        Icon undo=KeyNames.name(new Icon(s,"Undo",look.stripPrimary),"Undo text action",s.getString(R.string.kb_a11y_text_undo));fit(strip,undo,1,NONE,10,s::undoTextAction);
+        if(!s.textUndoOffered()){undo.setAlpha(.38f);undo.setEnabled(false);}
     }
     /** The strip again, for a clip copied while the keyboard shows. */
     void suggestionsAgain(){if(panel.isEmpty()&&!tools)paintStrip();}
+    /** Words show in the strip (its last paint), for the strip design's back. */
+    private boolean wordsShown;
+    /** An empty ordinary field, where the tools are the strip's own view and Tools opens the strip editor. */
+    private boolean editable(){return candidates.isEmpty()&&s.stripOffer()==null&&editBase();}
+    /** What the strip editor needs besides an empty field: an ordinary field, no marked text, no Undo row, no autofill, no deleted text to bring back. */
+    private boolean editBase(){return !s.secret()&&!s.textActionsOffered()&&!undoing&&!autofillShown()&&s.deletedOffer()==null;}
+    /** Tools in the strip, as stored (Layout kept in its place where English only hides it). */
+    private List<String> storedTools(){List<String> l=new ArrayList<>(Arrays.asList(s.prefs.getString("tools",TOOLS).split(",")));l.removeIf(n->!Arrays.asList(ALL_TOOLS).contains(n));return l;}
+    private void storeTools(List<String> shown){
+        List<String> out=new ArrayList<>(shown);List<String> before=storedTools();
+        // Hidden Layout goes back behind the nearest tool that stood before it and is still in the strip (review of #365).
+        if(s.englishOnly()&&before.contains("Layout")&&!out.contains("Layout")){
+            int at=0;for(int k=before.indexOf("Layout")-1;k>=0;k--){int i=out.indexOf(before.get(k));if(i>=0){at=i+1;break;}}
+            out.add(at,"Layout");
+        }
+        s.prefs.edit().putString("tools",String.join(",",out)).apply();
+    }
+    /** The cell being dragged in the strip editor, where it started and where the finger landed. */
+    private View dragged;private int dragFrom,dragAt;private float dragX;
+    /**
+     * The strip editor (the maintainer's choice of 2026-12-11, idea 1): Tools in the accent closes it; then every tool, those in the strip
+     * first in their order with a dot under them, then those that are not, dimmed; one sign to the page "Strip design"; "Done"
+     * in the place of the voice key. A tap puts a tool in or takes it out, holding and dragging sorts those in the strip.
+     * Each change is stored at once in "tools", as the toolbar page stores it.
+     */
+    private void editStrip(LinearLayout strip){
+        List<String> on=storedTools();if(s.englishOnly())on.remove("Layout");
+        List<String> off=new ArrayList<>();for(String n:ALL_TOOLS)if(!storedTools().contains(n)&&!(n.equals("Layout")&&s.englishOnly()))off.add(n);
+        for(int i=0;i<on.size();i++)editCell(strip,on,on.get(i),true,i);
+        for(String n:off)editCell(strip,on,n,false,-1);
+        Icon design=KeyNames.name(new Icon(s,"Design",look.stripPrimary),"Edit design",str(R.string.kb_edit_design));
+        fit(strip,design,1,NONE,10,()->{editing=false;paintStrip();s.settings("Design");});
+        TextView done=KeyNames.name(label(s,str(R.string.kb_edit_done),14,StripStyle.pillInk(look)),"Edit done",str(R.string.kb_edit_done));done.setSingleLine(true);
+        fit(strip,done,1.5f,NONE,10,()->{editing=false;paintStrip();});done.setBackground(StripStyle.light(s,look,true,DONE_INSET_V));fitText(done,14,VOICE_LIGHT_INSET_H+DONE_PAD);
+    }
+    private void editCell(LinearLayout strip,List<String> on,String name,boolean in,int index){
+        FrameLayout cell=new FrameLayout(s);Icon sign=new Icon(s,name,in?look.stripText:look.stripMuted);
+        sign.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);cell.addView(sign,new FrameLayout.LayoutParams(-1,-1));
+        if(in){
+            View dot=new View(s);android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();d.setShape(android.graphics.drawable.GradientDrawable.OVAL);d.setColor(look.stripPrimary);dot.setBackground(d);
+            FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(dp(s,STRIP_EDIT_DOT),dp(s,STRIP_EDIT_DOT),Gravity.CENTER_HORIZONTAL|Gravity.BOTTOM);lp.bottomMargin=dp(s,STRIP_EDIT_DOT_BOTTOM);cell.addView(dot,lp);
+        }else sign.setAlpha(STRIP_EDIT_OFF_ALPHA);
+        String spoken=KeyNames.spoken(s,name);
+        KeyNames.name(cell,"Edit "+name,s.getString(in?R.string.kb_a11y_edit_in:R.string.kb_a11y_edit_out,spoken));
+        fit(strip,cell,1,NONE,10,()->{List<String> l=new ArrayList<>(on);if(in)l.remove(name);else l.add(name);storeTools(l);paintStrip();});
+        if(!in)return;
+        // Moving by TalkBack: one place to the left or right.
+        cell.setAccessibilityDelegate(new View.AccessibilityDelegate(){
+            @Override public void onInitializeAccessibilityNodeInfo(View host,android.view.accessibility.AccessibilityNodeInfo info){
+                super.onInitializeAccessibilityNodeInfo(host,info);info.getExtras().putString(KeyNames.EXTRA,KeyNames.id(host));
+                if(index>0)info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(R.id.strip_move_left,str(R.string.kb_a11y_move_tool_left)));
+                if(index<on.size()-1)info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(R.id.strip_move_right,str(R.string.kb_a11y_move_tool_right)));
+            }
+            @Override public boolean performAccessibilityAction(View host,int action,Bundle args){
+                int to=action==R.id.strip_move_left?index-1:action==R.id.strip_move_right?index+1:-1;
+                if(to<0||to>=on.size())return super.performAccessibilityAction(host,action,args);
+                List<String> l=new ArrayList<>(on);l.add(to,l.remove(index));storeTools(l);paintStrip();return true;
+            }
+        });
+        // Holding lifts the tool; it follows the finger and its neighbours make room.
+        hold(cell,x->{x.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);dragged=x;dragFrom=dragAt=index;dragX=Float.NaN;x.animate().scaleX(1.12f).scaleY(1.12f).setDuration(80).start();x.setZ(dp(s,2));return true;});
+        cell.setOnTouchListener(new Release((v,e)->{
+            if(dragged!=v)return false;
+            int a=e.getActionMasked();if(Float.isNaN(dragX))dragX=e.getRawX();
+            float pitch=v.getWidth()+dp(s,4),dx=e.getRawX()-dragX; // cells of weight 1 with their 2 dp margins
+            if(a==MotionEvent.ACTION_MOVE){
+                int target=Math.max(0,Math.min(on.size()-1,dragFrom+Math.round(dx/pitch)));
+                while(dragAt!=target){
+                    int step=target>dragAt?1:-1;LinearLayout row=(LinearLayout)v.getParent();int at=row.indexOfChild(v);View next=row.getChildAt(at+step);
+                    row.removeView(next);row.addView(next,at);next.setTranslationX(step*pitch);
+                    if(android.animation.ValueAnimator.areAnimatorsEnabled())next.animate().translationX(0).setDuration(120).start();else next.setTranslationX(0);
+                    dragAt+=step;
+                }
+                v.setTranslationX(dx-(dragAt-dragFrom)*pitch);
+            }else if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){
+                dragged=null;v.setTranslationX(0);v.setScaleX(1);v.setScaleY(1);v.setZ(0);
+                if(dragAt!=dragFrom){List<String> l=new ArrayList<>(on);l.add(dragAt,l.remove(dragFrom));storeTools(l);}
+                v.post(this::paintStrip);
+            }
+            return false;
+        }));
+    }
     /** Whether the microphone key is offered: the speech model is in place, or a saved recording waits. Read on each full render. */
     private boolean voiceReady;
-    private void paintStrip(){
+    void paintStrip(){
         if(strip==null||s.dictation.showing())return;
         paintContents();
         // Without the speech model there is no dictation, so no key for it (maintainer's wish of 2026-12-03); a recording
         // saved before the model was removed keeps the key, so it can still be reached.
-        microphone=!s.dictationAllowed()||!voiceReady?null:icon(strip,"Microphone",.95f,CONTROL,look.voiceInk(),s.dictation::start);
+        // The key's look follows the strip design (StripStyle, "classic" as always); "Done" takes its place in the strip editor.
+        StripStyle style=StripStyle.of(s.prefs);
+        if(editing||!s.dictationAllowed()||!voiceReady)microphone=null;
+        else if(style.voice.equals("classic"))microphone=icon(strip,"Microphone",.95f,CONTROL,look.voiceInk(),s.dictation::start);
+        else{Icon sign=KeyNames.name(StripStyle.voiceSign(s,style.voice,look),"Microphone");fit(strip,sign,.95f,NONE,10,s.dictation::start);microphone=sign;}
         if(microphone!=null){
-            microphone.setBackground(look.voiceKey(s,true));
+            android.graphics.drawable.Drawable surface=StripStyle.voiceSurface(s,style.voice,look,true);if(surface!=null)microphone.setBackground(surface);
             // A tap starts dictation; the key gives a little under the finger, as before. Holding or sliding does nothing more.
             View key=microphone;
             key.setOnTouchListener((v,e)->{
@@ -783,27 +934,39 @@ final class Board implements CharakterPlay.Stage {
                 return false;
             });
         }
+        dress(style);
         splitStrip();
+    }
+    /**
+     * The strip's background for what it shows (StripStyle): words take the words' back, everything else (tools, the Undo
+     * row, offers, panels) the tools' back. The band is drawn as always; on black the menu sign steps back to muted.
+     */
+    private void dress(StripStyle style){
+        stripBack=style.back(wordsShown,look);stripBand=stripBack.equals(StripStyle.BAND)?look.stripFill:0;
+        if(!stripBack.equals(StripStyle.BAND))strip.setBackground(style.surface(s,stripBack,look,strip));
+        if(!editing&&stripBack.equals(StripStyle.BLACK))for(int k=0;k<strip.getChildCount();k++){View v=strip.getChildAt(k);if(v instanceof Icon&&KeyNames.id(v).equals("Tools")){((Icon)v).tint=StripStyle.knobTint(stripBack,look);v.invalidate();}}
     }
     /**
      * Split keys split the strip too: what it holds goes into two halves above the keys,
      * divided where its weight is halved, and the room between stays free like the gap below. Dictation keeps the whole strip.
      */
     private void splitStrip(){
-        if(!splitting||s.dictation.showing()){if(strip.getPaddingLeft()!=root.getPaddingLeft())strip.setPadding(root.getPaddingLeft(),0,root.getPaddingRight(),0);return;}
+        int left0=root.getPaddingLeft()+(s.dictation.showing()?0:dp(s,StripStyle.capsulePad(stripBack)));
+        if(!splitting||s.dictation.showing()){if(strip.getPaddingLeft()!=left0||strip.getPaddingRight()!=root.getPaddingRight())strip.setPadding(left0,0,root.getPaddingRight(),0);return;}
         List<View> items=new ArrayList<>();float total=0;
         for(int k=0;k<strip.getChildCount();k++){View v=strip.getChildAt(k);items.add(v);total+=((LinearLayout.LayoutParams)v.getLayoutParams()).weight;}
         int at=0;float sum=0,best=Float.MAX_VALUE;
         for(int k=0;k<items.size();k++){sum+=((LinearLayout.LayoutParams)items.get(k).getLayoutParams()).weight;float d=Math.abs(sum-total/2);if(d<best){best=d;at=k+1;}}
         strip.removeAllViews();strip.setBackground(null);strip.setPadding(dp(s,2),0,dp(s,2),0);
-        LinearLayout left=row(s),right=row(s);left.setBackgroundColor(look.stripFill);right.setBackgroundColor(look.stripFill);
+        LinearLayout left=row(s),right=row(s);left.setBackground(StripStyle.half(s,stripBack,look));right.setBackground(StripStyle.half(s,stripBack,look));
+        if(stripBack.equals(StripStyle.CAPSULE)){int pad=dp(s,STRIP_CAPSULE_INSET);left.setPadding(pad,0,pad,0);right.setPadding(pad,0,pad,0);}
         for(int k=0;k<items.size();k++)(k<at?left:right).addView(items.get(k));
         // The left half of the keys reaches half a key further in (a s d f g, staggered), so the strip's left half does as well:
         // 5.5 keys left, 5 right, and the strip ends straight where the free room begins (free).
         strip.addView(left,new LinearLayout.LayoutParams(0,-1,11));strip.addView(gap(dp(s,SPLIT_KEYS/20f)));strip.addView(right,new LinearLayout.LayoutParams(0,-1,10));
     }
     private void paintContents(){
-        if(strip==null)return;strip.removeAllViews();strip.setBackgroundColor(look.stripFill);offerShown=false;
+        if(strip==null)return;if(tipFor!=null&&tipFor.getParent()==strip)tipHide();strip.removeAllViews();strip.setBackgroundColor(look.stripFill);offerShown=false;wordsShown=false;
         if(!panel.isEmpty()){
             icon(strip,"Back",.75f,NONE,look.stripPrimary,()->{reset();s.predict();});
             TextView title=label(s,searching?(query.isEmpty()?str(R.string.kb_search_emoji):query):panelTitle(),16,look.stripText);strip.addView(title,new LinearLayout.LayoutParams(0,-1,3));
@@ -815,10 +978,33 @@ final class Board implements CharakterPlay.Stage {
         // field without words to suggest (empty, nothing learned yet) the tools are the strip's own view: "tools" stays off there,
         // or the switch would lead past them to Layout and Settings (seen on a fresh install, 2026-12-08). E-mail and address
         // fields keep their switches as before.
-        icon(strip,"Tools",.68f,NONE,look.stripPrimary,()->{if(offerShown){offerShown=false;tools=s.secret()||!candidates.isEmpty();s.passClipOffer();paintStrip();return;}tools=!tools;paintStrip();});
+        icon(strip,"Tools",.68f,NONE,look.stripPrimary,()->{if(undoing){undoing=false;tools=false;paintStrip();return;}if(offerShown){offerShown=false;tools=s.secret()||!candidates.isEmpty();s.passClipOffer();paintStrip();return;}
+            // In an empty ordinary field the tools already show: Tools opens the strip editor there, and closes it again.
+            // With sentence starters the empty field shows words: Tools leads to the tools first, and from there to the editor (E of #365).
+            if(editing||!tools&&editable()||tools&&editBase()&&s.fieldEmpty()){editing=!editing;tools=false;paintStrip();return;}
+            tools=!tools;paintStrip();});
+        if(editing&&!editBase())editing=false;
+        if(editing){editStrip(strip);return;}
+        // After Undo the strip keeps Undo and Redo in fixed places until the next edit: words that come back at the cursor
+        // do not push them away, and nothing shifts when Redo becomes possible (the maintainer's feedback of 2026-12-11).
+        if(undoing&&(s.editMark()!=undoMark||s.secret()||!s.canUndo()&&!s.canRedo()))undoing=false;
+        if(undoing){undoRow(strip);return;}
         if(autofillShown()){autofillChips();return;}
+        // Marked text just deleted: the offer to bring it back, in place of the words until the next edit (Undo, choice of 2026-12-10).
+        String gone=tools?null:s.deletedOffer();
+        if(gone!=null){
+            LinearLayout cell=row(s);cell.setGravity(Gravity.CENTER_VERTICAL);cell.setPadding(dp(s,10),0,dp(s,10),0);
+            Icon sign=new Icon(s,"Undo",look.stripPrimary);sign.setContentDescription(null);sign.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);cell.addView(sign,new LinearLayout.LayoutParams(dp(s,20),dp(s,20)));
+            TextView text=label(s,str(R.string.kb_bring_back_deleted),15,look.stripText);text.setSingleLine(true);text.setEllipsize(android.text.TextUtils.TruncateAt.END);text.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);text.setPadding(dp(s,8),0,0,0);
+            text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);cell.addView(text,new LinearLayout.LayoutParams(0,-1,1));
+            Icon away=KeyNames.name(new Icon(s,"Dismiss",look.stripMuted),"Dismiss deleted text",s.getString(R.string.kb_a11y_dismiss_deleted));away.setOnClickListener(v->s.dismissDeletedOffer());
+            cell.addView(away,new LinearLayout.LayoutParams(dp(s,34),-1));
+            KeyNames.name(cell,"Bring back deleted text",str(R.string.kb_bring_back_deleted));
+            fit(strip,cell,6,NONE,10,()->undo(false));return;
+        }
         // Copied a moment ago: the copied text in place of the words, until the next edit (SatzIME.clipOffer).
-        String offer=tools?null:s.clipOffer();offerShown=offer!=null;
+        // Marked text keeps its actions: whoever marks wants to do something with it; the copied text waits (#358).
+        String offer=tools||s.textActionsOffered()?null:s.clipOffer();offerShown=offer!=null;
         if(offer!=null){
             LinearLayout cell=row(s);cell.setGravity(Gravity.CENTER_VERTICAL);cell.setPadding(dp(s,10),0,dp(s,10),0);
             Icon sign=new Icon(s,"Clipboard",look.stripPrimary);sign.setContentDescription(null);sign.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);cell.addView(sign,new LinearLayout.LayoutParams(dp(s,20),dp(s,20)));
@@ -843,8 +1029,13 @@ final class Board implements CharakterPlay.Stage {
             }
             fit(strip,cell,6,NONE,10,()->s.useClipOffer(offer));return;
         }
-        boolean noStrip=candidates.isEmpty()||s.secret()&&!s.addressSuggestions;
-        if(noStrip&&tools){
+        boolean noStrip=candidates.isEmpty()&&s.stripOffer()==null||s.secret()&&!s.addressSuggestions;
+        // Marked text (#320, maintainer's choice A of 2026-12-10): without words for it the actions show at once and Tools leads to
+        // the tools; a single marked word keeps its words and Tools leads to the actions.
+        if(s.textActionsOffered()&&(candidates.isEmpty()&&s.stripOffer()==null?!tools:tools)){textActions(strip);return;}
+        // A field without words: Tools stays in its place and leads to Layout and Settings, as in 0.9.4 (maintainer, 2026-12-11:
+        // the sign that went away felt odd; the strip editor follows separately). With marked text Tools leads to the tools.
+        if(noStrip&&tools&&(s.secret()||!s.textActionsOffered())){
             if(!s.englishOnly())tool(strip,"Layout",s::switchLayout);
             if(s.optionalFieldSuggestions&&!s.privateMode)addressToggle();
             tool(strip,"Settings",s::settings);return;
@@ -852,27 +1043,57 @@ final class Board implements CharakterPlay.Stage {
         boolean showTools=tools||noStrip;
         if(showTools){
             if(!s.secret()){
-                for(String name:s.prefs.getString("tools","Clipboard,Emoji,Snippets,Layout,Cursor").split(",")){
+                for(String name:s.prefs.getString("tools",TOOLS).split(",")){
+                    // Redo is no longer added beside Undo here (the tools shifted); it waits in the Undo row (maintainer, 2026-12-11).
                     if(name.isEmpty()||name.equals("Layout")&&s.englishOnly())continue;tool(strip,name,()->open(name));
                 }
             }else{
-                TextView hint=label(s,str(s.privateMode?R.string.kb_hint_private_input:s.addressField?R.string.kb_hint_address:s.learnsEntries()?R.string.kb_hint_email:s.optionalFieldSuggestions?R.string.kb_hint_learning_off:R.string.kb_hint_private_field),13,look.stripMuted);strip.addView(hint,new LinearLayout.LayoutParams(0,-1,3));
+                TextView hint=label(s,(s.privateMode&&s.pauseUntil()>0?s.getString(R.string.kb_hint_learn_pause,android.text.format.DateFormat.getTimeFormat(s).format(new java.util.Date(s.pauseUntil()))):str(s.privateMode?R.string.kb_hint_private_input:s.addressField?R.string.kb_hint_address:s.learnsEntries()?R.string.kb_hint_email:s.optionalFieldSuggestions?R.string.kb_hint_learning_off:R.string.kb_hint_private_field)),13,look.stripMuted);strip.addView(hint,new LinearLayout.LayoutParams(0,-1,3));
                 if(s.optionalFieldSuggestions&&!s.privateMode)addressToggle();else if(!s.englishOnly())tool(strip,"Layout",s::switchLayout);
             }
             tool(strip,"Settings",s::settings);if(s.privacyOffered())tool(strip,"Private",s::privacy);return;
         }
-        String p=candidatePrefix,h=candidateHistory;SatzIME.RevisitedWord target=candidateTarget;
+        String p=candidatePrefix,h=candidateHistory;SatzIME.RevisitedWord target=candidateTarget;wordsShown=true;StripStyle style=StripStyle.of(s.prefs);
         // The three words share what the tools take when they show, so the Tools sign and the voice key keep the size they have
         // there instead of growing with the words; a long word gets smaller rather than cut off with "…".
-        int toolCount=0;for(String name:s.prefs.getString("tools","Clipboard,Emoji,Snippets,Layout,Cursor").split(","))if(!name.isEmpty())toolCount++;
+        int toolCount=0;for(String name:s.prefs.getString("tools",TOOLS).split(","))if(!name.isEmpty())toolCount++;
         float share=Math.max(2,(toolCount+1+(s.privacyOffered()?1:0))/3f);
+        // A date or a result (StripOffer) takes one of the three places; the words keep the others, in their order.
+        StripOffer extra=s.stripOffer();int extraAt=extra==null?-1:2,next=0;
         for(int i=0;i<3;i++){
-            String word=i<candidates.size()?candidates.get(i):"";
-            TextView v=label(s,word,word.length()>12?13:16,i==0?look.stripPrimary:look.stripText);v.setSingleLine(true);v.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            if(i==extraAt){offerCell(extra,share);continue;}
+            String word=next<candidates.size()?candidates.get(next):"";boolean lead=next++==0;
+            TextView v=label(s,word,word.length()>12?13:16,style.word(lead,look));v.setSingleLine(true);v.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            if(lead&&style.bright)v.setTypeface(android.graphics.Typeface.create(v.getTypeface(),600,false));
             if(word.isEmpty())KeyNames.name(v,"Empty suggestion");else KeyNames.name(v,"Suggest "+word,s.getString(R.string.kb_a11y_suggest,word));
             fit(strip,v,share,NONE,6,()->{if(!word.isEmpty()&&p.equals(s.composing)&&h.equals(s.history)&&target==s.revisited)s.choose(word);});
             if(!word.isEmpty())fitText(v,word.length()>12?13:16,4);
         }
+    }
+    /** The offer as a chip in the third place, the two best words keep theirs (maintainer's choice of 2026-12-10, draft B). */
+    private void offerCell(StripOffer o,float share){
+        LinearLayout cell=row(s);cell.setGravity(Gravity.CENTER);
+        Icon sign=new Icon(s,o.kind==StripOffer.Kind.DATE?"Calendar":"Calculator",look.panelMuted);sign.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        TextView text=label(s,o.label,15,look.panelText);text.setSingleLine(true);text.setPadding(dp(s,6),0,0,0);
+        text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        cell.addView(sign,new LinearLayout.LayoutParams(dp(s,18),dp(s,18)));cell.addView(text,new LinearLayout.LayoutParams(-2,-1));
+        KeyNames.name(cell,"Suggest "+o.label,s.getString(R.string.kb_a11y_suggest,o.label));
+        String p=candidatePrefix,h=candidateHistory;Runnable run=()->{if(p.equals(s.composing)&&h.equals(s.history))s.useStripOffer(o);};
+        // The chip: a pill in the strip's place, drawn like the remembered entries beside autofill chips.
+        FrameLayout place=new FrameLayout(s);cell.setPadding(dp(s,10),0,dp(s,12),0);surface(cell,look.panelControl,16);
+        place.addView(cell,new FrameLayout.LayoutParams(-2,dp(s,32),Gravity.CENTER));
+        strip.addView(place,new LinearLayout.LayoutParams(0,-1,share));
+        cell.setOnTouchListener(new Release(null));cell.setOnClickListener(clicked->run.run());
+        // The whole date or result is shown: past its place the text gets smaller instead of being cut off ("Sa., 12.1" at
+        // larger font, the maintainer's phone test of 2026-12-11). Measured as fitText does, against the room the pill leaves for the text.
+        float most=android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,15,s.getResources().getDisplayMetrics());
+        float least=android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,9,s.getResources().getDisplayMetrics());
+        place.addOnLayoutChangeListener((view,l,t,r,b,ol,ot,or,ob)->{
+            float room=(r-l)-dp(s,18+10+12+6+4);if(room<=0)return;
+            android.graphics.Paint paint=new android.graphics.Paint(text.getPaint());paint.setTextSize(most);
+            float width=paint.measureText(o.label),target=width<=room?most:Math.max(least,most*room/width*.96f);
+            if(Math.abs(text.getTextSize()-target)>.5f)text.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,target);
+        });
     }
     private String str(int id){return s.getString(id);}
     /** A word on a key shrinks to stay on one line (large system font, longer German words); at normal size it stays as it is. */
@@ -909,17 +1130,36 @@ final class Board implements CharakterPlay.Stage {
         fit(strip,toggle,2.4f,CONTROL,12,s::toggleAddressSuggestions);
     }
     void open(String name){
+        if(name.equals("Undo")||name.equals("Redo")){undo(name.equals("Redo"));return;}
         tools=false;
         if(name.equals("Layout")){s.switchLayout();return;}
         if(name.equals("Cursor")){panel=name;render();return;} // through render: it ends split keys first (review on #343)
         if(s.secret())return;
         if(name.equals("Emoji")){category=s.prefs.getBoolean("learn",true)&&s.vault().list("emoji").length()>0?"Recent":EmojiCatalog.GROUPS[0];tabOffset=0;s.loadEmojis();}panel=name;searching=false;query="";family="";if(name.equals("Clipboard"))s.vault().expire();render();
     }
+    /** Takes a step back (or forward again) and shows the Undo row, so the next tap finds both in the same place. */
+    private void undo(boolean redo){undoing=true;undoMark=s.editMark();if(redo?s.canRedo():s.canUndo())s.undoEdit(redo);undoMark=s.editMark();paintStrip();}
+    /** Undo and Redo as two wide cells with their names; one that has nothing to do is dimmed but keeps its place. */
+    private void undoRow(LinearLayout strip){
+        for(boolean redo:new boolean[]{false,true}){
+            LinearLayout cell=row(s);cell.setGravity(Gravity.CENTER);
+            Icon sign=new Icon(s,redo?"Redo":"Undo",look.stripPrimary);sign.setContentDescription(null);sign.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            TextView text=label(s,str(redo?R.string.kb_redo:R.string.kb_undo),15,look.stripText);text.setSingleLine(true);text.setPadding(dp(s,8),0,0,0);text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            cell.addView(sign,new LinearLayout.LayoutParams(dp(s,20),dp(s,20)));cell.addView(text,new LinearLayout.LayoutParams(-2,-1));
+            KeyNames.name(cell,redo?"Redo":"Undo",str(redo?R.string.kb_redo:R.string.kb_undo));
+            fit(strip,cell,3,NONE,10,()->undo(redo));
+            if(!(redo?s.canRedo():s.canUndo())){cell.setAlpha(.38f);cell.setEnabled(false);}
+        }
+    }
     private void cursorPanel(){
         root.removeAllViews();addStrip();paintStrip();
         LinearLayout r=keyRow(height()*2);String[] labels={"←","↑","↓","→"};int[] keys={21,19,20,22};
         for(int i=0;i<keys.length;i++){final int k=keys[i];key(r,labels[i],"Move "+new String[]{"left","up","down","right"}[i],1,PANEL,()->s.cursor(k));}
-        r=keyRow(height()*2);key(r,str(R.string.kb_return_to_keys),"Return to keys",1,CONTROL,()->{reset();s.predict();});
+        // Undo and Redo beside the arrows (maintainer's choice of 2026-12-10); the panel keeps its height of four rows.
+        r=keyRow(height());
+        View undo=key(r,str(R.string.kb_undo),"Undo",1,PANEL,()->{s.undoEdit(false);render();}),redo=key(r,str(R.string.kb_redo),"Redo",1,PANEL,()->{s.undoEdit(true);render();});
+        if(!s.canUndo()){undo.setAlpha(.38f);undo.setEnabled(false);}if(!s.canRedo()){redo.setAlpha(.38f);redo.setEnabled(false);}
+        r=keyRow(height());key(r,str(R.string.kb_return_to_keys),"Return to keys",1,CONTROL,()->{reset();s.predict();});
     }
     private void listPanel(){
         ScrollView scroll=new ScrollView(s);root.addView(scroll,-1,dp(s,height()*4));LinearLayout items=col(s);scroll.addView(items);

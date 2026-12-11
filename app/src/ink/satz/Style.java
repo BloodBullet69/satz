@@ -87,6 +87,15 @@ final class Style {
     /** Surface of the keyboard's dictation key in designs without a voice of their own: gradient, edge, corner and inset inside its cell (dp). */
     static final int[] VOICE_FILL={0xff625d90,0xff363956,0xff29494d};
     static final int VOICE_EDGE=0xff747192,R_VOICE=22,VOICE_INSET_H=2,VOICE_INSET_V=3;
+    /** Strip designs (StripStyle, the maintainer's choice of 2026-12-11): the light voice key and "Done" (fixed, as the dictation bar's stop key),
+     *  the capsule's inset and the hairline's inset under a black strip (dp). */
+    static final int VOICE_LIGHT=0xffe6e6ea,VOICE_LIGHT_INK=0xff101213,VOICE_LIGHT_INSET_H=4,VOICE_LIGHT_INSET_V=6,VOICE_LIGHT_SIGN=20,VOICE_QUIET_SIGN=22;
+    static final int STRIP_CAPSULE_INSET=6,STRIP_CAPSULE_PAD=12,STRIP_CAPSULE_GAP=4,STRIP_LINE_INSET=14,STRIP_EDIT_DOT=4,STRIP_EDIT_DOT_BOTTOM=5,DONE_INSET_V=7,DONE_PAD=8;
+    /** Label of a sign under a hovering stylus (Board.hover): delay (ms), text (sp), padding, corner, lift and gap above the sign (dp). */
+    // Design page: position dots under the big picture and the one-time guide over it (dp, sp).
+    static final int DESIGN_DOT=6,DESIGN_DOT_GAP=6,COACH_STROKE=2,COACH_TEXT_SP=12,COACH_PAD_H=10,COACH_PAD_V=5,COACH_GAP=6,COACH_ARROW=14,COACH_DIM=0xa6000000;
+    static final int HOVER_TIP_MS=500,HOVER_TIP_SP=13,HOVER_TIP_PAD_H=10,HOVER_TIP_PAD_V=6,HOVER_TIP_RADIUS=8,HOVER_TIP_ELEVATION=4,HOVER_TIP_GAP=6;
+    static final float STRIP_EDIT_OFF_ALPHA=.42f,STRIP_LINE_ALPHA=.14f,STRIP_CAPSULE_EDGE_ALPHA=.2f;
     /**
      * Charakter effects on the keyboard's paint layer (EffectLayer, DECISIONS 2026-12-04): square pixels with a soft edge,
      * as in the dictation strip. Pixel and halo (dp), the grid rings snap to (dp), the halo's share of the pixel's opacity,
@@ -213,13 +222,15 @@ final class Style {
             VOICE_ECHO.moveTo(1,15);VOICE_ECHO.cubicTo(6,15,6,21,10,21);
             VOICE_ECHO.cubicTo(14,21,16,7,19,7);VOICE_ECHO.cubicTo(21,7,22,9,23,9);
         }
-        final String type;final int tint;final Paint p=new Paint(1);
+        final String type;int tint;final Paint p=new Paint(1);
+        /** Size of the sign (dp); 22 as always, the light voice key draws its microphone at 20. */
+        float size=22;
         /** A dot at the sign's upper right (NEWS_DOT), ringed in ring; 0 for none. */
         int badge,badgeRing;
         Icon(Context c,String type,int tint){super(c);this.type=type;this.tint=tint;setContentDescription(type);}
         void line(Canvas c,float...xy){Path path=new Path();path.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)path.lineTo(xy[i],xy[i+1]);c.drawPath(path,p);}
         @Override public void onDraw(Canvas c){
-            super.onDraw(c);float size=dp(getContext(),22);c.save();c.translate((getWidth()-size)/2,(getHeight()-size)/2);c.scale(size/24,size/24);
+            super.onDraw(c);float size=dp(getContext(),this.size);c.save();c.translate((getWidth()-size)/2,(getHeight()-size)/2);c.scale(size/24,size/24);
             p.setColor(tint);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1.7f);p.setStrokeJoin(Paint.Join.ROUND);p.setStrokeCap(Paint.Cap.ROUND);
             switch(type){
             case "Microphone":{
@@ -237,9 +248,19 @@ final class Style {
             case "Enter":line(c,21,5,21,14,4,14,9,9);line(c,4,14,9,19);break;
             case "Dismiss":line(c,8,8,16,16);line(c,16,8,8,16);break;
             case "Back":line(c,15,4,7,12,15,20);break;
+            case "Undo":{Path a=new Path();a.arcTo(3,3,21,21,180,-270,true);a.arcTo(2.29f,3,21.79f,22.5f,269.8f,-43.9f,false);a.lineTo(3,8);c.drawPath(a,p);line(c,3,3,3,8,8,8);break;} // Lucide rotate-ccw, for text actions (#320)
             case "Cursor":line(c,2,12,22,12);line(c,6,8,2,12,6,16);line(c,18,8,22,12,18,16);break;
+            case "Redo":{Path a=new Path();a.arcTo(3,3,21,21,0,270,true);a.arcTo(2.21f,3,21.71f,22.5f,-89.8f,43.9f,false);a.lineTo(21,8);c.drawPath(a,p);line(c,21,3,21,8,16,8);break;} // Lucide rotate-cw, Undo mirrored
             case "Private":c.drawRoundRect(5,10,19,21,2,2,p);c.drawArc(8,3,16,15,180,180,false,p);break;
             case "Search":c.drawCircle(10,10,6,p);line(c,15,15,21,21);break;
+            case "Calendar":c.drawRoundRect(3,4,21,22,2,2,p);line(c,8,2,8,6);line(c,16,2,16,6);line(c,3,10,21,10);break;
+            case "Calculator":c.drawRoundRect(4,2,20,22,2,2,p);line(c,8,6,16,6);for(int y:new int[]{11,15,19})for(int x:new int[]{8,12,16})c.drawPoint(x,y,p);break;
+            case "Mic":c.drawRoundRect(9,2,15,15,3,3,p);c.drawArc(5,5,19,19,0,180,false,p);line(c,19,10,19,12);line(c,5,10,5,12);line(c,12,19,12,22);break; // Lucide mic
+            case "Design":{ // Lucide palette
+                Path a=new Path();a.moveTo(12,22);a.arcTo(2,2,22,22,90,180,false);a.arcTo(2,2,22,20,270,90,false);a.arcTo(12,6,22,16,0,90,false);a.lineTo(14.75f,16);
+                a.arcTo(13,16,16.5f,19.5f,-90,-126.87f,false);a.lineTo(13.65f,19.2f);a.arcTo(10.5f,18.5f,14,22,-36.87f,126.87f,false);a.close();c.drawPath(a,p);
+                p.setStyle(Paint.Style.FILL);for(float[] d:new float[][]{{13.5f,6.5f},{17.5f,10.5f},{6.5f,12.5f},{8.5f,7.5f}})c.drawCircle(d[0],d[1],1.35f,p);p.setStyle(Paint.Style.STROKE);break;
+            }
             case "Info":c.drawCircle(12,12,9,p);c.drawPoint(12,8,p);line(c,12,11,12,17);break;
             default:line(c,5,12,19,12);
             }

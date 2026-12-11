@@ -9,7 +9,7 @@ export JAVA_TOOL_OPTIONS= _JAVA_OPTIONS=
 AALL="$CACHE/lib/android-all-15-robolectric-13954326.jar"
 B="$CACHE/build"; rm -rf "$B"; mkdir -p "$B/gen" "$B/classes" "$B/cfg/com/android/tools" "$B/assets"
 # Schriften und kleine Texte mitpacken, sonst rendert Roboto statt Inter und JetBrains Mono. Modelle bleiben draußen.
-cp -r "$APP/assets/fonts" "$B/assets/"; [ -d "$APP/assets/themes" ] && cp -r "$APP/assets/themes" "$B/assets/"; find "$APP/assets" -maxdepth 1 -name "*.txt" -size -5000k -exec cp {} "$B/assets/" \;
+cp -r "$APP/assets/fonts" "$B/assets/"; [ -d "$APP/assets/themes" ] && cp -r "$APP/assets/themes" "$B/assets/"; find "$APP/assets" -maxdepth 1 \( -name "*.txt" -o -name "*.tsv" \) -size -5000k -exec cp {} "$B/assets/" \;
 # Eingabe-Prüfungen mit Autokorrektur brauchen das Lexikon (SATZ_RENDER_LEX=1, 55 MB, nur dann).
 [ -n "${SATZ_RENDER_LEX:-}" ] && cp "$APP/assets/lex.pack" "$APP/assets/lang.share" "$B/assets/"
 # Wisch-Prüfungen brauchen das Wischmodell (SATZ_RENDER_SWIPE=<Pfad zu swipe.onnx>, oder 1 für das der App).

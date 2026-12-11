@@ -44,7 +44,9 @@ final class KeyNames {
             case "Tools":return R.string.kb_a11y_tools;case "Settings":return R.string.kb_a11y_settings;case "Layout":return R.string.kb_a11y_layout;
             case "Private":return R.string.kb_a11y_private;case "Microphone":return R.string.kb_a11y_microphone;
             case "Clipboard":return R.string.kb_panel_clipboard;case "Snippets":return R.string.kb_panel_snippets;case "Emoji":return R.string.kb_panel_emoji;
-            case "Cursor":return R.string.kb_a11y_cursor;case "Empty suggestion":return R.string.kb_a11y_empty_suggestion;
+            case "Cursor":return R.string.kb_a11y_cursor;case "Undo":return R.string.kb_undo;case "Redo":return R.string.kb_redo;
+            case "Bring back deleted text":return R.string.kb_bring_back_deleted;case "Dismiss deleted text":return R.string.kb_a11y_dismiss_deleted;
+            case "Empty suggestion":return R.string.kb_a11y_empty_suggestion;
             case "Hide suggestions":return R.string.kb_a11y_hide_suggestions;case "Suggest words":return R.string.kb_a11y_suggest_words;
             case "Enable clipboard history":return R.string.kb_enable_clips;
             case "Pin clip":return R.string.kb_a11y_pin_clip;case "Unpin clip":return R.string.kb_a11y_unpin_clip;

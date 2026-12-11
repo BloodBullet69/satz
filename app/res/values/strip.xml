@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Page "Strip design" under Design (StripPage, StripStyle); DECISIONS.md 2026-12-11 -->
+    <string name="strip_title">Strip</string>
+    <string name="strip_preview">The strip above the keys, with words and with its tools.</string>
+    <string name="strip_black_refused">Black is not available in this design</string>
+    <string name="strip_black_refused_detail">Its text would be hard to read on this background, so the strip keeps its band.</string>
+    <string name="strip_presets_label">Looks</string>
+    <string-array name="strip_presets"><item>Classic</item><item>Black</item><item>Capsule</item><item>Plain</item></string-array>
+    <string-array name="strip_preset_descriptions">
+        <item>The grey band, as always.</item>
+        <item>Default. On the keyboard\'s black, with a fine line and a quiet microphone.</item>
+        <item>A capsule as while dictating, light microphone.</item>
+        <item>Black without a line, quiet microphone.</item>
+    </string-array>
+    <string name="strip_custom">Custom</string>
+    <string name="strip_customise">Customise</string>
+    <string name="strip_tools_back">Background with tools</string>
+    <string name="strip_words_back">Background with words</string>
+    <string-array name="strip_backs"><item>Band</item><item>Black</item><item>Capsule</item></string-array>
+    <string name="strip_line">Line under the strip</string>
+    <string-array name="strip_lines"><item>Off</item><item>On (only on black)</item></string-array>
+    <string name="strip_lead">First word</string>
+    <string-array name="strip_leads"><item>Accent colour</item><item>Brighter</item></string-array>
+    <string name="strip_voice">Dictation key</string>
+    <string-array name="strip_voices"><item>Classic</item><item>Light</item><item>Quiet</item></string-array>
+    <string name="strip_footer">Only how the strip looks changes: its keys stay where they are. Tap the grid in an empty field to sort the tools.</string>
+</resources>

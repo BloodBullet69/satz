@@ -352,6 +352,20 @@ derselben Karte, was die Tastatur stattdessen zeigt. In den Zeilen darunter
 steht dasselbe Zeichen vor dem Namen des Werkzeugs und einer Zeile dazu, was es tut; ausgeblendete Werkzeuge stehen in
 einer eigenen Gruppe. Die Leiste der Tastatur selbst bleibt unverändert.
 
+**Leisten-Designs (`StripStyle`, Seite „Leiste“, seit 11.12.2026).** Ab Werk steht die Leiste auf dem Schwarz der Tastatur
+mit Haarlinie, das erste Wort in der Akzentfarbe, Raster gedämpft und die Diktattaste still (Variante Schwarz, Maintainer nach dem
+Telefontest von 0.10.2, auch für Bestandsnutzer ohne eigene Wahl). Klassisch bringt das bisherige Band mit Verlaufs-Diktattaste
+zurück. Wählbar unter Design › Leiste sind vier
+Varianten (Klassisch, Schwarz, Kapsel, Schlicht) und fünf Bausteine: Hintergrund bei Werkzeugen und bei Wörtern (Band,
+Schwarz = Hintergrund der Tastatur, Kapsel in der Bandfarbe wie die Diktatleiste), Haarlinie unter schwarzer Leiste,
+erstes Wort (Akzent oder heller und 600 mit den übrigen in `stripMuted`) und Diktattaste (Klassisch, Hell = Kapsel mit
+Lucide `mic`, Still = nur `mic` in `stripPrimary`). Maße und Farben stehen in `Style` (`STRIP_CAPSULE_*`, `STRIP_LINE_*`,
+`VOICE_LIGHT*`, `VOICE_QUIET_SIGN`). Schwarz gibt es nur, wo Text, gedämpfte Zeichen und Akzent der Leiste auf dem
+Hintergrund 4,5:1 erreichen (`Look.stripOnBackground`), sonst bleibt still das Band und die Seite sagt es. Die Kapsel wird
+nachgedunkelt, wo das Band sich kaum vom Hintergrund abhebt; die helle Taste und „Fertig“ kehren in hellen Designs ihre
+Farben um. Geprüft in `CheckThemes.stripStyles`. Ein Tipp aufs Raster im leeren Feld öffnet den Bearbeiten-Modus der
+Leiste (Sortieren, Ein/Aus, Lucide `palette` zur Seite „Leiste“, „Fertig“ am Platz der Diktattaste).
+
 ### 6.18 Kopfleiste und Navigation
 - Der große Titel (`screenTitle`) scrollt mit dem Inhalt. Läuft er oben aus dem Bild, blendet eine **kompakte Leiste**
   ein: 56 dp, `background`, Haarlinie `outline`, Zurück und Titel in `barTitle` (Mono 16/20). Ihre Deckkraft folgt

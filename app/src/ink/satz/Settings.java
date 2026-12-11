@@ -24,7 +24,7 @@ public final class Settings extends Activity {
     private android.content.SharedPreferences prefs;private Vault vault;private LinearLayout body;private String page="Keyboard";
     private Kit ui;private Theme t;
     /** The page "Design" keeps its filter and try-out state while it is redrawn. */
-    private DesignPage design;private AdvancedKeysPage advanced;private MilestonesPage milestones;private SwipeTrailPage swipeTrail;
+    private DesignPage design;private AdvancedKeysPage advanced;private MilestonesPage milestones;private SwipeTrailPage swipeTrail;private StripPage stripPage;
     /** Pages below the current one, oldest first: Back returns to where the user came from, not always to the home. */
     private final ArrayList<String> trail=new ArrayList<>();
     /** The page on screen (null before the first draw), whether the next draw follows a Back, and where each page was scrolled to. */
@@ -49,7 +49,7 @@ public final class Settings extends Activity {
      * another app. What was missed is drawn when the window gets the focus back (onResume draws anyway).
      */
     private void redrawInFront(){if(hasWindowFocus())draw();else stale=true;}
-    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);design=new DesignPage(this,prefs,this::draw);advanced=new AdvancedKeysPage(this,prefs,this::draw);milestones=new MilestonesPage(this,prefs,this::draw);swipeTrail=new SwipeTrailPage(this,prefs,this::draw);design.swipeTrailPage=()->go(SwipeTrailPage.PAGE);design.charakter.milestones=()->go("Milestones");design.charakterPage=()->go("Charakter");shownNight=getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK;shownOrientation=getResources().getConfiguration().orientation;
+    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);design=new DesignPage(this,prefs,this::draw);advanced=new AdvancedKeysPage(this,prefs,this::draw);milestones=new MilestonesPage(this,prefs,this::draw);swipeTrail=new SwipeTrailPage(this,prefs,this::draw);stripPage=new StripPage(this,prefs,this::draw);design.swipeTrailPage=()->go(SwipeTrailPage.PAGE);design.stripPage=()->go(StripPage.PAGE);design.charakter.milestones=()->go("Milestones");design.charakterPage=()->go("Charakter");shownNight=getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK;shownOrientation=getResources().getConfiguration().orientation;
         page=prefs.getBoolean("setupSeen",false)?"Keyboard":SETUP;
         // The profile chip of the autofill service opens its page; no other page can be opened from outside.
         // The dictation key opens its page when the speech model is missing.
@@ -76,10 +76,16 @@ public final class Settings extends Activity {
     /** The only pages another part of Satz may open directly (after setup). */
     private String asked(Intent intent){
         String p=intent==null?null:intent.getStringExtra("page");
-        return prefs.getBoolean("setupSeen",false)&&("Personal details".equals(p)||"Dictation".equals(p))?p:null;
+        return prefs.getBoolean("setupSeen",false)&&("Personal details".equals(p)||"Dictation".equals(p)||"Design".equals(p)||StripPage.PAGE.equals(p))?p:null;
     }
-    /** Satz was already open in the background: show the asked page instead of the last one. */
-    @Override protected void onNewIntent(Intent intent){super.onNewIntent(intent);setIntent(intent);String p=asked(intent);if(p!=null&&!page.equals(SETUP))go(p);}
+    /** Extra of an intent from the keyboard: Settings start over, at the start page or the asked one. */
+    static final String FRESH="fresh";
+    /** Satz was already open in the background: show the asked page, or the start page when the keyboard opened Settings,
+     * instead of the last one; Back from there leads home. Setup is never left this way. */
+    @Override protected void onNewIntent(Intent intent){
+        super.onNewIntent(intent);setIntent(intent);String p=asked(intent);if(page.equals(SETUP)||p==null&&!intent.getBooleanExtra(FRESH,false))return;
+        Kit.closeCards(this);design.back();trail.clear();touchDetailsOpen=false;page=p==null?"Keyboard":p;scrolled.remove(page);draw();
+    }
     /** An import of the speech model advanced or finished. */
     private final Runnable modelChanged=()->{if(!isFinishing()&&(page.equals("Dictation")||page.equals("Keyboard")))redrawInFront();};
     @Override public void onDestroy(){Kit.closeCards(this);closeNotice();vault.listeners.remove(changed);Insights.engineListeners.remove(engineChanged);vault.entries.changed=null;if(vault.memory.extraLoaded==extraLoaded)vault.memory.extraLoaded=null;Profile.get(this).changed=null;if(VoiceModel.changed==modelChanged)VoiceModel.changed=null;vault.flush();super.onDestroy();}
@@ -95,6 +101,7 @@ public final class Settings extends Activity {
     }
     private int shownNight=-1,shownOrientation=-1;
     private void draw(){
+        LearnPause.expire(prefs,System.currentTimeMillis());   // an hour of private input that ran out shows as over everywhere (#323)
         // A notice page never changes: coming back to it leaves it as it was read, with everything loaded so far.
         if(page.equals(drawn)&&page.startsWith(NOTICE)&&noticeText!=null)return;
         closeNotice();design.detach();if(!page.equals("Design"))design.trying=false;
@@ -116,6 +123,7 @@ public final class Settings extends Activity {
         if(page.equals(SETUP))setup();
         else if(page.equals("Keyboard"))home();
         else if(page.equals("Keys and appearance"))keysPage();
+        else if(keysTheme(page))keysThemePage();
         else if(touch)touchPage();
         else if(page.equals("Prediction and learning"))predictionPage();
         else if(page.equals("Privacy"))privacyPage();
@@ -125,6 +133,7 @@ public final class Settings extends Activity {
         else if(page.equals(AdvancedKeysPage.PAGE))advanced.build(ui,body);
         else if(page.equals("Milestones"))milestones.build(ui,body);
         else if(page.equals(SwipeTrailPage.PAGE))swipeTrail.build(ui,body);
+        else if(page.equals(StripPage.PAGE))stripPage.build(ui,body);
         else if(Variant.PAGE!=null&&page.equals(Variant.PAGE.name()))Variant.PAGE.build(this,ui,body,this::draw);
         else if(page.equals("Charakter"))design.charakter.build(ui,body);
         else if(page.equals("About"))about();
@@ -159,8 +168,8 @@ public final class Settings extends Activity {
         switch(page){
         case "Learning activity":case "Diagnostics":return "Intelligence";
         case "Milestones":return "Charakter";
-        case "Charakter":case SwipeTrailPage.PAGE:return "Design";
-        case "Toolbar":case "Touch accuracy":case "Design":case AdvancedKeysPage.PAGE:return "Keys and appearance";
+        case "Charakter":case SwipeTrailPage.PAGE:case StripPage.PAGE:return "Design";
+        case "Toolbar":case "Touch accuracy":case "Design":case AdvancedKeysPage.PAGE:case KEYS_LANGUAGE:case KEYS_SIZE:case KEYS_TYPING:case KEYS_FEEL:return "Keys and appearance";
         case "Learned words":case "Learned corrections":case "Personal dictionary":case "Text shortcuts":case "Personal details":return "Prediction and learning";
         case WhatsNew.PAGE:return "About";
         default:return page.startsWith(NOTICE)?"About":"Keyboard";
@@ -188,9 +197,14 @@ public final class Settings extends Activity {
         case "Toolbar":return getString(R.string.toolbar_title);
         case "Design":return getString(R.string.design_title);
         case AdvancedKeysPage.PAGE:return getString(R.string.adv_title);
+        case KEYS_LANGUAGE:return getString(R.string.keys_language_title);
+        case KEYS_SIZE:return getString(R.string.keys_size_title);
+        case KEYS_TYPING:return getString(R.string.keys_typing_title);
+        case KEYS_FEEL:return getString(R.string.keys_feel_title);
         case "Milestones":return getString(R.string.milestones_title);
         case "Charakter":return getString(R.string.charakter_title);
         case SwipeTrailPage.PAGE:return getString(R.string.swipe_trail_title);
+        case StripPage.PAGE:return getString(R.string.strip_title);
         default:if(Variant.PAGE!=null&&page.equals(Variant.PAGE.name()))return Variant.PAGE.title(this);
             int notice=notice(page);return notice<0?page:getResources().getStringArray(R.array.about_notices)[notice];
         }
@@ -198,6 +212,8 @@ public final class Settings extends Activity {
     /** Switch row bound to a boolean preference (same keys and defaults as before). */
     private Switch toggle(ViewGroup group,String name,String detail,String key,boolean fallback){
         return ui.switchRow(group,0,name,detail,prefs.getBoolean(key,fallback),on->{
+            // Private input by hand, either way, ends a learning pause: on again it is on for good (review of #353, B1).
+            if(key.equals("private")){LearnPause.forget(prefs);if(page.equals("Privacy"))getWindow().getDecorView().postDelayed(()->{if(page.equals("Privacy"))draw();},MS_SHORT);}
             prefs.edit().putBoolean(key,on).apply();
             if(key.equals("correctionDiagnostics")||key.equals("private")&&on||key.equals("learn")&&!on){
                 CorrectionDiagnostics.clear();
@@ -206,7 +222,7 @@ public final class Settings extends Activity {
             if(key.equals("learn")||key.equals("private"))refreshLearningSummary();
             if(key.equals("touchPersonal"))refreshTouchStatus();
             // Parts of these pages depend on their switch (the personal details row, the empty state); rebuild in place once the switch has moved.
-            String follows=key.equals("learn")?"Prediction and learning":key.equals("activityCounts")?"Learning activity":key.equals("swipe")?"Keys and appearance":null;
+            String follows=key.equals("learn")?"Prediction and learning":key.equals("activityCounts")?"Learning activity":key.equals("swipe")?KEYS_TYPING:null;
             if(page.equals(follows))getWindow().getDecorView().postDelayed(()->{if(page.equals(follows))draw();},MS_SHORT);
         });
     }
@@ -422,7 +438,7 @@ public final class Settings extends Activity {
             tryIt.addView(ui.text(getString(R.string.voice_try),Type.SECTION_TITLE,t.textPrimary));
             // The key to look for, drawn as the keyboard draws it.
             KeyboardTheme.Look look=KeyboardTheme.current(this,prefs);
-            LinearLayout where=ui.line();View key=toolIcon("Microphone",look.voiceInk(),0);key.setBackground(look.voiceKey(this,false));
+            LinearLayout where=ui.line();View key=voiceIcon(look);
             where.addView(key,new LinearLayout.LayoutParams(ui.d(ICON_TILE_HERO),ui.d(STRIP_H)));where.addView(ui.space(ICON_TO_TEXT));
             where.addView(ui.text(getString(R.string.voice_try_lead),Type.BODY,t.textSecondary),new LinearLayout.LayoutParams(0,-2,1));ui.add(tryIt,where,GRID_GAP);
             EditText field=ui.field(getString(R.string.voice_field_hint));field.setSaveEnabled(false);
@@ -523,42 +539,82 @@ public final class Settings extends Activity {
     private static String option(int value,int[] values,String[] names,String fallback){
         for(int i=0;i<values.length;i++)if(values[i]==value)return names[i];return fallback;
     }
+    // Keys and appearance in four themes (maintainer, 10.12.2026: the one long list had grown hard to scan). Each theme fills a group;
+    // the page leads to one page per theme, so a new option joins its theme and the first page stays short.
+    static final String KEYS_LANGUAGE="Keys: language",KEYS_SIZE="Keys: size",KEYS_TYPING="Keys: typing",KEYS_FEEL="Keys: feel";
+    private static boolean keysTheme(String page){return page.equals(KEYS_LANGUAGE)||page.equals(KEYS_SIZE)||page.equals(KEYS_TYPING)||page.equals(KEYS_FEEL);}
+    /** Split keys (Board.split) exist only on a wide large screen turned sideways; on one that never gets that wide the row would do nothing. */
+    private boolean splitOffered(){android.content.res.Configuration screen=getResources().getConfiguration();return Board.large(this)&&Math.max(screen.screenWidthDp,screen.screenHeightDp)>=Board.WIDE_FROM;}
+    private boolean swipeModel(){try(java.io.InputStream in=getAssets().open("swipe.onnx")){return true;}catch(java.io.IOException e){return false;}}
     private void keysPage(){
         boolean english=Lang.englishOnly(prefs);
         ui.subtitle(body,getString(english?R.string.keys_intro_english:R.string.keys_intro));
-        ui.sectionLabel(body,getString(R.string.keys_section_keys));
-        LinearLayout keys=ui.settingsGroup(body);
+        ui.sectionLabel(body,getString(R.string.keys_section_keys));LinearLayout themes=ui.settingsGroup(body);
+        // Each theme row names what its page holds here: English only hides layout and umlauts, a large screen the landscape height.
+        boolean large=Board.large(this);
+        ui.navRow(themes,R.drawable.ic_lucide_languages,getString(R.string.keys_language_title),getString(english?R.string.keys_language_detail_english:R.string.keys_language_detail),()->go(KEYS_LANGUAGE));
+        ui.navRow(themes,R.drawable.ic_lucide_move,getString(R.string.keys_size_title),getString(splitOffered()?R.string.keys_size_detail_split:large?R.string.keys_size_detail_large:R.string.keys_size_detail),()->go(KEYS_SIZE));
+        ui.navRow(themes,R.drawable.ic_lucide_waypoints,getString(R.string.keys_typing_title),getString(swipeModel()?R.string.keys_typing_detail:R.string.keys_typing_detail_plain),()->go(KEYS_TYPING));
+        ui.navRow(themes,R.drawable.ic_lucide_vibrate,getString(R.string.keys_feel_title),getString(R.string.keys_feel_detail),()->go(KEYS_FEEL));
+        ui.sectionLabel(body,getString(R.string.keys_section_look));
+        LinearLayout look=ui.settingsGroup(body);
+        // The keyboard's design and its accent have a page of their own; the row names the design the keyboard shows now.
+        ui.navRow(look,R.drawable.ic_lucide_palette,getString(R.string.design_title),KeyboardTheme.shown(this,prefs).name(this),()->go("Design"));
+        ui.navRow(look,R.drawable.ic_lucide_layers,getString(R.string.toolbar_title),getString(R.string.keys_toolbar_detail),()->go("Toolbar"));
+        // Touch accuracy and the advanced assignment sit last; the status word says when a key was given another sign.
+        ui.sectionLabel(body,getString(R.string.adv_section));
+        LinearLayout advancedGroup=ui.settingsGroup(body);
+        ui.navRow(advancedGroup,R.drawable.ic_lucide_fingerprint_pattern,getString(R.string.touch_title),getString(R.string.keys_touch_detail),()->go("Touch accuracy"));
+        int changes=KeyCustom.of(prefs).changes(prefs.getString("layout","QWERTZ").equals("QWERTZ"));
+        View advancedTrailing=changes==0?ui.chevron():ui.text(changes==1?getString(R.string.adv_status_one):getString(R.string.adv_status,changes),Type.DATA_SMALL,t.accent);
+        ui.row(advancedGroup,R.drawable.ic_lucide_sliders_horizontal,false,getString(R.string.adv_title),getString(R.string.adv_row_detail),advancedTrailing,()->{advanced.reset();go(AdvancedKeysPage.PAGE);});
+    }
+    /** One theme of Keys and appearance on a page of its own. */
+    private void keysThemePage(){
+        boolean english=Lang.englishOnly(prefs);LinearLayout group=ui.settingsGroup(body);
+        if(page.equals(KEYS_LANGUAGE))keysLanguageRows(group,english);
+        else if(page.equals(KEYS_SIZE))keysSizeRows(group);
+        else if(page.equals(KEYS_TYPING))keysTypingRows(group,english);
+        else keysFeelRows(group);
+    }
+    private void keysLanguageRows(LinearLayout keys,boolean english){
         String languagesName=getString(R.string.languages_title);
         String[] languageNames={getString(R.string.languages_both),getString(R.string.languages_english)};
         ui.valueRow(keys,0,languagesName,languageNames[english?1:0],()->pick(languagesName,languageNames,english?1:0,i->{languages(i==1);draw();}));
-        String layoutName=getString(R.string.keys_layout),heightName=getString(R.string.keys_height),holdAName=getString(R.string.keys_hold_a);
+        String layoutName=getString(R.string.keys_layout),holdAName=getString(R.string.keys_hold_a);
         if(!english)ui.valueRow(keys,0,layoutName,prefs.getString("layout","QWERTZ"),()->pick(layoutName,new String[]{"QWERTZ","QWERTY"},prefs.getString("layout","QWERTZ").equals("QWERTZ")?0:1,i->{prefs.edit().putString("layout",i==0?"QWERTZ":"QWERTY").apply();draw();}));
-        // Each list keeps the values of the earlier, shorter lists, so a stored choice stays as it was.
-        int[] heights={36,40,46,50,54},landHeights={30,35,40,46};
-        ui.valueRow(keys,0,heightName,prefs.getInt("height",46)+"\u00A0dp",()->pick(heightName,getResources().getStringArray(R.array.keys_heights),index(prefs.getInt("height",46),heights),i->{prefs.edit().putInt("height",heights[i]).apply();draw();}));
-        String landName=getString(R.string.keys_height_landscape);
-        // A tablet or fold screen keeps the portrait height when turned (Board.height): the landscape row would change nothing there.
-        if(!Board.large(this))ui.valueRow(keys,0,landName,prefs.getInt("heightLand",35)+"\u00A0dp",()->pick(landName,getResources().getStringArray(R.array.keys_heights_landscape),index(prefs.getInt("heightLand",35),landHeights),i->{prefs.edit().putInt("heightLand",landHeights[i]).apply();draw();}));
         toggle(keys,getString(R.string.keys_numbers),null,"numbers",true);
         // With English only the keyboard is always QWERTY and offers no umlauts (SatzIME.de, Board.character), so the layout, umlaut keys
         // and "hold a" rows are hidden; their stored choices do nothing there and stay for a return to both languages.
         if(!english)toggle(keys,getString(R.string.keys_umlauts),null,"umlautKeys",false);
         if(!english)ui.valueRow(keys,0,holdAName,prefs.getBoolean("aUmlaut",false)?"ä":"@",()->pick(holdAName,new String[]{"@","ä / Ä"},prefs.getBoolean("aUmlaut",false)?1:0,i->{prefs.edit().putBoolean("aUmlaut",i==1).apply();draw();}));
-        toggle(keys,getString(R.string.keys_hints),null,"hints",true);
-        toggle(keys,getString(R.string.keys_preview),null,"keyPreview",false);
+    }
+    private void keysSizeRows(LinearLayout keys){
+        String heightName=getString(R.string.keys_height);
+        // Each list keeps the values of the earlier, shorter lists, so a stored choice stays as it was.
+        int[] heights={36,40,46,50,54},landHeights={30,35,40,46};
+        ui.valueRow(keys,0,heightName,prefs.getInt("height",46)+" dp",()->pick(heightName,getResources().getStringArray(R.array.keys_heights),index(prefs.getInt("height",46),heights),i->{prefs.edit().putInt("height",heights[i]).apply();draw();}));
+        String landName=getString(R.string.keys_height_landscape);
+        // A tablet or fold screen keeps the portrait height when turned (Board.height): the landscape row would change nothing there.
+        if(!Board.large(this))ui.valueRow(keys,0,landName,prefs.getInt("heightLand",35)+" dp",()->pick(landName,getResources().getStringArray(R.array.keys_heights_landscape),index(prefs.getInt("heightLand",35),landHeights),i->{prefs.edit().putInt("heightLand",landHeights[i]).apply();draw();}));
+        String liftName=getString(R.string.keys_lift);
+        String[] lifts=getResources().getStringArray(R.array.keys_lifts);
+        int[] liftValues={0,6,12,20,28};
+        ui.valueRow(keys,0,liftName,brief(option(prefs.getInt("lift",0),liftValues,lifts,prefs.getInt("lift",0)+" dp")),()->pick(liftName,lifts,index(prefs.getInt("lift",0),liftValues),i->{prefs.edit().putInt("lift",liftValues[i]).apply();draw();}));
+        if(splitOffered())toggle(keys,getString(R.string.keys_split),getString(R.string.keys_split_detail),Board.SPLIT,false);
+    }
+    private void keysTypingRows(LinearLayout keys,boolean english){
         // Swipe typing is a Beta and off until switched on; its trail (the maintainer's choice of 08.12.2026, forms and settings of 10.12.2026)
         // has a page of its own under Design; this row leads there too.
         // Offered only where the build carries the swipe model: without it the switch would do nothing.
-        boolean swipeModel;try(java.io.InputStream in=getAssets().open("swipe.onnx")){swipeModel=true;}catch(java.io.IOException e){swipeModel=false;}
+        boolean swipeModel=swipeModel();
         if(swipeModel)toggle(keys,getString(R.string.keys_swipe),getString(english?R.string.keys_swipe_detail_english:R.string.keys_swipe_detail),"swipe",false); // with English only it reads English words alone (SwipeWords)
         if(swipeModel&&prefs.getBoolean("swipe",false))ui.valueRow(keys,0,getString(R.string.swipe_trail_title),SwipeTrailPage.chosen(this,prefs),()->go(SwipeTrailPage.PAGE));
         toggle(keys,getString(R.string.keys_capital),null,"capital",true);
-        // Split keys (Board.split) exist only on a wide large screen turned sideways; on one that never gets that wide the row would do nothing.
-        android.content.res.Configuration screen=getResources().getConfiguration();
-        if(Board.large(this)&&Math.max(screen.screenWidthDp,screen.screenHeightDp)>=Board.WIDE_FROM)toggle(keys,getString(R.string.keys_split),getString(R.string.keys_split_detail),Board.SPLIT,false);
-
-        ui.sectionLabel(body,getString(R.string.keys_section_feel));
-        LinearLayout feel=ui.settingsGroup(body);
+        toggle(keys,getString(R.string.keys_hints),null,"hints",true);
+        toggle(keys,getString(R.string.keys_preview),null,"keyPreview",false);
+    }
+    private void keysFeelRows(LinearLayout feel){
         toggle(feel,getString(R.string.keys_haptics),null,"haptic",true);
         String hapticName=getString(R.string.keys_haptic_style),holdName=getString(R.string.keys_hold);
         String[] haptics=getResources().getStringArray(R.array.keys_haptic_levels);
@@ -570,27 +626,6 @@ public final class Settings extends Activity {
         // Finger travel per cursor step while Space is held and slid; 14 dp is the stride before this setting existed.
         String cursorName=getString(R.string.keys_cursor_speed);String[] cursorSpeeds=getResources().getStringArray(R.array.keys_cursor_speeds);int[] strides={24,18,14,10,7};
         ui.valueRow(feel,0,cursorName,option(prefs.getInt("cursorStride",14),strides,cursorSpeeds,cursorSpeeds[2]),()->pick(cursorName,cursorSpeeds,index(prefs.getInt("cursorStride",14),strides),i->{prefs.edit().putInt("cursorStride",strides[i]).apply();draw();}));
-
-        ui.sectionLabel(body,getString(R.string.keys_section_look));
-        LinearLayout look=ui.settingsGroup(body);
-        String liftName=getString(R.string.keys_lift);
-        // The keyboard's design and its accent have a page of their own; the row names the design the keyboard shows now.
-        ui.row(look,0,false,getString(R.string.design_title),KeyboardTheme.shown(this,prefs).name(this),ui.chevron(),()->go("Design"));
-        String[] lifts=getResources().getStringArray(R.array.keys_lifts);
-        int[] liftValues={0,6,12,20,28};
-        ui.valueRow(look,0,liftName,brief(option(prefs.getInt("lift",0),liftValues,lifts,prefs.getInt("lift",0)+"\u00A0dp")),()->pick(liftName,lifts,index(prefs.getInt("lift",0),liftValues),i->{prefs.edit().putInt("lift",liftValues[i]).apply();draw();}));
-
-        ui.sectionLabel(body,getString(R.string.keys_section_tools));
-        LinearLayout tools=ui.settingsGroup(body);
-        ui.navRow(tools,R.drawable.ic_lucide_layers,getString(R.string.toolbar_title),getString(R.string.keys_toolbar_detail),()->go("Toolbar"));
-        ui.navRow(tools,R.drawable.ic_lucide_fingerprint_pattern,getString(R.string.touch_title),getString(R.string.keys_touch_detail),()->go("Touch accuracy"));
-
-        // The advanced assignment sits last and alone, one row for everyone; the status word says when something was changed.
-        ui.sectionLabel(body,getString(R.string.adv_section));
-        LinearLayout advancedGroup=ui.settingsGroup(body);
-        int changes=KeyCustom.of(prefs).changes(prefs.getString("layout","QWERTZ").equals("QWERTZ"));
-        View advancedTrailing=changes==0?ui.chevron():ui.text(changes==1?getString(R.string.adv_status_one):getString(R.string.adv_status,changes),Type.DATA_SMALL,t.accent);
-        ui.row(advancedGroup,R.drawable.ic_lucide_sliders_horizontal,false,getString(R.string.adv_title),getString(R.string.adv_row_detail),advancedTrailing,()->{advanced.reset();go(AdvancedKeysPage.PAGE);});
     }
 
     // ---- touch (pilot intelligence screen) -----------------------------------------------------
@@ -1024,6 +1059,7 @@ public final class Settings extends Activity {
         toggle(typing,getString(R.string.pred_editor),getString(R.string.pred_editor_detail),"editorContext",true);
         toggle(typing,getString(R.string.pred_sentence_starts),getString(R.string.pred_sentence_starts_detail),"sentenceStarts",true);
         toggle(typing,getString(R.string.pred_phrases),getString(R.string.pred_phrases_detail),"phrases",false);
+        toggle(typing,getString(R.string.pred_emoji),getString(R.string.pred_emoji_detail),"emojiSuggest",true);
         toggle(typing,getString(R.string.pred_clip_offer),getString(R.string.pred_clip_offer_detail),"clipOffer",true);
         if(Build.VERSION.SDK_INT>=30)toggle(typing,getString(R.string.pred_autofill),getString(R.string.pred_autofill_detail),"inlineAutofill",true);
         ui.bareRow(typing,R.drawable.ic_lucide_square_activity,getString(R.string.diag_header),null,()->go("Diagnostics"));
@@ -1057,6 +1093,20 @@ public final class Settings extends Activity {
 
     // ---- privacy -------------------------------------------------------------------------------
 
+    /** Learning pause (#323): private input for an hour, with its end and a way to end it early; none while private input is on for good. */
+    private void learnPauseRow(ViewGroup group){
+        long now=System.currentTimeMillis();LearnPause.expire(prefs,now);long until=LearnPause.until(prefs);
+        boolean forGood=until==0&&prefs.getBoolean("private",false);
+        LinearLayout action=ui.column();
+        if(until>0)ui.textButton(action,getString(R.string.privacy_pause_end),()->{LearnPause.stop(prefs);CorrectionDiagnostics.clear();refreshLearningSummary();draw();});
+        else if(!forGood)ui.textButton(action,getString(R.string.privacy_pause_start),()->{LearnPause.start(prefs,System.currentTimeMillis());CorrectionDiagnostics.clear();refreshLearningSummary();draw();});
+        String detail=until>0?getString(R.string.privacy_pause_until,android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date(until)))
+            :getString(forGood?R.string.privacy_pause_private:R.string.privacy_pause_detail);
+        ui.row(group,0,true,getString(R.string.privacy_pause),detail,action.getChildCount()>0?action:null,null);
+        // The page follows the pause when its hour runs out while it is open.
+        if(until>0)getWindow().getDecorView().postDelayed(()->{if(page.equals("Privacy")&&LearnPause.expire(prefs,System.currentTimeMillis()))draw();},Math.max(0,until-now)+MS_SHORT);
+    }
+
     private void privacyPage(){
         // First the fact everything else rests on, then the switches, then what is stored here and where to erase it.
         LinearLayout promise=ui.card(body);
@@ -1066,6 +1116,7 @@ public final class Settings extends Activity {
 
         LinearLayout group=ui.settingsGroup(body);
         toggle(group,getString(R.string.privacy_private),getString(R.string.privacy_private_detail),"private",false);
+        learnPauseRow(group);
         toggle(group,getString(R.string.privacy_clips),getString(R.string.privacy_clips_detail),"clips",true);
 
         ui.sectionLabel(body,getString(R.string.activity_saved));
@@ -1168,6 +1219,7 @@ public final class Settings extends Activity {
         case "Snippets":return getString(R.string.tool_snippets);
         case "Layout":return getString(R.string.tool_layout);
         case "Cursor":return getString(R.string.tool_cursor);
+        case "Undo":return getString(R.string.tool_undo);
         default:return tool;
         }
     }
@@ -1177,8 +1229,8 @@ public final class Settings extends Activity {
      * tools the keyboard always adds stand at its end. The stored names stay English, as the keyboard reads them.
      */
     private void toolbar(){
-        String[] all={"Clipboard","Emoji","Snippets","Layout","Cursor"};
-        List<String> order=new ArrayList<>(Arrays.asList(prefs.getString("tools",String.join(",",all)).split(",")));order.remove("");
+        String[] all=Board.ALL_TOOLS;
+        List<String> order=new ArrayList<>(Arrays.asList(prefs.getString("tools",Board.TOOLS).split(",")));order.remove("");
         ui.subtitle(body,getString(R.string.toolbar_intro));
         // The strip of an ordinary text field outside private mode, cell for cell as Board lays it out.
         // In the colours of the keyboard's design; a strip that lets the background through is shown over its first colour.
@@ -1186,7 +1238,7 @@ public final class Settings extends Activity {
         LinearLayout card=ui.card(body),strip=ui.line();strip.setBackground(bg(KeyboardTheme.over(look.stripFill,look.p.background.base()),R_TILE,this));
         stripIcon(strip,"Tools",look.stripPrimary,.68f);for(String tool:order)stripIcon(strip,tool,look.stripMuted,1);
         stripIcon(strip,"Settings",look.stripMuted,1);stripIcon(strip,"Private",look.stripMuted,1);
-        View voice=toolIcon("Microphone",look.voiceInk(),0);voice.setBackground(look.voiceKey(this,false));
+        View voice=voiceIcon(look);
         LinearLayout.LayoutParams cell=new LinearLayout.LayoutParams(0,-1,.95f);cell.setMargins(ui.d(STRIP_CELL),ui.d(STRIP_CELL),ui.d(STRIP_CELL),ui.d(STRIP_CELL));strip.addView(voice,cell);
         List<String> names=new ArrayList<>();for(String tool:order)names.add(toolName(tool));
         strip.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);strip.setContentDescription(getString(R.string.toolbar_preview_description,names.isEmpty()?getString(R.string.toolbar_none):String.join(", ",names)));
@@ -1219,6 +1271,11 @@ public final class Settings extends Activity {
         Style.Icon v=new Style.Icon(this,tool,tint);v.setContentDescription(null);v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         v.setLayoutParams(new LinearLayout.LayoutParams(ui.d(size),ui.d(size)));return v;
     }
+    /** The dictation key as the keyboard draws it in the chosen strip design (StripStyle). Only a picture. */
+    private View voiceIcon(KeyboardTheme.Look look){
+        View v=StripStyle.voicePreview(this,StripStyle.of(prefs).voice,look);v.setContentDescription(null);v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        v.setLayoutParams(new LinearLayout.LayoutParams(ui.d(0),ui.d(0)));return v;
+    }
     private void stripIcon(LinearLayout strip,String tool,int tint,float weight){strip.addView(toolIcon(tool,tint,0),new LinearLayout.LayoutParams(0,-1,weight));}
     private static int toolDetail(String tool){
         switch(tool){
@@ -1227,6 +1284,7 @@ public final class Settings extends Activity {
         case "Snippets":return R.string.tool_snippets_detail;
         case "Layout":return R.string.tool_layout_detail;
         case "Cursor":return R.string.tool_cursor_detail;
+        case "Undo":return R.string.tool_undo_detail;
         default:return 0;
         }
     }
@@ -1553,7 +1611,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.9.4";
+        String version="0.10.3";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

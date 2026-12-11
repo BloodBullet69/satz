@@ -32,7 +32,7 @@ import org.robolectric.annotation.GraphicsMode;
 @Config(sdk=35)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class RenderScreens {
-    static final String[] ALL={"Keyboard","Intelligence","Learning activity","Diagnostics","Touch accuracy","Prediction and learning","Keys and appearance","Dictation","Privacy","About","What's new","Toolbar","Design","Advanced keys","Charakter","Milestones","Swipe trail","Learned words","Learned corrections","Personal dictionary","Text shortcuts","Personal details","Setup"};
+    static final String[] ALL={"Keyboard","Intelligence","Learning activity","Diagnostics","Touch accuracy","Prediction and learning","Keys and appearance","Dictation","Privacy","About","What's new","Toolbar","Design","Advanced keys","Keys: language","Keys: size","Keys: typing","Keys: feel","Charakter","Milestones","Swipe trail","Strip design","Learned words","Learned corrections","Personal dictionary","Text shortcuts","Personal details","Setup"};
 
     /** The typing practice in four moments: a sentence waiting, being typed (with one mistake when filled), typed completely, and the daily goal reached. */
     static final String[] PRACTICE={"Practice","Practice typing","Practice ready","Practice done"};
@@ -55,7 +55,11 @@ public class RenderScreens {
         else if(!state.equals("empty"))throw new IllegalArgumentException("unknown state \""+state+"\", use empty, few or filled");
         for(String key:System.getProperty("render.off","").split(","))if(!key.isEmpty())prefs.edit().putBoolean(key,false).commit();
         for(String key:System.getProperty("render.on","").split(","))if(!key.isEmpty())prefs.edit().putBoolean(key,true).commit();
+        // A running learning pause (#323): -Drender.pause=true
+        if(Boolean.getBoolean("render.pause")){LearnPause.start(prefs,System.currentTimeMillis());prefs.edit().commit();}
         for(String pair:System.getProperty("render.ints","").split(","))if(pair.contains("="))prefs.edit().putInt(pair.substring(0,pair.indexOf('=')),Integer.parseInt(pair.substring(pair.indexOf('=')+1))).commit();
+        // A stand-in recording, so pages that draw the dictation key show it without the speech model (render.voice=1).
+        if("1".equals(System.getProperty("render.voice"))){try{java.io.File f=VoiceDraft.file(app);f.getParentFile().mkdirs();new java.io.FileOutputStream(f).close();}catch(java.io.IOException e){throw new AssertionError(e);}}
         // Setup past its first two steps: Satz is the keyboard in use (render.ime=selected).
         if("selected".equals(System.getProperty("render.ime")))android.provider.Settings.Secure.putString(app.getContentResolver(),android.provider.Settings.Secure.DEFAULT_INPUT_METHOD,app.getPackageName()+"/ink.satz.SatzIME");
         // String settings before the pages are drawn, "key=value" separated by "&&" (the symbol order holds a single "&"; "hintKeys=q1w2&&numpad=calc").

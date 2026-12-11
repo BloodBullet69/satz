@@ -87,6 +87,10 @@ public class TypingTest extends Instrumentation {
             if(id==0)throw new AssertionError("Missing keyboard string "+name);return satz.getResources().getString(id);}
         catch(android.content.pm.PackageManager.NameNotFoundException e){throw new AssertionError("Satz not installed");}
     }
+    boolean startsWith(AccessibilityNodeInfo node,String text){
+        if(node==null)return false;if(node.isVisibleToUser()&&node.getText()!=null&&node.getText().toString().startsWith(text))return true;
+        for(int i=0;i<node.getChildCount();i++)if(startsWith(node.getChild(i),text))return true;return false;
+    }
     /** The strip's hint (kb_hint_private_input, "Private input") shows while private mode is on in a protected field. */
     void privateHint(boolean on){
         String hint=keyboardText("kb_hint_private_input");
@@ -600,6 +604,39 @@ public class TypingTest extends Instrumentation {
             if(study.equals("key-preview-search-shown")||study.equals("key-preview-password-hidden")){
                 int type=study.contains("search")?InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS:InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD;
                 out.putString("result",keyPreview(study.endsWith("-shown"),type).toString());finish(Activity.RESULT_OK,out);return;
+            }
+            if(study.equals("text-actions")){
+                // Actions for marked text (#320) and the learning pause (#323). Marked words get Abc/ABC/abc, quotes and brackets in the
+                // strip; an action changes exactly the marking, Undo takes one action back per tap, a second tap on quotes takes them off.
+                // A single marked word keeps its words, Tools leads to the actions. Password fields get none. Holding Private starts
+                // the pause: the strip names its end; a tap on Private ends it. Fails (code 0) on any other result.
+                field("Treffen wir uns morgen beim bahnhof?",TEXT,0);
+                runOnMainSync(()->host.editor.setSelection(16,35));SystemClock.sleep(450);
+                tap("Text upper");equal("Treffen wir uns MORGEN BEIM BAHNHOF?");
+                tap("Text quotes");equal("Treffen wir uns „MORGEN BEIM BAHNHOF“?");
+                // Undo takes the actions back one at a time and stays for the next tap (maintainer, 2026-12-11).
+                tap("Undo text action");equal("Treffen wir uns MORGEN BEIM BAHNHOF?");
+                tap("Undo text action");equal("Treffen wir uns morgen beim bahnhof?");
+                tap("Text title");equal("Treffen wir uns Morgen Beim Bahnhof?");
+                tap("Text parens");equal("Treffen wir uns (Morgen Beim Bahnhof)?");tap("Text parens");equal("Treffen wir uns Morgen Beim Bahnhof?");
+                runOnMainSync(()->{if(host.editor.getSelectionStart()!=16||host.editor.getSelectionEnd()!=35)throw new AssertionError("Marking not kept");});
+                mark("marked words: case, quotes, brackets, undo");
+                field("Treffen wir uns morgen beim bahnhof?",TEXT,0);
+                runOnMainSync(()->host.editor.setSelection(28,35));SystemClock.sleep(450);
+                find("Suggest ",true);if(keys().containsKey("Text upper"))throw new AssertionError("Actions in place of the words of a marked word");
+                tap("Tools");tap("Text upper");equal("Treffen wir uns morgen beim BAHNHOF?");mark("single word keeps its words, Tools leads to actions");
+                field("geheim123",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD,0);
+                runOnMainSync(()->host.editor.setSelection(0,9));SystemClock.sleep(450);
+                if(keys().keySet().stream().anyMatch(k->k.startsWith("Text ")))throw new AssertionError("Actions in a password field");mark("no actions in a password field");
+                field("",TEXT,0);
+                String pause=keyboardText("kb_hint_learn_pause");pause=pause.substring(0,pause.indexOf("%1$s")).trim();
+                if(!keys().containsKey("Private"))tap("Tools");press("Private",900);
+                boolean seen=false;for(int i=0;i<36&&!seen;i++){if(Build.VERSION.SDK_INT>=33)ui.clearCache();
+                    for(AccessibilityWindowInfo w:ui.getWindows())if(w.getType()==AccessibilityWindowInfo.TYPE_INPUT_METHOD&&startsWith(w.getRoot(),pause))seen=true;if(!seen)SystemClock.sleep(70);}
+                if(!seen)throw new AssertionError("No pause end in the strip");
+                type("zebra");equal("zebra");mark("holding Private pauses learning with its end in the strip");
+                tool("Private");privateHint(false);mark("a tap on Private ends the pause");
+                out.putString("result",new JSONObject().put("passed",passed).toString());finish(Activity.RESULT_OK,out);return;
             }
             if(study.equals("selected-word")){
                 for(boolean relative:new boolean[]{false,true}){

@@ -135,6 +135,8 @@ public class AppChecks extends Instrumentation {
             if(flags!=null){
                 android.content.SharedPreferences.Editor put=prefs.edit();
                 for(String f:TYPING_FLAGS){if(flags.has(f))put.putBoolean(f,flags.getBoolean(f));else put.remove(f);}
+                // The tools as they were (the fixture adds Cursor, which is off by default since 11.12.2026).
+                if(original.optBoolean("toolsKnown")){if(original.has("tools"))put.putString("tools",original.getString("tools"));else put.remove("tools");}
                 require(put.commit(),"restore typing fixture settings");
             }
             // Removing the backup also marks the restored lists dirty for the same atomic write.
@@ -143,7 +145,7 @@ public class AppChecks extends Instrumentation {
             if(backup.length()==0){
                 JSONObject original=new JSONObject();
                 for(String group:groups)original.put(group,new JSONArray(vault.list(group).toString()));
-                if(!personal){JSONObject flags=new JSONObject();for(String f:TYPING_FLAGS)if(prefs.contains(f))flags.put(f,prefs.getBoolean(f,false));original.put("prefs",flags);}
+                if(!personal){JSONObject flags=new JSONObject();for(String f:TYPING_FLAGS)if(prefs.contains(f))flags.put(f,prefs.getBoolean(f,false));original.put("prefs",flags);original.put("toolsKnown",true);if(prefs.contains("tools"))original.put("tools",prefs.getString("tools",""));}
                 vault.saveItem(backupGroup,"original",original.toString());
             }
             if(personal){
@@ -156,6 +158,7 @@ public class AppChecks extends Instrumentation {
             }
             vault.clear("clips");
             android.content.SharedPreferences.Editor put=prefs.edit();for(int i=0;i<TYPING_FLAGS.length;i++)put.putBoolean(TYPING_FLAGS[i],TYPING_VALUES[i]);
+            put.putString("tools",Board.TOOLS+",Cursor"); // the typing check moves the cursor through the Cursor tool
             require(put.commit(),"apply typing fixture settings");
             vault.saveItem("shortcuts","satzqa","See you tomorrow");
             vault.saveItem("dictionary","Satzprobename","Satzprobename");

@@ -89,25 +89,28 @@ public class SettingsChecks extends Instrumentation {
             {View[] ms={null};runOnMainSync(()->ms[0]=item(activity.getWindow().getDecorView(),s(R.string.milestones_title)));check("charakter page shows milestones",ms[0]!=null);}
             {View[] level={null};String[] levels=activity.getResources().getStringArray(R.array.charakter_levels);runOnMainSync(()->level[0]=item(activity.getWindow().getDecorView(),levels[ink.satz.Charakter.level(prefs)]));check("charakter page from design",level[0]!=null);}
             click(activity.getString(R.string.home_back_description));
-            click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.keys_height));dialog(option(R.array.keys_heights,4));check("height dialog",prefs.getInt("height",46)==54);
+            click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.keys_size_title));click(s(R.string.keys_height));dialog(option(R.array.keys_heights,4));check("height dialog",prefs.getInt("height",46)==54);
             click(s(R.string.keys_height_landscape));dialog(option(R.array.keys_heights_landscape,2));check("landscape height dialog",prefs.getInt("heightLand",35)==40);
-            click(s(R.string.keys_layout));dialog("QWERTY");check("layout dialog",prefs.getString("layout","").equals("QWERTY"));
+            // The keys page leads to four themes (2026-12-10); each row sits on the page of its theme.
+            click(activity.getString(R.string.home_back_description));click(s(R.string.keys_language_title));click(s(R.string.keys_layout));dialog("QWERTY");check("layout dialog",prefs.getString("layout","").equals("QWERTY"));
+            click(activity.getString(R.string.home_back_description));
             // The accent moved to the page "Design" with the keyboard designs; a tile there chooses a design at once.
             prefs.edit().putString("theme","satz-schwarz").remove("themeAccent").commit();
             click(s(R.string.design_title));click(option(R.array.keys_accents,1));check("accent selection",prefs.getInt("accent",0)==0xffadd9ef&&"ice".equals(prefs.getString("themeAccent","")));
             click(ink.satz.KeyboardTheme.design(activity,"mitternacht").name(activity));check("design choice","mitternacht".equals(prefs.getString("theme","")));
             click(activity.getString(R.string.home_back_description));
-            click(s(R.string.keys_haptic_style));dialog(option(R.array.keys_haptic_levels,0));check("haptic selection",prefs.getInt("hapticLevel",2)==0);
-            boolean numbers=prefs.getBoolean("numbers",true);click(s(R.string.keys_numbers));check("number row toggle",prefs.getBoolean("numbers",true)!=numbers);
-            click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));boolean learn=prefs.getBoolean("learn",true);click(s(R.string.pred_learn));check("learning switch",prefs.getBoolean("learn",true)!=learn);
-            click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.keys_umlauts));check("enable dedicated umlaut row",prefs.getBoolean("umlautKeys",false));
+            click(s(R.string.keys_feel_title));click(s(R.string.keys_haptic_style));dialog(option(R.array.keys_haptic_levels,0));check("haptic selection",prefs.getInt("hapticLevel",2)==0);
+            click(activity.getString(R.string.home_back_description));click(s(R.string.keys_language_title));boolean numbers=prefs.getBoolean("numbers",true);click(s(R.string.keys_numbers));check("number row toggle",prefs.getBoolean("numbers",true)!=numbers);
+            click(activity.getString(R.string.home_back_description));click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));boolean learn=prefs.getBoolean("learn",true);click(s(R.string.pred_learn));check("learning switch",prefs.getBoolean("learn",true)!=learn);
+            click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.keys_language_title));click(s(R.string.keys_umlauts));check("enable dedicated umlaut row",prefs.getBoolean("umlautKeys",false));
             click(s(R.string.keys_hold_a));dialog("ä / Ä");check("change primary A alternate",prefs.getBoolean("aUmlaut",false));
-            click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));boolean correct=prefs.getBoolean("autocorrect",true);click(s(R.string.pred_autocorrect));check("automatic correction switch",prefs.getBoolean("autocorrect",true)!=correct);
-            click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));boolean hints=prefs.getBoolean("hints",true);click(s(R.string.keys_hints));check("hint toggle",prefs.getBoolean("hints",true)!=hints);
-            click(s(R.string.keys_hold));dialog(option(R.array.keys_holds,0));check("hold time",prefs.getInt("holdMs",0)==150);
+            click(activity.getString(R.string.home_back_description));click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));boolean correct=prefs.getBoolean("autocorrect",true);click(s(R.string.pred_autocorrect));check("automatic correction switch",prefs.getBoolean("autocorrect",true)!=correct);
+            click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.keys_typing_title));boolean hints=prefs.getBoolean("hints",true);click(s(R.string.keys_hints));check("hint toggle",prefs.getBoolean("hints",true)!=hints);
+            click(activity.getString(R.string.home_back_description));click(s(R.string.keys_feel_title));click(s(R.string.keys_hold));dialog(option(R.array.keys_holds,0));check("hold time",prefs.getInt("holdMs",0)==150);
             click(s(R.string.keys_cursor_speed));dialog(option(R.array.keys_cursor_speeds,3));check("cursor speed",prefs.getInt("cursorStride",14)==10);
-            boolean preview=prefs.getBoolean("keyPreview",false);click(s(R.string.keys_preview));check("key preview toggle",prefs.getBoolean("keyPreview",false)!=preview);
-            click(s(R.string.keys_lift));dialog(option(R.array.keys_lifts,2));check("bottom lift",prefs.getInt("lift",0)==12);
+            click(activity.getString(R.string.home_back_description));click(s(R.string.keys_typing_title));boolean preview=prefs.getBoolean("keyPreview",false);click(s(R.string.keys_preview));check("key preview toggle",prefs.getBoolean("keyPreview",false)!=preview);
+            click(activity.getString(R.string.home_back_description));click(s(R.string.keys_size_title));click(s(R.string.keys_lift));dialog(option(R.array.keys_lifts,2));check("bottom lift",prefs.getInt("lift",0)==12);
+            click(activity.getString(R.string.home_back_description));
             // Advanced keys: a sign for q, a swap on ?123, the calculator pad, then everything reset in one go.
             prefs.edit().remove("hintKeys").remove("symbolKeys").remove("numpad").commit();
             click(s(R.string.adv_title));click(s(R.string.adv_key,"q",prefs.getString("layout","QWERTZ").equals("QWERTZ")?"%":"@"));dialog("1");check("advanced: sign for q","q1".equals(prefs.getString("hintKeys","")));

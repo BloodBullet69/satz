@@ -1,0 +1,9 @@
+﻿{
+    "passed":  [
+                   "marked words: case, quotes, brackets, undo",
+                   "single word keeps its words, Tools leads to actions",
+                   "no actions in a password field",
+                   "holding Private pauses learning with its end in the strip",
+                   "a tap on Private ends the pause"
+               ]
+}

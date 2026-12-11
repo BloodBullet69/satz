@@ -3,4 +3,12 @@
     <item name="kit_role" type="id"/>
     <!-- Keyboard: fixed English name of a key for code and tests (KeyNames), apart from its spoken description. -->
     <item name="key_id" type="id"/>
+    <!-- Strip editor: TalkBack actions that move a tool one place. -->
+    <item name="strip_move_left" type="id"/>
+    <item name="strip_move_right" type="id"/>
+    <!-- Design page: TalkBack actions that step through the designs on the big picture. -->
+    <item name="design_next" type="id"/>
+    <item name="design_previous" type="id"/>
+    <item name="design_strip_next" type="id"/>
+    <item name="design_voice_next" type="id"/>
 </resources>

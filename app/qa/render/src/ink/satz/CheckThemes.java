@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import java.io.*;
 import org.json.*;
+import java.util.*;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -64,6 +65,28 @@ public class CheckThemes {
         }
         KeyboardTheme.Design b=KeyboardTheme.builtIn();KeyboardTheme.Look o=new KeyboardTheme.Look(b,b.palette.options.get(0));
         assertEquals("0.8.5 keeps the accent",o.accentColor,o.chosenFill);assertEquals(o.onAccent,o.chosenText);
+    }
+    /** Strip designs (StripStyle): black only where its text reads on the background, the capsule and the light key always show. */
+    @Test public void stripStyles(){
+        Context c=RuntimeEnvironment.getApplication();List<String> black=new ArrayList<>(),faint=new ArrayList<>();
+        SharedPreferences p=c.getSharedPreferences("preferences",0);p.edit().clear().putString(StripStyle.TOOLS,"black").putString(StripStyle.WORDS,"black").commit();StripStyle s=StripStyle.of(p);
+        for(KeyboardTheme.Design d:KeyboardTheme.all(c))for(KeyboardTheme.Accent a:d.palette.options.isEmpty()?Collections.singletonList(d.palette.accent):d.palette.options){
+            KeyboardTheme.Look l=new KeyboardTheme.Look(d,a);
+            if(s.back(true,l).equals("black")){
+                for(int base:d.palette.background.colours())for(int fg:new int[]{l.stripText,l.stripMuted,l.stripPrimary})
+                    assertTrue(d.id+"/"+a.id+" black strip reads",KeyboardTheme.contrast(fg,base)>=KeyboardTheme.TEXT);
+                if(!black.contains(d.id))black.add(d.id);
+            }else assertEquals(d.id+" falls back to the band","band",s.back(true,l));
+            int base=d.palette.background.base();
+            int capsule=KeyboardTheme.over(StripStyle.capsuleFill(l),base);
+            for(int fg:new int[]{l.stripText,l.stripMuted,l.stripPrimary})assertTrue(d.id+"/"+a.id+" text reads in the capsule",KeyboardTheme.contrast(fg,capsule)>=KeyboardTheme.TEXT);
+            if(KeyboardTheme.contrast(capsule,base)<StripStyle.CAPSULE_SHOWS){faint.add(d.id+"/"+a.id);assertNotEquals(d.id+" faint capsule gets an edge",0,StripStyle.capsuleEdge(l));}
+            assertTrue(d.id+" light key stands out",KeyboardTheme.contrast(StripStyle.pill(l),base)>=KeyboardTheme.SIGN);
+            assertTrue(d.id+" light key reads",KeyboardTheme.contrast(StripStyle.pillInk(l),StripStyle.pill(l))>=KeyboardTheme.TEXT);
+        }
+        assertTrue("satz-schwarz offers black",black.contains("satz-schwarz"));
+        System.out.println("black strip in "+black.size()+" designs: "+black+"; capsule with an edge in "+faint);
+        p.edit().clear().commit();
     }
     @Test public void partnerFollows(){
         Context c=RuntimeEnvironment.getApplication();

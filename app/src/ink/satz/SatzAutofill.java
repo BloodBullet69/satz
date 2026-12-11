@@ -54,7 +54,7 @@ public final class SatzAutofill extends AutofillService {
 
     private boolean allowed(){
         SharedPreferences p=getSharedPreferences("preferences",MODE_PRIVATE);
-        return p.getBoolean("learn",true)&&p.getBoolean("learnEntries",true)&&!p.getBoolean("private",false);
+        return p.getBoolean("learn",true)&&p.getBoolean("learnEntries",true)&&!LearnPause.privateNow(p);
     }
 
     /** Text fields of the form with what they ask for; nothing of their contents is read. */
@@ -131,7 +131,7 @@ public final class SatzAutofill extends AutofillService {
         android.app.slice.Slice.Builder slice=new android.app.slice.Slice.Builder(android.net.Uri.parse("inline.slice"),
             new android.app.slice.SliceSpec("androidx.autofill.inline.ui.version:v1",1));
         slice.addText(title,null,Collections.singletonList("inline_title"));
-        Intent open=new Intent(this,Settings.class).putExtra("page","Personal details").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Intent open=new Intent(this,Settings.class).putExtra("page","Personal details").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent attribution=PendingIntent.getActivity(this,0,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
         slice.addAction(attribution,new android.app.slice.Slice.Builder(slice).addHints(Collections.singletonList("inline_attribution")).build(),null);
         return new InlinePresentation(slice.build(),specs.get(0),false);

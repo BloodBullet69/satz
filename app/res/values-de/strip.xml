@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="strip_title">Leiste</string>
+    <string name="strip_preview">Die Leiste über den Tasten, mit Wörtern und mit ihren Werkzeugen.</string>
+    <string name="strip_black_refused">Schwarz ist in diesem Design nicht verfügbar</string>
+    <string name="strip_black_refused_detail">Die Schrift wäre auf diesem Hintergrund schlecht lesbar, deshalb behält die Leiste ihr Band.</string>
+    <string name="strip_presets_label">Varianten</string>
+    <string-array name="strip_presets"><item>Klassisch</item><item>Schwarz</item><item>Kapsel</item><item>Schlicht</item></string-array>
+    <string-array name="strip_preset_descriptions">
+        <item>Das graue Band wie bisher.</item>
+        <item>Standard. Auf dem Schwarz der Tastatur, mit feiner Linie und stillem Mikrofon.</item>
+        <item>Eine Kapsel wie beim Diktieren, helles Mikrofon.</item>
+        <item>Schwarz ohne Linie, stilles Mikrofon.</item>
+    </string-array>
+    <string name="strip_custom">Eigene</string>
+    <string name="strip_customise">Anpassen</string>
+    <string name="strip_tools_back">Hintergrund bei Werkzeugen</string>
+    <string name="strip_words_back">Hintergrund bei Wörtern</string>
+    <string-array name="strip_backs"><item>Band</item><item>Schwarz</item><item>Kapsel</item></string-array>
+    <string name="strip_line">Linie unter der Leiste</string>
+    <string-array name="strip_lines"><item>Aus</item><item>An (nur bei Schwarz)</item></string-array>
+    <string name="strip_lead">Erstes Wort</string>
+    <string-array name="strip_leads"><item>Akzentfarbe</item><item>Heller</item></string-array>
+    <string name="strip_voice">Diktierknopf</string>
+    <string-array name="strip_voices"><item>Klassisch</item><item>Hell</item><item>Still</item></string-array>
+    <string name="strip_footer">Nur das Aussehen der Leiste ändert sich, ihre Tasten bleiben, wo sie sind. Im leeren Feld das Raster antippen, um die Werkzeuge zu sortieren.</string>
+</resources>

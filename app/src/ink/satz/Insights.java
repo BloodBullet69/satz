@@ -248,7 +248,7 @@ final class Insights {
 
     static List<Module> modules(Context c){
         android.content.SharedPreferences p=c.getSharedPreferences("preferences",Context.MODE_PRIVATE);
-        boolean learn=p.getBoolean("learn",true),priv=p.getBoolean("private",false);
+        boolean learn=p.getBoolean("learn",true),priv=LearnPause.privateNow(p);
         boolean mic=c.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED;
         List<Module> m=new ArrayList<>();
         RuntimeHealth health=current;
