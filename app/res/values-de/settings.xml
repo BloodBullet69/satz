@@ -166,20 +166,20 @@
     <string name="touch_status_disabled">Aus</string>
     <string name="touch_legend_applied">Aktiver Versatz</string>
     <string name="touch_legend_calibrating">In Kalibrierung</string>
-    <string name="touch_caption">Horizontaler Versatz je Taste, %1$d-fach vergrößert · %2$s · n&#160;=&#160;%3$s Taps</string>
-    <string name="touch_empty_body">Schalte „Mein Übungs-Tippmuster verwenden“ ein und schließe Sätze der täglichen Übung ab. Eine Taste braucht 12 Taps aus 3 verschiedenen Sätzen, bevor Satz ihren Versatz anwendet.</string>
+    <string name="touch_caption">Horizontaler Versatz je Taste, %1$d-fach vergrößert · %2$s · n&#160;=&#160;%3$s Berührungen</string>
+    <string name="touch_empty_body">Schalte „Mein Übungs-Tippmuster verwenden“ ein und schließe Sätze der täglichen Übung ab. Eine Taste braucht 12 Berührungen aus 3 verschiedenen Sätzen, bevor Satz ihren Versatz anwendet.</string>
     <string name="touch_keys_label">Aktive Tasten</string>
-    <string name="touch_taps_label">Taps aus der Übung</string>
+    <string name="touch_taps_label">Berührungen aus der Übung</string>
     <string name="touch_insight_label">Persönliche Anpassung</string>
     <string name="touch_insight_right">Gleichmäßige Abweichung nach rechts</string>
     <string name="touch_insight_left">Gleichmäßige Abweichung nach links</string>
-    <string name="touch_insight_body">Über %1$d Tasten mit aktivem Versatz landen deine Taps im Mittel %2$s einer Tastenbreite neben der Mitte.</string>
+    <string name="touch_insight_body">Über %1$d Tasten mit aktivem Versatz landen deine Berührungen im Mittel %2$s einer Tastenbreite neben der Mitte.</string>
     <string name="touch_details">Tastendetails</string>
     <string name="touch_profile_hint">Layout · Tastenhöhe · Ausrichtung · Tastenbreite. Der Wert ist der aktive horizontale Versatz in Tastenbreiten; positiv bedeutet nach rechts.</string>
     <string name="touch_everyday">Aus Alltagseingaben lernen</string>
     <string name="touch_everyday_detail">Bestätigte Buchstabentipps werden auf diesem Gerät pro Tastenbereich gezählt, ohne Text und ohne Reihenfolge. Ab etwa 100 Tipps richten sich die Vorschläge danach, wo du jede Taste wirklich triffst. Passwörter und private Eingaben sind ausgenommen.</string>
     <string name="touch_reset">Tippmuster zurücksetzen</string>
-    <string name="touch_reset_confirm">Gelernte Tastenversätze und Touch-Verteilungen für alle Layouts löschen?</string>
+    <string name="touch_reset_confirm">Gelernte Tastenversätze und Berührungsverteilungen für alle Layouts löschen?</string>
     <string name="touch_erase">Löschen</string>
     <string name="touch_footer">Tippmuster bleiben auf diesem Gerät.</string>
     <string name="touch_portrait">Hochformat</string>
@@ -195,13 +195,13 @@
     <string name="about_claim">Offline-Tastatur für Deutsch und Englisch</string>
     <!-- Design milestone 2 -->
     <string name="home_intel">Intelligenz</string>
-    <string name="home_intel_detail">Touch, Korrekturen und Lernen</string>
+    <string name="home_intel_detail">Berührung, Korrekturen und Lernen</string>
     <string name="intel_subtitle">Was Satz auf diesem Gerät über dein Schreiben gelernt hat.</string>
-    <string name="intel_engine">Personal Engine</string>
+    <string name="intel_engine">Persönliche Intelligenz</string>
     <string name="intel_learning_on">Lernen aktiv</string>
     <string name="intel_learning_off">Lernen ausgeschaltet</string>
     <string name="intel_learning_paused">Lernen pausiert · private Eingabe</string>
-    <string name="feature_touch">Touch</string>
+    <string name="feature_touch">Berührung</string>
     <string name="feature_on_adaptive">Adaptiv</string>
     <string name="feature_on_learning">Lernt</string>
     <string name="feature_off">Aus</string>
@@ -237,7 +237,7 @@
     <string name="diag_not_applied">Korrektur nicht angewendet</string>
     <string name="diag_ranking">Kandidaten-Rangfolge</string>
     <string name="diag_scores">Interne Ranking-Werte</string>
-    <string name="diag_touch_model">Touch-Modell</string>
+    <string name="diag_touch_model">Berührungsmodell</string>
     <string name="diag_available">Verfügbar</string>
     <string name="diag_not_calibrated">Nicht kalibriert</string>
     <string name="diag_time">Bewertungszeit</string>
@@ -251,12 +251,12 @@
     <string name="diag_state_available">Verfügbar</string>
     <string name="diag_state_unavailable">Nicht verfügbar</string>
     <string name="diag_signal_fuzzy">Unscharfe Suche</string>
-    <string name="diag_signal_touch">Touch-Vorhersage</string>
+    <string name="diag_signal_touch">Berührungsvorhersage</string>
     <string name="diag_signal_errors">Persönliches Fehlermodell</string>
     <string name="diag_signal_context">Satzkontext</string>
     <string name="touch_heatmap">Dein Tippbild</string>
     <string name="touch_heatmap_empty">Hier erscheint, wo du die Tasten triffst, sobald du mit Satz geschrieben hast.</string>
-    <string name="touch_heatmap_caption">Beobachtete Touch-Positionen · %1$s · n&#160;=&#160;%2$s</string>
+    <string name="touch_heatmap_caption">Beobachtete Berührungspunkte · %1$s · n&#160;=&#160;%2$s</string>
     <string name="touch_density">Dichte</string>
     <string name="touch_samples_legend">Berührungen</string>
     <string name="touch_analysis">Einzelne Taste</string>
@@ -289,7 +289,7 @@
     <string name="activity_erase_confirm">Alle Tageszähler löschen?</string>
     <!-- Design milestone 3: typing portrait, memory, effect of learning, navigation -->
     <string name="portrait_empty">Dein Tippbild entsteht beim Schreiben.</string>
-    <string name="portrait_off">Das Tippbild ist ausgeschaltet. Du schaltest es unter Touch-Genauigkeit ein.</string>
+    <string name="portrait_off">Das Tippbild ist ausgeschaltet. Du schaltest es unter Berührungsgenauigkeit ein.</string>
     <string name="portrait_few">Noch zu wenige Berührungen. Eine Taste leuchtet ab %1$d.</string>
     <string name="portrait_caption">%1$s · n&#160;=&#160;%2$s Berührungen</string>
     <string name="intel_modules">Bausteine</string>
@@ -326,10 +326,10 @@
     <string name="privacy_pause_detail">Eine Stunde private Eingabe, danach lernt Satz von selbst weiter. Auch mit langem Druck auf Privat in der Tastatur.</string>
     <string name="privacy_pause_until">Läuft bis %1$s</string>
     <string name="privacy_pause_private">Die private Eingabe ist an, bis du sie ausschaltest.</string>
-    <string name="privacy_pause_start">1 Stunde</string>
-    <string name="privacy_pause_end">Beenden</string>
+    <string name="privacy_pause_start">Eine Stunde pausieren</string>
+    <string name="privacy_pause_end">Pause beenden</string>
     <string name="privacy_clips">Zwischenablage-Verlauf</string>
-    <string name="privacy_clips_detail">Merkt sich neue Kopien, solange Satz die gewählte Tastatur ist, auch wenn sie geschlossen ist. Angeheftete und favorisierte Einträge bleiben, alle anderen verfallen nach einem Tag.</string>
+    <string name="privacy_clips_detail">Merkt sich Kopien, solange Satz als Tastatur aktiv ist. Angeheftete und favorisierte Einträge bleiben, alle anderen verfallen nach einem Tag.</string>
     <string name="privacy_touches">Gezählte Berührungen</string>
     <string name="privacy_on">An</string>
     <string name="privacy_saved_caption">Jede Zeile öffnet die Seite, auf der du die Einträge ansehen und löschen kannst.</string>
@@ -371,22 +371,22 @@
     <string-array name="keys_lifts"><item>Automatisch</item><item>Minimal · 6 dp</item><item>Leicht angehoben · 12 dp</item><item>Mittel · 20 dp</item><item>Angehoben · 28 dp</item></string-array>
     <string name="keys_toolbar_detail">Reihenfolge und Sichtbarkeit der Werkzeuge</string>
     <string name="keys_touch_detail">Tastenränder und persönliche Kalibrierung</string>
-    <string name="toolbar_title">Toolbar</string>
-    <string name="toolbar_intro">Wähle, welche Werkzeuge in der Leiste über den Tasten stehen. Der Pfeil rückt ein Werkzeug nach vorn.</string>
-    <string name="toolbar_move">%1$s nach vorn rücken</string>
+    <string name="toolbar_title">Werkzeuge</string>
+    <string name="toolbar_intro">Wähle, welche Werkzeuge in der Leiste über den Tasten stehen. Der Pfeil rückt ein Werkzeug einen Platz nach vorn.</string>
+    <string name="toolbar_move">%1$s einen Platz nach vorn</string>
     <string name="tool_clipboard">Zwischenablage</string>
     <string name="tool_emoji">Emoji</string>
-    <string name="tool_snippets">Textbausteine</string>
+    <string name="tool_snippets">Textkürzel</string>
     <string name="tool_layout">Layout</string>
     <string name="tool_cursor">Cursor</string>
-    <string name="touch_title">Touch-Genauigkeit</string>
+    <string name="touch_title">Berührungsgenauigkeit</string>
     <string name="touch_context">Wortkontext an Tastenrändern nutzen</string>
     <string name="touch_context_detail">Nahe der Grenze zwischen zwei Buchstaben kann das gerade getippte deutsche oder englische Wort den Nachbarn begünstigen. In der Tastenmitte gilt immer der getroffene Buchstabe. Experimentell.</string>
     <string name="touch_personal">Mein Übungs-Tippmuster verwenden</string>
-    <string name="touch_personal_detail">Abgeschlossene Sätze der täglichen Tippübung kalibrieren jede Taste für dein Layout und deine Tastengröße. Nötig sind drei verschiedene Sätze und wiederholte Taps. Experimentell.</string>
+    <string name="touch_personal_detail">Abgeschlossene Sätze der täglichen Tippübung kalibrieren jede Taste für dein Layout und deine Tastengröße. Nötig sind drei verschiedene Sätze und wiederholte Berührungen. Experimentell.</string>
     <plurals name="touch_taps">
-        <item quantity="one">%1$d Tap</item>
-        <item quantity="other">%1$d Taps</item>
+        <item quantity="one">%1$d Berührung</item>
+        <item quantity="other">%1$d Berührungen</item>
     </plurals>
     <string-array name="about_notices"><item>Enthaltene Datenquellen</item><item>Hinweise zum Diktatmodell</item><item>Tatoeba-Nachweise · Engine</item><item>Apache License 2.0</item><item>wordfreq-Nachweise</item><item>Tatoeba-Nachweise · Deutsch</item><item>Tatoeba-Nachweise · Englisch</item><item>ONNX-Runtime-Lizenz</item><item>ONNX-Runtime-Hinweise</item><item>Unicode-Lizenz</item><item>Lucide Icons · ISC</item><item>JetBrains Mono · OFL 1.1</item><item>Inter · OFL 1.1</item></string-array>
     <string name="touch_section_practice">Aus der Tippübung</string>

@@ -96,4 +96,17 @@ public class CheckHover {
         View q=key("q");q.dispatchGenericMotionEvent(hover(android.view.MotionEvent.ACTION_HOVER_ENTER,android.view.MotionEvent.TOOL_TYPE_STYLUS));rest(1000);
         assertNull("label on a letter",ime.board.tipText());
     }
+    /** As on the phone (#367): the window gets the hover, the keyboard passes it down to the sign, which shows its mark. */
+    @Test public void hoverThroughTheKeyboardMarksTheSign(){
+        open();field("");layout();View settings=key("Settings");int[] at=new int[2],r0=new int[2];settings.getLocationInWindow(at);root.getLocationInWindow(r0);
+        float x=at[0]-r0[0]+settings.getWidth()/2f,y=at[1]-r0[1]+settings.getHeight()/2f;
+        android.view.MotionEvent.PointerProperties[] pp={new android.view.MotionEvent.PointerProperties()};pp[0].id=0;pp[0].toolType=android.view.MotionEvent.TOOL_TYPE_STYLUS;
+        android.view.MotionEvent.PointerCoords[] pc={new android.view.MotionEvent.PointerCoords()};pc[0].x=x;pc[0].y=y;
+        for(int action:new int[]{android.view.MotionEvent.ACTION_HOVER_ENTER,android.view.MotionEvent.ACTION_HOVER_MOVE})
+            root.dispatchGenericMotionEvent(android.view.MotionEvent.obtain(0,0,action,1,pp,pc,0,0,1,1,0,0,android.view.InputDevice.SOURCE_STYLUS,0));
+        idle();assertTrue("sign not hovered",settings.isHovered());assertNotNull("no hover mark",settings.getForeground());
+        rest(700);assertEquals(settings.getContentDescription().toString(),ime.board.tipText());
+        root.dispatchGenericMotionEvent(android.view.MotionEvent.obtain(0,0,android.view.MotionEvent.ACTION_HOVER_EXIT,1,pp,pc,0,0,1,1,0,0,android.view.InputDevice.SOURCE_STYLUS,0));idle();
+        assertNull("mark stays",settings.getForeground());assertNull("label stays",ime.board.tipText());
+    }
 }

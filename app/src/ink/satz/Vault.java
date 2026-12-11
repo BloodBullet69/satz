@@ -49,7 +49,7 @@ final class Vault {
                     cipher.init(Cipher.DECRYPT_MODE,key(),new GCMParameterSpec(128,Arrays.copyOf(blob,12)));
                     initial=new JSONObject(new String(cipher.doFinal(blob,12,blob.length-12),java.nio.charset.StandardCharsets.UTF_8));
                 }
-                JSONObject result=initial;main.post(()->{data=result;ready=true;touchRevision++;invalidateCorrections();expire();memory.adopt(learnedRows());signal();});
+                JSONObject result=initial;main.post(()->{data=result;ready=true;touchRevision++;invalidateCorrections();expire();memory.adopt(learnedRows());keepTools();signal();});
             }catch(Exception e){main.post(()->{failed=true;signal();});}
         });
     }
@@ -61,6 +61,22 @@ final class Vault {
         g.init(new KeyGenParameterSpec.Builder(alias,KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT)
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());
         return g.generateKey();
+    }
+    /**
+     * Snippets and Layout went out of the default strip on 2026-12-11 (maintainer). Whoever kept the default keeps what they use,
+     * written once as their own strip when the vault first opens after the update: Snippets with at least one snippet, Layout
+     * after the layout was ever switched (pref "layout" exists only then). A strip the writer arranged is theirs already.
+     */
+    private void keepTools(){
+        if(prefs.getBoolean(Board.TOOLS_CHECKED,false))return;
+        android.content.SharedPreferences.Editor e=prefs.edit();
+        if(!prefs.contains("tools")){
+            List<String> kept=new ArrayList<>(Arrays.asList(Board.TOOLS_BEFORE.split(",")));
+            if(list("shortcuts").length()==0)kept.remove("Snippets");
+            if(!prefs.contains("layout"))kept.remove("Layout");
+            String own=String.join(",",kept);if(!own.equals(Board.TOOLS))e.putString("tools",own);
+        }
+        e.putBoolean(Board.TOOLS_CHECKED,true).apply();
     }
     private void signal(){for(Runnable r:new ArrayList<>(listeners))r.run();}
     JSONArray list(String name){

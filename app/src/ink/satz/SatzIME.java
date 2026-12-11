@@ -1490,6 +1490,10 @@ public final class SatzIME extends InputMethodService {
             invalidatePending();
         }else if(raw)sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER);else separator("\n");
     }
+    /** A field of several lines of text (a chat, a mail), where a new line has a place even when Enter sends. */
+    boolean multiLine(){EditorInfo e=getCurrentInputEditorInfo();return e!=null&&!raw&&(e.inputType&InputType.TYPE_MASK_CLASS)==InputType.TYPE_CLASS_TEXT&&(e.inputType&InputType.TYPE_TEXT_FLAG_MULTI_LINE)!=0;}
+    /** A new line by holding Enter (Board), as Enter writes it where it has no action. */
+    void newline(){if(board.searching)return;separator("\n");}
     void cursor(int key){InputConnection ic=getCurrentInputConnection();if(ic==null)return;int revising=keepRevision();ic.finishComposingText();invalidatePending();revisionStart=revising;expected=-1;sendDownUpKeyEvents(key);ui.postDelayed(sync,30);}
     private void legacyText(InputConnection ic,String text){
         KeyEvent[] events=KeyCharacterMap.load(KeyCharacterMap.VIRTUAL_KEYBOARD).getEvents(text.toCharArray());
@@ -1836,6 +1840,14 @@ public final class SatzIME extends InputMethodService {
         return raw||clipProtected||(e!=null&&passwordField(e))||privateMode||prefs.getBoolean("private",false);
     }
     /** The text copied last, or null when there is none (or the clipboard cannot be read). */
+    /** The copied text a new snippet may start from: plain text, not marked sensitive, not from a protected field (null else). */
+    String snippetClip(){
+        if(secret())return null;
+        try{ClipData clip=clipboard.getPrimaryClip();ClipDescription d=clip==null?null:clip.getDescription();
+            if(d==null||!d.hasMimeType("text/*")||d.getExtras()!=null&&d.getExtras().getBoolean("android.content.extra.IS_SENSITIVE",false))return null;
+        }catch(SecurityException e){return null;}
+        String t=copied();return t==null||t.trim().isEmpty()?null:t.trim();
+    }
     String copied(){
         try{ClipData clip=clipboard.getPrimaryClip();if(clip==null||clip.getItemCount()==0)return null;CharSequence t=clip.getItemAt(0).coerceToText(this);
             return t==null||t.length()==0?null:t.toString();}catch(SecurityException e){return null;}

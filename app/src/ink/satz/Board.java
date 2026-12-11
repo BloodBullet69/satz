@@ -11,8 +11,20 @@ import static ink.satz.Style.*;
 import ink.satz.keyboard.R;
 
 final class Board implements CharakterPlay.Stage {
-    /** The strip's tools until the writer chooses their own. Cursor is off by default since 11.12.2026 (maintainer), for room. */
-    static final String TOOLS="Clipboard,Emoji,Snippets,Layout,Undo";
+    /**
+     * The strip's tools until the writer chooses their own. Cursor is off by default since 11.12.2026 (maintainer), for room;
+     * Snippets and Layout too since the same day (maintainer), for whoever does not use them: Vault.keepTools keeps Snippets for
+     * those who have a snippet and Layout for those who have switched the layout.
+     */
+    static final String TOOLS="Clipboard,Emoji,Undo";
+    /** The default before Snippets and Layout went off: shown until the vault has told what the writer keeps. */
+    static final String TOOLS_BEFORE="Clipboard,Emoji,Snippets,Layout,Undo";
+    /** Set once the vault was asked which of the former tools the writer keeps (Vault.keepTools). */
+    static final String TOOLS_CHECKED="toolsSnippetsChecked";
+    /** The tools in the strip: the writer's own, or the default. */
+    static String tools(android.content.SharedPreferences p){return p.getString("tools",p.getBoolean(TOOLS_CHECKED,false)?TOOLS:TOOLS_BEFORE);}
+    /** What holding the period offers, the first chosen when the finger does not move. */
+    static final String PERIOD_HOLD="?!:;…-";
     /** Every tool the strip can hold, in the order of the toolbar page and of the strip editor. */
     static final String[] ALL_TOOLS={"Clipboard","Emoji","Snippets","Layout","Cursor","Undo"};
     /**
@@ -287,11 +299,13 @@ final class Board implements CharakterPlay.Stage {
         root.removeAllViews();addStrip();
         if(s.dictation.showing())s.dictation.draw(strip);else paintStrip();
         if(panel.equals("Clipboard")||panel.equals("Snippets")){listPanel();return;}
+        if(panel.equals(CALC)){calcKeys();return;}
         if(panel.equals("Emoji")&&!searching){emojiGrid();return;}
-        if(searching){emojiResults();}
+        if(searching&&!form()){emojiResults();}
         if(s.numeric&&!s.symbols&&!searching){numberPad();return;}
-        if(s.prefs.getBoolean("numbers",true)&&!s.symbols&&!searching)letters("1234567890",Math.max(28,height()-11),true);
-        if(s.symbols&&!searching){
+        // The new snippet's form types on the keys with their number row and symbols; the emoji search keeps letters alone.
+        if(s.prefs.getBoolean("numbers",true)&&!s.symbols&&(!searching||form()))letters("1234567890",Math.max(28,height()-11),true);
+        if(s.symbols&&(!searching||form())){
             // The order of the signs may be the person's own (KeyCustom, page "Advanced keys"); the keys and their sizes stay.
             int layer=moreSymbols?1:0;
             letters(custom.symbolRow(layer,0),height(),true);
@@ -318,16 +332,28 @@ final class Board implements CharakterPlay.Stage {
         LinearLayout bottom=keyRow(height());
         key(bottom,s.symbols?"ABC":"?123","Symbols",1.4f,CONTROL,()->{s.symbols=!s.symbols;render();});
         key(bottom,",","Comma",.8f,CONTROL,()->s.separator(","));
-        if(!s.secret())icon(bottom,"Emoji",.9f,CONTROL,look.text(KeyboardTheme.Part.PUNCT),()->open("Emoji"));
+        // Not in the snippet's form: a tap there would leave the half-typed form (review of #371).
+        boolean emojiKey=!s.secret()&&!form();
+        if(emojiKey){
+            View emoji=icon(bottom,"Emoji",.9f,CONTROL,look.text(KeyboardTheme.Part.PUNCT),()->open("Emoji"));
+            // Holding it opens the calculator and number keys (maintainer's choice of 2026-12-11); a tap opens the emoji as before.
+            if(!searching)hold(emoji,v->{v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);openCalc();return true;});
+        }
         // Split keys: Space under each thumb, the gap between; the left one names the languages.
-        float leftSpace=1.9f+(s.secret()?.9f:0);
+        float leftSpace=1.9f+(emojiKey?0:.9f);
         View space=key(bottom,searching?str(R.string.kb_space):spaceLabel(),"Space",splitting?leftSpace:4.2f,SPACE,()->s.separator(" "));
         if(!searching)cursorGesture(space);
         if(splitting){bottom.addView(gap());cursorGesture(key(bottom,"","Space",4.2f-1.9f,SPACE,()->s.separator(" ")));}
-        key(bottom,".","Period",.8f,CONTROL,()->s.separator("."));
-        String action=actionLabel();
-        if(action.isEmpty())icon(bottom,"Enter",1.4f,ACTION,look.text(KeyboardTheme.Part.ACTION),s::enter);
-        else fitText((TextView)key(bottom,actionText(action),action,1.4f,ACTION,s::enter),14*look.scale(),8);
+        View period=key(bottom,".","Period",.8f,CONTROL,()->s.separator("."));
+        // Holding the period offers the other sentence signs, chosen by sliding as on the letters (maintainer's choice of
+        // 2026-12-11); a tap writes the period as before.
+        if(!searching)alternates.bind(period,PERIOD_HOLD,()->s.separator("."));
+        String action=actionLabel();View enter;
+        if(action.isEmpty())enter=icon(bottom,"Enter",1.4f,ACTION,look.text(KeyboardTheme.Part.ACTION),s::enter);
+        else fitText((TextView)(enter=key(bottom,actionText(action),action,1.4f,ACTION,s::enter)),14*look.scale(),8);
+        // Where Enter sends or searches in a field of several lines (a chat), holding it starts a new line instead
+        // (maintainer's choice of 2026-12-11). A tap does what it did.
+        if(!action.isEmpty()&&s.multiLine())hold(enter,v->{v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);s.newline();return true;});
         if(splitting)for(int i=0;i<root.getChildCount();i++){View row=root.getChildAt(i);if(row!=strip&&row!=bottom&&row instanceof LinearLayout)splitRow((LinearLayout)row);}
         placeNow();
         if(was!=null)glide(was,closing);
@@ -404,7 +430,7 @@ final class Board implements CharakterPlay.Stage {
         }catch(RuntimeException notYet){} // the window is not there yet: the next render sets it
     }
     /** A row of the typing area (letters, symbols, number pad), painted with the caps of the design. */
-    private boolean typing(LinearLayout r){return r.getParent()==root&&r!=strip&&(panel.isEmpty()||searching);}
+    private boolean typing(LinearLayout r){return r.getParent()==root&&r!=strip&&(panel.isEmpty()||searching||panel.equals(CALC));}
     /** Key class (FORMAT.md, "Tastenklassen") of a key in a typing row, by its id. */
     private static KeyboardTheme.Part part(View v,int role){
         if(v instanceof AlternateKeys.KeyFace)return KeyboardTheme.Part.LETTER;
@@ -413,6 +439,8 @@ final class Board implements CharakterPlay.Stage {
         case "Space":return KeyboardTheme.Part.SPACE;case "Symbols":return KeyboardTheme.Part.SWITCH;
         case "Shift":case "Delete":case "More symbols":return KeyboardTheme.Part.MODIFIER;
         case "Comma":case "Period":case "Emoji":case "Minus":case "Decimal":return KeyboardTheme.Part.PUNCT;
+        case "÷":case "×":case "−":case "+":case "%":case "(":case ")":case ",":case ".":return KeyboardTheme.Part.PUNCT; // the calculator's signs
+        case "Insert result":return KeyboardTheme.Part.SPACE;
         default:return KeyboardTheme.Part.LETTER;
         }
     }
@@ -476,12 +504,21 @@ final class Board implements CharakterPlay.Stage {
     private void hover(View v){
         v.setOnHoverListener((x,e)->{
             switch(e.getActionMasked()){
-                case MotionEvent.ACTION_HOVER_ENTER:tipFor=x;timer.removeCallbacks(tipShow);timer.postDelayed(tipShow,HOVER_TIP_MS);break;
-                case MotionEvent.ACTION_HOVER_EXIT:if(tipFor==x)tipHide();break;
+                case MotionEvent.ACTION_HOVER_ENTER:tipFor=x;timer.removeCallbacks(tipShow);timer.postDelayed(tipShow,HOVER_TIP_MS);hoverMark(x,true);break;
+                case MotionEvent.ACTION_HOVER_EXIT:if(tipFor==x)tipHide();hoverMark(x,false);break;
                 default:break;
             }
             return false; // the view's own hover handling (the highlight) still runs
         });
+    }
+    /**
+     * The hovered sign's highlight, drawn as a foreground of its own (#367): the ripple's hovered background alone was too faint
+     * to see over the keyboard's dark strip on the phone. Gone again when the stylus leaves, or with the next rebuild of the keys.
+     */
+    private void hoverMark(View v,boolean on){
+        if(!on){v.setForeground(null);return;}
+        if(!(v instanceof Icon||v instanceof ViewGroup))return; // letters and words show their text already
+        v.setForeground(bg(look.pressed,HOVER_TIP_RADIUS,s));
     }
     private View tipFor;private PopupWindow tip;
     private final Runnable tipShow=this::showTip;
@@ -493,8 +530,12 @@ final class Board implements CharakterPlay.Stage {
         label.measure(View.MeasureSpec.UNSPECIFIED,View.MeasureSpec.UNSPECIFIED);int w=label.getMeasuredWidth(),h=label.getMeasuredHeight();
         if(tip!=null)tip.dismiss();
         tip=new PopupWindow(label,w,h,false);tip.setTouchable(false);tip.setFocusable(false);tip.setAnimationStyle(0);
-        int[] at=new int[2];v.getLocationOnScreen(at);
-        int x=Math.max(0,Math.min(at[0]+(v.getWidth()-w)/2,s.getResources().getDisplayMetrics().widthPixels-w)),y=at[1]-h-dp(s,HOVER_TIP_GAP);
+        // In the keyboard's window, not on the screen (#367): the popup is placed in its parent window, which starts at the top of
+        // the keyboard, not of the screen; screen coordinates put the label far below, out of sight. It stands above the sign where
+        // the window has room, otherwise just under it, over the keys.
+        int[] at=new int[2];v.getLocationInWindow(at);
+        int x=Math.max(0,Math.min(at[0]+(v.getWidth()-w)/2,root.getRootView().getWidth()-w)),y=at[1]-h-dp(s,HOVER_TIP_GAP);
+        if(y<0)y=at[1]+v.getHeight()+dp(s,HOVER_TIP_GAP);
         try{tip.showAtLocation(root,Gravity.NO_GRAVITY,x,y);}catch(RuntimeException gone){tip=null;} // the window went away meanwhile
     }
     /** The label showing under the stylus, or null (for the desktop check CheckHover). */
@@ -699,15 +740,91 @@ final class Board implements CharakterPlay.Stage {
         if(Character.isLetter(c.codePointAt(0))||c.equals("'")||searching)s.letter(c,letterTouch);else s.separator(c);
     }
     private void deleteKey(LinearLayout r){
-        View del=icon(r,"Delete",LetterGeometry.CONTROL_WEIGHT,CONTROL,look.text(KeyboardTheme.Part.MODIFIER),s::delete);
-        Runnable repeat=new Runnable(){public void run(){if(del.isPressed()&&s.active){s.delete();timer.postDelayed(this,68);}}};
+        View del=icon(r,"Delete",LetterGeometry.CONTROL_WEIGHT,CONTROL,look.text(KeyboardTheme.Part.MODIFIER),s::delete);repeatDelete(del,s::delete);
+    }
+    /**
+     * The keys of number fields: four even columns, the digits in the order chosen (KeyCustom.numberRows), Minus, Space and
+     * Delete at the right, then Symbols, 0, the decimal point and Enter (maintainer's choice of 2026-12-11; before, the last two
+     * rows stood offset under the three columns). The same keys as before; the point stays a point, as number fields take it.
+     */
+    private void numberPad(){
+        String[] rows=custom.numberRows();int h=height();
+        for(int y=0;y<3;y++){
+            LinearLayout r=keyRow(h);for(char c:rows[y].toCharArray())character(r,String.valueOf(c),1,false);
+            if(y==0)key(r,"−","Minus",1,CONTROL,()->s.separator("-"));
+            else if(y==1)key(r,"␣","Space",1,SPACE,()->s.separator(" "));
+            else{View del=icon(r,"Delete",1,CONTROL,look.text(KeyboardTheme.Part.MODIFIER),s::delete);repeatDelete(del,s::delete);}
+        }
+        LinearLayout r=keyRow(h);key(r,"#+=","Symbols",1,CONTROL,()->{s.symbols=true;render();});character(r,"0",1,false);
+        key(r,".","Decimal",1,CONTROL,()->s.separator("."));icon(r,"Enter",1,ACTION,look.text(KeyboardTheme.Part.ACTION),s::enter);
+    }
+    /** Holding a Delete key repeats it while pressed. */
+    private void repeatDelete(View del,Runnable delete){
+        Runnable repeat=new Runnable(){public void run(){if(del.isPressed()&&s.active){delete.run();timer.postDelayed(this,68);}}};
         hold(del,v->{repeat.run();return true;});
         del.setOnTouchListener(new Release((v,e)->{if(e.getActionMasked()==MotionEvent.ACTION_UP||e.getActionMasked()==MotionEvent.ACTION_CANCEL)timer.removeCallbacks(repeat);return false;}));
     }
-    private void numberPad(){
-        for(String row:custom.numberRows())letters(row,height(),false);
-        LinearLayout r=keyRow(height());key(r,"−","Minus",1,CONTROL,()->s.separator("-"));key(r,"0","0",1,PANEL,()->s.separator("0"));key(r,".","Decimal",1,PANEL,()->s.separator("."));deleteKey(r);
-        r=keyRow(height());key(r,"#+=","Symbols",1,CONTROL,()->{s.symbols=true;render();});key(r,str(R.string.kb_space),"Space",2,SPACE,()->s.separator(" "));icon(r,"Enter",1,ACTION,look.text(KeyboardTheme.Part.ACTION),s::enter);
+
+    // ---- Calculator and numbers, by holding the emoji key (maintainer's choice of 2026-12-11, draft A) ----
+    // Two modes, switched by the calculator sign at the left of the strip, which shows the mode in its colour: the calculator
+    // keeps the sum in the strip until "Insert result" writes it (holding writes the sum with it); numbers write every key
+    // into the field at once. The keys are the same in both. The last mode is kept (pref "calcDirect"); nothing else is stored.
+    static final String CALC="Calculator";
+    private String calcSum="";
+    private boolean calcDirect(){return s.prefs.getBoolean("calcDirect",false);}
+    void openCalc(){panel=CALC;searching=false;query="";calcSum="";render();}
+    private static final String[][] CALC_SIDE={{"÷","⌫"},{"×","("},{"−",")"}};
+    private void calcKeys(){
+        String[] rows=custom.numberRows();int h=height();
+        for(int y=0;y<3;y++){
+            LinearLayout r=keyRow(h);for(char c:rows[y].toCharArray())calcKey(r,String.valueOf(c));
+            calcKey(r,CALC_SIDE[y][0]);
+            if(y==0){View del=icon(r,"Delete",1,CONTROL,look.text(KeyboardTheme.Part.MODIFIER),this::calcDelete);repeatDelete(del,this::calcDelete);}
+            else calcKey(r,CALC_SIDE[y][1]);
+        }
+        LinearLayout r=keyRow(h);calcKey(r,s.de()?",":".");calcKey(r,"0");calcKey(r,"%");calcKey(r,"+");
+        View eq=key(r,"=","=",1,ACTION,()->calcPut("="));((TextView)eq).setTextSize(26*look.scale());
+        r=keyRow(h);key(r,"ABC","Symbols",1.4f,CONTROL,()->{reset();s.predict();});
+        if(calcDirect())key(r,str(R.string.kb_space),"Space",4.2f,SPACE,()->s.separator(" "));
+        else{View put=key(r,str(R.string.kb_calc_insert),"Insert result",4.2f,SPACE,()->calcInsert(false));hold(put,v->{v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);calcInsert(true);return true;});}
+        icon(r,"Enter",1.4f,ACTION,look.text(KeyboardTheme.Part.ACTION),s::enter);
+    }
+    private void calcKey(LinearLayout r,String c){
+        boolean sign="÷×−+%".contains(c);View v=key(r,c,c,1,sign?CONTROL:PANEL,()->calcPut(c));
+        if(sign)((TextView)v).setTextColor(look.stripPrimary);
+    }
+    /** A key of the calculator: into the sum, or with numbers straight into the field ("−" as the hyphen a field reads). */
+    private void calcPut(String c){
+        if(calcDirect()){s.separator(c.equals("−")?"-":c);return;}
+        if(c.equals("=")){StripOffer o=calcResult();if(o!=null)calcSum=o.insert.trim();paintStrip();return;}
+        if(calcSum.length()<64)calcSum+=c;paintStrip();
+    }
+    private void calcDelete(){
+        if(calcDirect()){s.delete();return;}
+        if(!calcSum.isEmpty()){calcSum=calcSum.substring(0,SatzIME.previous(calcSum));paintStrip();}
+    }
+    /** The result of the sum (StripOffer.calc, as the strip offers it after "="), or null while it is no sum. */
+    private StripOffer calcResult(){return calcSum.isEmpty()?null:StripOffer.calc(calcSum+"=",s.de());}
+    /** Writes the result, or the whole "sum = result"; a bare number is written as it stands. Then the letters come back. */
+    private void calcInsert(boolean whole){
+        if(calcSum.isEmpty())return;StripOffer o=calcResult();
+        // An unfinished sum ("5×") writes nothing; a bare number, also a negative result after "=", is written as it stands (review of #371).
+        if(o==null&&!calcSum.matches("[-−]?[0-9.,]+"))return;
+        String out=o==null?calcSum.replace('−','-'):whole?spaced(calcSum)+" = "+o.insert.trim():o.insert.trim();
+        s.insert(out);
+    }
+    /** The sum as it reads: a space around each sign. */
+    private static String spaced(String sum){return sum.replaceAll("\\s*([÷×+%()−])\\s*"," $1 ").replace("( ","(").replace(" )",")").replaceAll(" %","%").replaceAll("\\s+"," ").trim();}
+    private void calcStrip(){
+        boolean direct=calcDirect();
+        Icon mode=KeyNames.name(new Icon(s,"Calculator",direct?look.stripMuted:look.stripPrimary),direct?"Number mode":"Calculator mode");
+        fit(strip,mode,.75f,NONE,10,()->{s.prefs.edit().putBoolean("calcDirect",!calcDirect()).apply();calcSum="";render();});
+        if(direct){TextView hint=label(s,str(R.string.kb_calc_direct),13,look.stripMuted);strip.addView(hint,new LinearLayout.LayoutParams(0,-1,4.6f));return;}
+        StripOffer o=calcResult();
+        TextView sum=label(s,calcSum.isEmpty()?"0":spaced(calcSum),18,calcSum.isEmpty()?look.stripMuted:look.stripText);sum.setSingleLine(true);sum.setEllipsize(android.text.TextUtils.TruncateAt.START);
+        sum.setGravity(Gravity.CENTER_VERTICAL|Gravity.END);strip.addView(sum,new LinearLayout.LayoutParams(0,-1,3));
+        TextView res=label(s,o==null?"":o.label,18,look.stripPrimary);res.setTypeface(android.graphics.Typeface.create(res.getTypeface(),600,false));res.setSingleLine(true);
+        res.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);res.setPadding(dp(s,10),0,dp(s,10),0);strip.addView(res,new LinearLayout.LayoutParams(0,-1,1.6f));
     }
     private String candidatePrefix="",candidateHistory="";
     private SatzIME.RevisitedWord candidateTarget;
@@ -809,8 +926,15 @@ final class Board implements CharakterPlay.Stage {
         // Holding the clipboard tool inserts what was copied last, at the cursor (maintainer's wish of 2026-12-04).
         if(name.equals("Clipboard"))hold(v,x->{x.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);s.quickPaste();return true;});
         // Holding Private pauses learning for an hour (#323, maintainer's choice of 2026-12-10); a tap stays private until turned off.
+        if(name.equals("Private")&&s.privateMode){
+            v.tint=privateGold();
+            v.fill=()->{long end=s.pauseUntil();return end==0?1:(end-System.currentTimeMillis())/(double)LearnPause.HOUR;};
+            KeyNames.name(v,name,s.getString(s.pauseUntil()>0?R.string.kb_a11y_private_paused:R.string.kb_a11y_private_on));
+        }
         if(name.equals("Private"))hold(v,x->{x.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);s.pausePrivacy();return true;});
     }
+    /** Gold of the Private lock and its hint, darker on light designs where the bright gold does not read. */
+    private int privateGold(){return look.dark()?Style.PRIVATE_GOLD:Style.PRIVATE_GOLD_ON_LIGHT;}
     /** The strip again after an action on marked text, so Undo shows at once. */
     void textActionDone(){paintStrip();}
     /** Actions for marked text in place of the tools (#320): Abc, ABC, abc, quotes, brackets, then Undo. */
@@ -836,7 +960,7 @@ final class Board implements CharakterPlay.Stage {
     /** What the strip editor needs besides an empty field: an ordinary field, no marked text, no Undo row, no autofill, no deleted text to bring back. */
     private boolean editBase(){return !s.secret()&&!s.textActionsOffered()&&!undoing&&!autofillShown()&&s.deletedOffer()==null;}
     /** Tools in the strip, as stored (Layout kept in its place where English only hides it). */
-    private List<String> storedTools(){List<String> l=new ArrayList<>(Arrays.asList(s.prefs.getString("tools",TOOLS).split(",")));l.removeIf(n->!Arrays.asList(ALL_TOOLS).contains(n));return l;}
+    private List<String> storedTools(){List<String> l=new ArrayList<>(Arrays.asList(tools(s.prefs).split(",")));l.removeIf(n->!Arrays.asList(ALL_TOOLS).contains(n));return l;}
     private void storeTools(List<String> shown){
         List<String> out=new ArrayList<>(shown);List<String> before=storedTools();
         // Hidden Layout goes back behind the nearest tool that stood before it and is still in the strip (review of #365).
@@ -967,6 +1091,8 @@ final class Board implements CharakterPlay.Stage {
     }
     private void paintContents(){
         if(strip==null)return;if(tipFor!=null&&tipFor.getParent()==strip)tipHide();strip.removeAllViews();strip.setBackgroundColor(look.stripFill);offerShown=false;wordsShown=false;
+        if(form()){formStrip();return;}
+        if(panel.equals(CALC)){calcStrip();return;}
         if(!panel.isEmpty()){
             icon(strip,"Back",.75f,NONE,look.stripPrimary,()->{reset();s.predict();});
             TextView title=label(s,searching?(query.isEmpty()?str(R.string.kb_search_emoji):query):panelTitle(),16,look.stripText);strip.addView(title,new LinearLayout.LayoutParams(0,-1,3));
@@ -1043,12 +1169,12 @@ final class Board implements CharakterPlay.Stage {
         boolean showTools=tools||noStrip;
         if(showTools){
             if(!s.secret()){
-                for(String name:s.prefs.getString("tools",TOOLS).split(",")){
+                for(String name:tools(s.prefs).split(",")){
                     // Redo is no longer added beside Undo here (the tools shifted); it waits in the Undo row (maintainer, 2026-12-11).
                     if(name.isEmpty()||name.equals("Layout")&&s.englishOnly())continue;tool(strip,name,()->open(name));
                 }
             }else{
-                TextView hint=label(s,(s.privateMode&&s.pauseUntil()>0?s.getString(R.string.kb_hint_learn_pause,android.text.format.DateFormat.getTimeFormat(s).format(new java.util.Date(s.pauseUntil()))):str(s.privateMode?R.string.kb_hint_private_input:s.addressField?R.string.kb_hint_address:s.learnsEntries()?R.string.kb_hint_email:s.optionalFieldSuggestions?R.string.kb_hint_learning_off:R.string.kb_hint_private_field)),13,look.stripMuted);strip.addView(hint,new LinearLayout.LayoutParams(0,-1,3));
+                TextView hint=label(s,(s.privateMode&&s.pauseUntil()>0?s.getString(R.string.kb_hint_learn_pause,android.text.format.DateFormat.getTimeFormat(s).format(new java.util.Date(s.pauseUntil()))):str(s.privateMode?R.string.kb_hint_private_input:s.addressField?R.string.kb_hint_address:s.learnsEntries()?R.string.kb_hint_email:s.optionalFieldSuggestions?R.string.kb_hint_learning_off:R.string.kb_hint_private_field)),13,s.privateMode?privateGold():look.stripMuted);strip.addView(hint,new LinearLayout.LayoutParams(0,-1,3));
                 if(s.optionalFieldSuggestions&&!s.privateMode)addressToggle();else if(!s.englishOnly())tool(strip,"Layout",s::switchLayout);
             }
             tool(strip,"Settings",s::settings);if(s.privacyOffered())tool(strip,"Private",s::privacy);return;
@@ -1056,7 +1182,7 @@ final class Board implements CharakterPlay.Stage {
         String p=candidatePrefix,h=candidateHistory;SatzIME.RevisitedWord target=candidateTarget;wordsShown=true;StripStyle style=StripStyle.of(s.prefs);
         // The three words share what the tools take when they show, so the Tools sign and the voice key keep the size they have
         // there instead of growing with the words; a long word gets smaller rather than cut off with "…".
-        int toolCount=0;for(String name:s.prefs.getString("tools",TOOLS).split(","))if(!name.isEmpty())toolCount++;
+        int toolCount=0;for(String name:tools(s.prefs).split(","))if(!name.isEmpty())toolCount++;
         float share=Math.max(2,(toolCount+1+(s.privacyOffered()?1:0))/3f);
         // A date or a result (StripOffer) takes one of the three places; the words keep the others, in their order.
         StripOffer extra=s.stripOffer();int extraAt=extra==null?-1:2,next=0;
@@ -1115,7 +1241,7 @@ final class Board implements CharakterPlay.Stage {
     private static final String[] ENGLISH_GROUPS={"Smileys","People","Nature","Food","Travel","Activities","Objects","Symbols","Flags"};
     /** Title of the open panel in the system language; the panel's name stays the English identifier. */
     private String panelTitle(){
-        switch(panel){case "Clipboard":return str(R.string.kb_panel_clipboard);case "Snippets":return str(R.string.kb_panel_snippets);case "Emoji":return str(R.string.kb_panel_emoji);default:return panel;}
+        switch(panel){case "Clipboard":return str(R.string.kb_panel_clipboard);case "Snippets":case FORM:return str(R.string.kb_panel_snippets);case CALC:return str(R.string.kb_calc_title);case "Emoji":return str(R.string.kb_panel_emoji);default:return panel;}
     }
     /** Title of an emoji group in the system language (the group name stays the identifier). */
     private String groupTitle(String group){
@@ -1167,8 +1293,18 @@ final class Board implements CharakterPlay.Stage {
         if(clips&&!s.prefs.getBoolean("clips",true)){
             LinearLayout r=row(s);items.addView(r,-1,dp(s,52));key(r,str(R.string.kb_enable_clips),"Enable clipboard history",1,CONTROL,()->{s.enableClips();render();});return;
         }
-        if(a.length()==0){TextView empty=label(s,str(clips?R.string.kb_clips_empty:R.string.kb_snippets_empty),15,look.panelMuted);items.addView(empty,-1,dp(s,75));
-            if(clips){TextView hint=label(s,str(R.string.kb_clips_empty_hint),12,look.panelMuted);hint.setPadding(dp(s,24),0,dp(s,24),0);items.addView(hint,-1,-2);}}
+        if(a.length()==0){TextView empty=label(s,str(clips?R.string.kb_clips_empty:R.string.kb_snippets_empty),15,clips?look.panelMuted:look.panelText);items.addView(empty,-1,dp(s,clips?75:56));
+            TextView hint=label(s,str(clips?R.string.kb_clips_empty_hint:R.string.kb_snippets_empty_hint),12,look.panelMuted);hint.setPadding(dp(s,24),0,dp(s,24),clips?0:dp(s,14));items.addView(hint,-1,-2);}
+        // A new snippet right here (maintainer's choice of 2026-12-11): typed in the keyboard, or with the copied text in it.
+        if(!clips){
+            LinearLayout r=row(s);r.setGravity(Gravity.CENTER);items.addView(r,-1,dp(s,48));
+            TextView add=label(s,"＋  "+str(R.string.kb_snippet_add),15,look.text(KeyboardTheme.Part.ACTION));KeyNames.name(add,"New snippet",str(R.string.kb_snippet_add));
+            fit(r,add,1,ACTION,20,()->newSnippet(null));
+            String copied=s.snippetClip();
+            if(copied!=null){TextView clip=label(s,str(R.string.kb_snippet_from_clip),15,look.panelText);KeyNames.name(clip,"New snippet from clipboard",str(R.string.kb_snippet_from_clip));fit(r,clip,1,CONTROL,20,()->newSnippet(copied));}
+            else r.addView(new View(s),new LinearLayout.LayoutParams(0,1,1));
+            r.setPadding(dp(s,10),0,dp(s,10),0);
+        }
         List<Integer> order=new ArrayList<>();for(int i=a.length()-1;i>=0;i--)order.add(i);
         if(clips)order.sort((x,y)->Integer.compare(clipRank(a.optJSONObject(y)),clipRank(a.optJSONObject(x))));
         for(int i:order){
@@ -1255,8 +1391,74 @@ final class Board implements CharakterPlay.Stage {
         }
         if(results.isEmpty())r.addView(label(s,str(R.string.kb_emoji_none),14,look.panelMuted),dp(s,110),dp(s,height()));
     }
-    void search(String text){if(query.length()<48)query+=text.toLowerCase(Locale.ROOT);render();}
-    void searchBack(){if(!query.isEmpty())query=query.substring(0,SatzIME.previous(query));render();}
-    void stopSearch(){searching=false;render();}
+    void search(String text){
+        if(form()){
+            if(s.shift||s.locked)text=text.toUpperCase(Locale.ROOT); // the key arrives lower case; the field applies Shift (E finding on c8c82c9)
+            if(formAtText){if(formText.length()+text.length()<=FORM_TEXT_MAX)formText+=text;}
+            else if(!text.trim().isEmpty()&&formKey.length()+text.length()<=48)formKey+=text; // a shortcut is one word
+            if(s.shift&&!s.locked){s.shift=false;render();}else paintStrip(); // Shift for one letter, as in the app's fields
+            return;
+        }
+        if(query.length()<48)query+=text.toLowerCase(Locale.ROOT);render();
+    }
+    void searchBack(){
+        if(form()){
+            if(formAtText){if(!formText.isEmpty())formText=formText.substring(0,SatzIME.previous(formText));}
+            else if(!formKey.isEmpty())formKey=formKey.substring(0,SatzIME.previous(formKey));
+            paintStrip();return;
+        }
+        if(!query.isEmpty())query=query.substring(0,SatzIME.previous(query));render();
+    }
+    /** Enter: ends the emoji search; in the snippet's form it goes from the shortcut to the text, and from there saves. */
+    void stopSearch(){
+        if(form()){if(!formAtText){formAtText=true;formShift();render();}else saveSnippet();return;}
+        searching=false;render();
+    }
+
+    // ---- A new snippet, typed in the keyboard (maintainer's choice of 2026-12-11) ----
+    // The strip holds the two fields, the keys type into the one that is active (as in the emoji search, nothing reaches the
+    // app's field). Saved as on the app's page "Text shortcuts": a shortcut of letters, a text that is not empty.
+    static final String FORM="Snippet form";
+    /** A shortcut as the app's page takes it (Settings.edit). */
+    static final String SNIPPET_KEY="[\\p{L}][\\p{L}’'\\-]{0,47}";
+    private static final int FORM_TEXT_MAX=2000;
+    private String formKey="",formText="";private boolean formAtText;
+    private boolean form(){return panel.equals(FORM);}
+    /** Opens the form; text, when given (the clipboard), is already in the text field and the shortcut is asked first. */
+    void newSnippet(String text){
+        s.shift=false;s.locked=false;panel=FORM;searching=true;query="";formKey="";formText=text==null?"":text.length()>FORM_TEXT_MAX?text.substring(0,FORM_TEXT_MAX):text;formAtText=false;render();
+    }
+    private boolean formValid(){return formKey.matches(SNIPPET_KEY)&&!formTaken()&&!formText.trim().isEmpty();}
+    /** A shortcut already in use: the form does not replace its text without a word (review of #371); the app's page can. */
+    private boolean formTaken(){
+        org.json.JSONArray a=s.vault().list("shortcuts");
+        for(int i=0;i<a.length();i++)if(a.optJSONObject(i).optString("key").equalsIgnoreCase(formKey))return true;
+        return false;
+    }
+    private void saveSnippet(){
+        if(!s.vault().ready)return; // nothing could be stored yet: the form stays as it is
+        if(!formValid()){formAtText=formKey.matches(SNIPPET_KEY)&&!formTaken();paintStrip();return;} // the field still missing something becomes the active one
+        s.vault().saveItem("shortcuts",formKey,formText.trim());open("Snippets");
+    }
+    /** The form in the strip: back, shortcut, text, Save. The active field shows its cursor in the accent. */
+    private void formStrip(){
+        icon(strip,"Back",.75f,NONE,look.stripPrimary,()->open("Snippets"));
+        formField(false,formKey,str(R.string.kb_snippet_key),1.3f);
+        formField(true,formText,str(R.string.kb_snippet_text),2.6f);
+        TextView save=label(s,str(R.string.kb_snippet_save),14,look.text(KeyboardTheme.Part.ACTION));KeyNames.name(save,"Save snippet",str(R.string.kb_snippet_save));
+        fit(strip,save,1.3f,ACTION,16,this::saveSnippet);if(!formValid())save.setAlpha(.5f);
+    }
+    private void formField(boolean text,String value,String name,float w){
+        boolean active=formAtText==text;
+        boolean taken=!text&&!value.isEmpty()&&formTaken();
+        String shown=value.isEmpty()&&!active?name:value.replace('\n',' ')+(active?"|":"")+(taken?" · "+str(R.string.kb_snippet_taken):text?"":"  →");
+        TextView v=label(s,shown,15,value.isEmpty()&&!active||taken?look.stripMuted:active?look.stripPrimary:look.stripText);
+        v.setSingleLine(true);v.setEllipsize(text?android.text.TextUtils.TruncateAt.START:android.text.TextUtils.TruncateAt.END);
+        v.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);v.setPadding(dp(s,6),0,dp(s,4),0);
+        KeyNames.name(v,text?"Snippet text":"Snippet shortcut",name+(value.isEmpty()?"":": "+value));
+        fit(strip,v,w,NONE,8,()->{formAtText=text;formShift();render();});
+    }
+    /** An empty text starts with a capital, the shortcut in small letters. */
+    private void formShift(){if(!s.locked)s.shift=formAtText&&formText.isEmpty();}
 }
 

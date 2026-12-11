@@ -1,0 +1,11 @@
+{
+ "passed": [
+  "glide select, downward cancel, Q/N symbols and uppercase umlaut",
+  "accepted current-editor rare word, isolated next editor and private editor",
+  "emoji grid scroll and category reset",
+  "category, skin tone, repeated inserts, recent and frequent"
+ ],
+ "space_bottom_px": 2329,
+ "display": "Physical size: 1080x2400",
+ "navigation_mode": "2"
+}

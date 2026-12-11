@@ -126,7 +126,12 @@ final class AlternateKeys {
         }
         @Override public CharSequence getAccessibilityClassName(){return android.widget.Button.class.getName();}
     }
-    void bind(View key,String options){
+    void bind(View key,String options){bind(key,options,null);}
+    /**
+     * plain: what a tap without the picker does, in place of a letter (the period key, maintainer's choice of 2026-12-11);
+     * null for letter keys, whose tap goes to the touch decoder.
+     */
+    void bind(View key,String options,Runnable plain){
         if(!options.isEmpty())key.setOnLongClickListener(v->{cancel();anchor=v;choices=options.split("(?!^)");open(true);return true;});
         Touch t=new Touch();
         key.setOnTouchListener((v,e)->{
@@ -159,7 +164,7 @@ final class AlternateKeys {
                     if(t.left){t.left=false;t.down=false;return true;}
                     boolean wasOpen=opened&&current==t;String chosen=null;
                     if(wasOpen){int i=index(e);if(i>=0)chosen=choices[i];}
-                    end(t,v);if(chosen!=null)board.alternate(chosen);else if(!wasOpen)board.tapKey(v,t.localX,t.localY);return true;
+                    end(t,v);if(chosen!=null)board.alternate(chosen);else if(!wasOpen){if(plain!=null)plain.run();else board.tapKey(v,t.localX,t.localY);}return true;
                 case MotionEvent.ACTION_CANCEL:if(t.swipe)board.swipeCancel(v);t.swiping=t.left=false;end(t,v);return true;
                 default:return false;
             }

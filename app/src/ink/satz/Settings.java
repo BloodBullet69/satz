@@ -1098,11 +1098,13 @@ public final class Settings extends Activity {
         long now=System.currentTimeMillis();LearnPause.expire(prefs,now);long until=LearnPause.until(prefs);
         boolean forGood=until==0&&prefs.getBoolean("private",false);
         LinearLayout action=ui.column();
-        if(until>0)ui.textButton(action,getString(R.string.privacy_pause_end),()->{LearnPause.stop(prefs);CorrectionDiagnostics.clear();refreshLearningSummary();draw();});
-        else if(!forGood)ui.textButton(action,getString(R.string.privacy_pause_start),()->{LearnPause.start(prefs,System.currentTimeMillis());CorrectionDiagnostics.clear();refreshLearningSummary();draw();});
+        if(until>0)ui.tonalButton(action,getString(R.string.privacy_pause_end),()->{LearnPause.stop(prefs);CorrectionDiagnostics.clear();refreshLearningSummary();draw();});
+        else if(!forGood)ui.tonalButton(action,getString(R.string.privacy_pause_start),()->{LearnPause.start(prefs,System.currentTimeMillis());CorrectionDiagnostics.clear();refreshLearningSummary();draw();});
         String detail=until>0?getString(R.string.privacy_pause_until,android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date(until)))
             :getString(forGood?R.string.privacy_pause_private:R.string.privacy_pause_detail);
-        ui.row(group,0,true,getString(R.string.privacy_pause),detail,action.getChildCount()>0?action:null,null);
+        // The action sits under the text, as a button: beside it the value read as a display and left the text a narrow column at large type (#377).
+        LinearLayout pauseRow=ui.row(group,0,true,getString(R.string.privacy_pause),detail,null,null);
+        if(action.getChildCount()>0){action.setPadding(0,ui.d(8),0,0);((ViewGroup)pauseRow.getChildAt(pauseRow.getChildCount()-1)).addView(action);}
         // The page follows the pause when its hour runs out while it is open.
         if(until>0)getWindow().getDecorView().postDelayed(()->{if(page.equals("Privacy")&&LearnPause.expire(prefs,System.currentTimeMillis()))draw();},Math.max(0,until-now)+MS_SHORT);
     }
@@ -1230,7 +1232,7 @@ public final class Settings extends Activity {
      */
     private void toolbar(){
         String[] all=Board.ALL_TOOLS;
-        List<String> order=new ArrayList<>(Arrays.asList(prefs.getString("tools",Board.TOOLS).split(",")));order.remove("");
+        List<String> order=new ArrayList<>(Arrays.asList(Board.tools(prefs).split(",")));order.remove("");
         ui.subtitle(body,getString(R.string.toolbar_intro));
         // The strip of an ordinary text field outside private mode, cell for cell as Board lays it out.
         // In the colours of the keyboard's design; a strip that lets the background through is shown over its first colour.
@@ -1611,7 +1613,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.10.3";
+        String version="0.11.0";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

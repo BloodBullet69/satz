@@ -12,6 +12,8 @@ final class Style {
     static final int BLACK=0xff000000, KEY=0xff232627, CTRL=0xff333837, INK=0xfff0f3f1, MUTED=0xffb3bdb8, ACCENT=0xffb0dfca,DARK=0xff12281f;
     /** The small yellow dot on the strip's Settings sign while "Neu in Satz" is unread (maintainer's choice of 2026-12-08: 5 dp,
      *  ringed in the strip's fill). Same in every design: it says "something new", not part of the design's palette. */
+    /** The lock of private input and of the learning pause (maintainer's choice of 2026-12-11): gold, a darker gold on light designs. */
+    static final int PRIVATE_GOLD=0xffffc83d,PRIVATE_GOLD_ON_LIGHT=0xffa07400;
     static final int NEWS_DOT=0xffffc83d;static final float NEWS_DOT_DP=5,NEWS_RING_DP=1.5f,NEWS_OFFSET_DP=8;
 
     // ---------------------------------------------------------------------------------------------
@@ -227,6 +229,8 @@ final class Style {
         float size=22;
         /** A dot at the sign's upper right (NEWS_DOT), ringed in ring; 0 for none. */
         int badge,badgeRing;
+        /** How full the Private lock is drawn, 0 to 1; null for an empty lock. */
+        java.util.function.DoubleSupplier fill;
         Icon(Context c,String type,int tint){super(c);this.type=type;this.tint=tint;setContentDescription(type);}
         void line(Canvas c,float...xy){Path path=new Path();path.moveTo(xy[0],xy[1]);for(int i=2;i<xy.length;i+=2)path.lineTo(xy[i],xy[i+1]);c.drawPath(path,p);}
         @Override public void onDraw(Canvas c){
@@ -251,7 +255,14 @@ final class Style {
             case "Undo":{Path a=new Path();a.arcTo(3,3,21,21,180,-270,true);a.arcTo(2.29f,3,21.79f,22.5f,269.8f,-43.9f,false);a.lineTo(3,8);c.drawPath(a,p);line(c,3,3,3,8,8,8);break;} // Lucide rotate-ccw, for text actions (#320)
             case "Cursor":line(c,2,12,22,12);line(c,6,8,2,12,6,16);line(c,18,8,22,12,18,16);break;
             case "Redo":{Path a=new Path();a.arcTo(3,3,21,21,0,270,true);a.arcTo(2.21f,3,21.71f,22.5f,-89.8f,43.9f,false);a.lineTo(21,8);c.drawPath(a,p);line(c,21,3,21,8,16,8);break;} // Lucide rotate-cw, Undo mirrored
-            case "Private":c.drawRoundRect(5,10,19,21,2,2,p);c.drawArc(8,3,16,15,180,180,false,p);break;
+            case "Private":{
+                // Private input fills the lock's body; a learning pause fills it by the part of its hour still to run, emptying
+                // as the pause runs out (maintainer's choice of 2026-12-11). Redrawn every half minute while it sinks.
+                double part=fill==null?0:Math.max(0,Math.min(1,fill.getAsDouble()));
+                if(part>0){p.setStyle(Paint.Style.FILL);c.save();c.clipRect(0,21-11*(float)part,24,24);c.drawRoundRect(5,10,19,21,2,2,p);c.restore();p.setStyle(Paint.Style.STROKE);}
+                if(part>0&&part<1)postInvalidateDelayed(30_000);
+                c.drawRoundRect(5,10,19,21,2,2,p);c.drawArc(8,3,16,15,180,180,false,p);break;
+            }
             case "Search":c.drawCircle(10,10,6,p);line(c,15,15,21,21);break;
             case "Calendar":c.drawRoundRect(3,4,21,22,2,2,p);line(c,8,2,8,6);line(c,16,2,16,6);line(c,3,10,21,10);break;
             case "Calculator":c.drawRoundRect(4,2,20,22,2,2,p);line(c,8,6,16,6);for(int y:new int[]{11,15,19})for(int x:new int[]{8,12,16})c.drawPoint(x,y,p);break;

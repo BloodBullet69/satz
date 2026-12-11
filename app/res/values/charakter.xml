@@ -40,8 +40,8 @@
     <string name="charakter_unlock_tail">Spark tail</string>
     <string name="charakter_unlock_double_ring">Double ring for the period</string>
     <string name="charakter_unlock_cross">Cross-shaped afterglow</string>
-    <string name="charakter_unlock_color_waves">Ripples in colour</string>
-    <string name="charakter_unlock_ember">Ember in colour</string>
+    <string name="charakter_unlock_color_waves">Ripples in color</string>
+    <string name="charakter_unlock_ember">Ember in color</string>
     <string name="charakter_unlock_from">From the milestone “%s”</string>
     <string name="charakter_milestones">Milestones</string>
     <string name="charakter_milestones_detail">Six numbers about your typing</string>

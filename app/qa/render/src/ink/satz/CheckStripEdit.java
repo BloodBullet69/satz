@@ -72,7 +72,9 @@ public class CheckStripEdit {
     private void layout(){for(int i=0;i<3;i++){idle();root.measure(View.MeasureSpec.makeMeasureSpec(1080,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));root.layout(0,0,1080,root.getMeasuredHeight());}}
 
     private String tools(){return ime.prefs.getString("tools",Board.TOOLS);}
-    private void edit(){open();field("");layout();tap("Tools");layout();assertTrue(keys().toString(),keys().contains("Edit done"));}
+    /** The editing runs on the strip as it stood before Snippets left the default (2026-12-11): five tools, Snippets among them. */
+    private void former(){ime.prefs.edit().putString("tools",Board.TOOLS_BEFORE).commit();}
+    private void edit(){open();former();field("");layout();tap("Tools");layout();assertTrue(keys().toString(),keys().contains("Edit done"));}
 
     @Test public void tapPutsInAndTakesOut(){
         edit();
@@ -130,7 +132,7 @@ public class CheckStripEdit {
         tap("Tools");layout();assertFalse(keys().contains("Edit done"));
     }
     @Test public void englishOnlyKeepsLayoutInItsPlace(){
-        open();ime.prefs.edit().putString(Lang.PREF,Lang.ENGLISH).commit();field("");layout();tap("Tools");layout();
+        open();former();ime.prefs.edit().putString(Lang.PREF,Lang.ENGLISH).commit();field("");layout();tap("Tools");layout();
         assertFalse(keys().contains("Edit Layout"));
         tap("Edit Clipboard");layout();assertEquals("Emoji,Snippets,Layout,Undo",tools());
         tap("Edit Snippets");layout();assertEquals("Emoji,Layout,Undo",tools());

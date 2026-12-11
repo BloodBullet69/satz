@@ -72,7 +72,7 @@ final class KeyboardPreview extends ViewGroup {
         cell(c,strip,new Icon(c,"Tools",StripStyle.knobTint(back,look)),.68f);
         android.content.SharedPreferences chosen=c.getSharedPreferences("preferences",Context.MODE_PRIVATE);
         if(tools){
-            for(String name:chosen.getString("tools",Board.TOOLS).split(","))if(!name.isEmpty()&&!(name.equals("Layout")&&Lang.englishOnly(chosen)))cell(c,strip,new Icon(c,name,look.stripMuted),1);
+            for(String name:Board.tools(chosen).split(","))if(!name.isEmpty()&&!(name.equals("Layout")&&Lang.englishOnly(chosen)))cell(c,strip,new Icon(c,name,look.stripMuted),1);
             cell(c,strip,new Icon(c,"Settings",look.stripMuted),1);
         }else{
             String[] words=c.getResources().getStringArray(R.array.design_sample_words);

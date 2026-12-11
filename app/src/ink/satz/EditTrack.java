@@ -150,11 +150,13 @@ final class EditTrack {
      *  Steps are kept in absolute offsets, but the field is read around the cursor. So the editor is first asked where the
      *  selection really is: if the app changed the field and its report is still on the way, nothing is done (review B1). After
      *  the selection is set, the text around the step is read again from there: an editor that put it elsewhere or ignored it
-     *  gets no text. */
+     *  gets no text, and its selection is put back where it was. No batch edit around it: editors such as Jetpack Compose's text
+     *  fields and Chrome apply a batch only when it ends and answer reads inside it from the old text, so the read after
+     *  setSelection never matched there and the step's text was left marked (the maintainer's finding of 2026-12-11). */
     int undo(InputConnection ic,boolean redo){
         EditHistory h=history();if(h==null||!known||(redo?!h.canRedo():!h.canUndo()))return -1;
         int[] real=selection(ic);if(real!=null&&(real[0]!=s0||real[1]!=s1))return -1;
-        final int[] read={-1};final String[] seen={null};
+        final int was0=s0,was1=s1;final int[] read={-1};final String[] seen={null};
         EditHistory.Editor field=new EditHistory.Editor(){
             public String read(int start,int end){String t=range(ic,start,end);read[0]=start;seen[0]=t;return t;}
             public boolean replace(int start,int end,String text){
@@ -162,13 +164,13 @@ final class EditTrack {
                 if(was==null||from<0||start<from||end-from>was.length())return false;
                 if(c0>=0)ic.finishComposingText();
                 if(!ic.setSelection(start,end))return false;
-                if(!was.equals(range(ic,from,from+was.length())))return false;
+                if(!was.equals(range(ic,from,from+was.length()))){ic.setSelection(was0,was1);return false;}
                 return ic.commitText(text,1);
             }
         };
-        replaying=true;ic.beginBatchEdit();
+        replaying=true;
         try{if(c0>=0)ic.finishComposingText();return redo?h.redo(field,now()):h.undo(field,now());}
-        finally{ic.endBatchEdit();replaying=false;}
+        finally{replaying=false;}
     }
     /** The selection as the editor itself gives it, in absolute offsets, or null if it cannot say. */
     static int[] selection(InputConnection ic){

@@ -158,7 +158,7 @@ public class AppChecks extends Instrumentation {
             }
             vault.clear("clips");
             android.content.SharedPreferences.Editor put=prefs.edit();for(int i=0;i<TYPING_FLAGS.length;i++)put.putBoolean(TYPING_FLAGS[i],TYPING_VALUES[i]);
-            put.putString("tools",Board.TOOLS+",Cursor"); // the typing check moves the cursor through the Cursor tool
+            put.putString("tools",Board.TOOLS_BEFORE+",Cursor"); // the typing check moves the cursor through the Cursor tool and switches Layout
             require(put.commit(),"apply typing fixture settings");
             vault.saveItem("shortcuts","satzqa","See you tomorrow");
             vault.saveItem("dictionary","Satzprobename","Satzprobename");

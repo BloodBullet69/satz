@@ -8,7 +8,7 @@
     <string name="swipe_trail_form">Form</string>
     <string-array name="swipe_trail_forms"><item>Tail</item><item>Thread</item><item>Pixels</item><item>Ink</item><item>Key glow</item><item>Off</item></string-array>
     <string-array name="swipe_trail_descriptions">
-        <item>A short tail in the accent colour, widest at your finger.</item>
+        <item>A short tail in the accent color, widest at your finger.</item>
         <item>A fine line with a soft point of light under your finger.</item>
         <item>The trail falls into fine square pixels, like the wave while dictating.</item>
         <item>A line like a fountain pen: wide where you swipe slowly, thin where you swipe fast.</item>
@@ -21,8 +21,8 @@
     <string-array name="swipe_trail_lengths"><item>Short</item><item>Shorter</item><item>Normal</item><item>Longer</item><item>Long</item></string-array>
     <string name="swipe_trail_width">Width</string>
     <string-array name="swipe_trail_widths"><item>Fine</item><item>Narrow</item><item>Normal</item><item>Wide</item><item>Bold</item></string-array>
-    <string name="swipe_trail_color">Colour</string>
+    <string name="swipe_trail_color">Color</string>
     <string-array name="swipe_trail_colors"><item>As designed</item><item>Accent</item><item>Letters</item><item>Grey</item></string-array>
-    <string name="swipe_trail_reset">Reset strength, length, width and colour</string>
+    <string name="swipe_trail_reset">Reset strength, length, width and color</string>
     <string name="swipe_trail_footer">The trail is only drawn while you swipe and is never stored.</string>
 </resources>

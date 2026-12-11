@@ -1,0 +1,39 @@
+package qa;
+import android.app.Activity;
+import android.os.Bundle;
+import android.webkit.WebView;
+import android.widget.*;
+// Test-only: mode=web -> WebView with a textarea; otherwise a plain EditText.
+public class Show extends Activity {
+    @Override protected void onCreate(Bundle b) { super.onCreate(b); build(); }
+    @Override protected void onNewIntent(android.content.Intent i) { super.onNewIntent(i); setIntent(i); build(); }
+    void build() {
+        LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(30, 140, 30, 30);
+        if ("web".equals(getIntent().getStringExtra("mode"))) {
+            WebView w = new WebView(this); w.getSettings().setJavaScriptEnabled(true);
+            w.loadDataWithBaseURL("https://example.invalid/", "<html><body><textarea id=t autofocus style='width:95%;height:260px;font-size:22px'></textarea></body></html>", "text/html", "utf-8", null);
+            l.addView(w, new LinearLayout.LayoutParams(-1, 700));
+            w.requestFocus();
+        } else {
+            final boolean stale = "stale".equals(getIntent().getStringExtra("mode"));
+            EditText e = new EditText(this) {
+                @Override public android.view.inputmethod.InputConnection onCreateInputConnection(android.view.inputmethod.EditorInfo o) {
+                    final android.view.inputmethod.InputConnection base = super.onCreateInputConnection(o);
+                    if (!stale || base == null) return base;
+                    return new android.view.inputmethod.InputConnectionWrapper(base, true) {
+                        int depth = 0; String snap = ""; int s0 = 0, s1 = 0;
+                        @Override public boolean beginBatchEdit() {
+                            if (depth++ == 0) { android.text.Editable t = getText(); snap = t.toString(); s0 = Math.min(getSelectionStart(), getSelectionEnd()); s1 = Math.max(getSelectionStart(), getSelectionEnd()); }
+                            return super.beginBatchEdit();
+                        }
+                        @Override public boolean endBatchEdit() { if (depth > 0) depth--; return super.endBatchEdit(); }
+                        @Override public CharSequence getTextBeforeCursor(int n, int f) { if (depth == 0) return super.getTextBeforeCursor(n, f); return snap.substring(Math.max(0, s0 - n), s0); }
+                        @Override public CharSequence getTextAfterCursor(int n, int f) { if (depth == 0) return super.getTextAfterCursor(n, f); return snap.substring(s1, Math.min(snap.length(), s1 + n)); }
+                        @Override public CharSequence getSelectedText(int f) { if (depth == 0) return super.getSelectedText(f); return s0 == s1 ? null : snap.substring(s0, s1); }
+                    };
+                }
+            }; e.setTextSize(22); e.setMinLines(4); l.addView(e); e.requestFocus();
+        }
+        setContentView(l);
+    }
+}

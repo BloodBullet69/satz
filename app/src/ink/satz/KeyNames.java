@@ -31,6 +31,7 @@ final class KeyNames {
     }
     private static int text(String id){
         switch(id){
+            case "Insert result":return R.string.kb_calc_insert;case "Calculator mode":return R.string.kb_a11y_calc_mode;case "Number mode":return R.string.kb_a11y_number_mode;
             case "Shift":return R.string.kb_a11y_shift;case "Delete":return R.string.kb_a11y_delete;case "Enter":return R.string.kb_a11y_enter;
             case "Symbols":return R.string.kb_a11y_symbols;case "More symbols":return R.string.kb_a11y_more_symbols;
             case "Comma":return R.string.kb_a11y_comma;case "Period":return R.string.kb_a11y_period;case "Space":return R.string.kb_space;

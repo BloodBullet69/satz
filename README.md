@@ -10,7 +10,7 @@
 
 Satz predicts, corrects and learns on the device. It has no network permission, sends nothing anywhere and keeps what it learns encrypted on the phone. Type German and English on one layout without switching languages, choose English only if you never write German, or dictate into the current text field with offline speech recognition.
 
-**[Download](https://github.com/BloodBullet69/satz/releases/latest)** · [Install](app/INSTALL.md) · [Changelog](CHANGELOG.md) · [Privacy](docs/PRIVACY.md) · [Build](docs/DEVELOPMENT.md) · [Benchmarks](app/everyday/FINDINGS.md)
+**[Download](https://github.com/BloodBullet69/satz/releases/latest)** · [Install](app/INSTALL.md) · [Changelog](CHANGELOG.md) · [Roadmap](https://github.com/users/BloodBullet69/projects/1) · [Privacy](docs/PRIVACY.md) · [Build](docs/DEVELOPMENT.md) · [Benchmarks](app/everyday/FINDINGS.md)
 
 <p>
 <img src="docs/screenshots/keyboard.png" width="420" alt="Satz keyboard in its default design Satz Black, with suggestions, number row and German QWERTZ layout">

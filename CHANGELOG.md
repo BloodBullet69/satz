@@ -2,9 +2,55 @@
 
 What changed in each version of Satz, newest first. Detailed notes and known limitations are in [docs/releases](docs/releases). Signed APKs are on the [releases page](https://github.com/BloodBullet69/satz/releases). Numbers like PR #63 or Issue #58 in these notes refer to the development history, which is not public.
 
+## Version 0.11.0
+
+A calculator behind the emoji key, text shortcuts created right in the keyboard, more on long press, and a fix for undo.
+
+### New
+- **New: Calculator.** Hold the emoji key. In calculator mode (icon at the top left highlighted) the sum and its result stand in the strip and Insert result writes the result; held, it writes the whole sum ("7 + 5 = 12"). A tap on the icon switches to number mode (grey icon), where every key goes straight into the field. Satz keeps the mode you chose last. A tap on the emoji key still opens the emojis.
+- **New: Create text shortcuts in the keyboard.** The Text shortcuts panel has New text shortcut and, when you have just copied text, From clipboard. You enter the shortcut and the text in the strip and tap Save. A shortcut that is already taken is shown instead of being overwritten.
+- **New: Hold Enter** for a line break in multi-line fields whose Enter key does something else, such as Send.
+- **New: Hold the period** and slide to choose ? ! : ; … or -, as with letters.
+
+### Better
+- The lock is gold while private input is on. During a learning pause it is gold and empties with the remaining time.
+- Under Privacy, the learning pause now has its own button below the text to start and end it.
+- The number pad in number fields has four straight columns instead of a staggered bottom row, with the same keys.
+- On new installs the toolbar starts with Clipboard, Emoji and Undo. After the update, Text shortcuts and Layout leave the toolbar too unless you have text shortcuts or have ever switched the layout; a toolbar you customized stays as it is.
+- The app now uses the same words everywhere (for example Text shortcuts, Strip, Tools, Touch accuracy), and the English texts use American spelling.
+
+### Fixed
+- In some apps, undo and redo only selected the text instead of changing it, especially after Bring back deleted text. They now change the text; if the text no longer matches, it stays unchanged.
+- When a stylus hovers over a tool, the highlight and the name label now appear in the right place.
+
 ## Version 0.10.3
 
-**New: undo and redo.** The toolbar has a new Undo button; after the first undo, the strip shows Undo and Redo as two wide buttons in fixed places until you change something again, and suggestions do not push them away. One step is a word with its space and punctuation, a run of deletions, deleted selected text, an insertion (clipboard, text snippet, dictation, a date or result from the strip, a text action), a word from the strip or from swiping, or a correction. After you delete selected text, for example after Select all and Backspace, the strip offers "Bring back deleted text". The history stays in memory only, at most for the last three fields, and is forgotten after 30 minutes without use, when the screen locks and when private input is turned on; nothing is recorded in protected fields. Satz only undoes when the field still shows exactly the expected text, otherwise it changes nothing. Undo is part of the default toolbar; Cursor is no longer in the default toolbar and can be turned back on under Toolbar. A toolbar you have customised stays as it is. **New: date, result and emoji in the strip.** After "today", "tomorrow" or a weekday followed by a space, the strip offers the date; after a calculation ending in "=" (for example 12*7=) it offers the result, and after "5 km in mi" the conversion. While you type a word that clearly names an emoji, such as "pizza", the emoji is offered in third place; a tap replaces the word. This can be turned off under Prediction and learning > While typing > Suggest emoji. These offers only act when you tap them and never appear in protected fields or in private input. **New: actions for selected text.** When you select words, the strip offers Abc, ABC, abc, quotation marks and brackets, and Back takes back one action per tap; a text copied shortly before no longer hides these actions. **New: learning pause.** Hold Private on the keyboard, or use Privacy > Learning pause, and Satz learns nothing for one hour; then it turns private input off on its own. Better: Keys and appearance is now an overview with four topic pages (Language and layout, Size and position, Typing and swiping, Vibration and timing); no setting was removed. **New: strip designs.** The strip now stands on the keyboard's black (or its colour in coloured designs) with a fine line and a quieter microphone; under Design > Strip you can also choose Classic (the previous grey band), Capsule or Plain, and under Customize you can mix the background for tools and for words, the divider line, the emphasis of the first word and the dictation key (Classic, Light, Quiet). In an empty field, a tap on the menu button on the left lets you turn tools on and off and reorder them by holding and dragging, Cursor included; Done ends it. On the Design page, swipe across the large preview to change the design; Character, Strip and Swipe trail sit right below it. Settings opened from the keyboard now always start on their home page, and Design on the Design page. A long date in the strip is written smaller instead of being cut off.
+Undo and redo, date, result and emoji offers in the strip, actions for selected text, a learning pause and new strip designs.
+
+### New
+- **New: Undo and redo.** The toolbar has a new Undo button. After the first undo, the strip shows Undo and Redo as two wide buttons in fixed places until you change something again; suggestions do not push them away.
+- One step is a word with its space and punctuation, a run of deletions, deleted selected text, an insertion (clipboard, text snippet, dictation, a date or result from the strip, a text action), a word from the strip or from swiping, or a correction.
+- After you delete selected text, for example after Select all and Backspace, the strip offers "Bring back deleted text".
+- **New: Date, result and emoji in the strip.** After "today", "tomorrow" or a weekday followed by a space, the strip offers the date; after a calculation ending in "=" (for example 12*7=) it offers the result, and after "5 km in mi" the conversion. A long date is written smaller instead of being cut off.
+- A word that clearly names an emoji, such as "pizza", gets the emoji in third place; a tap replaces the word. Turn it off under Prediction and learning > While typing > Suggest emoji.
+- **New: Actions for selected text.** When you select words, the strip offers Abc, ABC, abc, quotation marks and brackets. Back takes back one action per tap. A text copied shortly before no longer hides these actions.
+- **New: Learning pause.** Hold Private on the keyboard, or use Privacy > Learning pause: Satz learns nothing for one hour, then turns private input off on its own.
+- **New: Strip designs.** The strip now stands on the keyboard's black (or its colour in coloured designs) with a fine line and a quieter microphone. Under Design > Strip you can also choose Classic (the previous grey band), Capsule or Plain, and under Customize mix the background for tools and for words, the divider line, the emphasis of the first word and the dictation key (Classic, Light, Quiet).
+
+### Better
+- Undo is part of the default toolbar; Cursor is no longer, and can be turned back on under Toolbar. A toolbar you have customised stays as it is.
+- In an empty field, a tap on the menu button on the left lets you turn tools on and off and reorder them by holding and dragging, Cursor included; Done ends it.
+- On the Design page, swipe across the large preview to change the design; Character, Strip and Swipe trail sit right below it.
+- Settings opened from the keyboard now always start on their home page, and Design on the Design page.
+- Keys and appearance is now an overview with four topic pages (Language and layout, Size and position, Typing and swiping, Vibration and timing); no setting was removed.
+
+### Privacy
+- The undo history stays in memory only, at most for the last three fields. It is forgotten after 30 minutes without use, when the screen locks and when private input is turned on. Nothing is recorded in protected fields or in private input.
+- Date, result, emoji and text actions only act when you tap them and never appear in protected fields. Date, result and emoji do not appear in private input either.
+
+### Known limitations
+- Undo only changes something when the field still shows exactly the expected text; otherwise it changes nothing and the button stays dimmed.
+- Text actions are only offered in apps that report the selection to the keyboard.
 
 ## Version 0.9.4
 

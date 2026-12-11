@@ -25,6 +25,8 @@ Ein bis drei Sätze, worum es geht.
 Installation über die bestehende Satz-Installation behält die verschlüsselten persönlichen Daten.
 ~~~
 
+Lesbarkeit (GitHub-Release-Seite): Je Punkt eine Zeile als Listenpunkt, keine Textwand. Hauptneuerungen beginnen mit „**Neu:**“ (englisch „**New:**“), nie mit „Highlight“. Der englische Abschnitt in `CHANGELOG.md` gliedert sich ab 0.10.3 mit `### New`, `### Better`, `### Fixed`, `### Privacy` und `### Known limitations` (nur die nötigen) und Listenpunkten; `publish-public.yml` behält dafür Leerzeilen (ältere Abschnitte bleiben Fließtext). Defekte Funktionen werden nicht als Funktion versprochen.
+
 ## Neu in Satz (Fenster in der App)
 
 Nach einem Update zeigt die App beim ersten Öffnen einmal, was neu ist; unter Über › Neu in Satz steht die ganze Liste. Die Texte stehen in [`app/assets/whatsnew.txt`](../../app/assets/whatsnew.txt), Deutsch und Englisch in derselben Zeile. Jedes Release trägt dort im Versions-PR seinen Block ein; der Workflow **Release** veröffentlicht sonst nicht (`scripts/release/check_whatsnew.py --release`).

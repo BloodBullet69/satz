@@ -1,0 +1,72 @@
+﻿{
+    "prepare":  {
+                    "passed":  [
+                                   "vault opened",
+                                   "no pending QA backup",
+                                   "legacy calibration alone yields no heatmap",
+                                   "bin bounds and orientation",
+                                   "bins, moments, validation and profile order",
+                                   "readout bins are detached",
+                                   "per-key history is bounded",
+                                   "direct reset cleared both touch stores",
+                                   "everyday collection switched off",
+                                   "encrypted vault write succeeded"
+                               ]
+                },
+    "switchedOff":  {
+                        "passed":  [
+                                       "literal letters from separate app"
+                                   ]
+                    },
+    "enable":  {
+                   "passed":  [
+                                  "vault opened",
+                                  "switched off excludes everyday touches",
+                                  "empty heatmap while switched off",
+                                  "everyday learning switched on from settings",
+                                  "everyday switch left unset for the default path",
+                                  "encrypted vault write succeeded"
+                              ]
+               },
+    "switchedOn":  {
+                       "passed":  [
+                                      "literal letters from separate app",
+                                      "password",
+                                      "editor-requested privacy",
+                                      "keyboard private mode",
+                                      "held alternate",
+                                      "numeric editor"
+                                  ]
+                   },
+    "liveAndReset":  {
+                         "passed":  [
+                                        "vault opened",
+                                        "collected with the default switches",
+                                        "one real keyboard geometry reloaded",
+                                        "only eligible letters persisted",
+                                        "physical center bin",
+                                        "physical center bin",
+                                        "physical center bin",
+                                        "physical center bin",
+                                        "heatmap reads persisted real data",
+                                        "key analysis shows its sample count",
+                                        "settings reset removed practice and histogram data",
+                                        "heatmap returns to its empty state",
+                                        "encrypted vault write succeeded"
+                                    ]
+                     },
+    "reload":  {
+                   "passed":  [
+                                  "vault opened",
+                                  "reset survived reloading",
+                                  "encrypted vault write succeeded"
+                              ]
+               },
+    "restore":  {
+                    "passed":  [
+                                   "vault opened",
+                                   "original preferences restored",
+                                   "encrypted vault write succeeded"
+                               ]
+                }
+}

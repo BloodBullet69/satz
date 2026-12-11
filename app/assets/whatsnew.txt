@@ -7,6 +7,12 @@
 # Höchstens 4 Zeilen je Version, je Sprache höchstens 100 Zeichen. Jede Zeile beginnt mit dem Namen der Sache und
 # einem Doppelpunkt, danach ein Satz in Du-Form: was man jetzt tun kann oder was jetzt anders ist.
 
+== 0.11.0 72
+neu! | Rechner: Halte die Emoji-Taste, dann rechnest du in der Leiste und fügst das Ergebnis ein. | Calculator: Hold the emoji key to calculate in the strip and insert the result.
+neu | Textkürzel: Lege sie direkt in der Tastatur an, im Fach Textkürzel mit „Kürzel anlegen“. | Text shortcuts: Create them right in the keyboard with "New text shortcut".
+neu | Halten: Enter halten macht einen Zeilenumbruch, Punkt halten bietet ? ! : ; an. | Hold: Hold Enter for a line break, hold the period for ? ! : ;.
+behoben | Rückgängig: Ändert jetzt auch in Apps den Text, in denen er vorher nur markiert wurde. | Undo: Now changes the text in apps where it used to only select it.
+
 == 0.10.3 71
 neu! | Rückgängig: Tippe in der Toolbar auf Rückgängig, dann stehen Rückgängig und Wiederholen bereit. | Undo: Tap Undo in the toolbar, then Undo and Redo stay ready in the strip.
 neu! | Leiste: Nach „morgen“, „12*7=“ oder „Pizza“ bietet sie Datum, Ergebnis oder Emoji an. | Strip: After "tomorrow", "12*7=" or "pizza" it offers the date, the result or an emoji.
