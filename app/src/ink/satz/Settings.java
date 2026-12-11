@@ -612,6 +612,7 @@ public final class Settings extends Activity {
         if(swipeModel&&prefs.getBoolean("swipe",false))ui.valueRow(keys,0,getString(R.string.swipe_trail_title),SwipeTrailPage.chosen(this,prefs),()->go(SwipeTrailPage.PAGE));
         toggle(keys,getString(R.string.keys_capital),null,"capital",true);
         toggle(keys,getString(R.string.keys_hints),null,"hints",true);
+        toggle(keys,getString(R.string.keys_calc_hold),getString(R.string.keys_calc_hold_detail),"calcHold",true);
         toggle(keys,getString(R.string.keys_preview),null,"keyPreview",false);
     }
     private void keysFeelRows(LinearLayout feel){
@@ -1221,6 +1222,7 @@ public final class Settings extends Activity {
         case "Snippets":return getString(R.string.tool_snippets);
         case "Layout":return getString(R.string.tool_layout);
         case "Cursor":return getString(R.string.tool_cursor);
+        case "Calculator":return getString(R.string.tool_calculator);
         case "Undo":return getString(R.string.tool_undo);
         default:return tool;
         }
@@ -1286,6 +1288,7 @@ public final class Settings extends Activity {
         case "Snippets":return R.string.tool_snippets_detail;
         case "Layout":return R.string.tool_layout_detail;
         case "Cursor":return R.string.tool_cursor_detail;
+        case "Calculator":return R.string.tool_calculator_detail;
         case "Undo":return R.string.tool_undo_detail;
         default:return 0;
         }
@@ -1613,7 +1616,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.11.0";
+        String version="0.11.1";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

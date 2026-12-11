@@ -29,7 +29,8 @@
     <string name="kb_clip_just_now">Just now</string>
     <string name="kb_calc_insert">Insert result</string>
     <string name="kb_calc_title">Calculator</string>
-    <string name="kb_calc_direct">Numbers go straight into the field</string>
+    <string name="kb_calc_numbers">Numbers</string>
+    <string name="kb_calc_direct">Keys write straight into the field</string>
     <string name="kb_a11y_calc_mode">Calculator, tap for numbers into the field</string>
     <string name="kb_a11y_number_mode">Numbers into the field, tap for the calculator</string>
     <string name="kb_snippets_empty">No text shortcuts yet</string>

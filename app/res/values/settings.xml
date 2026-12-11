@@ -351,6 +351,8 @@
     <string name="keys_umlauts">Dedicated Ä, Ö, Ü keys on QWERTZ</string>
     <string name="keys_hold_a">Hold A for</string>
     <string name="keys_hints">Secondary symbol hints</string>
+    <string name="keys_calc_hold">Calculator on the emoji key</string>
+    <string name="keys_calc_hold_detail">Hold the emoji key to open the calculator</string>
     <string name="keys_capital">Capitalize sentence starts</string>
     <string name="keys_split">Split keyboard</string>
     <string name="keys_split_detail">On a tablet turned sideways: two halves under your thumbs. Also by drawing two fingers apart on the keys and pushing them together.</string>
@@ -379,6 +381,7 @@
     <string name="tool_snippets">Text shortcuts</string>
     <string name="tool_layout">Layout</string>
     <string name="tool_cursor">Cursor</string>
+    <string name="tool_calculator">Calculator</string>
     <string name="touch_title">Touch accuracy</string>
     <string name="touch_context">Use word context at key edges</string>
     <string name="touch_context_detail">Near the boundary between two letters, the current German or English word can favour a neighbour. Tap the centre for the literal letter. Experimental.</string>
@@ -508,6 +511,7 @@
     <string name="tool_undo">Undo</string>
     <string name="tool_undo_detail">Take back the last word or deletion; Redo appears beside it</string>
     <string name="tool_cursor_detail">Move the cursor with arrow keys</string>
+    <string name="tool_calculator_detail">Calculate, or numbers straight into the field</string>
     <string name="voice_try_lead">Tap the field, then the dictation key on the keyboard\'s strip.</string>
     <string name="voice_ways">Ways to record</string>
     <string name="voice_tap">Tap</string>

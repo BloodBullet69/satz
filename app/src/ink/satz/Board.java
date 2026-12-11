@@ -26,7 +26,7 @@ final class Board implements CharakterPlay.Stage {
     /** What holding the period offers, the first chosen when the finger does not move. */
     static final String PERIOD_HOLD="?!:;…-";
     /** Every tool the strip can hold, in the order of the toolbar page and of the strip editor. */
-    static final String[] ALL_TOOLS={"Clipboard","Emoji","Snippets","Layout","Cursor","Undo"};
+    static final String[] ALL_TOOLS={"Clipboard","Emoji","Snippets","Layout","Cursor","Calculator","Undo"};
     /**
      * What a key or a panel cell is painted as. Typing rows take the cap of their key class from the design
      * (KeyboardTheme); rows outside the typing area (panels, strip) take the panel colours of the design.
@@ -136,7 +136,19 @@ final class Board implements CharakterPlay.Stage {
         if(root.getPaddingBottom()!=bottom||root.getPaddingLeft()!=edge())root.setPadding(edge(),0,edge(),bottom);
     }
     void reset(){fingers=0;renderLater=false;panel="";searching=false;query="";family="";tools=false;undoing=false;editing=false;moreSymbols=false;candidates=Collections.emptyList();render();root.post(alternates::warm);} // the key preview window stands before the first tap
-    void end(){tipHide();swipeEnd();flowWords=0;note=null;fingers=0;renderLater=false;autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.close();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
+    /**
+     * A start of input in the field the calculator was open in, as an app restarts it when the field is tapped (0.11.0: the
+     * calculator closed and the letters came back), keeps the calculator and its sum; any other field gets the letters.
+     */
+    void start(String field){
+        boolean keep=field.equals(calcField)&&(panel.equals(CALC)||SystemClock.uptimeMillis()<calcUntil);calcUntil=0;calcField=field;
+        if(!keep){reset();return;}
+        fingers=0;renderLater=false;panel=CALC;searching=false;query="";family="";tools=false;undoing=false;editing=false;moreSymbols=false;candidates=Collections.emptyList();render();
+    }
+    private String calcField="";private long calcUntil;
+    /** How long after the keyboard left the field a start there still finds the calculator open (a hide and show by the app). */
+    private static final long CALC_KEEP_MS=2000;
+    void end(){calcUntil=panel.equals(CALC)?SystemClock.uptimeMillis()+CALC_KEEP_MS:0;tipHide();swipeEnd();flowWords=0;note=null;fingers=0;renderLater=false;autofill=Collections.emptyList();autofillSource=Collections.emptyList();autofillRow=null;autofillEntries=null;autofillRound++;alternates.close();timer.removeCallbacksAndMessages(null);candidates=Collections.emptyList();query="";panel="";if(strip!=null)strip.removeAllViews();}
     /** Key height: in landscape its own setting (35 dp before it existed, when landscape took at most 35 dp). A large screen
      *  (tablet, inner screen of a fold) has room for the keys in both directions: it keeps the portrait setting when turned. */
     int height(){return s.getResources().getConfiguration().orientation==2&&!large(s)?s.prefs.getInt("heightLand",35):s.prefs.getInt("height",46);}
@@ -337,7 +349,8 @@ final class Board implements CharakterPlay.Stage {
         if(emojiKey){
             View emoji=icon(bottom,"Emoji",.9f,CONTROL,look.text(KeyboardTheme.Part.PUNCT),()->open("Emoji"));
             // Holding it opens the calculator and number keys (maintainer's choice of 2026-12-11); a tap opens the emoji as before.
-            if(!searching)hold(emoji,v->{v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);openCalc();return true;});
+            // Off with the switch "Calculator on the emoji key" (calcHold): then the key is the emoji key alone (maintainer, 2026-12-11).
+            if(!searching&&s.prefs.getBoolean("calcHold",true)){holdOnce(emoji,v->{v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);openCalc();return true;});corner(emoji,AlternateKeys.Corner.CALCULATOR);}
         }
         // Split keys: Space under each thumb, the gap between; the left one names the languages.
         float leftSpace=1.9f+(emojiKey?0:.9f);
@@ -347,13 +360,13 @@ final class Board implements CharakterPlay.Stage {
         View period=key(bottom,".","Period",.8f,CONTROL,()->s.separator("."));
         // Holding the period offers the other sentence signs, chosen by sliding as on the letters (maintainer's choice of
         // 2026-12-11); a tap writes the period as before.
-        if(!searching)alternates.bind(period,PERIOD_HOLD,()->s.separator("."));
+        if(!searching){alternates.bind(period,PERIOD_HOLD,()->s.separator("."));corner(period,"?!");}
         String action=actionLabel();View enter;
         if(action.isEmpty())enter=icon(bottom,"Enter",1.4f,ACTION,look.text(KeyboardTheme.Part.ACTION),s::enter);
         else fitText((TextView)(enter=key(bottom,actionText(action),action,1.4f,ACTION,s::enter)),14*look.scale(),8);
         // Where Enter sends or searches in a field of several lines (a chat), holding it starts a new line instead
         // (maintainer's choice of 2026-12-11). A tap does what it did.
-        if(!action.isEmpty()&&s.multiLine())hold(enter,v->{v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);s.newline();return true;});
+        if(!action.isEmpty()&&s.multiLine())holdOnce(enter,v->{v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);s.newline();return true;});
         if(splitting)for(int i=0;i<root.getChildCount();i++){View row=root.getChildAt(i);if(row!=strip&&row!=bottom&&row instanceof LinearLayout)splitRow((LinearLayout)row);}
         placeNow();
         if(was!=null)glide(was,closing);
@@ -485,6 +498,13 @@ final class Board implements CharakterPlay.Stage {
                 case MotionEvent.ACTION_UP:
                     // Timed from this key's own landing: with two fingers the event's down time is when the first finger landed.
                     boolean longPress=held==v||v.isLongClickable()&&e.getEventTime()-since>=ViewConfiguration.getLongPressTimeout();
+                    // Held long enough, but Android's own long press has not acted yet (it is timed from when the touch was handled,
+                    // and later still for a finger that rolls): its click would follow on release, and Enter would send instead of
+                    // starting a line (0.11.0). A key whose hold acts once acts now, and nothing else does.
+                    if(inside&&longPress&&held!=v&&v.isEnabled()&&holdAtRelease.contains(v)){
+                        inside=false;MotionEvent end=MotionEvent.obtain(e);end.setAction(MotionEvent.ACTION_CANCEL);v.onTouchEvent(end);end.recycle();
+                        v.performLongClick();return true;
+                    }
                     if(!inside||longPress||!v.isEnabled()){inside=false;return false;} // Android's own handling: no click
                     inside=false;
                     // Ends the view's own press (state, pending long press) without the click it would post.
@@ -516,9 +536,21 @@ final class Board implements CharakterPlay.Stage {
      * to see over the keyboard's dark strip on the phone. Gone again when the stylus leaves, or with the next rebuild of the keys.
      */
     private void hoverMark(View v,boolean on){
-        if(!on){v.setForeground(null);return;}
+        // A corner sign (Corner) stays under the highlight and comes back without it; nothing keeps the key past its rebuild (review of #389).
+        android.graphics.drawable.Drawable now=v.getForeground(),sign=now instanceof AlternateKeys.Corner?now:
+            now instanceof android.graphics.drawable.LayerDrawable&&((android.graphics.drawable.LayerDrawable)now).getNumberOfLayers()==2&&((android.graphics.drawable.LayerDrawable)now).getDrawable(0) instanceof AlternateKeys.Corner?((android.graphics.drawable.LayerDrawable)now).getDrawable(0):null;
+        if(!on){v.setForeground(sign);return;}
         if(!(v instanceof Icon||v instanceof ViewGroup))return; // letters and words show their text already
-        v.setForeground(bg(look.pressed,HOVER_TIP_RADIUS,s));
+        android.graphics.drawable.Drawable mark=bg(look.pressed,HOVER_TIP_RADIUS,s);
+        v.setForeground(sign==null?mark:new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{sign,mark}));
+    }
+    /**
+     * What holding a key gives, as a small grey sign in its corner like the letters' second signs (maintainer's choice of
+     * 2026-12-11): a faint calculator on the emoji key, "?!" on the period (the sentence signs). Off with the
+     * letters' signs (setting "hints").
+     */
+    private void corner(View v,String sign){
+        if(!s.prefs.getBoolean("hints",true))return;v.setForeground(new AlternateKeys.Corner(s,look,v,sign));
     }
     private View tipFor;private PopupWindow tip;
     private final Runnable tipShow=this::showTip;
@@ -544,6 +576,10 @@ final class Board implements CharakterPlay.Stage {
     /** The key whose long press acted in the current touch: its release clicks nothing. */
     private View held;
     private void hold(View v,View.OnLongClickListener action){v.setOnLongClickListener(x->{boolean done=action.onLongClick(x);if(done)held=x;return done;});}
+    /** Keys whose hold acts once (Enter, Emoji, Insert result): released after the long-press time, the hold acts even when
+     *  Android's long press is late (Release). Not Delete or Space, whose hold lasts while the finger stays. */
+    private final Set<View> holdAtRelease=Collections.newSetFromMap(new WeakHashMap<>());
+    private void holdOnce(View v,View.OnLongClickListener action){hold(v,action);holdAtRelease.add(v);}
     /** Haptic pulse on touch down; a key with its own touch handling calls this from its ACTION_DOWN. */
     boolean pressed(View v,MotionEvent e){
         if(e.getActionMasked()==MotionEvent.ACTION_DOWN&&editing&&v.getParent()!=strip&&!(v.getParent() instanceof View&&((View)v.getParent()).getParent()==strip)){editing=false;paintStrip();}
@@ -786,7 +822,7 @@ final class Board implements CharakterPlay.Stage {
         View eq=key(r,"=","=",1,ACTION,()->calcPut("="));((TextView)eq).setTextSize(26*look.scale());
         r=keyRow(h);key(r,"ABC","Symbols",1.4f,CONTROL,()->{reset();s.predict();});
         if(calcDirect())key(r,str(R.string.kb_space),"Space",4.2f,SPACE,()->s.separator(" "));
-        else{View put=key(r,str(R.string.kb_calc_insert),"Insert result",4.2f,SPACE,()->calcInsert(false));hold(put,v->{v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);calcInsert(true);return true;});}
+        else{View put=key(r,str(R.string.kb_calc_insert),"Insert result",4.2f,SPACE,()->calcInsert(false));holdOnce(put,v->{v.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);calcInsert(true);return true;});}
         icon(r,"Enter",1.4f,ACTION,look.text(KeyboardTheme.Part.ACTION),s::enter);
     }
     private void calcKey(LinearLayout r,String c){
@@ -817,15 +853,42 @@ final class Board implements CharakterPlay.Stage {
     private static String spaced(String sum){return sum.replaceAll("\\s*([÷×+%()−])\\s*"," $1 ").replace("( ","(").replace(" )",")").replaceAll(" %","%").replaceAll("\\s+"," ").trim();}
     private void calcStrip(){
         boolean direct=calcDirect();
-        Icon mode=KeyNames.name(new Icon(s,"Calculator",direct?look.stripMuted:look.stripPrimary),direct?"Number mode":"Calculator mode");
-        fit(strip,mode,.75f,NONE,10,()->{s.prefs.edit().putBoolean("calcDirect",!calcDirect()).apply();calcSum="";render();});
-        if(direct){TextView hint=label(s,str(R.string.kb_calc_direct),13,look.stripMuted);strip.addView(hint,new LinearLayout.LayoutParams(0,-1,4.6f));return;}
+        // The sign names its mode in a word beside it (maintainer's choice of 2026-12-11, draft A): one tap switches.
+        int tint=direct?look.stripMuted:look.stripPrimary;LinearLayout mode=row(s);mode.setGravity(Gravity.CENTER_VERTICAL);mode.setPadding(dp(s,12),0,dp(s,4),0);
+        Icon sign=new Icon(s,"Calculator",tint);sign.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);mode.addView(sign,new LinearLayout.LayoutParams(dp(s,22),dp(s,22)));
+        TextView word=label(s,str(direct?R.string.kb_calc_numbers:R.string.kb_calc_title),13,tint);word.setSingleLine(true);word.setPadding(dp(s,6),0,0,0);word.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);mode.addView(word);
+        KeyNames.name(mode,direct?"Number mode":"Calculator mode");
+        strip.addView(mode,new LinearLayout.LayoutParams(-2,-1));mode.setOnTouchListener(new Release(null));
+        mode.setOnClickListener(v->{s.feedback(v);s.prefs.edit().putBoolean("calcDirect",!calcDirect()).apply();calcSum="";render();});
+        if(direct){
+            // A sum written into the field ("12+30", "12+30=") gets its result offered, as the letters' strip offers it after "=".
+            StripOffer o=fieldSum();
+            if(o==null){TextView hint=label(s,str(R.string.kb_calc_direct),13,look.stripMuted);hint.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);hint.setPadding(dp(s,8),0,0,0);strip.addView(hint,new LinearLayout.LayoutParams(0,-1,1));return;}
+            strip.addView(new View(s),new LinearLayout.LayoutParams(0,-1,2.2f));
+            String out=o.insert.trim();resultChip(o.label,()->{StripOffer now=fieldSum();if(now!=null&&now.label.equals(o.label))s.separator((fieldEnds("=")?"":"=")+out);});return;
+        }
         StripOffer o=calcResult();
         TextView sum=label(s,calcSum.isEmpty()?"0":spaced(calcSum),18,calcSum.isEmpty()?look.stripMuted:look.stripText);sum.setSingleLine(true);sum.setEllipsize(android.text.TextUtils.TruncateAt.START);
-        sum.setGravity(Gravity.CENTER_VERTICAL|Gravity.END);strip.addView(sum,new LinearLayout.LayoutParams(0,-1,3));
-        TextView res=label(s,o==null?"":o.label,18,look.stripPrimary);res.setTypeface(android.graphics.Typeface.create(res.getTypeface(),600,false));res.setSingleLine(true);
-        res.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);res.setPadding(dp(s,10),0,dp(s,10),0);strip.addView(res,new LinearLayout.LayoutParams(0,-1,1.6f));
+        sum.setGravity(Gravity.CENTER_VERTICAL|Gravity.END);sum.setPadding(0,0,dp(s,10),0);strip.addView(sum,new LinearLayout.LayoutParams(0,-1,2.2f));
+        // The result is a chip: a tap writes it, as "Insert result" does.
+        if(o!=null)resultChip(o.label,()->calcInsert(false));else strip.addView(new View(s),new LinearLayout.LayoutParams(0,-1,1.4f));
     }
+    private void resultChip(String text,Runnable run){
+        TextView res=label(s,text,17,look.stripPrimary);res.setTypeface(android.graphics.Typeface.create(res.getTypeface(),600,false));res.setSingleLine(true);
+        res.setGravity(Gravity.CENTER);res.setPadding(dp(s,14),0,dp(s,14),0);surface(res,look.panelControl,16);
+        KeyNames.name(res,"Result",s.getString(R.string.kb_a11y_suggest,text));
+        FrameLayout place=new FrameLayout(s);place.addView(res,new FrameLayout.LayoutParams(-2,dp(s,34),Gravity.CENTER_VERTICAL|Gravity.START));
+        strip.addView(place,new LinearLayout.LayoutParams(0,-1,1.4f));res.setOnTouchListener(new Release(null));res.setOnClickListener(v->{s.feedback(v);run.run();});
+    }
+    /** The sum at the end of the field in number mode, with "=" or without; null when it is none. */
+    private StripOffer fieldSum(){
+        android.view.inputmethod.InputConnection ic=s.getCurrentInputConnection();if(ic==null)return null;
+        CharSequence before=ic.getTextBeforeCursor(65,0);if(before==null||before.length()==0)return null;String t=before.toString();
+        // More than 64 signs: only a sum that starts after something that is no part of a sum, never the end of a longer one (review of #389).
+        if(t.length()>64){int at=-1;for(int i=t.length()-1;i>=0;i--)if("0123456789+-−×÷*/%().,= ".indexOf(t.charAt(i))<0){at=i;break;}if(at<0)return null;t=t.substring(at+1);}
+        return StripOffer.calc(t.endsWith("=")?t:t+"=",s.de());
+    }
+    private boolean fieldEnds(String end){android.view.inputmethod.InputConnection ic=s.getCurrentInputConnection();CharSequence b=ic==null?null:ic.getTextBeforeCursor(1,0);return b!=null&&b.toString().equals(end);}
     private String candidatePrefix="",candidateHistory="";
     private SatzIME.RevisitedWord candidateTarget;
     void suggestions(List<String> list){candidateTarget=s.revisited;candidates=new ArrayList<>(list);candidatePrefix=s.composing;candidateHistory=s.history;
@@ -1261,6 +1324,7 @@ final class Board implements CharakterPlay.Stage {
         if(name.equals("Layout")){s.switchLayout();return;}
         if(name.equals("Cursor")){panel=name;render();return;} // through render: it ends split keys first (review on #343)
         if(s.secret())return;
+        if(name.equals("Calculator")){openCalc();return;} // the tool, off by default (maintainer, 2026-12-11)
         if(name.equals("Emoji")){category=s.prefs.getBoolean("learn",true)&&s.vault().list("emoji").length()>0?"Recent":EmojiCatalog.GROUPS[0];tabOffset=0;s.loadEmojis();}panel=name;searching=false;query="";family="";if(name.equals("Clipboard"))s.vault().expire();render();
     }
     /** Takes a step back (or forward again) and shows the Undo row, so the next tap finds both in the same place. */

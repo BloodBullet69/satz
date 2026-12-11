@@ -2,6 +2,22 @@
 
 What changed in each version of Satz, newest first. Detailed notes and known limitations are in [docs/releases](docs/releases). Signed APKs are on the [releases page](https://github.com/BloodBullet69/satz/releases). Numbers like PR #63 or Issue #58 in these notes refer to the development history, which is not public.
 
+## Version 0.11.1
+
+The calculator stays open and is easier to find, and holding Enter no longer sends by accident.
+
+### New
+- **New: Turn the calculator off or add it as a tool.** Under Keys and appearance › Typing and swiping, turn off Calculator on the emoji key and the emoji key only opens the emojis. The calculator is also available as a toolbar tool (not in the toolbar by default).
+
+### Better
+- A faint calculator icon in the corner of the emoji key and "?!" on the period key show what holding them gives. Both follow the setting for secondary symbol hints.
+- The calculator names its mode ("Calculator" or "Numbers") next to the icon. Tap the result in the strip to insert it.
+- In number mode, a sum at the end of the field such as "12+30" gets "= 42" offered in the strip. A tap adds "=42".
+
+### Fixed
+- The calculator closed when you tapped the text field. It now stays open in the same field, with its sum.
+- Holding Enter sometimes sent the message when released just after the hold time. It now makes a line break in multi-line fields. The same fix applies to the emoji key, which sometimes opened the emojis instead of the calculator.
+
 ## Version 0.11.0
 
 A calculator behind the emoji key, text shortcuts created right in the keyboard, more on long press, and a fix for undo.

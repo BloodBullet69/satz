@@ -7,6 +7,12 @@
 # Höchstens 4 Zeilen je Version, je Sprache höchstens 100 Zeichen. Jede Zeile beginnt mit dem Namen der Sache und
 # einem Doppelpunkt, danach ein Satz in Du-Form: was man jetzt tun kann oder was jetzt anders ist.
 
+== 0.11.1 73
+neu | Rechner: Abschalten unter Tippen und Wischen, als Werkzeug in der Leiste wählbar. | Calculator: Turn it off under Typing and swiping, or add it to the toolbar as a tool.
+besser | Rechner: Bleibt offen, wenn du ins Feld tippst. Tippe aufs Ergebnis, um es einzufügen. | Calculator: Stays open when you tap the field. Tap the result to insert it.
+besser | Zahlen-Modus: Nach „12+30“ bietet die Leiste „= 42“ an. | Number mode: After "12+30" the strip offers "= 42".
+behoben | Enter halten: Macht in mehrzeiligen Feldern einen Zeilenumbruch statt zu senden. | Hold Enter: Makes a line break in multi-line fields instead of sending.
+
 == 0.11.0 72
 neu! | Rechner: Halte die Emoji-Taste, dann rechnest du in der Leiste und fügst das Ergebnis ein. | Calculator: Hold the emoji key to calculate in the strip and insert the result.
 neu | Textkürzel: Lege sie direkt in der Tastatur an, im Fach Textkürzel mit „Kürzel anlegen“. | Text shortcuts: Create them right in the keyboard with "New text shortcut".

@@ -28,7 +28,8 @@
     <string name="kb_clip_just_now">Gerade eben</string>
     <string name="kb_calc_insert">Ergebnis einfügen</string>
     <string name="kb_calc_title">Rechner</string>
-    <string name="kb_calc_direct">Zahlen gehen direkt ins Feld</string>
+    <string name="kb_calc_numbers">Zahlen</string>
+    <string name="kb_calc_direct">Tasten schreiben direkt ins Feld</string>
     <string name="kb_a11y_calc_mode">Rechner, tippen für Zahlen ins Feld</string>
     <string name="kb_a11y_number_mode">Zahlen ins Feld, tippen für den Rechner</string>
     <string name="kb_snippets_empty">Noch keine Textkürzel</string>

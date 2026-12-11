@@ -507,7 +507,8 @@ public final class SatzIME extends InputMethodService {
         super.onStartInputView(e,restarting);active=true;newsUnread=WhatsNew.unread(this,prefs);privateMode=prefs.getBoolean("private",false);schedulePauseEnd();
         if(play!=null)play.finish();play=CharakterPlay.open(this);if(board!=null)board.stage(play);
         if(prefs.getBoolean("swipe",false))worker.post(this::loadSwipe);
-        if(board!=null)board.reset();syncEditor();listen();captureClip();clipboard.removePrimaryClipChangedListener(offerListener);clipboard.addPrimaryClipChangedListener(offerListener);
+        // The field as autofillField names it: web fields share their fieldId (review of #389).
+        if(board!=null)board.start(e==null?"":e.packageName+"/"+e.fieldId+"/"+e.fieldName+"/"+e.inputType+"/"+e.hintText+"/"+e.label);syncEditor();listen();captureClip();clipboard.removePrimaryClipChangedListener(offerListener);clipboard.addPrimaryClipChangedListener(offerListener);
     }
     private void invalidatePending(){
         clearTouchDraft();clearDecoder();

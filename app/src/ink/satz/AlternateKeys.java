@@ -126,6 +126,42 @@ final class AlternateKeys {
         }
         @Override public CharSequence getAccessibilityClassName(){return android.widget.Button.class.getName();}
     }
+    /**
+     * A small sign in the corner of a key that is not a letter (the emoji key, the period), placed and coloured as KeyFace
+     * places a letter's second sign: what holding the key gives. Drawn as the key's foreground; host gives the cell (a
+     * TextView of one line scrolls its content, the foreground's own bounds would follow).
+     */
+    static final class Corner extends android.graphics.drawable.Drawable {
+        private final String sign;private final View host;private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final KeyboardTheme.Cap cap;private final float density;private final Rect cell=new Rect();private final RectF at=new RectF();
+        Corner(android.content.Context s,KeyboardTheme.Look look,View host,String sign){
+            this.sign=sign;this.host=host;android.util.DisplayMetrics metrics=s.getResources().getDisplayMetrics();density=metrics.density;
+            cap=new KeyboardTheme.Cap(look,KeyboardTheme.Part.LETTER,density,true);
+            Typeface face=look.typeface(s);if(face!=null)paint.setTypeface(face);
+            paint.setTextSize(KeyFace.capped(10,metrics));paint.setColor(look.hint);paint.setTextAlign(Paint.Align.RIGHT);
+        }
+        @Override public void draw(Canvas canvas){
+            cell.set(host.getScrollX(),host.getScrollY(),host.getScrollX()+host.getWidth(),host.getScrollY()+host.getHeight());cap.cap(cell,at);
+            float e=Math.max(0,cap.corner(at)-8*density);
+            if(sign.equals(CALCULATOR)){calculator(canvas,e);return;}
+            canvas.drawText(sign,at.right-(Math.round(3*density)+.4f*e),at.top+Math.round(2*density)+.2f*e-paint.ascent(),paint);
+        }
+        /** The calculator sign (Lucide, as Style.Icon draws it), small in the corner and fainter than a letter's sign. */
+        static final String CALCULATOR="calculator";
+        static final float CALCULATOR_ALPHA=.35f;
+        private void calculator(Canvas c,float e){
+            float size=Math.round(11*density),x=at.right-(Math.round(3*density)+.4f*e)-size,y=at.top+Math.round(3*density)+.2f*e;
+            int color=paint.getColor();Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeJoin(Paint.Join.ROUND);
+            // Fainter than a letter's sign (maintainer, 2026-12-11): the sign is a hint, the emoji stays what the eye finds first.
+            p.setColor(Color.argb(Math.round(Color.alpha(color)*CALCULATOR_ALPHA),Color.red(color),Color.green(color),Color.blue(color)));
+            c.save();c.translate(x,y);c.scale(size/24,size/24);p.setStrokeWidth(2.2f);
+            c.drawRoundRect(4,2,20,22,2,2,p);c.drawLine(8,6,16,6,p);for(int yy:new int[]{11,15,19})for(int xx:new int[]{8,12,16})c.drawPoint(xx,yy,p);
+            c.restore();
+        }
+        @Override public void setAlpha(int alpha){paint.setAlpha(alpha);}
+        @Override public void setColorFilter(android.graphics.ColorFilter filter){paint.setColorFilter(filter);}
+        @Override public int getOpacity(){return android.graphics.PixelFormat.TRANSLUCENT;}
+    }
     void bind(View key,String options){bind(key,options,null);}
     /**
      * plain: what a tap without the picker does, in place of a letter (the period key, maintainer's choice of 2026-12-11);

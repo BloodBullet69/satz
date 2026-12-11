@@ -351,6 +351,8 @@
     <string name="keys_umlauts">Eigene Tasten für Ä, Ö, Ü auf QWERTZ</string>
     <string name="keys_hold_a">A gedrückt halten für</string>
     <string name="keys_hints">Zweitbelegung auf den Tasten zeigen</string>
+    <string name="keys_calc_hold">Rechner auf der Emoji-Taste</string>
+    <string name="keys_calc_hold_detail">Emoji-Taste halten öffnet den Rechner</string>
     <string name="keys_capital">Satzanfänge großschreiben</string>
     <string name="keys_split">Geteilte Tastatur</string>
     <string name="keys_split_detail">Im Querformat auf dem Tablet: zwei Hälften unter den Daumen. Auch mit zwei Fingern auf den Tasten auseinanderziehen und zusammenschieben.</string>
@@ -379,6 +381,7 @@
     <string name="tool_snippets">Textkürzel</string>
     <string name="tool_layout">Layout</string>
     <string name="tool_cursor">Cursor</string>
+    <string name="tool_calculator">Rechner</string>
     <string name="touch_title">Berührungsgenauigkeit</string>
     <string name="touch_context">Wortkontext an Tastenrändern nutzen</string>
     <string name="touch_context_detail">Nahe der Grenze zwischen zwei Buchstaben kann das gerade getippte deutsche oder englische Wort den Nachbarn begünstigen. In der Tastenmitte gilt immer der getroffene Buchstabe. Experimentell.</string>
@@ -508,6 +511,7 @@
     <string name="tool_undo">Rückgängig</string>
     <string name="tool_undo_detail">Letztes Wort oder Löschen zurücknehmen, Wiederholen erscheint daneben</string>
     <string name="tool_cursor_detail">Cursor mit Pfeiltasten bewegen</string>
+    <string name="tool_calculator_detail">Rechnen oder Zahlen direkt ins Feld</string>
     <string name="voice_try_lead">Tippe in das Feld und dann auf die Diktattaste in der Leiste der Tastatur.</string>
     <string name="voice_ways">So nimmst du auf</string>
     <string name="voice_tap">Antippen</string>
