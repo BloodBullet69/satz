@@ -61,6 +61,8 @@ public class SettingsChecks extends Instrumentation {
         Bundle out=new Bundle();int status=Activity.RESULT_CANCELED;
         prefs=getTargetContext().getSharedPreferences("preferences",0);
         java.util.Map<String,?> original=prefs.getAll();
+        // The run switches the umlaut row on and expects it off at first; an emulator where it was left on starts from the default (#355).
+        prefs.edit().remove("umlautKeys").commit();
         java.io.File paused=new java.io.File(getTargetContext().getNoBackupFilesDir(),"context-run.v1");
         // A real marker (a pause of the installed build) survives the check: it is put back afterwards, byte for byte.
         byte[] before=null;
@@ -112,13 +114,14 @@ public class SettingsChecks extends Instrumentation {
             click(activity.getString(R.string.home_back_description));click(s(R.string.keys_size_title));click(s(R.string.keys_lift));dialog(option(R.array.keys_lifts,2));check("bottom lift",prefs.getInt("lift",0)==12);
             click(activity.getString(R.string.home_back_description));
             // Advanced keys: a sign for q, a swap on ?123, the calculator pad, then everything reset in one go.
-            prefs.edit().remove("hintKeys").remove("symbolKeys").remove("numpad").commit();
+            prefs.edit().remove("hintKeys").remove("symbolKeys").remove("numpad").remove("periodHold").commit();
             click(s(R.string.adv_title));click(s(R.string.adv_key,"q",prefs.getString("layout","QWERTZ").equals("QWERTZ")?"%":"@"));dialog("1");check("advanced: sign for q","q1".equals(prefs.getString("hintKeys","")));
             click(option(R.array.adv_layers,1));click(s(R.string.adv_sign,"@"));click(s(R.string.adv_sign,"#"));check("advanced: swap on ?123",prefs.getString("symbolKeys","").startsWith("1234567890#@$"));
             click(option(R.array.adv_layers,3));click(s(R.string.adv_numpad));dialog(option(R.array.adv_numpad_orders,1));check("advanced: calculator pad","calc".equals(prefs.getString("numpad","")));
-            click(s(R.string.adv_reset_all));dialog(s(R.string.adv_reset));check("advanced: reset all",!prefs.contains("hintKeys")&&!prefs.contains("symbolKeys")&&!prefs.contains("numpad"));
+            click(option(R.array.adv_layers,0));click(s(R.string.adv_period));dialog(option(R.array.adv_period_options,1));check("advanced: period hold","signs".equals(prefs.getString("periodHold","")));
+            click(s(R.string.adv_reset_all));dialog(s(R.string.adv_reset));check("advanced: reset all",!prefs.contains("hintKeys")&&!prefs.contains("symbolKeys")&&!prefs.contains("numpad")&&!prefs.contains("periodHold"));
             click(activity.getString(R.string.home_back_description));
-            click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));boolean copy=prefs.getBoolean("editorContext",true);click(s(R.string.pred_editor));check("editor retrieval toggle",prefs.getBoolean("editorContext",true)!=copy);boolean starts=prefs.getBoolean("sentenceStarts",true);click(s(R.string.pred_sentence_starts));check("sentence start toggle",prefs.getBoolean("sentenceStarts",true)!=starts);boolean phrases=prefs.getBoolean("phrases",false);click(s(R.string.pred_phrases));check("phrase toggle",prefs.getBoolean("phrases",false)!=phrases);
+            click(activity.getString(R.string.home_back_description));click(s(R.string.home_prediction));boolean copy=prefs.getBoolean("editorContext",true);click(s(R.string.pred_editor));check("editor retrieval toggle",prefs.getBoolean("editorContext",true)!=copy);boolean starts=prefs.getBoolean("sentenceStarts",false);click(s(R.string.pred_sentence_starts));check("sentence start toggle",prefs.getBoolean("sentenceStarts",false)!=starts);boolean phrases=prefs.getBoolean("phrases",false);click(s(R.string.pred_phrases));check("phrase toggle",prefs.getBoolean("phrases",false)!=phrases);
             click(activity.getString(R.string.home_back_description));click(s(R.string.home_keys));click(s(R.string.toolbar_title));click(s(R.string.toolbar_move,s(R.string.tool_emoji)));check("toolbar reorder",prefs.getString("tools","").startsWith("Emoji"));
             click(s(R.string.tool_clipboard));check("toolbar visibility",!prefs.getString("tools","").contains("Clipboard"));
             // Back returns to where the page was opened from: Toolbar → Keys and appearance → home.
@@ -146,7 +149,7 @@ public class SettingsChecks extends Instrumentation {
             paused.delete();
             if(before!=null)try(java.io.FileOutputStream f=new java.io.FileOutputStream(paused)){f.write(before);}catch(java.io.IOException unwritable){}
             SharedPreferences.Editor restore=prefs.edit();
-            for(String key:new String[]{"contextPauseNoticeSeen","setupSeen","hintKeys","symbolKeys","numpad","height","heightLand","layout","layoutBefore","accent","hapticStyle","hapticLevel","cursorStride","keyPreview","numbers","learn","tools","hints","holdMs","lift","editorContext","sentenceStarts","phrases","umlautKeys","aUmlaut","autocorrect","theme","themeAccent","themeSystem","setupDesign","setupLanguages","languages"}){
+            for(String key:new String[]{"contextPauseNoticeSeen","setupSeen","hintKeys","symbolKeys","numpad","periodHold","height","heightLand","layout","layoutBefore","accent","hapticStyle","hapticLevel","cursorStride","keyPreview","numbers","learn","tools","hints","holdMs","lift","editorContext","sentenceStarts","phrases","umlautKeys","aUmlaut","autocorrect","theme","themeAccent","themeSystem","setupDesign","setupLanguages","languages"}){
                 Object v=original.get(key);if(v==null)restore.remove(key);else if(v instanceof Integer)restore.putInt(key,(Integer)v);else if(v instanceof Boolean)restore.putBoolean(key,(Boolean)v);else restore.putString(key,(String)v);
             }
             restore.commit();

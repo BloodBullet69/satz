@@ -15,6 +15,9 @@ import java.util.Locale;
  * <li>"symbolKeys": the signs of both symbol layers in reading order. Only a permutation of {@link #SYMBOLS} counts, so
  *   no sign can get lost by editing: anything else (an older or broken value) reads as the built-in order.</li>
  * <li>"numpad": "calc" puts 7-8-9 on top, as on a calculator; anything else is the phone order with 1-2-3 on top.</li>
+ * <li>"periodHold": what holding the period gives (maintainer, 2026-12-15). Missing or anything unknown: nothing, a hold
+ *   writes the period as a tap does; "signs": the sentence signs {@link #PERIOD_SIGNS} to slide over (the behaviour of
+ *   0.11.0 and 0.11.1); one sign of the symbol layers: that sign.</li>
  * </ul>
  * Immutable; the editing methods return the preference value to store.
  */
@@ -25,19 +28,25 @@ final class KeyCustom {
     private static final int[] ROWS = {10, 9, 9, 6, 10, 9, 9, 6};
     static final int LAYER = 34;
     private static final String LETTERS = "abcdefghijklmnopqrstuvwxyz";
+    /** The sentence signs holding the period offered in 0.11.0 and 0.11.1; now a choice ("signs"). */
+    static final String PERIOD_SIGNS = "?!:;…-";
+    static final String PERIOD_SET = "signs";
 
     final String symbols;
     private final char[] hints = new char[LETTERS.length()];
     final boolean calculator;
+    /** What holding the period offers: "" nothing (the default), {@link #PERIOD_SIGNS}, or one sign. */
+    final String period;
     /** The setting "aUmlaut": holding a gives ä first. Needed to tell whether a chosen sign changes what holding gives. */
     private final boolean aUmlaut;
     /** Typing language English only: holding a letter offers no umlauts (Board.character). */
     private boolean english;
 
-    private KeyCustom(String symbols, String hintKeys, boolean calculator) {this(symbols, hintKeys, calculator, false);}
+    private KeyCustom(String symbols, String hintKeys, boolean calculator) {this(symbols, hintKeys, calculator, false, null);}
 
-    private KeyCustom(String symbols, String hintKeys, boolean calculator, boolean aUmlaut) {
+    private KeyCustom(String symbols, String hintKeys, boolean calculator, boolean aUmlaut, String periodHold) {
         this.aUmlaut = aUmlaut;
+        this.period = periodOptions(periodHold);
         this.symbols = permutation(symbols) ? symbols : SYMBOLS;
         this.calculator = calculator;
         if (hintKeys != null) for (int i = 0; i + 1 < hintKeys.length(); i += 2) {
@@ -49,7 +58,7 @@ final class KeyCustom {
 
     static KeyCustom of(SharedPreferences prefs) {
         if (prefs == null) return new KeyCustom(SYMBOLS, "", false);
-        KeyCustom k = new KeyCustom(prefs.getString("symbolKeys", SYMBOLS), prefs.getString("hintKeys", ""), "calc".equals(prefs.getString("numpad", "")), prefs.getBoolean("aUmlaut", false));
+        KeyCustom k = new KeyCustom(prefs.getString("symbolKeys", SYMBOLS), prefs.getString("hintKeys", ""), "calc".equals(prefs.getString("numpad", "")), prefs.getBoolean("aUmlaut", false), prefs.getString("periodHold", ""));
         k.english = Lang.englishOnly(prefs);
         return k;
     }
@@ -114,6 +123,17 @@ final class KeyCustom {
         if (at < 0 || hints[at] == 0) return false;
         String own = String.valueOf(hints[at]);
         return !AlternateKeys.options(letter, own, false, aUmlaut, true).equals(AlternateKeys.options(letter, AlternateKeys.symbol(letter, german), false, aUmlaut, false));
+    }
+
+    /** The options of the period's hold for a stored value; anything unknown (an older or broken value) is nothing. */
+    static String periodOptions(String stored) {
+        if (PERIOD_SET.equals(stored)) return PERIOD_SIGNS;
+        return stored != null && stored.length() == 1 && choosable(stored.charAt(0)) ? stored : "";
+    }
+
+    /** The small sign on the period key: "?!" for the sentence signs, the sign itself, or nothing. */
+    String periodCorner() {
+        return period.length() > 1 ? "?!" : period;
     }
 
     /** One row of a symbol layer: layer 0 is "?123", layer 1 is "=\<"; rows 0-3 from the top. */
@@ -189,8 +209,8 @@ final class KeyCustom {
         return out;
     }
 
-    /** Number of changes the page lists: changed letter signs, symbol moves and the calculator pad. */
+    /** Number of changes the page lists: changed letter signs, symbol moves, the calculator pad and the period's hold. */
     int changes(boolean german) {
-        return changedHints(german).size() + moves().size() + (calculator ? 1 : 0);
+        return changedHints(german).size() + moves().size() + (calculator ? 1 : 0) + (period.isEmpty() ? 0 : 1);
     }
 }

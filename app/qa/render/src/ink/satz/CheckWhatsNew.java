@@ -43,10 +43,12 @@ public class CheckWhatsNew {
         assertNotEquals("German and English differ",english,german);
     }
     @Test public void newInstallShowsNothingAndRemembers(){
-        installed(62,false);
+        // Past the newest version in the file, so the next update has no block of its own (#347: 63 got one with 0.9.0).
+        long fresh=WhatsNew.all(c).get(0).code+1;
+        installed(fresh,false);
         assertTrue(WhatsNew.pending(c,prefs).isEmpty());
-        assertEquals(62,prefs.getInt(WhatsNew.SEEN,0));
-        installed(63,true);// a later update over it: nothing in the file for 63 yet, so nothing to show
+        assertEquals(fresh,prefs.getInt(WhatsNew.SEEN,0));
+        installed(fresh+1,true);// a later update over it: nothing in the file for it, so nothing to show
         assertTrue(WhatsNew.pending(c,prefs).isEmpty());
     }
     @Test public void updateFromBeforeTheFeatureShowsOnlyTheInstalledVersion(){

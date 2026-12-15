@@ -2,6 +2,7 @@ package ink.satz;
 
 import android.os.Build;
 import android.os.SystemClock;
+import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.ExtractedText;
 import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.SurroundingText;
@@ -33,10 +34,36 @@ final class EditTrack {
     static long now(){return SystemClock.elapsedRealtime();}
 
     /** A field was started; keep is false where no history is kept (protected fields, private input, raw editors). */
-    void field(String key,boolean keep,int selStart,int selEnd){
+    void field(String key,boolean keep,int selStart,int selEnd){field(key,keep,selStart,selEnd,null);}
+    /** As above; e gives the text the field starts with, so a history it no longer shows is forgotten (#357). */
+    void field(String key,boolean keep,int selStart,int selEnd,EditorInfo e){
         fields.expire(now());history=keep?fields.of(key):null;if(history!=null)history.close();
+        if(history!=null&&(history.canUndo()||history.canRedo())){EditHistory.Editor start=initial(e,selStart,selEnd);if(start!=null)history.verify(start);}
         expect.clear();c0=c1=-1;comp=null;
         known=selStart>=0&&selEnd>=0;s0=Math.min(selStart,selEnd);s1=Math.max(selStart,selEnd);
+    }
+    /** The most text an EditorInfo keeps around the cursor (EditorInfo.MEMORY_EFFICIENT_TEXT_LENGTH, not public). */
+    private static final int KEPT=2048;
+    /** The field's text as its EditorInfo gives it at the start (Android 11+, no call to the app), or null if it gives none.
+     *  Positions are absolute; read answers null outside what it holds, unless the field ends there. */
+    static EditHistory.Editor initial(EditorInfo e,int selStart,int selEnd){
+        if(e==null||Build.VERSION.SDK_INT<30||selStart<0||selEnd<0)return null;
+        int a=Math.min(selStart,selEnd),b=Math.max(selStart,selEnd);
+        CharSequence before=e.getInitialTextBeforeCursor(KEPT,0),after=e.getInitialTextAfterCursor(KEPT,0);
+        CharSequence selected=a==b?"":e.getInitialSelectedText(0);
+        if(before==null||after==null||selected==null||selected.length()!=b-a)return null;
+        final String text=before.toString()+selected+after;final int from=a-before.length();
+        // Shorter than the most an EditorInfo keeps: the whole field is there, both of its ends.
+        final boolean whole=from==0&&text.length()<KEPT;
+        if(from<0)return null;
+        return new EditHistory.Editor(){
+            public String read(int start,int end){
+                if(start<from||end<start)return null;int x=start-from,y=end-from;
+                if(y<=text.length())return text.substring(x,y);
+                return whole&&x<=text.length()?text.substring(x):null;
+            }
+            public boolean replace(int start,int end,String t){return false;}
+        };
     }
     /** No history for now (private input came on in this field). */
     void off(){history=null;}

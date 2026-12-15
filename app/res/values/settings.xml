@@ -51,7 +51,7 @@
     <string name="pred_editor">Use words in the current editor</string>
     <string name="pred_editor_detail">When learning is on, words already in the field can appear earlier in suggestions.</string>
     <string name="pred_sentence_starts">Suggestions at sentence start</string>
-    <string name="pred_sentence_starts_detail">When learning is on, the strip offers words you often begin sentences with before you type. Off: it stays empty there.</string>
+    <string name="pred_sentence_starts_detail">When learning is on, the strip first offers words you often begin sentences with. After a finished sentence it always fills up with common sentence starts.</string>
     <string name="pred_phrases">Suggest phrases</string>
     <string name="pred_phrases_detail">Offers the next words too in the strip where they almost always follow, as in “Kind regards”. Only on a tap, never on its own.</string>
     <string name="pred_emoji">Suggest emoji</string>
@@ -608,6 +608,11 @@
     <string name="adv_hint_swap_second">%1$s picked. Tap the sign to swap it with, or %1$s again to let go.</string>
     <string name="adv_numpad">Number pad order</string>
     <string-array name="adv_numpad_orders"><item>Phone · 1 2 3 on top</item><item>Calculator · 7 8 9 on top</item></string-array>
+    <string name="adv_period">Holding the period</string>
+    <string-array name="adv_period_options"><item>Nothing, just the period</item><item>Sentence signs · \? ! : ; … -</item><item>A sign of your choice</item></string-array>
+    <string name="adv_period_title">Period key</string>
+    <string name="adv_period_body">What holding the period gives. The sign also stands small on the key.</string>
+    <string name="adv_change_period_detail">gives %s instead of nothing</string>
     <string name="adv_key">%1$s, holding gives %2$s</string>
     <string name="adv_key_changed">%1$s, holding gives %2$s, changed</string>
     <string name="adv_sign">%s</string>

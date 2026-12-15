@@ -84,6 +84,7 @@ final class Predictor implements AutoCloseable {
         }
         english=englishOnly?englishShares(context,words.length):null;
         languages=english!=null?null:languageBytes(context,words.length);
+        starts=startTable(context);
         if(english!=null){
             for(int i=0;i<english.length;i++){base[i]*=english[i];prior[i]*=english[i];}
             for(int j=0;j<successors.length;j++)mass[j]*=english[successors[j]];
@@ -91,6 +92,45 @@ final class Predictor implements AutoCloseable {
                 in.skipBytes(4+words.length);int m=in.readInt();for(int k=0;k<m;k++)capitalize[in.readInt()]=false;
             }
         }
+    }
+    /** General sentence starts (assets/starts.txt, app/tools/sentence_starts.py): lexicon id and share of counted starts,
+     *  German in [0], English in [1]; empty without the file. Only offered in the strip after a finished sentence. */
+    private final int[][] startIds=new int[2][];private final float[][] startShares=new float[2][];private final boolean starts;
+    private boolean startTable(Context context){
+        List<int[]> ids=new ArrayList<>();List<float[]> shares=new ArrayList<>();
+        for(int l=0;l<2;l++){startIds[l]=new int[0];startShares[l]=new float[0];}
+        try(BufferedReader in=new BufferedReader(new InputStreamReader(context.getAssets().open("starts.txt"),StandardCharsets.UTF_8))){
+            List<List<Integer>> id=Arrays.asList(new ArrayList<>(),new ArrayList<>());List<List<Float>> share=Arrays.asList(new ArrayList<>(),new ArrayList<>());
+            for(String line;(line=in.readLine())!=null;){
+                String[] f=line.split("\t");if(f.length!=3||line.startsWith("#"))continue;
+                int l=f[0].equals("en")?1:0,w=Arrays.binarySearch(words,norm(f[1]));if(w<0)continue;
+                id.get(l).add(w);share.get(l).add(Float.parseFloat(f[2]));
+            }
+            for(int l=0;l<2;l++){int n=id.get(l).size();startIds[l]=new int[n];startShares[l]=new float[n];for(int i=0;i<n;i++){startIds[l][i]=id.get(l).get(i);startShares[l][i]=share.get(l).get(i);}}
+            return startIds[0].length+startIds[1].length>0;
+        }catch(IOException|RuntimeException e){return false;}
+    }
+    /** How many words of the sentence before are read for its language (as SpaceCorrection.I_WORDS). */
+    static final int START_WORDS=3;
+    /** At most n general sentence starts for the strip after a finished sentence (decision of 15.12.2026), the most frequent
+     *  first, German and English weighted by the language of the sentence before (previous, normalized as SatzIME.contextOf
+     *  keeps it: the mean English share of its last START_WORDS known words); without a known word there the layout decides
+     *  (german). With English only always English. Words as the lexicon writes them, "i" as "I". */
+    List<String> generalStarts(String previous,boolean german,int n){
+        if(!starts||n<=0)return Collections.emptyList();
+        double en=english!=null?1:german?0:1;
+        if(english==null&&languages!=null&&previous!=null){
+            String[] h=previous.trim().split(" ");double sum=0;int k=0;
+            for(int i=h.length-1;i>=0&&k<START_WORDS;i--){int id=h[i].isEmpty()?-1:Arrays.binarySearch(words,h[i]);if(id<0)continue;sum+=Math.min(1,share(languages[id]&255));k++;}
+            if(k>0)en=sum/k;
+        }
+        Map<Integer,Double> score=new HashMap<>();
+        for(int l=0;l<2;l++){double weight=l==1?en:1-en;if(weight<=0)continue;for(int i=0;i<startIds[l].length;i++)score.merge(startIds[l][i],weight*startShares[l][i],Double::sum);}
+        List<Map.Entry<Integer,Double>> ranked=new ArrayList<>(score.entrySet());
+        ranked.sort((a,b)->b.getValue().compareTo(a.getValue())!=0?b.getValue().compareTo(a.getValue()):Integer.compare(a.getKey(),b.getKey()));
+        List<String> out=new ArrayList<>();
+        for(Map.Entry<Integer,Double> e:ranked){if(out.size()==n)break;String w=words[e.getKey()];out.add(w.equals("i")||capitalize[e.getKey()]?upper(w):w);}
+        return out;
     }
     /** Both languages: the English share of every word as stored in lang.share (one byte each, see share()), for the lone "i"
      *  (SpaceCorrection.englishI); null when the file does not belong to this lex.pack, then that rule never changes a word. */

@@ -2,6 +2,21 @@
 
 What changed in each version of Satz, newest first. Detailed notes and known limitations are in [docs/releases](docs/releases). Signed APKs are on the [releases page](https://github.com/BloodBullet69/satz/releases). Numbers like PR #63 or Issue #58 in these notes refer to the development history, which is not public.
 
+## Version 0.11.2
+
+Small improvements: after a sentence the strip offers three words, the clipboard history keeps more of what you copy, undo and number mode are more precise, and the period key no longer offers duplicates by default.
+
+### Better
+- After a period, question or exclamation mark the strip now offers three common sentence starts in the language of the sentence before, such as "I", "The", "He" after an English sentence. It used to stay empty there or show only single learned words. "Suggestions at sentence start" is now off by default; with it on, your own learned sentence starts come first, filled up with the common ones. An empty field stays as before.
+- Holding the period gives nothing extra by default, and the "?!" in the key's corner is gone, since "?" and "!" have their own keys. To keep the sentence signs on hold, choose them under Keys and appearance › Advanced keys › Holding the period, or pick a single sign of your choice there.
+
+### Fixed
+- Text copied in an address bar, a search field, or an email, number or terminal field showed in the strip but was missing from the clipboard history. It now shows in the history too. Copies from password fields, incognito fields and private input stay out as before.
+- After an app restarted, its empty field sometimes still showed Redo from the previous session, which did nothing. This no longer happens.
+- Turning private input or the learning pause on or off in Settings while the keyboard is open (for example in split screen) now takes effect at once.
+- "5 km" at the start of a sentence became "5 Km". After a number the next word now stays lower case, as in the middle of a sentence. After "1." and a space a capital still follows.
+- With a lot of text before a sum using "x" or "^", number mode could offer a wrong result. It now works out the whole sum or offers nothing.
+
 ## Version 0.11.1
 
 The calculator stays open and is easier to find, and holding Enter no longer sends by accident.

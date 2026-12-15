@@ -7,6 +7,12 @@
 # Höchstens 4 Zeilen je Version, je Sprache höchstens 100 Zeichen. Jede Zeile beginnt mit dem Namen der Sache und
 # einem Doppelpunkt, danach ein Satz in Du-Form: was man jetzt tun kann oder was jetzt anders ist.
 
+== 0.11.2 74
+besser | Leiste: Nach einem fertigen Satz schlägt sie drei Satzanfänge in deiner Sprache vor. | Strip: After a finished sentence it offers three sentence starts in your language.
+besser | Punkt halten: Ab Werk nichts Doppeltes. Satzzeichen wählst du unter Erweiterte Anpassung. | Hold period: Nothing extra by default. Pick sentence signs under Advanced keys.
+behoben | Zwischenablage: Was du in Adress- oder Suchfeldern kopierst, steht jetzt auch im Verlauf. | Clipboard: What you copy in address or search fields now also shows in the history.
+behoben | Zahlen: „5 km“ am Satzanfang bleibt klein, lange Rechnungen ergeben das richtige Ergebnis. | Numbers: "5 km" at the start stays small, long sums give the right result.
+
 == 0.11.1 73
 neu | Rechner: Abschalten unter Tippen und Wischen, als Werkzeug in der Leiste wählbar. | Calculator: Turn it off under Typing and swiping, or add it to the toolbar as a tool.
 besser | Rechner: Bleibt offen, wenn du ins Feld tippst. Tippe aufs Ergebnis, um es einzufügen. | Calculator: Stays open when you tap the field. Tap the result to insert it.

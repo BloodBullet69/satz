@@ -41,6 +41,9 @@ public class PersonalChecks {
         check("start_only_learned",!starts.isEmpty()&&starts.stream().allMatch(w->Predictor.norm(w).equals("servus")));
         p.sentenceStarts(false);p.context("","");List<String> off=p.suggest("",true,false,false);p.sentenceStarts(true);
         check("start_switch_off_no_filter",off.stream().anyMatch(w->!Predictor.norm(w).equals("servus")));
+        // After a finished sentence general sentence starts fill the strip (15.12.2026), in the language of the sentence before.
+        check("general_starts_follow_language",p.generalStarts("i truly love you",true,3).contains("I")&&p.generalStarts("ich liebe dich",false,3).contains("ich")
+            &&p.generalStarts("",true,3).contains("ich")&&p.generalStarts("i truly love you",true,3).size()==3);
         m.forget("kaktus");m.drain();p.personal(m.view(),Collections.emptySet(),false);p.context("servus","");
         check("pair_forgotten_with_word",rank(p.suggest("",true,false,false),"kaktus")>=3&&rank(p.suggest("ka",true,false,false),"kaktus")>=3);
         m.clear();m.drain();p.personal(m.view(),Collections.emptySet(),false);p.context("","");

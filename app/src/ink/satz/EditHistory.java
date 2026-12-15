@@ -149,6 +149,19 @@ final class EditHistory {
         redo.removeLast();undo.addLast(s);chars+=s.size();open=false;used=now;trim();
         return s.at+s.inserted.length();
     }
+    /** The field started again (a return to it, or the app was started anew, #357): if the field visibly no longer shows what
+     *  the newest Undo or Redo step left there, the history is forgotten now, as a tap on it would do, so no button is offered
+     *  that can do nothing. Where field.read cannot say (null), the history stays. */
+    void verify(Editor field){
+        Step u=undo.peekLast(),r=redo.peekLast();
+        if(u!=null&&differs(field,u.at,u.before,u.inserted,u.after)||r!=null&&differs(field,r.at,r.before,r.removed,r.after))clear();
+    }
+    private static boolean differs(Editor field,int at,String before,String middle,String after){
+        int from=at-before.length();if(from<0||before.length()<CONTEXT&&from!=0)return true;
+        boolean end=after.length()<CONTEXT;int to=at+middle.length()+after.length();
+        String seen=field.read(from,end?to+1:to);
+        return seen!=null&&!seen.equals(before+middle+after);
+    }
     /** Context shorter than CONTEXT means the field began or ended there, and must still. */
     private static boolean shows(Editor field,int at,String before,String middle,String after){
         int from=at-before.length();if(from<0||before.length()<CONTEXT&&from!=0)return false;

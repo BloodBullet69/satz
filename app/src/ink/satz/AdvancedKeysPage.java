@@ -47,6 +47,7 @@ final class AdvancedKeysPage {
                 :picked>=0?a.getString(R.string.adv_hint_swap_second,String.valueOf(custom.symbols.charAt(picked)))
                 :a.getString(R.string.adv_hint_symbols);
             TextView caption=ui.caption(card,hint);caption.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            if(layer==0){LinearLayout group=ui.column();ui.add(card,group,INLINE_GAP);periodRow(group,custom);}
         }
         changes(body,custom,german);
     }
@@ -149,11 +150,34 @@ final class AdvancedKeysPage {
 
     // ---- editing ----------------------------------------------------------------------------------
 
+    /**
+     * What holding the period gives (maintainer, 2026-12-15): nothing by default, since "?" and "!" already sit on letters;
+     * the sentence signs to slide over, as in 0.11.0 and 0.11.1; or one sign of the person's choice.
+     */
+    private void periodRow(LinearLayout group,KeyCustom custom){
+        String name=a.getString(R.string.adv_period);String[] options=a.getResources().getStringArray(R.array.adv_period_options);
+        int now=custom.period.isEmpty()?0:custom.period.length()>1?1:2;
+        ui.valueRow(group,0,name,now==2?custom.period:options[now],()->ui.choice(name,options,now,null,i->{
+            if(i==0)store("periodHold","");else if(i==1)store("periodHold",KeyCustom.PERIOD_SET);else choosePeriodSign(custom);
+        },a.getString(android.R.string.cancel)));
+    }
+    private void choosePeriodSign(KeyCustom custom){
+        Kit.Ask ask=ui.ask(a.getString(R.string.adv_period_title),a.getString(R.string.adv_period_body));
+        signs(ask,custom.period.length()==1?custom.period:"","",s->store("periodHold",s));
+        ask.action(a.getString(android.R.string.cancel),Kit.QUIET,null);ask.show();
+    }
     /** The card for one letter: every sign of the symbol layers as a button, the current one in the accent. */
     private void chooseHint(String letter,KeyCustom custom,boolean german){
-        Theme t=ui.t;boolean aUmlaut=prefs.getBoolean("aUmlaut",false);String current=custom.primary(letter,german,aUmlaut),builtIn=KeyCustom.builtInPrimary(letter,german,aUmlaut,Lang.englishOnly(prefs));
+        boolean aUmlaut=prefs.getBoolean("aUmlaut",false);String current=custom.primary(letter,german,aUmlaut),builtIn=KeyCustom.builtInPrimary(letter,german,aUmlaut,Lang.englishOnly(prefs));
         Kit.Ask ask=ui.ask(a.getString(R.string.adv_letter_title,letter),a.getString(R.string.adv_letter_body));
-        ViewGroup grid=ui.legend(INLINE_GAP);ask.inset().addView(grid,Kit.fill());
+        signs(ask,current,builtIn,s->store("hintKeys",custom.withHint(letter,s.equals(builtIn)?null:s,german)));
+        ask.action(a.getString(android.R.string.cancel),Kit.QUIET,null);
+        if(custom.chosen(letter))ask.action(a.getString(R.string.adv_reset_to,builtIn),Kit.TONAL,()->store("hintKeys",custom.withHint(letter,null,german)));
+        ask.show();
+    }
+    /** Every sign of the symbol layers as a button in the card, the current one in the accent; a tap closes the card and picks it. */
+    private void signs(Kit.Ask ask,String current,String builtIn,java.util.function.Consumer<String> pick){
+        Theme t=ui.t;ViewGroup grid=ui.legend(INLINE_GAP);ask.inset().addView(grid,Kit.fill());
         for(String s:KeyCustom.choices()){
             boolean on=s.equals(current);
             TextView v=ui.text(s,Type.ROW_TITLE,on?t.textOnAccent:t.textPrimary);v.setGravity(Gravity.CENTER);
@@ -162,12 +186,9 @@ final class AdvancedKeysPage {
             v.setMinWidth(ui.d(SIGN_BUTTON));v.setMinHeight(ui.d(SIGN_BUTTON));v.setMinimumWidth(ui.d(SIGN_BUTTON));v.setMinimumHeight(ui.d(SIGN_BUTTON));
             v.setContentDescription(s.equals(builtIn)?a.getString(R.string.adv_sign_builtin,s):s);
             if(Build.VERSION.SDK_INT>=30&&on)v.setStateDescription(a.getString(R.string.design_selected));
-            v.setOnClickListener(x->{tick(x);ask.close();store("hintKeys",custom.withHint(letter,s.equals(builtIn)?null:s,german));});
+            v.setOnClickListener(x->{tick(x);ask.close();pick.accept(s);});
             grid.addView(v,new ViewGroup.LayoutParams(ui.d(SIGN_BUTTON),ui.d(SIGN_BUTTON)));
         }
-        ask.action(a.getString(android.R.string.cancel),Kit.QUIET,null);
-        if(custom.chosen(letter))ask.action(a.getString(R.string.adv_reset_to,builtIn),Kit.TONAL,()->store("hintKeys",custom.withHint(letter,null,german)));
-        ask.show();
     }
     /** First tap picks a sign, a tap on another swaps the two, a tap on the picked one lets it go. */
     private void pickSymbol(int at,KeyCustom custom){
@@ -189,7 +210,7 @@ final class AdvancedKeysPage {
         if(count>0)ui.sectionLabel(body,a.getString(R.string.adv_changes),String.valueOf(count));else ui.sectionLabel(body,a.getString(R.string.adv_changes));
         LinearLayout group=ui.settingsGroup(body);
         // A sign chosen under the other layout can equal this layout's own: it is not listed, but "Reset all" still clears it.
-        boolean stored=prefs.contains("hintKeys")||prefs.contains("symbolKeys")||prefs.contains("numpad");
+        boolean stored=prefs.contains("hintKeys")||prefs.contains("symbolKeys")||prefs.contains("numpad")||prefs.contains("periodHold");
         if(count==0){ui.row(group,0,false,a.getString(R.string.adv_none),a.getString(R.string.adv_none_detail),null,null);if(!stored)return;}
         boolean aUmlaut=prefs.getBoolean("aUmlaut",false);
         for(String l:custom.changedHints(german)){
@@ -204,9 +225,10 @@ final class AdvancedKeysPage {
             String detail=a.getString(move.length==2?R.string.adv_change_swap_detail:R.string.adv_change_ring_detail,where);
             undoRow(group,signs.toString(),detail,()->store("symbolKeys",custom.withoutMove(move)));
         }
+        if(!custom.period.isEmpty())undoRow(group,a.getString(R.string.adv_change_hint,"."),a.getString(R.string.adv_change_period_detail,custom.period.length()>1?KeyCustom.PERIOD_SIGNS.replace(""," ").trim():custom.period),()->store("periodHold",""));
         if(custom.calculator)undoRow(group,a.getString(R.string.adv_change_numpad),a.getString(R.string.adv_change_numpad_detail),()->{prefs.edit().remove("numpad").apply();redraw.run();});
         ui.destructiveRow(group,a.getString(R.string.adv_reset_all),()->ui.confirm(a.getString(R.string.adv_reset_all_question),a.getString(R.string.adv_reset_all_detail),
-            a.getString(R.string.adv_reset),true,()->{prefs.edit().remove("hintKeys").remove("symbolKeys").remove("numpad").apply();picked=-1;redraw.run();},a.getString(android.R.string.cancel)));
+            a.getString(R.string.adv_reset),true,()->{prefs.edit().remove("hintKeys").remove("symbolKeys").remove("numpad").remove("periodHold").apply();picked=-1;redraw.run();},a.getString(android.R.string.cancel)));
     }
     /** A change in words; a tap takes it back. The trailing sign says so, and TalkBack reads the row as "undo". */
     private void undoRow(LinearLayout group,String title,String detail,Runnable undo){

@@ -95,13 +95,32 @@ public class CheckPolish {
         field("Suche",InputType.TYPE_CLASS_TEXT,EditorInfo.IME_ACTION_SEARCH);assertFalse(key("Search").isLongClickable());
     }
     @Test public void periodTapStillWritesThePeriod(){
-        open();field("",TEXT,0);View p=key("Period");
+        // Chosen on "Advanced keys": the sentence signs as in 0.11.0 and 0.11.1.
+        open();ime.prefs.edit().putString("periodHold",KeyCustom.PERIOD_SET).commit();field("",TEXT,0);View p=key("Period");
+        tapPeriod(p);assertEquals(".",ic.text.toString());
+        assertTrue("held period offers signs",p.isLongClickable());
+        ime.board.alternate("!");report();assertEquals(".!",ic.text.toString());
+        ime.prefs.edit().remove("periodHold").commit();
+    }
+    @Test public void periodHoldGivesNothingByDefault(){
+        // "?" and "!" sit on letters already: by default holding the period offers nothing and shows no sign (maintainer, 2026-12-15).
+        ime=null;open();ime.prefs.edit().remove("periodHold").commit();field("",TEXT,0);View p=key("Period");
+        assertFalse("no picker",p.isLongClickable());assertNull("no sign",p.getForeground());
+        tapPeriod(p);assertEquals(".",ic.text.toString());
+    }
+    @Test public void periodHoldGivesTheChosenSign(){
+        open();ime.prefs.edit().putString("periodHold","…").commit();field("",TEXT,0);View p=key("Period");
+        assertTrue(p.isLongClickable());assertTrue(p.getForeground() instanceof AlternateKeys.Corner);
+        tapPeriod(p);assertEquals(".",ic.text.toString());
+        ime.board.alternate("…");report();assertEquals(".…",ic.text.toString());
+        // An unknown value (older or broken) is nothing, as the default.
+        ime.prefs.edit().putString("periodHold","ab").commit();open();field("",TEXT,0);assertFalse(key("Period").isLongClickable());
+        ime.prefs.edit().remove("periodHold").commit();
+    }
+    private void tapPeriod(View p){
         long t=android.os.SystemClock.uptimeMillis();
         p.dispatchTouchEvent(android.view.MotionEvent.obtain(t,t,android.view.MotionEvent.ACTION_DOWN,5,5,0));
         p.dispatchTouchEvent(android.view.MotionEvent.obtain(t,t+40,android.view.MotionEvent.ACTION_UP,5,5,0));report();
-        assertEquals(".",ic.text.toString());
-        assertTrue("held period offers signs",p.isLongClickable());
-        ime.board.alternate("!");report();assertEquals(".!",ic.text.toString());
     }
     @Test public void snippetMadeInTheKeyboard(){
         open();while(ime.vault().list("shortcuts").length()>0)ime.vault().remove("shortcuts",0);field("",TEXT,0);ime.board.open("Snippets");layout();

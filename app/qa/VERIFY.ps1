@@ -1,4 +1,4 @@
-param([string]$Serial="emulator-5576",[string[]]$Checks=@("lex","hybrid","learn","typing","speed","rotation","outside","audit","settings"),[string]$ResultsDirectory=$PSScriptRoot)
+param([string]$Serial="emulator-5576",[string[]]$Checks=@("lex","hybrid","learn","typing","speed","rotation","outside","audit","settings"),[string]$ResultsDirectory=$PSScriptRoot,[switch]$AnyBuild)
 $ErrorActionPreference="Stop"
 if($Serial -notmatch '^emulator-\d+$'){throw "Verification uses synthetic personal data and is intended for a dedicated emulator."}
 $repo=Split-Path (Split-Path $PSScriptRoot)
@@ -58,6 +58,19 @@ Push-Location "$qa/dex";try{& "$bt/aapt.exe" add "$qa/test.apk" classes.dex | Ou
 & "$bt/zipalign.exe" -f 4 "$qa/test.apk" "$qa/aligned.apk";check "Align"
 & "$bt/apksigner.bat" sign --ks "$build/key/satz.p12" --ks-pass "file:$build/key/password" --out "$qa/signed.apk" "$qa/aligned.apk";check "Sign"
 & $adb -s $Serial install -r "$qa/signed.apk";check "Install fixture"
+# The checks run against the Satz installed on the emulator, not against the build: a different installed version would be
+# checked unnoticed (#355). Its code must be the code of the last build (classes.dex); install it with BUILD.ps1 -Install.
+if(!$AnyBuild){
+    $path=(& $adb -s $Serial shell pm path ink.satz.keyboard | Where-Object {$_ -like 'package:*base.apk'} | Select-Object -First 1)
+    if(!$path){throw "Satz is not installed on ${Serial}: install the build first (app/BUILD.ps1 -Install -Serial $Serial)"}
+    $installed="$qa/installed.apk";& $adb -s $Serial pull $path.Substring(8).Trim() $installed | Out-Null;check "Pull installed Satz"
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $zip=[IO.Compression.ZipFile]::OpenRead($installed)
+    try{$entry=$zip.GetEntry("classes.dex");$sha=[Security.Cryptography.SHA256]::Create();$stream=$entry.Open();try{$have=[BitConverter]::ToString($sha.ComputeHash($stream)).Replace("-","")}finally{$stream.Dispose()}}
+    finally{$zip.Dispose()}
+    $want=(Get-FileHash -Algorithm SHA256 "$build/classes.dex").Hash
+    if($have -ne $want){throw "The Satz installed on $Serial is not the last build (classes.dex differs): install it with app/BUILD.ps1 -Install -Serial $Serial, or pass -AnyBuild to check the installed one on purpose"}
+}
 & $adb -s $Serial shell ime enable ink.satz.keyboard/ink.satz.SatzIME
 & $adb -s $Serial shell ime set ink.satz.keyboard/ink.satz.SatzIME
 foreach($mode in $Checks){

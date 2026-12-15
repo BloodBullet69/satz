@@ -193,6 +193,10 @@ public final class SatzIME extends InputMethodService {
         }
         // Private input switched on in Settings while a field stays open: Undo forgets every field's text at once (review B3).
         if("private".equals(key)&&p.getBoolean("private",false))track.clear();
+        // Private input or a pause switched in Settings while the keyboard is open (split screen): the keyboard follows at once, not
+        // only at the next field (#354). Posted, so a switch the keyboard itself makes (privacy, pausePrivacy, the pause's end) has
+        // settled first and finds nothing to do.
+        if("private".equals(key)||LearnPause.PREF.equals(key))ui.post(this.privateSync);
         // A design chosen in Settings (same process) shows at once, also while the keyboard is open under the try field.
         if(board!=null&&(KeyboardTheme.PREF_THEME.equals(key)||KeyboardTheme.PREF_ACCENT.equals(key)||KeyboardTheme.PREF_SYSTEM.equals(key)))board.render();
         // Typing languages chosen in Settings: the keyboard's texts follow at once, the lexicon on the prediction worker.
@@ -212,12 +216,14 @@ public final class SatzIME extends InputMethodService {
     @Override public void onCreate(){
         super.onCreate();Insights.current=health;prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);
         prefs.registerOnSharedPreferenceChangeListener(touchSettings);
-        vault.listeners.add(settingsChanged);clipboard=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        vault.listeners.add(settingsChanged);vault.listeners.add(clipReady);clipboard=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
         thread=new HandlerThread("Satz prediction",android.os.Process.THREAD_PRIORITY_BACKGROUND);thread.start();worker=new Handler(thread.getLooper());
         worker.post(this::loadModel);
         android.content.IntentFilter off=new android.content.IntentFilter(Intent.ACTION_SCREEN_OFF);
         if(Build.VERSION.SDK_INT>=33)registerReceiver(screenOff,off,android.content.Context.RECEIVER_NOT_EXPORTED);else registerReceiver(screenOff,off);
         track.allowed=()->!secret();
+        // The history listens from the start, not only once the keyboard was first shown after a restart of its process.
+        listen();
     }
     /**
      * On the prediction worker: the lexicon and the neural model, for the typing languages chosen (Lang). Runs again when
@@ -453,10 +459,10 @@ public final class SatzIME extends InputMethodService {
         // incognito tab). A null editor (launcher, recents, our settings screen) or a search, title or address field is passed on
         // the way to the diagnostics page and must not erase it (#286).
         // A field known as a password only by its placeholder is otherwise ordinary text: it also records none (sensitiveField).
-        sensitiveField=privateMode||clipProtected||passwordField(e);if(sensitiveField)CorrectionDiagnostics.clear();
+        passwordHere=passwordField(e);sensitiveField=privateMode||clipProtected||passwordHere;if(sensitiveField)CorrectionDiagnostics.clear();
         selectionStart=e.initialSelStart;selection=e.initialSelEnd;selectionRange=selectionStart!=selection;expected=-1;symbols=false;locked=false;
         // Undo history: never in protected fields, private input, raw editors or a field that may be a password field.
-        track.field(autofillField,keepsHistory(),selectionStart,selection);
+        track.field(autofillField,keepsHistory(),selectionStart,selection,e);
         // Satz never restarts a field: other text after a restart was set from outside (TextView.setText, so also autofill).
         if(entryLearning&&!leaving)readEntry(false); // after the selection of the restarted field is known
     }
@@ -472,7 +478,7 @@ public final class SatzIME extends InputMethodService {
             (e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)==0&&!privateMode&&!prefs.getBoolean("private",false);
     }
     /** The field erases the last correction decision and records none (#286): private input, a password field, no learning. */
-    private boolean sensitiveField;
+    private boolean sensitiveField,passwordHere;
     static boolean passwordField(EditorInfo e){
         int cls=e.inputType&InputType.TYPE_MASK_CLASS,v=e.inputType&InputType.TYPE_MASK_VARIATION;
         return cls==InputType.TYPE_CLASS_TEXT&&(v==InputType.TYPE_TEXT_VARIATION_PASSWORD||v==InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD||
@@ -528,7 +534,7 @@ public final class SatzIME extends InputMethodService {
     @Override public void onDestroy(){
         if(Insights.current==health)Insights.current=null;
         track.clear();try{unregisterReceiver(screenOff);}catch(IllegalArgumentException e){}
-        finishEntry();destroyed=true;active=false;dictation.leave(false);unlisten();clipboard.removePrimaryClipChangedListener(offerListener);ui.removeCallbacks(clipOfferEnds);invalidatePending();vault.listeners.remove(settingsChanged);vault.setSpelling(null);vault.flush();vault.memory.save();vault.memory.release(lexicon);
+        finishEntry();destroyed=true;active=false;dictation.leave(false);unlisten();clipboard.removePrimaryClipChangedListener(offerListener);ui.removeCallbacks(clipOfferEnds);invalidatePending();vault.listeners.remove(settingsChanged);vault.listeners.remove(clipReady);vault.setSpelling(null);vault.flush();vault.memory.save();vault.memory.release(lexicon);
         prefs.unregisterOnSharedPreferenceChangeListener(touchSettings);
         worker.post(()->{if(predictor!=null)predictor.close();vault.memory.releaseExtra(swipeExtraWords);SwipeModel swipe=swipeModel;swipeModel=null;if(swipe!=null)swipe.close();});thread.quitSafely();super.onDestroy();
     }
@@ -844,6 +850,9 @@ public final class SatzIME extends InputMethodService {
         // A capital follows a sentence end only with the space after it, or a new line, as syncEditor counts it:
         // "www.google.de", "gut.und" and "z.b." go on in small letters (#177). Glued punctuation brings its own space.
         if(text.indexOf('\n')>=0||(" ".equals(text)||glued)&&!secret()&&sentenceEndBefore(ic)){shift=!secret()&&prefs.getBoolean("capital",true);board.render();}
+        // A digit takes the capital as a letter does: "5 km" at the start stays small, as it does in the middle and as syncEditor
+        // finds it after "5 " (#352).
+        else if(shift&&!locked&&!text.isEmpty()&&Character.isDigit(text.codePointBefore(text.length()))){shift=false;board.render();}
         refreshEditor(ic);
         predict();
     }
@@ -1503,7 +1512,8 @@ public final class SatzIME extends InputMethodService {
     }
     void switchLayout(){if(englishOnly())return;prefs.edit().putString("layout",de()?"QWERTY":"QWERTZ").apply();board.render();predict();}
     void privacy(){
-        privateMode=!privateMode;if(privateMode){CorrectionDiagnostics.clear();entryVisit.forget();entryLearning=false;entryWasPrivate=true;track.clear();}
+        // The field's protection follows private mode at once, so a copy after private mode went off in this field counts again (review of #504).
+        privateMode=!privateMode;sensitiveField=privateMode||clipProtected||passwordHere;if(privateMode){CorrectionDiagnostics.clear();entryVisit.forget();entryLearning=false;entryWasPrivate=true;track.clear();}
         // Turned off: offers return; readEntry keeps this field out.
         else{EditorInfo editor=getCurrentInputEditorInfo();entryLearning=editor!=null&&entryLearning(editor);}
         addressSuggestions=optionalFieldSuggestions&&!privateMode;(pausing?prefs.edit():prefs.edit().remove(LearnPause.PREF)).putBoolean("private",privateMode).apply(); // by hand, either way, ends a learning pause (#323)
@@ -1521,6 +1531,13 @@ public final class SatzIME extends InputMethodService {
         if(!privateMode){pausing=true;try{privacy();}finally{pausing=false;}}else board.reset();
         schedulePauseEnd();
     }
+    /** Private input changed outside the keyboard (#354): an open keyboard switches as by a tap, keeping a pause's end; a hidden
+     *  one only takes the value, as onStartInputView would. */
+    private final Runnable privateSync=()->{
+        if(destroyed)return;boolean want=prefs.getBoolean("private",false);
+        if(want!=privateMode){if(active){pausing=true;try{privacy();}finally{pausing=false;}}else privateMode=want;}
+        schedulePauseEnd();
+    };
     /** Set while pausePrivacy turns private input on, so privacy() keeps the pause's end. */
     private boolean pausing;
     /** End of the running pause, or 0. */
@@ -1686,19 +1703,27 @@ public final class SatzIME extends InputMethodService {
         boolean keepGeneral=engine&&shadow&&memoryLearning()&&shadowCounting();
         final String learnedPhrase=phrase;final List<String> leading=first;
         final List<String> offers=target==null&&!reviewing?entryOffers(p,engine):Collections.emptyList();final boolean entryField=entryKind!=null;
-        // Stage 2: at a sentence start the strip stays empty before a letter, unless the memory has seen sentences begin
-        // and the switch "Suggestions at sentence start" is on (decision of 02.12.2026, on by default).
+        // Stage 2: at a sentence start the strip shows before a letter only the sentence starts the memory has learned, with
+        // the switch "Suggestions at sentence start" (decision of 02.12.2026; off by default since 15.12.2026). After a
+        // finished sentence general sentence starts fill it up to three (decision of 15.12.2026); an empty field stays as it was.
         boolean sentenceStart=p.isEmpty()&&h.isEmpty();
-        WordMemory.View memoryView=engine&&sentenceStart&&prefs.getBoolean("sentenceStarts",true)?vault.memory.view():null;
+        WordMemory.View memoryView=engine&&sentenceStart&&prefs.getBoolean("sentenceStarts",false)?vault.memory.view():null;
         boolean starts=memoryView!=null&&memoryView.startRow>=0;
-        if(sentenceStart&&!starts&&personal.isEmpty()&&offers.isEmpty()){entryOffers.clear();board.suggestions(Collections.emptyList());if(shadow)recordShadow(p,Collections.emptyList(),Collections.emptyList());return;}
+        InputConnection startIc=sentenceStart&&!generic&&!secret()&&target==null&&!reviewing?getCurrentInputConnection():null;
+        // Only once the sentence end has its space or new line, as the automatic capital waits for it (#177): right after the
+        // mark the strip would offer "ich" in small letters (#511), and "www.google." is no sentence end.
+        final String previous=startIc==null||!sentenceEndBefore(startIc)?"":previousSentence(startIc);final boolean fill=!previous.isEmpty();
+        if(sentenceStart&&!starts&&!fill&&personal.isEmpty()&&offers.isEmpty()){entryOffers.clear();board.suggestions(Collections.emptyList());if(shadow)recordShadow(p,Collections.emptyList(),Collections.emptyList());return;}
         queued=()->{
             if(ticket!=revision)return;List<String> base=Collections.emptyList(),general=null;
             if(predictor!=null){
-                predictor.personal(engine?vault.memory.view():null,mistakes,keepGeneral);predictor.sentenceStarts(prefs.getBoolean("sentenceStarts",true));predictor.phrases(phraseSlot);
-                predictor.context(h,document);updatePredictionHealth();base=predictor.suggest(p,german,umlautKeys,false,taps,keys);
-                // Without the memory the strip is empty at a sentence start, so that is the general strip there.
-                if(keepGeneral)general=sentenceStart?Collections.emptyList():predictor.withGeneral(()->predictor.suggest(p,german,umlautKeys,false,taps,keys));
+                predictor.personal(engine?vault.memory.view():null,mistakes,keepGeneral);predictor.sentenceStarts(prefs.getBoolean("sentenceStarts",false));predictor.phrases(phraseSlot);
+                predictor.context(h,document);updatePredictionHealth();
+                // At a sentence start the general model knows no sentence starts (it offered "is", "and", "has"): only the learned
+                // ones come from it, the general ones from generalStarts below.
+                base=sentenceStart&&!starts?Collections.emptyList():predictor.suggest(p,german,umlautKeys,false,taps,keys);
+                // Without the memory a sentence start shows the general sentence starts, so that is the general strip there.
+                if(keepGeneral)general=sentenceStart?(fill?predictor.generalStarts(previous,german,3):Collections.emptyList()):predictor.withGeneral(()->predictor.suggest(p,german,umlautKeys,false,taps,keys));
                 if(target!=null&&spelling!=null)base=spelling.rankForEdit(base,p,target.following);
             }
             LinkedHashMap<String,String> words=new LinkedHashMap<>();
@@ -1729,6 +1754,9 @@ public final class SatzIME extends InputMethodService {
                     for(String w:predictor.suggest(prefix,german,umlautKeys,false))
                         if(!w.equalsIgnoreCase(p))words.putIfAbsent(Predictor.norm(w),w);
                 }
+            }
+            if(predictor!=null&&fill&&words.size()<3)for(String w:predictor.generalStarts(previous,german,3+words.size())){
+                if(words.size()>=3)break;words.putIfAbsent(Predictor.norm(w),upper?Predictor.upper(w):w);
             }
             if(predictor!=null&&words.size()<3){
                 for(String candidate:predictor.wholeWordRepairs(p,german)){
@@ -1904,6 +1932,7 @@ public final class SatzIME extends InputMethodService {
         if(!clipLetter)return;clipLetter=false;if(++clipWords>=CLIP_PASS_WORDS)passClipOffer();
     }
     void passClipOffer(){if(clipOffered!=0&&clipOffered!=clipPassed&&clipOffered!=clipUsed){clipPassed=clipOffered;if(board!=null)board.suggestionsAgain();}}
+    private boolean clipWaiting;private final Runnable clipReady=()->{if(clipWaiting&&vault.ready){clipWaiting=false;captureClip();}};
     void enableClips(){prefs.edit().putBoolean("clips",true).apply();listen();captureClip();}
     void captureClip(){
         if(destroyed||!prefs.getBoolean("clips",true))return;
@@ -1914,13 +1943,16 @@ public final class SatzIME extends InputMethodService {
             // Each clip is looked at once (its time stamp, in memory only): a clip removed from the history does not come back
             // when the keyboard opens again, and one copied in a protected field is not taken in later from another field.
             long stamp=d.getTimestamp();if(stamp!=0&&stamp==seenClip)return;
-            // Shown, the field's protection counts as before. Hidden, private mode and the last field's protection of its content
-            // count (a password, a field that asks not to learn): such a clip is dropped, not taken in later from another field.
-            if(active?secret():privateMode||prefs.getBoolean("private",false)||clipProtected){seenClip=stamp;return;}
+            // What protects the copied content counts, shown or hidden: private mode and the field's protection of its content (a
+            // password, a field that asks not to learn); such a clip is dropped, not taken in later from another field. A field that
+            // only takes no suggestions (an address bar, a search, an e-mail field, a terminal) does not protect what is copied:
+            // the strip offers such a clip in the next field, so the history keeps it as well.
+            if(privateMode||prefs.getBoolean("private",false)||clipProtected||active&&sensitiveField){seenClip=stamp;return;}
             // A clip older than this process that is more than an hour old was there before: after the keyboard was restarted
             // it is not taken in again (a removed entry would otherwise come back as new).
             if(stamp!=0&&stamp<started&&System.currentTimeMillis()-stamp>3600000L){seenClip=stamp;return;}
-            if(!vault.ready)return;seenClip=stamp;
+            // A clip that comes before the store is open is taken in once it is (clipReady), not dropped.
+            if(!vault.ready){clipWaiting=true;return;}seenClip=stamp;
             // Text of any kind: a selection copied in a browser is text/html, whose item also carries the plain text.
             if(!d.hasMimeType("text/*")||(d.getExtras()!=null&&d.getExtras().getBoolean("android.content.extra.IS_SENSITIVE",false)))return;
             CharSequence s=clip.getItemAt(0).getText();if(s==null||s.length()>2048)return;String t=s.toString();

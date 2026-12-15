@@ -24,7 +24,6 @@ final class Board implements CharakterPlay.Stage {
     /** The tools in the strip: the writer's own, or the default. */
     static String tools(android.content.SharedPreferences p){return p.getString("tools",p.getBoolean(TOOLS_CHECKED,false)?TOOLS:TOOLS_BEFORE);}
     /** What holding the period offers, the first chosen when the finger does not move. */
-    static final String PERIOD_HOLD="?!:;…-";
     /** Every tool the strip can hold, in the order of the toolbar page and of the strip editor. */
     static final String[] ALL_TOOLS={"Clipboard","Emoji","Snippets","Layout","Cursor","Calculator","Undo"};
     /**
@@ -358,9 +357,10 @@ final class Board implements CharakterPlay.Stage {
         if(!searching)cursorGesture(space);
         if(splitting){bottom.addView(gap());cursorGesture(key(bottom,"","Space",4.2f-1.9f,SPACE,()->s.separator(" ")));}
         View period=key(bottom,".","Period",.8f,CONTROL,()->s.separator("."));
-        // Holding the period offers the other sentence signs, chosen by sliding as on the letters (maintainer's choice of
-        // 2026-12-11); a tap writes the period as before.
-        if(!searching){alternates.bind(period,PERIOD_HOLD,()->s.separator("."));corner(period,"?!");}
+        // Holding the period gives what the person chose on "Advanced keys" (KeyCustom.period): by default nothing, since
+        // "?" and "!" already sit on letters (maintainer, 2026-12-15); else the sentence signs to slide over, or one sign.
+        // A tap writes the period as before.
+        if(!searching&&!custom.period.isEmpty()){alternates.bind(period,custom.period,()->s.separator("."));corner(period,custom.periodCorner());}
         String action=actionLabel();View enter;
         if(action.isEmpty())enter=icon(bottom,"Enter",1.4f,ACTION,look.text(KeyboardTheme.Part.ACTION),s::enter);
         else fitText((TextView)(enter=key(bottom,actionText(action),action,1.4f,ACTION,s::enter)),14*look.scale(),8);
@@ -885,7 +885,8 @@ final class Board implements CharakterPlay.Stage {
         android.view.inputmethod.InputConnection ic=s.getCurrentInputConnection();if(ic==null)return null;
         CharSequence before=ic.getTextBeforeCursor(65,0);if(before==null||before.length()==0)return null;String t=before.toString();
         // More than 64 signs: only a sum that starts after something that is no part of a sum, never the end of a longer one (review of #389).
-        if(t.length()>64){int at=-1;for(int i=t.length()-1;i>=0;i--)if("0123456789+-−×÷*/%().,= ".indexOf(t.charAt(i))<0){at=i;break;}if(at<0)return null;t=t.substring(at+1);}
+        // The signs are those StripOffer.SUM takes into a sum, "x" and "^" among them (#391).
+        if(t.length()>64){int at=-1;for(int i=t.length()-1;i>=0;i--)if("0123456789+-−×÷*/x^%().,= ".indexOf(t.charAt(i))<0){at=i;break;}if(at<0)return null;t=t.substring(at+1);}
         return StripOffer.calc(t.endsWith("=")?t:t+"=",s.de());
     }
     private boolean fieldEnds(String end){android.view.inputmethod.InputConnection ic=s.getCurrentInputConnection();CharSequence b=ic==null?null:ic.getTextBeforeCursor(1,0);return b!=null&&b.toString().equals(end);}

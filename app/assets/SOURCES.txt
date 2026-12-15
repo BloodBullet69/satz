@@ -17,6 +17,7 @@ https://en.wiki.tatoeba.org/articles/show/using-the-tatoeba-corpus
 
 The expanded vocabulary and frequency priors in lex.pack adapt the English and German data from wordfreq 3.1.1 by Robyn Speer and contributors. The derived lex.pack is supplied under Creative Commons Attribution-ShareAlike 4.0. Modifications include filtering, merging languages, rescaling priors, moving the weight of ss spellings to their ß forms (app/tools/eszett_prior.py), case metadata and combination with context counts. The full upstream credits and source-specific notices are included in wordfreq-credits.txt.
 https://github.com/rspeer/wordfreq
+starts.txt lists the most frequent first words of the bundled Tatoeba sentences with an even ID (app/tools/sentence_starts.py), German and English, as general sentence starts for the suggestion strip. Same sources and terms as the Tatoeba sentences above.
 lang.share holds, for every lex.pack word, its English share of the same wordfreq 3.1.1 frequencies (app/tools/language_share.py), used only with the typing language "English only"; capitalization adjustments come from the bundled English Tatoeba sentences. It is supplied under the same terms as lex.pack.
 swipe-extra.txt holds further German words of the same wordfreq 3.1.1 large_de list that lex.pack lacks, with their frequency (Zipf at least 1.5, at least six letters, filtered by app/swipe/tools/extra_words.py), used only to read swipes. It is supplied under the same terms as lex.pack.
 https://creativecommons.org/licenses/by-sa/4.0/

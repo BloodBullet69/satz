@@ -1,0 +1,8 @@
+tatoeba-de-odd	known language	n=17514	top3=24.16%	['ich', 'er', 'das']
+tatoeba-de-odd	mixed .5	n=17514	top3=15.94%	['ich', 'i', 'the']
+tatoeba-en-odd	known language	n=38256	top3=22.03%	['i', 'the', 'he']
+tatoeba-en-odd	mixed .5	n=38256	top3=18.71%	['ich', 'i', 'the']
+en_ewt-ud-test.conllu	known language	n=1893	top3=19.49%	['i', 'the', 'he']
+en_ewt-ud-test.conllu	mixed .5	n=1893	top3=18.65%	['ich', 'i', 'the']
+de_gsd-ud-test.conllu	known language	n=886	top3=7.90%	['ich', 'er', 'das']
+de_gsd-ud-test.conllu	mixed .5	n=886	top3=2.71%	['ich', 'i', 'the']

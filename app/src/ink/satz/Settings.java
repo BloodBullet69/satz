@@ -1058,7 +1058,7 @@ public final class Settings extends Activity {
         LinearLayout typing=ui.settingsGroup(body);
         toggle(typing,getString(R.string.pred_autocorrect),getString(R.string.pred_autocorrect_detail),"autocorrect",true);
         toggle(typing,getString(R.string.pred_editor),getString(R.string.pred_editor_detail),"editorContext",true);
-        toggle(typing,getString(R.string.pred_sentence_starts),getString(R.string.pred_sentence_starts_detail),"sentenceStarts",true);
+        toggle(typing,getString(R.string.pred_sentence_starts),getString(R.string.pred_sentence_starts_detail),"sentenceStarts",false);
         toggle(typing,getString(R.string.pred_phrases),getString(R.string.pred_phrases_detail),"phrases",false);
         toggle(typing,getString(R.string.pred_emoji),getString(R.string.pred_emoji_detail),"emojiSuggest",true);
         toggle(typing,getString(R.string.pred_clip_offer),getString(R.string.pred_clip_offer_detail),"clipOffer",true);
@@ -1616,7 +1616,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.11.1";
+        String version="0.11.2";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

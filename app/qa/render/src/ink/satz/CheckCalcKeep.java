@@ -136,10 +136,11 @@ public class CheckCalcKeep {
         ime.prefs.edit().putBoolean("calcDirect",false).commit();
     }
     @Test public void holdKeysShowWhatHoldingGives(){
-        open();field("",TEXT,0);
+        // The period shows a sign only when its hold gives one (setting "periodHold", maintainer 2026-12-15).
+        ime=null;open();ime.prefs.edit().putString("periodHold",KeyCustom.PERIOD_SET).commit();field("",TEXT,0);
         assertTrue(emojiKey().getForeground() instanceof AlternateKeys.Corner);assertTrue(key("Period").getForeground() instanceof AlternateKeys.Corner);
         ime.prefs.edit().putBoolean("hints",false).commit();open();field("",TEXT,0);
-        assertNull("off with the letters' signs",key("Period").getForeground());ime.prefs.edit().putBoolean("hints",true).commit();
+        assertNull("off with the letters' signs",key("Period").getForeground());ime.prefs.edit().putBoolean("hints",true).remove("periodHold").commit();
     }
     @Test public void switchTurnsTheCalculatorOffAndTheToolOpensIt(){
         ime=null;open();ime.prefs.edit().putBoolean("calcHold",false).commit();field("",TEXT,0);
@@ -164,5 +165,25 @@ public class CheckCalcKeep {
         EditorInfo other=editor(7);other.hintText="Betreff";
         ime.onStartInput(other,true);ime.onStartInputView(other,true);idle();layout();
         assertFalse("another web field gets the letters: "+keys(),keys().contains("Insert result"));
+    }
+    /** #391: past 64 signs before the cursor, "x" and "^" are part of the sum, so it is never cut behind them into a wrong result. */
+    private String numberModeResult(String before){
+        open();field("",TEXT,0);emojiKey().performLongClick();layout();tap("Calculator mode");
+        ic.text.append(before);Selection.setSelection(ic.text,ic.text.length());report();ime.board.render();layout();
+        String out=keys().contains("Result")?null:"none";
+        if(out==null){tap("Result");out=ic.text.toString().substring(before.length());}
+        ime.prefs.edit().putBoolean("calcDirect",false).commit();return out;
+    }
+    private static String as(int n){StringBuilder b=new StringBuilder();for(int i=0;i<n;i++)b.append('a');return b.toString();}
+    @Test public void longTextBeforePowerAndTimesGivesTheWholeResult(){
+        assertEquals("64 signs","=12",numberModeResult(as(58)+" 2^3+4"));
+        assertEquals("65 signs, ^","=12",numberModeResult(as(59)+" 2^3+4"));
+        assertEquals("65 signs, x","=10",numberModeResult(as(59)+" 2x3+4"));
+        assertEquals("65 signs, *","=10",numberModeResult(as(59)+" 2*3+4"));
+    }
+    @Test public void longSumWithPowerOrTimesIsNotCut(){
+        StringBuilder b=new StringBuilder();for(int i=0;i<30;i++)b.append("1+");
+        assertEquals("30x 1+ before 2^3+4","none",numberModeResult(b+"2^3+4"));
+        assertEquals("30x 1+ before 2x3+4","none",numberModeResult(b+"2x3+4"));
     }
 }

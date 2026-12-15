@@ -51,7 +51,7 @@
     <string name="pred_editor">Wörter aus dem aktuellen Textfeld nutzen</string>
     <string name="pred_editor_detail">Bei eingeschaltetem Lernen können Wörter aus dem aktuellen Textfeld früher in den Vorschlägen erscheinen.</string>
     <string name="pred_sentence_starts">Vorschläge am Satzanfang</string>
-    <string name="pred_sentence_starts_detail">Bei eingeschaltetem Lernen zeigt die Leiste vor dem ersten Buchstaben Wörter, mit denen du Sätze oft beginnst. Aus: Sie bleibt dort leer.</string>
+    <string name="pred_sentence_starts_detail">Bei eingeschaltetem Lernen zeigt die Leiste am Satzanfang zuerst Wörter, mit denen du Sätze oft beginnst. Nach einem fertigen Satz füllt sie immer mit häufigen Satzanfängen auf.</string>
     <string name="pred_phrases">Wendungen vorschlagen</string>
     <string name="pred_phrases_detail">Zeigt in der Leiste auch die nächsten Wörter, wo sie fast immer folgen, etwa „Liebe Grüße“. Nur beim Antippen, nie von selbst.</string>
     <string name="pred_emoji">Emoji vorschlagen</string>
@@ -608,6 +608,11 @@
     <string name="adv_hint_swap_second">%1$s gewählt. Tippe das Zeichen an, mit dem es tauschen soll, oder noch einmal %1$s, um es loszulassen.</string>
     <string name="adv_numpad">Reihenfolge im Ziffernblock</string>
     <string-array name="adv_numpad_orders"><item>Telefon · 1 2 3 oben</item><item>Rechner · 7 8 9 oben</item></string-array>
+    <string name="adv_period">Halten auf dem Punkt</string>
+    <string-array name="adv_period_options"><item>Nichts, nur der Punkt</item><item>Satzzeichen · \? ! : ; … -</item><item>Ein Zeichen nach Wahl</item></string-array>
+    <string name="adv_period_title">Punkt-Taste</string>
+    <string name="adv_period_body">Was Halten auf dem Punkt ergibt. Das Zeichen steht auch klein auf der Taste.</string>
+    <string name="adv_change_period_detail">ergibt %s statt nichts</string>
     <string name="adv_key">%1$s, Halten ergibt %2$s</string>
     <string name="adv_key_changed">%1$s, Halten ergibt %2$s, geändert</string>
     <string name="adv_sign">%s</string>

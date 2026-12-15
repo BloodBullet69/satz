@@ -1,0 +1,73 @@
+MEASURE	start	5 km in mi	5 Km in mi	5 km in mi	WRONG
+MEASURE	after-sentence	5 km in mi	5 Km in mi	5 km in mi	WRONG
+MEASURE	mid-sentence	5 km in mi	5 km in mi	5 km in mi	right
+MEASURE	start	3 kg mehl	3 Kg mehl	3 kg Mehl	WRONG
+MEASURE	after-sentence	3 kg mehl	3 Kg mehl	3 kg Mehl	WRONG
+MEASURE	mid-sentence	3 kg mehl	3 kg mehl	3 kg Mehl	WRONG
+MEASURE	start	10 min warten	10 Min warten	10 min warten	WRONG
+MEASURE	after-sentence	10 min warten	10 Min warten	10 min warten	WRONG
+MEASURE	mid-sentence	10 min warten	10 min warten	10 min warten	right
+MEASURE	start	2 mal klingeln	2 Mal klingeln	2 mal klingeln	WRONG
+MEASURE	after-sentence	2 mal klingeln	2 Mal klingeln	2 mal klingeln	WRONG
+MEASURE	mid-sentence	2 mal klingeln	2 mal klingeln	2 mal klingeln	right
+MEASURE	start	20 uhr passt	20 Uhr passt	20 Uhr passt	right
+MEASURE	after-sentence	20 uhr passt	20 Uhr passt	20 Uhr passt	right
+MEASURE	mid-sentence	20 uhr passt	20 uhr passt	20 Uhr passt	WRONG
+MEASURE	start	3 tage noch	3 Tage noch	3 Tage noch	right
+MEASURE	after-sentence	3 tage noch	3 Tage noch	3 Tage noch	right
+MEASURE	mid-sentence	3 tage noch	3 tage noch	3 Tage noch	WRONG
+MEASURE	start	5 minuten noch	5 Minuten noch	5 Minuten noch	right
+MEASURE	after-sentence	5 minuten noch	5 Minuten noch	5 Minuten noch	right
+MEASURE	mid-sentence	5 minuten noch	5 minuten noch	5 Minuten noch	WRONG
+MEASURE	start	2 personen kommen	2 Personen kommen	2 Personen kommen	right
+MEASURE	after-sentence	2 personen kommen	2 Personen kommen	2 Personen kommen	right
+MEASURE	mid-sentence	2 personen kommen	2 personen kommen	2 Personen kommen	WRONG
+MEASURE	start	10 euro reichen	10 Euro reichen	10 Euro reichen	right
+MEASURE	after-sentence	10 euro reichen	10 Euro reichen	10 Euro reichen	right
+MEASURE	mid-sentence	10 euro reichen	10 euro reichen	10 Euro reichen	WRONG
+MEASURE	start	4 leute kommen	4 Leute kommen	4 Leute kommen	right
+MEASURE	after-sentence	4 leute kommen	4 Leute kommen	4 Leute kommen	right
+MEASURE	mid-sentence	4 leute kommen	4 leute kommen	4 Leute kommen	WRONG
+MEASURE	start	7 stunden fahrt	7 Stunden fahrt	7 Stunden Fahrt	WRONG
+MEASURE	after-sentence	7 stunden fahrt	7 Stunden fahrt	7 Stunden Fahrt	WRONG
+MEASURE	mid-sentence	7 stunden fahrt	7 stunden fahrt	7 Stunden Fahrt	WRONG
+MEASURE	start	2 bier bitte	2 Bier bitte	2 Bier bitte	right
+MEASURE	after-sentence	2 bier bitte	2 Bier bitte	2 Bier bitte	right
+MEASURE	mid-sentence	2 bier bitte	2 bier bitte	2 Bier bitte	WRONG
+MEASURE	start	3 oder 4	3 Oder 4	3 oder 4	WRONG
+MEASURE	after-sentence	3 oder 4	3 Oder 4	3 oder 4	WRONG
+MEASURE	mid-sentence	3 oder 4	3 oder 4	3 oder 4	right
+MEASURE	start	5 bis 6	5 Bis 6	5 bis 6	WRONG
+MEASURE	after-sentence	5 bis 6	5 Bis 6	5 bis 6	WRONG
+MEASURE	mid-sentence	5 bis 6	5 bis 6	5 bis 6	right
+MEASURE	start	2 und 3	2 Und 3	2 und 3	WRONG
+MEASURE	after-sentence	2 und 3	2 Und 3	2 und 3	WRONG
+MEASURE	mid-sentence	2 und 3	2 und 3	2 und 3	right
+MEASURE	start	8 ist gut	8 Ist gut	8 ist gut	WRONG
+MEASURE	after-sentence	8 ist gut	8 Ist gut	8 ist gut	WRONG
+MEASURE	mid-sentence	8 ist gut	8 ist gut	8 ist gut	right
+MEASURE	start	3 apples left	3 Apples left	3 apples left	WRONG
+MEASURE	after-sentence	3 apples left	3 Apples left	3 apples left	WRONG
+MEASURE	mid-sentence	3 apples left	3 apples left	3 apples left	right
+MEASURE	start	5 more minutes	5 More minutes	5 more minutes	WRONG
+MEASURE	after-sentence	5 more minutes	5 More minutes	5 more minutes	WRONG
+MEASURE	mid-sentence	5 more minutes	5 more minutes	5 more minutes	right
+MEASURE	start	2 days left	2 Days left	2 days left	WRONG
+MEASURE	after-sentence	2 days left	2 Days left	2 days left	WRONG
+MEASURE	mid-sentence	2 days left	2 days left	2 days left	right
+MEASURE	start	10 people came	10 People came	10 people came	WRONG
+MEASURE	after-sentence	10 people came	10 People came	10 people came	WRONG
+MEASURE	mid-sentence	10 people came	10 people came	10 people came	right
+MEASURE	start	1 sec	1 Sec	1 sec	WRONG
+MEASURE	after-sentence	1 sec	1 Sec	1 sec	WRONG
+MEASURE	mid-sentence	1 sec	1 sec	1 sec	right
+MEASURE	start	30 grad heute	30 Grad heute	30 Grad heute	right
+MEASURE	after-sentence	30 grad heute	30 Grad heute	30 Grad heute	right
+MEASURE	mid-sentence	30 grad heute	30 grad heute	30 Grad heute	WRONG
+MEASURE	start	4 wochen urlaub	4 Wochen urlaub	4 Wochen Urlaub	WRONG
+MEASURE	after-sentence	4 wochen urlaub	4 Wochen urlaub	4 Wochen Urlaub	WRONG
+MEASURE	mid-sentence	4 wochen urlaub	4 wochen urlaub	4 Wochen Urlaub	WRONG
+MEASURE	start	6 monate her	6 Monate her	6 Monate her	right
+MEASURE	after-sentence	6 monate her	6 Monate her	6 Monate her	right
+MEASURE	mid-sentence	6 monate her	6 monate her	6 Monate her	WRONG
+MEASURE-SUM	start 9/24	after-sentence 9/24	mid-sentence (reference) 12/24
