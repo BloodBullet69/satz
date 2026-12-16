@@ -212,6 +212,29 @@ public class AppChecks extends Instrumentation {
                 }
                 out.putString("result",new JSONObject().put("mode",mode).put("ok",true).toString());finish(Activity.RESULT_OK,out);return;
             }
+            if(mode.equals("e2e-prepare-de")||mode.equals("e2e-prepare-en")||mode.equals("e2e-restore")){
+                // G2-lite (E2EChecks): the layout of the traces, no automatic capital (the traces are lower case) and no learning (no
+                // personal key centres, nothing learned from the public sentences), so the keyboard decides on the desktop replay's inputs.
+                android.content.SharedPreferences prefs=c.getSharedPreferences("preferences",0),saved=c.getSharedPreferences("qa-e2e-snapshot",0);
+                String[] flags={"learn","capital","umlautKeys","aUmlaut"};
+                if(!mode.equals("e2e-restore")){
+                    require(!Lang.englishOnly(prefs),"the end-to-end check needs both typing languages");
+                    if(!saved.contains("active")){
+                        android.content.SharedPreferences.Editor capture=saved.edit().putBoolean("active",true);
+                        for(String f:flags)if(prefs.contains(f))capture.putBoolean(f,prefs.getBoolean(f,false));
+                        if(prefs.contains("layout"))capture.putString("layout",prefs.getString("layout","QWERTZ"));
+                        require(capture.commit(),"save e2e state");
+                    }
+                    require(prefs.edit().putBoolean("learn",false).putBoolean("capital",false).putBoolean("umlautKeys",false).putBoolean("aUmlaut",false)
+                        .putString("layout",mode.endsWith("-de")?"QWERTZ":"QWERTY").commit(),"apply e2e state");
+                }else if(saved.contains("active")){
+                    android.content.SharedPreferences.Editor restore=prefs.edit();
+                    for(String f:flags)if(saved.contains(f))restore.putBoolean(f,saved.getBoolean(f,false));else restore.remove(f);
+                    if(saved.contains("layout"))restore.putString("layout",saved.getString("layout","QWERTZ"));else restore.remove("layout");
+                    require(restore.commit()&&saved.edit().clear().commit(),"restore e2e state");
+                }
+                out.putString("result",new JSONObject().put("mode",mode).put("ok",true).toString());finish(Activity.RESULT_OK,out);return;
+            }
             if(mode.startsWith("charakter-")){
                 // Level for the paired latency check (charakter-speed): the speed check runs once in Classic and once in Playful.
                 android.content.SharedPreferences prefs=c.getSharedPreferences("preferences",0),saved=c.getSharedPreferences("qa-charakter-snapshot",0);

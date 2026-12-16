@@ -91,6 +91,21 @@ public class CheckClipCapture {
         ime.privacy();idle();copy("Wieder privat");assertFalse("on again by a tap",kept("Wieder privat"));
         ime.privacy();idle();hide();
     }
+    /** #564: a field known as a password only by its hint protects copies also while the keyboard is hidden in it; the next ordinary field takes them again. */
+    @Test public void hintPasswordFieldWithKeyboardHiddenStaysOut(){
+        open();
+        try{java.lang.reflect.Field f=android.inputmethodservice.InputMethodService.class.getDeclaredField("mStartedInputConnection");f.setAccessible(true);f.set(ime,new BaseInputConnection(new View(ime),true));}
+        catch(ReflectiveOperationException e){throw new AssertionError(e);}
+        EditorInfo e=new EditorInfo();e.inputType=InputType.TYPE_CLASS_TEXT;e.hintText="Passwort";e.packageName="org.example";e.fieldId=++id;
+        ime.onStartInput(e,false);ime.onStartInputView(e,false);idle();
+        copy("Synthetisch sichtbar");assertFalse("keyboard shown",kept("Synthetisch sichtbar"));
+        ime.onFinishInputView(false);idle();copy("Synthetisch versteckt");
+        assertFalse("keyboard hidden in the same field",kept("Synthetisch versteckt"));
+        ime.onFinishInput();idle();copy("Synthetisch auf dem Startbildschirm");
+        assertTrue("field left, no new field yet (review)",kept("Synthetisch auf dem Startbildschirm"));
+        field(MESSAGE,0);copy("Wieder ein normales Feld");
+        assertTrue("next ordinary field",kept("Wieder ein normales Feld"));hide();
+    }
     @Test public void hiddenKeyboardStillTakesCopies(){
         open();field(MESSAGE,0);hide();copy("Kopiert ohne Tastatur");
         assertTrue("copied with the keyboard hidden",kept("Kopiert ohne Tastatur"));

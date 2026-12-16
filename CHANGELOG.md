@@ -2,6 +2,30 @@
 
 What changed in each version of Satz, newest first. Detailed notes and known limitations are in [docs/releases](docs/releases). Signed APKs are on the [releases page](https://github.com/BloodBullet69/satz/releases). Numbers like PR #63 or Issue #58 in these notes refer to the development history, which is not public.
 
+## Version 0.11.5
+
+Fixes after further testing. This version also brings the improvements of 0.11.4, which was not published here: the paste offer as a small pill, three words more often with the cursor in a long word, and a question before unsaved changes to your own design are lost.
+
+### Fixed
+- Password fields known only by their hint ("Password", "PIN"): Satz learns no words there, shows no suggestions and does not correct. Copies from such a field stay out of the clipboard history also with the keyboard hidden.
+- Undo works again in the same field after you turn private input off; what came before stays discarded.
+- A suggestion no longer sticks to a word whose accent is stored as a separate character (such as "Café" from some apps).
+- A suggestion tapped while the cursor moves is no longer written at the new place.
+- The copy pill responds even when new suggestions arrive while you tap it, and pastes nothing at a new place if the cursor moves meanwhile.
+- Your own design keeps a design's type size (for example High contrast) when you change the accent or use the mix, and no longer falls back to an earlier design after a detour through the keyboard.
+- An interrupted replacement of the voice model keeps its backup if it cannot be moved back right away, also when a new import fails in between.
+- A hidden paste offer no longer keeps the copied text in memory longer than needed.
+
+## Version 0.11.4
+
+Small improvements: an offer to paste copied text now sits as a small pill beside your words, the strip shows three words more often with the cursor in a long word, and your own design asks before unsaved changes are lost.
+
+### Better
+- After you copy text, the offer to paste it is a small tinted pill at the front of the strip. Words and tools stay beside it. Tap the pill to paste, hold it to hide the offer. Password, email and address fields keep the full row as before.
+- With the cursor inside a long word, such as "Straftatbestand", the strip now fills free places with known words that start the same way, so it shows three words more often.
+- Leaving "Your own design" with changes you have not saved now asks first: cancel, discard or save. Before, the changes simply stayed in use.
+- The eight accent colors on the Design page stand in one row.
+
 ## Version 0.11.3
 
 More choice in how the keyboard looks: five new designs, four more accent colors and a design of your own, mixed from the building blocks of every design. The strip is calmer with the cursor inside a word, and setup can download the voice model.

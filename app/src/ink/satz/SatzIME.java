@@ -205,6 +205,10 @@ public final class SatzIME extends InputMethodService {
     };
     /** externalSelection is posted and has not run: a move the keyboard did not make may be waiting to be checked (#294). */
     private boolean selectionCheck;
+    /** No moved cursor or selection is waiting to be read: what the strip shows still belongs where the cursor is (#561). */
+    boolean selectionSettled(){return !selectionCheck;}
+    /** Where the cursor or selection is now, as one number, to see whether it moved during a press. */
+    long selectionNow(){return ((long)selectionStart<<32)^(selection&0xffffffffL);}
     private final Runnable externalSelection=()->{
         selectionCheck=false;if(!active)return;
         InputConnection ic=getCurrentInputConnection();if(ic==null)return;
@@ -426,7 +430,8 @@ public final class SatzIME extends InputMethodService {
             v==InputType.TYPE_TEXT_VARIATION_PASSWORD||v==InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD||
             v==InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD||v==InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS||
             v==InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS||v==InputType.TYPE_TEXT_VARIATION_URI||
-            (!prose&&(type&InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)!=0)||(e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)!=0;
+            (!prose&&(type&InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)!=0)||(e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)!=0||
+            passwordHint(e.hintText); // a password known only by its hint learns and suggests nothing either (#566)
         addressField=cls==InputType.TYPE_CLASS_TEXT&&v==InputType.TYPE_TEXT_VARIATION_URI;offerless=passwordField(e);
         // Browsers mark their address and search bar as a web address that asks for no suggestions (#310). A swipe there writes
         // the word like a tap would; nothing is learned or counted, because the field stays restricted (secret()).
@@ -444,11 +449,10 @@ public final class SatzIME extends InputMethodService {
         this.autofillField=autofillField;
         boolean ordinaryText=v==InputType.TYPE_TEXT_VARIATION_NORMAL||v==InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT
             ||v==InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE||v==InputType.TYPE_TEXT_VARIATION_LONG_MESSAGE;
-        optionalFieldSuggestions=cls==InputType.TYPE_CLASS_TEXT&&restricted&&v!=InputType.TYPE_TEXT_VARIATION_PASSWORD&&
-            v!=InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD&&v!=InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD;
+        optionalFieldSuggestions=cls==InputType.TYPE_CLASS_TEXT&&restricted&&!passwordField(e);
         addressSuggestions=optionalFieldSuggestions&&!prefs.getBoolean("private",false);manualShift=false;
         correctableField=(!restricted||ordinaryText&&Build.VERSION.SDK_INT>=31)&&v!=InputType.TYPE_TEXT_VARIATION_PERSON_NAME&&
-            v!=InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS&&!"ink.satz.practice".equals(e.privateImeOptions);
+            v!=InputType.TYPE_TEXT_VARIATION_POSTAL_ADDRESS&&!"ink.satz.practice".equals(e.privateImeOptions)&&!passwordField(e);
         privateMode=prefs.getBoolean("private",false);field=fieldOf(e);
         entryWasPrivate=privateMode||!leaving&&entryWasPrivate;entryKind=entryKindOf(e);entryFieldId=e.fieldId;entryFieldName=e.fieldName;if(leaving){entryVisit.enter(initialText(e));clipPassed=0;}entryOffers.clear();
         // A name or postal field that asks for no suggestions is protected like any other; e-mail and web address fields are
@@ -458,7 +462,7 @@ public final class SatzIME extends InputMethodService {
         // Only a sensitive editor erases the last decision: private input, a password field or one that asks not to learn (an
         // incognito tab). A null editor (launcher, recents, our settings screen) or a search, title or address field is passed on
         // the way to the diagnostics page and must not erase it (#286).
-        // A field known as a password only by its placeholder is otherwise ordinary text: it also records none (sensitiveField).
+        // A field known as a password only by its placeholder is restricted like a typed one (#566) and records none (sensitiveField).
         passwordHere=passwordField(e);sensitiveField=privateMode||clipProtected||passwordHere;if(sensitiveField)CorrectionDiagnostics.clear();
         selectionStart=e.initialSelStart;selection=e.initialSelEnd;selectionRange=selectionStart!=selection;expected=-1;symbols=false;locked=false;
         // Undo history: never in protected fields, private input, raw editors or a field that may be a password field.
@@ -530,7 +534,8 @@ public final class SatzIME extends InputMethodService {
         if(play!=null){play.finish();play=null;}
         clipboard.removePrimaryClipChangedListener(offerListener);ui.removeCallbacks(clipOfferEnds);keepRevision();trackRevision(null);active=false;dictation.leave(false);invalidatePending();if(board!=null)board.end();vault.flush();vault.memory.save();vault.entries.save();super.onFinishInputView(finishing);
     }
-    @Override public void onFinishInput(){keepRevision();trackRevision(null);finishEntry();active=false;dictation.leave(false);invalidatePending();vault.memory.save();vault.entries.save();super.onFinishInput();}
+    @Override public void onFinishInput(){passwordHere=false; // left the field: later copies (home screen) are taken again (review of #564)
+        keepRevision();trackRevision(null);finishEntry();active=false;dictation.leave(false);invalidatePending();vault.memory.save();vault.entries.save();super.onFinishInput();}
     @Override public void onDestroy(){
         if(Insights.current==health)Insights.current=null;
         track.clear();try{unregisterReceiver(screenOff);}catch(IllegalArgumentException e){}
@@ -545,8 +550,8 @@ public final class SatzIME extends InputMethodService {
             CharSequence s=ic.getTextBeforeCursor(useEditor()?EditorMemory.LIMIT:192,0),after=ic.getTextAfterCursor(2,0);
             String before=s==null?"":s.toString();
             if(!composing.isEmpty()&&before.endsWith(composing))before=before.substring(0,before.length()-composing.length());
-            midword=composing.isEmpty()&&(selectionRange||(!before.isEmpty()&&Character.isLetter(before.codePointBefore(before.length())))||
-                (after!=null&&after.length()>0&&Character.isLetter(Character.codePointAt(after,0))));
+            midword=composing.isEmpty()&&(selectionRange||(!before.isEmpty()&&wordChar(before.codePointBefore(before.length())))||
+                (after!=null&&after.length()>0&&wordChar(Character.codePointAt(after,0))));
             if(midword)revisited=wordAtCursor(ic);
             if(!midword&&resumedRevision())revisionTo=composing;else trackRevision(midword?revisited:null);
             history=revisited==null?contextOf(before):revisited.context;
@@ -594,7 +599,7 @@ public final class SatzIME extends InputMethodService {
     boolean privacyOffered(){return !restricted||privateMode||entryLearning;}
     private boolean entryLearning(EditorInfo e){
         boolean noSuggestions=(e.inputType&InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)!=0&&(entryKind==EntryMemory.Kind.NAME||entryKind==EntryMemory.Kind.POSTAL);
-        return entryKind!=null&&!noSuggestions&&!privateMode&&entriesOn()&&(e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)==0
+        return entryKind!=null&&!noSuggestions&&!privateMode&&entriesOn()&&(e.imeOptions&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)==0&&!passwordField(e) // also by its hint (QA of #566)
             &&!"ink.satz.practice".equals(e.privateImeOptions);
     }
     private static EntryMemory.Kind entryKindOf(EditorInfo e){
@@ -1133,7 +1138,13 @@ public final class SatzIME extends InputMethodService {
     static String gapBefore(CharSequence before){
         if(before==null||before.length()==0)return "";
         char c=before.charAt(before.length()-1);
-        return Character.isLetterOrDigit(c)||",.;:!?)]}…".indexOf(c)>=0?" ":"";
+        return Character.isLetterOrDigit(c)||mark(c)||",.;:!?)]}…".indexOf(c)>=0?" ":"";
+    }
+    /** A letter or a combining mark (the accent of a decomposed é, as WORD counts it): part of a word at the cursor (#562). */
+    static boolean wordChar(int c){return Character.isLetter(c)||mark(c);}
+    static boolean mark(int c){
+        if(c>=0xFE00&&c<=0xFE0F||c==0x20E3||c>=0xE0100&&c<=0xE01EF)return false; // emoji presentation and keycap signs belong to the emoji (review)
+        int t=Character.getType(c);return t==Character.NON_SPACING_MARK||t==Character.COMBINING_SPACING_MARK||t==Character.ENCLOSING_MARK;
     }
     /** Space right after an accepted suggestion's own space: the cursor has not moved and a space precedes it. */
     private boolean spaceAlreadyAdded(InputConnection ic){
@@ -1521,6 +1532,8 @@ public final class SatzIME extends InputMethodService {
         // Turned off: offers return; readEntry keeps this field out.
         else{EditorInfo editor=getCurrentInputEditorInfo();entryLearning=editor!=null&&entryLearning(editor);}
         addressSuggestions=optionalFieldSuggestions&&!privateMode;(pausing?prefs.edit():prefs.edit().remove(LearnPause.PREF)).putBoolean("private",privateMode).apply(); // by hand, either way, ends a learning pause (#323)
+        // Off: the field keeps a history again from here on; what came before (cleared when private input came on) stays gone (#563).
+        if(!privateMode)track.field(autofillField,keepsHistory(),selectionStart,selection);
         InputConnection ic=getCurrentInputConnection();if(ic!=null)ic.finishComposingText();
         invalidatePending();board.reset();syncEditor();listen();
         // Charakter keeps nothing from private writing: on, the play ends at once (what came before stays a best); off, it starts again.
@@ -1773,6 +1786,20 @@ public final class SatzIME extends InputMethodService {
                     if(words.size()==3)break;
                 }
             }
+            // A long word has few forms and nothing one letter away ("Straftatbestand" showed one word, 16.12.2026): words
+            // that begin like it fill what is still free, after everything else, so no word changes its place. A word the lexicon
+            // hardly knows takes them from the first word of the strip when that one is known: "ausserhalb" gets "außerdem" and
+            // "außerordentlich" from "außerhalb", not "aussehen".
+            if(predictor!=null&&target!=null&&words.size()<3){
+                String source=p;
+                if(!predictor.known(p))for(String w:words.values()){if(predictor.known(w))source=w;break;}
+                Set<String> shown=new HashSet<>();for(String k:words.keySet())shown.add(Predictor.fold(k));
+                for(String w:predictor.relatives(source,h,3)){
+                    // Also from another source no beginning of the word itself (#515); "California's" beside "California’s" is one word (#170).
+                    String key=Predictor.norm(w);
+                    if(words.size()>=3)break;if(!w.equalsIgnoreCase(p)&&!Predictor.norm(p).startsWith(key)&&shown.add(Predictor.fold(key)))words.putIfAbsent(key,w);
+                }
+            }
             List<String> result=new ArrayList<>(words.values());
             if(learnedPhrase!=null&&!result.contains(learnedPhrase))result.add(Math.min(2,result.size()),learnedPhrase);
             // Multi-word phrase (docs/research/mehrwort-wendungen.md): the first word carried on where the next words almost
@@ -1859,7 +1886,7 @@ public final class SatzIME extends InputMethodService {
     // after a copy or a cut the copied text stands in the strip until the next key, and leaves it by itself when the time is up.
     // Both read the clipboard when asked and keep no text: in memory only the time stamps of the clip whose offer was used
     // (gone everywhere) and of the clip whose offer a key passed over (gone in that field; another field offers it again).
-    private long clipOffered,clipUsed,clipPassed,clipSecret;private int clipWords;private boolean clipLetter;private boolean offeredSecret;static final long CLIP_OFFER_MS=180000L;static final int CLIP_OFFER_CHARS=65536;
+    private long clipOffered,clipUsed,clipPassed,clipSecret;private int clipOfferedText,clipUsedText;private int clipWords;private boolean clipLetter;private boolean offeredSecret;static final long CLIP_OFFER_MS=180000L;static final int CLIP_OFFER_CHARS=65536;
     private final ClipboardManager.OnPrimaryClipChangedListener offerListener=()->{if(active&&composing.isEmpty()&&board!=null)board.suggestionsAgain();};
     private final Runnable clipOfferEnds=()->{if(active&&board!=null)board.suggestionsAgain();};
     /** Where copied text may be pasted: every field that takes text, also those without suggestions (an address, an email, a
@@ -1893,7 +1920,7 @@ public final class SatzIME extends InputMethodService {
     /** Inserts what was copied last and passes its strip offer over, as tapping the offer would (#183). */
     void quickPaste(){
         String t=copied();if(t==null||!clipField(t))return;
-        try{ClipData clip=clipboard.getPrimaryClip();ClipDescription d=clip==null?null:clip.getDescription();if(d!=null&&d.getTimestamp()>0)clipUsed=d.getTimestamp();}catch(SecurityException e){}
+        try{ClipData clip=clipboard.getPrimaryClip();ClipDescription d=clip==null?null:clip.getDescription();if(d!=null&&d.getTimestamp()>0){clipUsed=d.getTimestamp();clipUsedText=t.hashCode();}}catch(SecurityException e){}
         paste(t);
     }
     /** The text to offer in the strip: copied or cut in the last three minutes, plain text, not marked sensitive, not yet used
@@ -1916,14 +1943,19 @@ public final class SatzIME extends InputMethodService {
             // The 2048 limit of the history does not apply here; nothing is stored.
             CharSequence t=clip.getItemAt(0).getText();
             if(secretField?!SecretClip.text(t,numeric):t==null||t.toString().trim().isEmpty()||t.length()>CLIP_OFFER_CHARS||!clipField(t))return null;
+            // The same copy set again (Samsung reports each copy twice, the second time with a new time stamp, sometimes only
+            // after the pill was used): one used or put away moments before is not offered as new (a finding on the phone, 16.12.2026).
+            if(clipUsed!=0&&t.toString().hashCode()==clipUsedText&&Math.abs(stamp-clipUsed)<=CLIP_SAME_MS){clipUsed=stamp;return null;}
             // The strip is drawn again when the time is up, so the offer does not wait for the next key to leave.
             ui.removeCallbacks(clipOfferEnds);ui.postDelayed(clipOfferEnds,stamp+limit-now+50);
-            if(secretField)clipSecret=stamp;if(clipOffered!=stamp){clipWords=0;clipLetter=false;}clipOffered=stamp;offeredSecret=secretField;return t.toString();
+            if(secretField)clipSecret=stamp;if(clipOffered!=stamp){clipWords=0;clipLetter=false;}clipOffered=stamp;clipOfferedText=t.toString().hashCode();offeredSecret=secretField;return t.toString();
         }catch(SecurityException e){return null;}
     }
     /** The offer is a copied password (clipOffer in a password field): the strip shows it as dots and names it without its text. */
     boolean secretClipField(){return active&&SecretClip.field(getCurrentInputEditorInfo(),privateMode||prefs.getBoolean("private",false));}
-    void useClipOffer(String t){if(clipOffered==clipUsed||clipOffered==clipPassed||offeredSecret!=secretClipField())return;clipUsed=clipOffered;paste(t);}
+    void useClipOffer(String t){if(clipOffered==clipUsed||clipOffered==clipPassed||offeredSecret!=secretClipField())return;clipUsed=clipOffered;clipUsedText=t.hashCode();paste(t);}
+    /** How far apart two settings of the same text count as one copy (see clipOffer). */
+    static final long CLIP_SAME_MS=60000L;
     /** Pastes copied text as insert does, also in a field without suggestions (insert leaves those alone), and a copied password
      * in a password field: that field stays restricted (secret), so the text reaches no learning, no statistics and no history. */
     private void paste(String value){
@@ -1940,6 +1972,9 @@ public final class SatzIME extends InputMethodService {
         if(!separator){clipLetter=true;return;}
         if(!clipLetter)return;clipLetter=false;if(++clipWords>=CLIP_PASS_WORDS)passClipOffer();
     }
+    /** Put away on purpose (holding the pill, its cross): unlike passing it over by typing, which ends with the field, the clip
+     *  is not offered again in any field (a finding on the phone, 16.12.2026: it came back after leaving the field). Memory only. */
+    void dismissClipOffer(){if(clipOffered!=0&&clipOffered!=clipUsed){clipUsed=clipOffered;clipUsedText=clipOfferedText;if(board!=null)board.suggestionsAgain();}}
     void passClipOffer(){if(clipOffered!=0&&clipOffered!=clipPassed&&clipOffered!=clipUsed){clipPassed=clipOffered;if(board!=null)board.suggestionsAgain();}}
     private boolean clipWaiting;private final Runnable clipReady=()->{if(clipWaiting&&vault.ready){clipWaiting=false;captureClip();}};
     void enableClips(){prefs.edit().putBoolean("clips",true).apply();listen();captureClip();}
@@ -1955,8 +1990,9 @@ public final class SatzIME extends InputMethodService {
             // What protects the copied content counts, shown or hidden: private mode and the field's protection of its content (a
             // password, a field that asks not to learn); such a clip is dropped, not taken in later from another field. A field that
             // only takes no suggestions (an address bar, a search, an e-mail field, a terminal) does not protect what is copied:
-            // the strip offers such a clip in the next field, so the history keeps it as well.
-            if(privateMode||prefs.getBoolean("private",false)||clipProtected||active&&sensitiveField){seenClip=stamp;return;}
+            // the strip offers such a clip in the next field, so the history keeps it as well. A field known as a password only by
+            // its hint protects it too while it stays the current field, also with the keyboard hidden (#564).
+            if(privateMode||prefs.getBoolean("private",false)||clipProtected||passwordHere||active&&sensitiveField){seenClip=stamp;return;}
             // A clip older than this process that is more than an hour old was there before: after the keyboard was restarted
             // it is not taken in again (a removed entry would otherwise come back as new).
             if(stamp!=0&&stamp<started&&System.currentTimeMillis()-stamp>3600000L){seenClip=stamp;return;}

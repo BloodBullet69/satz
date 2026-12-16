@@ -109,6 +109,54 @@ public class CheckRevisitedWord {
         ime.board.suggestions(Arrays.asList("morgen"));idle();
         assertEquals("two empty places beside one word",2,emptyPlaces());
     }
+    /** Long words with few forms filled the strip with one or two words (maintainer's finding of 16.12.2026): words that begin
+     *  like them fill the rest, a misspelling takes them from its correction, and a strip that was full stays as it was. */
+    @Test public void longWordsFillTheStrip(){
+        open();Predictor pr=(Predictor)get(SatzIME.class,ime,"predictor");
+        Map<String,String[]> cases=new LinkedHashMap<>();
+        cases.put("Das ist offensichtlich ein Straftatbestand",new String[]{"Straftatbestand","Straftatbestände"});
+        cases.put("Das war offensichtlich nicht gewollt. ",new String[]{"offensichtlich","offensichtliche"});
+        cases.put("Wir treffen uns ausserhalb der Stadt. ",new String[]{"ausserhalb","außerhalb"});
+        for(Map.Entry<String,String[]> e:cases.entrySet()){
+            String text=e.getKey(),word=e.getValue()[0];field(text);int start=text.indexOf(word);
+            for(int at:new int[]{start+1,start+word.length()/2,start+word.length()}){
+                tap(at);List<String> s=strip();System.out.println(word+" @"+(at-start)+": "+s);
+                assertEquals("three offers for \""+word+"\": "+s,3,s.size());
+                assertEquals("the first word keeps its place: "+s,e.getValue()[1],s.get(0));
+                // Real words only, never a stump: "Straftaten" is a word, "Straftatbes" would not be.
+                for(String w:s.subList(1,3))assertTrue("a known word, no stump: "+w+" in "+s,pr.known(w));
+                // Never a beginning of the word itself (#515), also when it is a word: no "Straftat" for "Straftatbestand".
+                for(String w:s)assertFalse("a beginning of the word: "+w+" in "+s,Predictor.norm(word).startsWith(Predictor.norm(w)));
+            }
+        }
+        // Words of the review of #554 offered only their own beginnings ("Frank" for "Frankreich").
+        for(String text:new String[]{"Er lebt seit Jahren in Frankreich. ","Das gilt gegebenenfalls auch hier. ","Die Reihenfolge ist egal. "}){
+            String word=text.split(" ")[text.startsWith("Er")?5:text.startsWith("Das")?3:1].replace(".","");field(text);tap(text.indexOf(word)+2);
+            for(String w:strip())assertFalse(word+" offers its beginning "+w,Predictor.norm(word).startsWith(Predictor.norm(w)));
+        }
+        // "außerhalb" leads, its relatives follow, not "aussehen" from the misspelling.
+        field("Wir treffen uns ausserhalb der Stadt. ");tap("Wir treffen uns ausse".length());List<String> s=strip();
+        assertFalse("no relative of the misspelling: "+s,s.contains("aussehen"));
+        // A strip that was full stays as it was.
+        field("Er wohnt in der Kaserne. ");tap("Er wohnt in der Kas".length());
+        assertEquals(Arrays.asList("Kasernen","Kaserolle","Kaiser"),strip());
+    }
+    /** Edge cases of #554: forms that differ only in the apostrophe count once (#170); an unknown word takes no words of
+     *  another language and none where the language of the text is unclear (#555): a place stays empty instead. */
+    @Test public void fillsKeepLanguageAndApostrophe(){
+        open();Predictor pr=(Predictor)get(SatzIME.class,ime,"predictor");
+        field("We moved to southern California last year. ");tap("We moved to southern Califo".length());List<String> s=strip();
+        System.out.println("California: "+s);Set<String> seen=new HashSet<>();
+        for(String w:s)assertTrue("one word twice, only the apostrophe differs: "+s,seen.add(Predictor.fold(Predictor.norm(w))));
+        // An unknown English word on QWERTZ: no German words beside it.
+        field("I think this is the theonereasonwhy page. ");tap("I think this is the theone".length());s=strip();System.out.println("theonereasonwhy (English): "+s);
+        for(String w:s){double en=pr.englishShare(Predictor.norm(w));assertTrue("a German word beside an English text: "+w+" in "+s,en<0||en>=.5);}
+        // Without a clear language before it: no relatives at all.
+        assertTrue(pr.relatives("theonereasonwhy","http www loveallpeople org",3).isEmpty());
+        assertTrue(pr.relatives("theonereasonwhy","",3).isEmpty());
+        // A clearly German text keeps its fills for an unknown word.
+        for(String w:pr.relatives("Gastmannschaftsbus","wir fuhren mit dem",3)){double en=pr.englishShare(Predictor.norm(w));assertTrue("German text, English word "+w,en<.5);}
+    }
     @Test public void cursorInWord(){
         open();
         word("We should help each other more often. ","other",true);

@@ -84,7 +84,7 @@ public final class Settings extends Activity {
      * instead of the last one; Back from there leads home. Setup is never left this way. */
     @Override protected void onNewIntent(Intent intent){
         super.onNewIntent(intent);setIntent(intent);String p=asked(intent);if(page.equals(SETUP)||p==null&&!intent.getBooleanExtra(FRESH,false))return;
-        Kit.closeCards(this);design.back();trail.clear();touchDetailsOpen=false;page=p==null?"Keyboard":p;scrolled.remove(page);draw();
+        Kit.closeCards(this);design.back();mixPage.forget();trail.clear();touchDetailsOpen=false;page=p==null?"Keyboard":p;scrolled.remove(page);draw();
     }
     /** An import of the speech model advanced or finished. */
     private final Runnable modelChanged=()->{if(!isFinishing()&&(page.equals("Dictation")||page.equals("Keyboard")||page.equals(SETUP)))redrawInFront();};
@@ -161,6 +161,10 @@ public final class Settings extends Activity {
     }
     /** Back to the page this one was opened from; pages restored without a trail fall back to their natural parent. */
     private void back(){
+        if(page.equals(MixPage.PAGE)&&mixPage.leave(ui,this::leaveBack))return;
+        leaveBack();
+    }
+    private void leaveBack(){
         String target=trail.isEmpty()?parent():trail.remove(trail.size()-1);
         touchDetailsOpen=false;returning=true;page=target;draw();
     }
@@ -1639,7 +1643,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.11.3";
+        String version="0.11.5";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

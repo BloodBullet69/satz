@@ -107,6 +107,14 @@ public class TypingTest extends Instrumentation {
         return answer[0];
     }
     void browserTyping()throws Exception{
+        browserOpen();
+        type("hello");tap("Space");type("welt");tap("Delete");type("t");
+        String value=javascript("document.querySelector('textarea').value");
+        if(!"\"Hello welt\"".equals(value))throw new AssertionError("WebView text "+value);
+        mark("WebView composition commit and deletion");
+    }
+    /** Opens the WebView fixture and focuses its textarea by touch (browserTyping, E2EChecks). */
+    void browserOpen()throws Exception{
         runOnMainSync(()->((InputMethodManager)host.getSystemService(Context.INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(host.editor.getWindowToken(),0));
         SystemClock.sleep(350);runOnMainSync(host::browser);
         boolean focused=false;
@@ -124,10 +132,6 @@ public class TypingTest extends Instrumentation {
         }
         if(!focused)throw new AssertionError("Touch did not focus the WebView textarea");
         find("h",false);ui.waitForIdle(400,6000);
-        type("hello");tap("Space");type("welt");tap("Delete");type("t");
-        String value=javascript("document.querySelector('textarea').value");
-        if(!"\"Hello welt\"".equals(value))throw new AssertionError("WebView text "+value);
-        mark("WebView composition commit and deletion");
     }
     void clipboard(String text,boolean sensitive){
         runOnMainSync(()->{ClipData clip=ClipData.newPlainText("fixture",text);if(sensitive){PersistableBundle flags=new PersistableBundle();flags.putBoolean("android.content.extra.IS_SENSITIVE",true);clip.getDescription().setExtras(flags);}
@@ -504,6 +508,7 @@ public class TypingTest extends Instrumentation {
                 inspectDecision("diag_none_title","Erased by incognito field");
                 out.putString("result",new JSONObject().put("passed",passed).toString());finish(Activity.RESULT_OK,out);return;
             }
+            if(study.equals("e2e-de")||study.equals("e2e-en")){out.putString("result",E2EChecks.run(this,study.substring(4)).toString());finish(Activity.RESULT_OK,out);return;}
             if(study.equals("web-editor")){browserTyping();out.putString("result",new JSONObject().put("passed",passed).toString());finish(Activity.RESULT_OK,out);return;}
             if(study.equals("touch-on")||study.equals("touch-off")){
                 field("Das ",TEXT,0);type("is");border("z");equal(study.equals("touch-on")?"Das ist":"Das isz");
@@ -936,8 +941,10 @@ public class TypingTest extends Instrumentation {
             // A small action leaves the offer standing; real writing (a second finished word) or the small cross puts it away (2026-12-08).
             field("",TEXT,0);clipboard("Satz QA bleibt",false);find("Paste copied text",false);tap("Delete");find("Paste copied text",false);type("ab ");find("Paste copied text",false);
             type("cd ");SystemClock.sleep(300);if(keys().containsKey("Paste copied text"))throw new AssertionError("Offer stays after two written words");
-            field("",TEXT,0);clipboard("Satz QA weg",false);tap(find("Dismiss copied text",false));SystemClock.sleep(300);if(keys().containsKey("Paste copied text"))throw new AssertionError("Offer stays after the cross");
-            mark("copied text offer survives a delete and one word, goes after two words or the cross");
+            // Since choice E (2026-12-16) the offer is a pill beside the tools: a long press puts it away, the tools stay.
+            field("",TEXT,0);clipboard("Satz QA weg",false);find("Paste copied text",false);if(!keys().containsKey("Clipboard"))throw new AssertionError("Tools hidden by the offer");
+            press("Paste copied text",900);SystemClock.sleep(300);if(keys().containsKey("Paste copied text"))throw new AssertionError("Offer stays after a long press");equal("");
+            mark("copied text offer survives a delete and one word, goes after two words or a long press");
             // A password field offers a password copied in the last 45 seconds as dots only (SecretClip), here one a password
             // manager marks as sensitive; its text is in no key name. Pasted, it reaches no learning: neither a word suggestion
             // in an ordinary field nor the clipboard history knows it afterwards.

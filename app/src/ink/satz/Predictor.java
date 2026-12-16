@@ -119,11 +119,7 @@ final class Predictor implements AutoCloseable {
     List<String> generalStarts(String previous,boolean german,int n){
         if(!starts||n<=0)return Collections.emptyList();
         double en=english!=null?1:german?0:1;
-        if(english==null&&languages!=null&&previous!=null){
-            String[] h=previous.trim().split(" ");double sum=0;int k=0;
-            for(int i=h.length-1;i>=0&&k<START_WORDS;i--){int id=h[i].isEmpty()?-1:Arrays.binarySearch(words,h[i]);if(id<0)continue;sum+=Math.min(1,share(languages[id]&255));k++;}
-            if(k>0)en=sum/k;
-        }
+        if(english==null){double text=englishShare(previous);if(text>=0)en=text;}
         Map<Integer,Double> score=new HashMap<>();
         for(int l=0;l<2;l++){double weight=l==1?en:1-en;if(weight<=0)continue;for(int i=0;i<startIds[l].length;i++)score.merge(startIds[l][i],weight*startShares[l][i],Double::sum);}
         List<Map.Entry<Integer,Double>> ranked=new ArrayList<>(score.entrySet());
@@ -131,6 +127,14 @@ final class Predictor implements AutoCloseable {
         List<String> out=new ArrayList<>();
         for(Map.Entry<Integer,Double> e:ranked){if(out.size()==n)break;String w=words[e.getKey()];out.add(w.equals("i")||capitalize[e.getKey()]?upper(w):w);}
         return out;
+    }
+    /** The mean English share of the last START_WORDS known words of a text (normalized as SatzIME.contextOf keeps it), -1
+     *  without a known word there or without lang.share. */
+    double englishShare(String text){
+        if(languages==null||text==null)return -1;
+        String[] h=text.trim().split(" ");double sum=0;int k=0;
+        for(int i=h.length-1;i>=0&&k<START_WORDS;i--){int id=h[i].isEmpty()?-1:Arrays.binarySearch(words,h[i]);if(id<0)continue;sum+=Math.min(1,share(languages[id]&255));k++;}
+        return k>0?sum/k:-1;
     }
     /** Both languages: the English share of every word as stored in lang.share (one byte each, see share()), for the lone "i"
      *  (SpaceCorrection.englishI); null when the file does not belong to this lex.pack, then that rule never changes a word. */
@@ -633,6 +637,39 @@ final class Predictor implements AutoCloseable {
         }
         boolean uppercase=Character.isUpperCase(word.codePointAt(0));
         for(int id:ids)if(id>=0)out.add(capitalize[id]||uppercase?upper(words[id]):words[id]);
+        return out;
+    }
+    /** Shortest shared beginning of a related word. Chosen by looking at the words of the maintainer's finding of 16.12.2026
+     *  (Straftatbestand, offensichtlich, außerhalb) and the review of #554, not on a test set. */
+    static final int RELATIVE_MIN=4;
+    /** A word the lexicon knows well enough to stand on its own: the floor of the neighbours. */
+    boolean known(String word){int id=Arrays.binarySearch(words,norm(word));return id>=0&&prior[id]>=NEIGHBOUR_MIN;}
+    /** Lexicon words that begin like a word the cursor went back into, the longest shared beginning first and the most likely
+     *  in the current context first within one ("Straftatbestand": "Straftaten", "Straftäter"), down to four letters, at most n.
+     *  A long word has few forms and no word one letter away: these fill the free places of the strip, never written by themselves.
+     *  A word the lexicon does not know takes the language of the text before it (context), only where that is clear; otherwise
+     *  none ("Startmasse" got "Started", an English "theonereasonwhy" got "Theorie", #555): an empty place is better. Forms that
+     *  differ only in the apostrophe count once (#170). */
+    static final double RELATIVE_CLEAR=.2;
+    List<String> relatives(String word,String context,int n){
+        String p=norm(word);List<String> out=new ArrayList<>(n);
+        if(p.length()<RELATIVE_MIN+1||p.length()>24||n<1)return out;
+        int own=languages==null?-1:Arrays.binarySearch(words,p);double ownShare=languages==null?-1:own>=0?share(languages[own]&255):-1;
+        if(languages!=null&&own<0){double text=englishShare(context);if(text<0||text>RELATIVE_CLEAR&&text<1-RELATIVE_CLEAR)return out;ownShare=text<.5?0:1;}
+        HashSet<Integer> seen=new HashSet<>();HashSet<String> folded=new HashSet<>();
+        for(int len=p.length()-1;len>=RELATIVE_MIN&&out.size()<n;len--){
+            String stem=p.substring(0,len);List<Integer> found=new ArrayList<>();
+            int i=Arrays.binarySearch(words,stem);if(i<0)i=-i-1;
+            for(;i<words.length&&words[i].startsWith(stem);i++){
+                if(!seen.add(i))continue;String w=words[i];
+                // A beginning of the word itself is no offer (#515): "Frank" for "Frankreich", "Straftat" for "Straftatbestand".
+                if(w.equals(p)||fold(w).equals(fold(p))||p.startsWith(w)||prior[i]<NEIGHBOUR_MIN)continue;
+                if(ownShare>=0&&Math.abs(share(languages[i]&255)-ownShare)>.5)continue;
+                found.add(i);
+            }
+            found.sort((a,b)->Float.compare(scores[b],scores[a]));
+            for(int id:found){if(out.size()>=n)break;if(!folded.add(fold(words[id])))continue;out.add(capitalize[id]||Character.isUpperCase(word.codePointAt(0))?upper(words[id]):words[id]);}
+        }
         return out;
     }
     /** A decoder word that does not continue the letters as typed needs a joint cost within this many nats of the best

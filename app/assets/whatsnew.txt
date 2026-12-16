@@ -7,6 +7,17 @@
 # Höchstens 4 Zeilen je Version, je Sprache höchstens 100 Zeichen. Jede Zeile beginnt mit dem Namen der Sache und
 # einem Doppelpunkt, danach ein Satz in Du-Form: was man jetzt tun kann oder was jetzt anders ist.
 
+== 0.11.5 77
+behoben | Passwortfelder: Auch nur am Hinweis erkannte lernen nichts und zeigen keine Wörter. | Password fields: Also those known only by their hint learn nothing and show no words.
+behoben | Eigenes Design: Die Schriftgröße eines Designs bleibt beim Mischen erhalten. | Your own design: A design's type size stays the same when you mix.
+behoben | Rückgängig: Geht wieder, nachdem du „Private Eingabe“ ausgeschaltet hast. | Undo: Works again after you turn private input off.
+behoben | Kopieren: Eingefügt oder ausgeblendet kommt die Pille nicht wieder. | Copy: Once pasted or put away, the pill stays away.
+
+== 0.11.4 76
+besser | Kopieren: Das Einfüge-Angebot steht als kleine Pille vorn, deine Wörter bleiben daneben. | Copy: The paste offer is a small pill at the front, your words stay beside it.
+besser | Leiste: Steht der Cursor in einem langen Wort, zeigt sie öfter drei Wörter. | Strip: With the cursor in a long word it shows three words more often.
+besser | Eigenes Design: Verlässt du es mit ungespeicherten Änderungen, fragt Satz jetzt nach. | Your own design: Leaving it with unsaved changes now asks you first.
+
 == 0.11.3 75
 neu! | Eigenes Design: Misch Hintergrund, Tasten, Form, Schrift und Akzent. Unter Design ganz oben. | Your own design: Mix background, keys, shape, type and accent. At the top of Design.
 neu | Designs: Fünf neue Designs, jetzt 25, und vier weitere Akzentfarben. | Designs: Five new designs, now 25, and four more accent colors.

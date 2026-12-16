@@ -10,6 +10,8 @@ import android.widget.*;
 public class Fixture extends Activity {
     EditText editor;android.webkit.WebView web;volatile int action;
     boolean relativeOnly;
+    /** G2-lite (E2EChecks): every edit of the keyboard reaches the field 40 ms late, reads answer at once (stale), like web apps that batch updates. */
+    volatile boolean delayed;
     volatile String rawValue="";
     void legacy(){
         View terminal=new View(this){
@@ -44,6 +46,7 @@ public class Fixture extends Activity {
         editor=new EditText(this){
             @Override public InputConnection onCreateInputConnection(EditorInfo info){
                 InputConnection connection=super.onCreateInputConnection(info);
+                if(delayed&&connection!=null)return late(connection);
                 if(!relativeOnly||connection==null)return connection;
                 return new InputConnectionWrapper(connection,false){
                     @Override public SurroundingText getSurroundingText(int before,int after,int flags){return null;}
@@ -53,6 +56,23 @@ public class Fixture extends Activity {
         };
         editor.setId(0x410001);editor.setTextSize(21);editor.setMinLines(3);editor.setGravity(Gravity.TOP);page.addView(editor,-1,-2);setContentView(page);
         editor.setOnEditorActionListener((field,id,event)->{action=id;return id==EditorInfo.IME_ACTION_SEND;});
+    }
+    static InputConnection late(InputConnection target){
+        Handler main=new Handler(Looper.getMainLooper());
+        return new InputConnectionWrapper(target,false){
+            boolean later(Runnable edit){main.postDelayed(edit,40);return true;}
+            @Override public boolean beginBatchEdit(){return later(super::beginBatchEdit);}
+            @Override public boolean endBatchEdit(){return later(super::endBatchEdit);}
+            @Override public boolean commitText(CharSequence t,int p){return later(()->super.commitText(t,p));}
+            @Override public boolean setComposingText(CharSequence t,int p){return later(()->super.setComposingText(t,p));}
+            @Override public boolean setComposingRegion(int a,int b){return later(()->super.setComposingRegion(a,b));}
+            @Override public boolean finishComposingText(){return later(super::finishComposingText);}
+            @Override public boolean deleteSurroundingText(int a,int b){return later(()->super.deleteSurroundingText(a,b));}
+            @Override public boolean deleteSurroundingTextInCodePoints(int a,int b){return later(()->super.deleteSurroundingTextInCodePoints(a,b));}
+            @Override public boolean setSelection(int a,int b){return later(()->super.setSelection(a,b));}
+            @Override public boolean commitCorrection(CorrectionInfo c){return later(()->super.commitCorrection(c));}
+            @Override public boolean sendKeyEvent(KeyEvent e){return later(()->super.sendKeyEvent(e));}
+        };
     }
     /** Address form with autofill hints for the inline chip check: name, street, postal code, city, e-mail, password. */
     void addressForm(){

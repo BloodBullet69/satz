@@ -1,0 +1,27 @@
+{
+  "pr": 541,
+  "commit": "dc54a9852506481131f0181de0dd665ed5c27de7",
+  "date": "2026-12-16",
+  "evidence": "E",
+  "device": {"avd": "SatzCrash36 (pixel_6 profile)", "android": "16", "api": 36, "gpu": "host", "screen": "1080x2400 @420 dpi"},
+  "build": {"script": "app/BUILD.ps1 (normal build, no variant)", "versionName": "0.11.2", "versionCode": 74, "cert_sha256": "052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f", "apk_sha256": "114453d1cebe970820ad0a01bf33ff94da525ff4dc8e4c54329dc5f6aafee1ae"},
+  "verify": {
+    "typing": {"result": "pass", "passed": 34, "failed": 0, "file": "result-typing.json", "note": "includes: pill shown, tools stay beside it, long press puts it away and nothing is inserted; offer in address and e-mail field"},
+    "settings": {"result": "pass", "passed": 38, "failed": 0, "file": "result-settings.json"}
+  },
+  "manual": [
+    {"step": "copy a web address in a message field (synthetic), empty field", "result": "pass", "seen": "pill at the start with the host 'example.org/…', tools Clipboard, Emoji, Undo, Settings, Private beside it", "shot": "pille-leeres-feld.png"},
+    {"step": "tap the pill", "result": "pass", "seen": "field holds the address exactly once, pill gone, words return"},
+    {"step": "copy a phrase, then write the start of a sentence", "result": "pass", "seen": "pill 'Bahnhofsvor…' at the start, two words beside it", "shot": "pille-mitten-im-satz.png"},
+    {"step": "hold the pill for 380 ms (below the 400 ms long-press time)", "result": "pass", "seen": "counts as a tap: pasted exactly once"},
+    {"step": "hold the pill for 400, 420, 450, 500, 600, 900, 1500, 3000 ms (#543 boundary)", "result": "pass", "seen": "8 of 8: field unchanged, pill gone, nothing inserted"},
+    {"step": "address bar (URL field, no suggestions)", "result": "pass", "seen": "keeps the row with the full address and the cross; cross puts it away, field stays empty", "shot": "adressleiste-zeile-mit-kreuz.png"},
+    {"step": "e-mail field", "result": "pass", "seen": "covered by VERIFY typing ('copied text offered beside Private in an e-mail field'), not repeated by hand"},
+    {"step": "split keys, landscape, 80 x 'W' clip, 1280x800 dp and 900x600 dp (#544, via wm size/density on the phone AVD)", "result": "pass with note", "seen": "pill keeps to its place and ends with '…'; all six tools stay visible and work (Emoji opened). With the pill shown the left half holds only the tools switch and the pill: Clipboard and Emoji move to the right half (left without pill: switch, Clipboard, Emoji). Tool width with pill 77 px at 240 dpi (~51 dp). A long press there inserted nothing.", "shots": ["split-1280dp-langer-clip.png", "split-900dp-langer-clip.png", "split-900dp-kurzer-clip.png"]}
+  ],
+  "not_covered": [
+    "#543 with a really late long-press callback (busy main thread): an attempt to freeze the keyboard process with SIGSTOP made Android kill it for an ANR (test-induced), so it gives no answer; only the release-time boundary was checked",
+    "a real tablet or fold device; split keys were checked on the phone AVD with a changed display size",
+    "phone test (G)"
+  ]
+}

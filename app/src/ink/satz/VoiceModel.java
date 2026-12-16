@@ -65,15 +65,24 @@ final class VoiceModel {
      */
     static synchronized void recover(Context context){
         if(running!=null)return;
-        Context c=context.getApplicationContext();File target=dir(c),part=partial(c),old=previous(c);
-        if(!complete(target)){
-            if(complete(part)){wipe(target);part.renameTo(target);}
-            else if(complete(old)){wipe(target);old.renameTo(target);}
-        }
-        wipe(part);wipe(old);
+        Context c=context.getApplicationContext();settle(c);
         try{for(UriPermission p:c.getContentResolver().getPersistedUriPermissions())
             c.getContentResolver().releasePersistableUriPermission(p.getUri(),Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);}
         catch(RuntimeException ignored){}
+    }
+    /** Puts a complete copy left by an interrupted swap in place; true when nothing intact still waits to be moved. */
+    private static synchronized boolean settle(Context c){
+        File target=dir(c),part=partial(c),old=previous(c);
+        if(!complete(target)){
+            if(complete(part)){wipe(target);part.renameTo(target);}
+            else if(complete(old)){wipe(target);old.renameTo(target);} // a newer copy that could not move waits for the next start (review)
+        }
+        // A complete copy is the only way back while the model is not in place: it goes only once the model is (#559). A move
+        // that failed (storage busy, no write access for a moment) is tried again at the next start.
+        boolean placed=complete(target);
+        if(placed||!complete(part))wipe(part);
+        if(placed||!complete(old))wipe(old);
+        return placed||!complete(part)&&!complete(old);
     }
     private static boolean wipe(File d){
         File[] files=d.listFiles();boolean ok=true;
@@ -86,7 +95,7 @@ final class VoiceModel {
     enum Result { READY_DELETED, READY_KEPT, NO_SPACE, NOT_MODEL, DAMAGED, UNREADABLE }
     /** One import at a time; it outlives the page that started it. Fields are read on the main thread. */
     static final class Job {
-        volatile long done,total;volatile Result result;volatile String name;
+        volatile long done,total;volatile Result result;volatile String name;volatile boolean writing;
         float fraction(){long t=total;return t>0?Math.min(1f,done/(float)t):0f;}
     }
     static volatile Job running;
@@ -103,7 +112,7 @@ final class VoiceModel {
         new Thread(()->{
             Result r;
             try{r=copy(c,uri,job);}catch(RuntimeException e){r=Result.UNREADABLE;}
-            if(r!=Result.READY_DELETED&&r!=Result.READY_KEPT)wipe(partial(c));
+            if(r!=Result.READY_DELETED&&r!=Result.READY_KEPT&&job.writing)wipe(partial(c)); // never an intact copy this import did not write
             try{c.getContentResolver().releasePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);}
             catch(RuntimeException ignored){}
             job.result=r;synchronized(VoiceModel.class){running=null;finished=job;}tell();
@@ -124,7 +133,9 @@ final class VoiceModel {
         File base=c.getNoBackupFilesDir();
         // The unpacked model plus a margin; an earlier import being replaced frees its own space only at the end.
         if(new StatFs(base.getPath()).getAvailableBytes()<NEED)return Result.NO_SPACE;
-        File part=partial(c);wipe(part);if(!part.mkdirs())return Result.UNREADABLE;
+        // An intact copy that could not be moved in place yet is the only way back: a new import starts only once it is (QA of #559).
+        if(!settle(c))return Result.UNREADABLE;
+        File part=partial(c);job.writing=true;wipe(part);if(!part.mkdirs())return Result.UNREADABLE;
         boolean[] seen=new boolean[FILES.length];byte[] buffer=new byte[1<<16];boolean any=false;
         try(InputStream raw=resolver.openInputStream(uri)){
             if(raw==null)return Result.UNREADABLE;

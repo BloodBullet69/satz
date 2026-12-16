@@ -2,7 +2,7 @@
 
 Stufe **E**, 16.12.2026. Android 16 (API 36) Telefon-AVD, 1080×2400, 420 dpi, Host-GPU, Systemsprache Englisch, Satz-Oberfläche per App-Sprache Deutsch.
 
-- Build: `7c59bced` (der spätere Branch-Commit `54cd82c0` ändert nur `STATUS.md`), lokal mit `app/BUILD.ps1`.
+- Build: `7c59bced` (der spätere Commit `54cd82c0` ändert nur `STATUS.md`), lokal mit `app/BUILD.ps1`.
 - APK: versionName 0.11.3, versionCode 75, 116.220.689 Bytes, SHA-256 `ca5877ba1670c5dbefa3aa07078a71c102fdc5895bb9eb2ce8afc9cdcba03b47`.
 - Signatur: Zertifikat SHA-256 `052c9c04…d78f`, gleich wie bei allen bisherigen Releases.
 - Ausgangsstand für das Update: die veröffentlichte 0.11.2 (APK SHA-256 `1d6e2e8a…88d4`, gleich dem Asset von `satz-0.11.2`).
@@ -37,7 +37,7 @@ Stufe **E**, 16.12.2026. Android 16 (API 36) Telefon-AVD, 1080×2400, 420 dpi, H
 - Gegenprobe: Im Dialog „Wort hinzufügen“ (persönliches Wörterbuch, dieselbe `Kit.Ask.typing()`) rückt der Dialog sofort über die Tastatur.
 - Der Unterschied liegt vermutlich in `MixPage` (`ask.typing(field).show(); field.selectAll()`) oder in der Design-Vorschau. Er ist nicht weiter untersucht.
 - Ausweg für Nutzer: Zurück-Taste schließt die Tastatur, danach ist der Dialog bedienbar.
-- Kein Datenverlust, aber ein deutlicher Bedienfehler in der neuen Hauptfunktion. Ob er auf echten Geräten (verschiedene Telefone) genauso auftritt, ist offen (U).
+- Kein Datenverlust, aber ein deutlicher Bedienfehler in der neuen Hauptfunktion. Ob er auf echten Geräten genauso auftritt, ist offen (U).
 
 ## Nachprüfung nach dem Fix (#537, #538)
 
@@ -76,13 +76,13 @@ Hinweise:
 - Der Text bei #538 sagt „konnte … nicht löschen“, obwohl Satz das Archiv absichtlich behält. Das ist inhaltlich nicht ganz genau, aber unschädlich. Eine eigene Formulierung wäre eine neue Zeichenkette und ist nicht Teil dieses Fixes.
 - Für c ist `theme=satz-hell` direkt in den Prefs gesetzt, nicht über die Design-Seite gewählt.
 - Ein Teil von d und das Entfernen in e liefen versehentlich mit Gboard, weil ein `force-stop` die Tastatur zurückgesetzt hatte. Die Dialog-Sichtbarkeit ist nur aus den Läufen mit Satz gewertet.
-- Auf echten Geräten (verschiedene Telefone) ist der Fix ungeprüft (U).
+- Auf echten Geräten ist der Fix ungeprüft (U).
 
 ## Abschlussprüfung (Release-Stand 7109371e)
 
 Stufe **E**, 16.12.2026, derselbe AVD (Android 16, Gboard als System-Tastatur).
 
-Geprüft ist der Commit `7109371e`. Er ist ein Fast-Forward des Release-Branches (`37ea0bd9`) und enthält main `9a316e80`, den Revert von #538 (`c38e68dc`) und einen einzigen neutralen, ASCII-fähigen Subtype (#505).
+Geprüft ist der Commit `7109371e`. Er ist ein Fast-Forward von `37ea0bd9` und enthält main `9a316e80`, den Revert von #538 (`c38e68dc`) und einen einzigen neutralen, ASCII-fähigen Subtype (#505).
 
 - APK: versionCode 75, 116.220.689 Bytes, SHA-256 `7c819ce7112acef8291a5594ef48a5a5103d39a490db7cfbd085c4a15d9f581e`.
 - Zertifikat: `052c9c04…d78f`.

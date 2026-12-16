@@ -46,6 +46,10 @@ if("speech" -in $Checks -or "seed-public-voice" -in $Checks){
 if("short-context" -in $Checks){
     & "$lab/venv/Scripts/python" "$repo/app/everyday/short_context.py" $cache "$qa/assets/short-context.tsv";check "Short correction panel"
 }
+if("e2e" -in $Checks){
+    # G2-lite: public Satz-Tippspuren (frozen set zw-dev, app/everyday/tipp_zwilling.py) with the desktop decision per word.
+    & "$lab/venv/Scripts/python" "$repo/app/everyday/zwilling_e2e.py" --set zw-dev --typist normal --sentences 20 "$qa/assets/e2e.jsonl";check "End-to-end traces"
+}
 if("rare-spelling" -in $Checks){
     & "$lab/venv/Scripts/python" "$repo/app/everyday/rare_spelling.py" "$qa/assets/rare-spelling.tsv";check "Rare word selection"
 }
@@ -112,6 +116,18 @@ foreach($mode in $Checks){
         }
         $stages.rounds=$rounds
         $stages | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 "$ResultsDirectory/result-$mode.json"
+        continue
+    }
+    if($mode -eq "e2e"){
+        # G2-lite: traces typed into four editors, once per layout; settings restored afterwards.
+        $stages=[ordered]@{}
+        try{
+            foreach($lang in "de","en"){
+                $stages["prepare-$lang"]=touchCheck "ink.satz.AppChecks" "e2e-prepare-$lang"
+                $stages[$lang]=touchCheck ".TypingTest" "e2e-$lang"
+            }
+        }finally{$stages.restore=touchCheck "ink.satz.AppChecks" "e2e-restore"}
+        $stages | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 "$ResultsDirectory/result-$mode.json"
         continue
     }
     if($mode -eq "swipe"){

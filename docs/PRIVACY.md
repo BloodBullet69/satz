@@ -1,6 +1,6 @@
 # What Satz stores
 
-Satz has no network permission. Everything below stays on the phone, is encrypted with AES-GCM under a key in the Android Keystore, is excluded from Android's backup and can be switched off and deleted in the app. None of it is collected in password fields, in private mode or in fields that ask not to be learned from. Logs and debug output never contain text, keys or touch positions.
+Satz has no network permission. Everything below stays on the phone, is encrypted with AES-GCM under a key in the Android Keystore, is excluded from Android's backup and can be switched off and deleted in the app. None of it is collected in password fields (also those known only by a placeholder such as “Password”, “Kennwort” or “PIN”), in private mode or in fields that ask not to be learned from. Logs and debug output never contain text, keys or touch positions.
 
 Every new kind of stored data is named in its pull request and added to this list. Satz always keeps the smallest form that serves the purpose. Typed text, key sequences, clipboard contents and dictation transcripts are not stored, apart from what the table names: remembered entries of address-type fields and the clipboard history, which is on by default and can be switched off and cleared in the app. Quick paste is separate from the history and works with the history switched off.
 

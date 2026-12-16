@@ -490,18 +490,18 @@ final class Board implements CharakterPlay.Stage {
         @Override public boolean onTouch(View v,MotionEvent e){
             if(also!=null)also.onTouch(v,e);
             switch(e.getActionMasked()){
-                case MotionEvent.ACTION_DOWN:pressed(v,e);inside=true;since=e.getEventTime();if(held==v)held=null;return false;
+                case MotionEvent.ACTION_DOWN:pressed(v,e);inside=true;since=e.getEventTime();if(held(v))held=null;return false;
                 case MotionEvent.ACTION_MOVE:
                     float slop=ViewConfiguration.get(s).getScaledTouchSlop();
                     if(e.getX()<-slop||e.getY()<-slop||e.getX()>=v.getWidth()+slop||e.getY()>=v.getHeight()+slop)inside=false;
                     return false;
                 case MotionEvent.ACTION_UP:
                     // Timed from this key's own landing: with two fingers the event's down time is when the first finger landed.
-                    boolean longPress=held==v||v.isLongClickable()&&e.getEventTime()-since>=ViewConfiguration.getLongPressTimeout();
+                    boolean longPress=held(v)||v.isLongClickable()&&e.getEventTime()-since>=ViewConfiguration.getLongPressTimeout();
                     // Held long enough, but Android's own long press has not acted yet (it is timed from when the touch was handled,
                     // and later still for a finger that rolls): its click would follow on release, and Enter would send instead of
                     // starting a line (0.11.0). A key whose hold acts once acts now, and nothing else does.
-                    if(inside&&longPress&&held!=v&&v.isEnabled()&&holdAtRelease.contains(v)){
+                    if(inside&&longPress&&!held(v)&&v.isEnabled()&&holdAtRelease.contains(v)){
                         inside=false;MotionEvent end=MotionEvent.obtain(e);end.setAction(MotionEvent.ACTION_CANCEL);v.onTouchEvent(end);end.recycle();
                         v.performLongClick();return true;
                     }
@@ -574,8 +574,11 @@ final class Board implements CharakterPlay.Stage {
     String tipText(){return tip!=null&&tip.isShowing()?((TextView)tip.getContentView()).getText().toString():null;}
     private void tipHide(){timer.removeCallbacks(tipShow);tipFor=null;if(tip!=null){tip.dismiss();tip=null;}}
     /** The key whose long press acted in the current touch: its release clicks nothing. */
-    private View held;
-    private void hold(View v,View.OnLongClickListener action){v.setOnLongClickListener(x->{boolean done=action.onLongClick(x);if(done)held=x;return done;});}
+    // Weak: a strip rebuilt by the hold (the copy pill put away) leaves its old view and what its listeners hold (the whole clip)
+    // to the collector instead of keeping them until the next hold (#547).
+    private java.lang.ref.WeakReference<View> held;
+    private boolean held(View v){return held!=null&&held.get()==v;}
+    private void hold(View v,View.OnLongClickListener action){v.setOnLongClickListener(x->{boolean done=action.onLongClick(x);if(done)held=new java.lang.ref.WeakReference<>(x);return done;});}
     /** Keys whose hold acts once (Enter, Emoji, Insert result): released after the long-press time, the hold acts even when
      *  Android's long press is late (Release). Not Delete or Space, whose hold lasts while the finger stays. */
     private final Set<View> holdAtRelease=Collections.newSetFromMap(new WeakHashMap<>());
@@ -891,8 +894,18 @@ final class Board implements CharakterPlay.Stage {
     }
     private boolean fieldEnds(String end){android.view.inputmethod.InputConnection ic=s.getCurrentInputConnection();CharSequence b=ic==null?null:ic.getTextBeforeCursor(1,0);return b!=null&&b.toString().equals(end);}
     private String candidatePrefix="",candidateHistory="";
+    /** The copy pill under a finger, and words that came meanwhile and are painted once it lifts (#565). */
+    private View pillDown;private boolean stripLater,pillPressed;private long pillAt;
+    private boolean pillTouch(View v,MotionEvent e){
+        int a=e.getActionMasked();
+        if(a==MotionEvent.ACTION_DOWN){pillDown=v;pillPressed=true;pillAt=s.selectionNow();}
+        else if(a==MotionEvent.ACTION_UP||a==MotionEvent.ACTION_CANCEL){pillDown=null;if(a==MotionEvent.ACTION_CANCEL)pillPressed=false;if(stripLater&&strip!=null)strip.post(()->{if(stripLater&&pillDown==null)paintStrip();});}
+        return false;
+    }
     private SatzIME.RevisitedWord candidateTarget;
     void suggestions(List<String> list){candidateTarget=s.revisited;candidates=new ArrayList<>(list);candidatePrefix=s.composing;candidateHistory=s.history;
+        // A finger on the copy pill keeps it: new words wait for the release instead of rebuilding the pill under the touch (#565).
+        if(pillDown!=null&&pillDown.getParent()!=null){stripLater=true;return;}
         // The chips stay put while words are predicted behind them; only the remembered entries beside them follow the typing (#77).
         if(autofillRow!=null&&autofillRow.getParent()==strip&&autofillShown()){autofillEntries();return;}
         paintStrip();}
@@ -1154,7 +1167,7 @@ final class Board implements CharakterPlay.Stage {
         strip.addView(left,new LinearLayout.LayoutParams(0,-1,11));strip.addView(gap(dp(s,SPLIT_KEYS/20f)));strip.addView(right,new LinearLayout.LayoutParams(0,-1,10));
     }
     private void paintContents(){
-        if(strip==null)return;if(tipFor!=null&&tipFor.getParent()==strip)tipHide();strip.removeAllViews();strip.setBackgroundColor(look.stripFill);offerShown=false;wordsShown=false;
+        if(strip==null)return;stripLater=false;if(tipFor!=null&&tipFor.getParent()==strip)tipHide();strip.removeAllViews();strip.setBackgroundColor(look.stripFill);offerShown=false;wordsShown=false;
         if(form()){formStrip();return;}
         if(panel.equals(CALC)){calcStrip();return;}
         if(!panel.isEmpty()){
@@ -1195,7 +1208,11 @@ final class Board implements CharakterPlay.Stage {
         // Copied a moment ago: the copied text in place of the words, until the next edit (SatzIME.clipOffer).
         // Marked text keeps its actions: whoever marks wants to do something with it; the copied text waits (#358).
         String offer=tools||s.textActionsOffered()?null:s.clipOffer();offerShown=offer!=null;
-        if(offer!=null){
+        // In an ordinary field the offer is a tinted pill at the start and the words or tools stay beside it (the maintainer's
+        // choice E of 2026-12-16): a tap pastes, a long press puts it away. Password, e-mail and address fields keep the row.
+        boolean pill=offer!=null&&!s.secret()&&!s.secretClipField();
+        if(pill){clipPill(offer);offerShown=false;}
+        if(offer!=null&&!pill){
             LinearLayout cell=row(s);cell.setGravity(Gravity.CENTER_VERTICAL);cell.setPadding(dp(s,10),0,dp(s,10),0);
             Icon sign=new Icon(s,"Clipboard",look.stripPrimary);sign.setContentDescription(null);sign.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);cell.addView(sign,new LinearLayout.LayoutParams(dp(s,20),dp(s,20)));
             // A copied password shows as eight dots and is named without its text, also to TalkBack (SecretClip).
@@ -1205,7 +1222,7 @@ final class Board implements CharakterPlay.Stage {
             TextView text=label(s,secret?SecretClip.MASK:shown.trim().replaceAll("\\s+"," "),15,look.stripText);text.setSingleLine(true);text.setEllipsize(android.text.TextUtils.TruncateAt.END);text.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);text.setPadding(dp(s,8),0,0,0);
             text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);cell.addView(text,new LinearLayout.LayoutParams(0,-1,1));
             // A very small cross puts the offer away; the strip keeps its size and look (maintainer's wish of 2026-12-08).
-            Icon away=KeyNames.name(new Icon(s,"Dismiss",look.stripMuted),"Dismiss copied text",s.getString(R.string.kb_a11y_dismiss_copied));away.setOnClickListener(v->{offerShown=false;s.passClipOffer();});
+            Icon away=KeyNames.name(new Icon(s,"Dismiss",look.stripMuted),"Dismiss copied text",s.getString(R.string.kb_a11y_dismiss_copied));away.setOnClickListener(v->{offerShown=false;s.dismissClipOffer();});
             cell.addView(away,new LinearLayout.LayoutParams(dp(s,34),-1));
             if(secret)KeyNames.name(cell,"Paste copied password",s.getString(R.string.kb_a11y_paste_password));
             else KeyNames.name(cell,"Paste copied text",s.getString(R.string.kb_a11y_paste_copied,shown.trim()));
@@ -1249,18 +1266,53 @@ final class Board implements CharakterPlay.Stage {
         int toolCount=0;for(String name:tools(s.prefs).split(","))if(!name.isEmpty())toolCount++;
         float share=Math.max(2,(toolCount+1+(s.privacyOffered()?1:0))/3f);
         // A date or a result (StripOffer) takes one of the three places; the words keep the others, in their order.
-        StripOffer extra=s.stripOffer();int extraAt=extra==null?-1:2,next=0;
-        for(int i=0;i<3;i++){
+        // Beside the copy pill two places stay, for the two best words or a word and the date or result.
+        int places=pill?2:3;StripOffer extra=s.stripOffer();int extraAt=extra==null?-1:places-1,next=0;
+        for(int i=0;i<places;i++){
             if(i==extraAt){offerCell(extra,share);continue;}
             String word=next<candidates.size()?candidates.get(next):"";boolean lead=next++==0;
             TextView v=label(s,word,word.length()>12?13:16,style.word(lead,look));v.setSingleLine(true);v.setEllipsize(android.text.TextUtils.TruncateAt.END);
             if(lead&&style.bright)v.setTypeface(android.graphics.Typeface.create(v.getTypeface(),600,false));
             if(word.isEmpty())KeyNames.name(v,"Empty suggestion");else KeyNames.name(v,"Suggest "+word,s.getString(R.string.kb_a11y_suggest,word));
-            fit(strip,v,share,NONE,6,()->{if(!word.isEmpty()&&p.equals(s.composing)&&h.equals(s.history)&&target==s.revisited)s.choose(word);});
+            // The cursor moved since the words came (a check of a new selection still waiting): the press is dropped, nothing is written (#561).
+            fit(strip,v,share,NONE,6,()->{if(!word.isEmpty()&&p.equals(s.composing)&&h.equals(s.history)&&target==s.revisited&&s.selectionSettled())s.choose(word);});
             if(!word.isEmpty())fitText(v,word.length()>12?13:16,4);
             // An empty place gives no press, pulse or hover tip: it looked tappable and did nothing (maintainer, 15.12.2026).
             else{v.setOnTouchListener(null);v.setOnClickListener(null);v.setOnHoverListener(null);v.setClickable(false);v.setFocusable(false);}
         }
+    }
+    /** The copy offer as a tinted pill in the accent: the clipboard sign and the start of the copied text, at most a little
+     *  third of the strip. Tap pastes (SatzIME.useClipOffer), a long press passes the offer over. */
+    static final float CLIP_PILL_WEIGHT=2.6f; // beside words; beside the tools a little more (one tool and a bit)
+    private void clipPill(String offer){
+        LinearLayout cell=row(s);cell.setGravity(Gravity.CENTER_VERTICAL);cell.setPadding(dp(s,10),0,dp(s,12),0);
+        Icon sign=new Icon(s,"Clipboard",look.stripPrimary);sign.setContentDescription(null);sign.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        cell.addView(sign,new LinearLayout.LayoutParams(dp(s,17),dp(s,17)));
+        // Only the start is shown and read out: a copied code block can be long.
+        String shown=(offer.length()>240?offer.substring(0,Character.isHighSurrogate(offer.charAt(239))?239:240):offer).trim().replaceAll("\\s+"," ");
+        // A web address reads by its host: the scheme says nothing and takes the little room the pill has.
+        String face=shown.matches("(?i)https?://\\S+")?shown.replaceFirst("(?i)^https?://(www\\.)?",""):shown;
+        TextView text=label(s,face,14,look.stripPrimary);text.setSingleLine(true);text.setEllipsize(android.text.TextUtils.TruncateAt.END);text.setPadding(dp(s,6),0,0,0);
+        text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        cell.addView(text,new LinearLayout.LayoutParams(-2,-2));
+        KeyNames.name(cell,"Paste copied text",s.getString(R.string.kb_a11y_paste_copied,shown));
+        surface(cell,android.graphics.Color.argb(0x2a,android.graphics.Color.red(look.stripPrimary),android.graphics.Color.green(look.stripPrimary),android.graphics.Color.blue(look.stripPrimary)),16);
+        // A weighted place like the tools and words beside it, so it never takes their room (also not in a split strip, #544):
+        // the pill keeps to it and a long text ends with "…".
+        FrameLayout place=new FrameLayout(s);place.addView(cell,new FrameLayout.LayoutParams(-2,dp(s,32),Gravity.CENTER_VERTICAL|Gravity.START));
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,candidates.isEmpty()&&s.stripOffer()==null?CLIP_PILL_WEIGHT+.8f:CLIP_PILL_WEIGHT);lp.setMargins(dp(s,4),0,dp(s,4),0);strip.addView(place,lp);
+        cell.setOnTouchListener(new Release(this::pillTouch));
+        // A press during which the cursor or selection moved pastes nothing: the words waited, the place did not (QA of #565).
+        cell.setOnClickListener(v->{boolean pressed=pillPressed;pillPressed=false;if(pressed&&(pillAt!=s.selectionNow()||!s.selectionSettled()))return;s.useClipOffer(offer);});
+        // The hold acts once and also when Android's long press comes late: released after the long-press time it puts the
+        // offer away and pastes nothing (Release, as for Enter).
+        holdOnce(cell,v->{s.dismissClipOffer();return true;});
+        cell.setAccessibilityDelegate(new View.AccessibilityDelegate(){
+            @Override public void onInitializeAccessibilityNodeInfo(View host,android.view.accessibility.AccessibilityNodeInfo info){
+                super.onInitializeAccessibilityNodeInfo(host,info);info.getExtras().putString(KeyNames.EXTRA,KeyNames.id(host)); // the test id stays (#542)
+                info.addAction(new android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_LONG_CLICK,s.getString(R.string.kb_a11y_dismiss_copied)));
+            }
+        });
     }
     /** The offer as a chip in the third place, the two best words keep theirs (maintainer's choice of 2026-12-10, draft B). */
     private void offerCell(StripOffer o,float share){

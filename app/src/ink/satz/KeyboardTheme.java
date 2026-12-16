@@ -286,6 +286,7 @@ final class KeyboardTheme {
     }
     /** A family as the type of a mix; serif and mono run wide, so they are set a little smaller, as in the designs that use them. */
     static Font font(String family,Font fallback){
+        if(fallback!=null&&family.equals(fallback.family))return fallback; // the form's own type keeps its own size (#560)
         switch(family){
         case "system":case "system-light":case "system-medium":return new Font(family,1f);
         case "serif":return new Font(family,.92f);

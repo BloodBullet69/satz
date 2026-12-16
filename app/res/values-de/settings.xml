@@ -614,6 +614,9 @@
     <string name="mix_save">Als eigenes Design speichern</string>
     <string name="mix_save_title">Design speichern</string>
     <string name="mix_save_detail">Gib ihm einen Namen. Ein Name, den es schon gibt, ersetzt das Design dazu.</string>
+    <string name="mix_leave_title">Nicht gespeichert</string>
+    <string name="mix_leave_detail">Du hast dieses Design geändert, aber nicht gespeichert. Speichere es oder gehe zurück zum vorherigen Stand.</string>
+    <string name="mix_leave_discard">Verwerfen</string>
     <string name="mix_name">Name</string>
     <string name="mix_default_name">Mein Design %1$d</string>
     <string name="mix_saved_label">Gespeicherte Designs</string>

@@ -82,7 +82,7 @@ def simulated_panel(lang):
 def android_stubs(tmp):
     """The parts of android.content a desktop replay compiles Predictor against: assets from app/assets, nothing else works."""
     (tmp/"Context.java").write_text("package android.content; public class Context {public android.content.res.AssetManager getAssets(){return new android.content.res.AssetManager();}"
-                                    "public java.io.File getNoBackupFilesDir(){return new java.io.File(\".\");}"
+                                    "public java.io.File getNoBackupFilesDir(){return new java.io.File(\".\");}public Context getApplicationContext(){return this;}"
                                     # What Predictor's safety net (0.8.7) asks of a real Context; the replays never call it.
                                     "public static final int MODE_PRIVATE=0;public String getPackageName(){return \"ink.satz\";}"
                                     "public android.content.pm.PackageManager getPackageManager(){throw new UnsupportedOperationException();}"
@@ -111,11 +111,13 @@ final class Vault {
 
 
 def run_panel(tmp, panel, harness, ref=None):
-    for name in ("Predictor","EditorMemory","SpaceCorrection","FuzzyRepair","WordMemory"):  # Predictor needs WordMemory since stage 1
+    # Predictor needs WordMemory since stage 1; WordMemory needs SwipeExtra and SpaceCorrection PracticeSet (both plain Java),
+    # copied from the same revision so the replay no longer depends on a prebuilt satz.jar for them.
+    for name in ("Predictor","EditorMemory","SpaceCorrection","FuzzyRepair","WordMemory","SwipeExtra","PracticeSet"):
         path=SRC/(name+".java")
         if ref:
             obj=f"{ref}:{path.as_posix()}"
-            if name in ("FuzzyRepair","WordMemory") and subprocess.run(["git","cat-file","-e",obj],cwd=ROOT,stderr=subprocess.DEVNULL).returncode:
+            if name in ("FuzzyRepair","WordMemory","SwipeExtra","PracticeSet") and subprocess.run(["git","cat-file","-e",obj],cwd=ROOT,stderr=subprocess.DEVNULL).returncode:
                 continue
             code=subprocess.check_output(["git","show",obj],cwd=ROOT)
         elif (ROOT/path).exists():

@@ -239,12 +239,12 @@ final class DesignPage {
     private static final int TRY_ROOM=72,FADE=28;
     private void accents(LinearLayout hero,KeyboardTheme.Design d,KeyboardTheme.Look look){
         LinearLayout line=ui.line();ui.add(hero,line,12);boolean many=d.palette.options.size()>4;
-        // Up to four dots stand beside the title; more go in lines of four under it, so each keeps a full touch target on narrow screens (#528).
+        // Up to four dots stand beside the title; more stand together in one row under it, each cell a share of the width, so the gaps stay small (0.11.4).
         line.addView(ui.text(a.getString(R.string.keys_accent),Type.ROW_TITLE,ui.t.textPrimary),new LinearLayout.LayoutParams(0,-2,1));
         int placed=0;
         String[] names=a.getResources().getStringArray(R.array.keys_accents);List<String> ids=Arrays.asList("sage","ice","apricot","lavender","neutral","gold","rose","coral");
         for(KeyboardTheme.Accent option:d.palette.options){
-            if(many&&placed++%4==0){line=ui.line();ui.add(hero,line,STACK_TIGHT);}
+            if(many&&placed++==0){line=ui.line();ui.add(hero,line,STACK_TIGHT);}
             boolean on=option.id.equals(look.accent.id);
             FrameLayout target=new FrameLayout(a);View dot=new View(a);
             GradientDrawable fill=new GradientDrawable();fill.setShape(GradientDrawable.OVAL);fill.setColor(option.color);

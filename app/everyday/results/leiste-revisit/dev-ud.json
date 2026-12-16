@@ -1,0 +1,713 @@
+{
+ "what": "Strip for a word the cursor goes back into (cursor in the middle of the word, text finished with a space). Paired: baseline main 4e3d6edf vs candidate (Predictor.relatives: no beginnings of the word, apostrophe forms once (#170), an unknown word only with a clear language of the text before it (#555)). Desktop replay R, Robolectric with lex.pack, lang.share, context.onnx; no personal data.",
+ "panel": {
+  "source": "UD German-GSD train, UD English-EWT train (dev, free for tuning), one word per sentence, 100 short (<10 letters) and 100 long per language, panel.py",
+  "rows": 400,
+  "sha256": "5cfe5ebb6032ee79c7b364f826003b75d6d15a69e4cc4cc371ede01787239f42"
+ },
+ "groups": {
+  "de-short": {
+   "n": 100,
+   "under_three_before": 5,
+   "under_three_after": 1,
+   "empty_before": 0,
+   "empty_after": 0,
+   "changed": 4,
+   "existing_places_changed": 0
+  },
+  "de-long": {
+   "n": 100,
+   "under_three_before": 50,
+   "under_three_after": 11,
+   "empty_before": 10,
+   "empty_after": 1,
+   "changed": 43,
+   "existing_places_changed": 0
+  },
+  "en-short": {
+   "n": 100,
+   "under_three_before": 5,
+   "under_three_after": 0,
+   "empty_before": 0,
+   "empty_after": 0,
+   "changed": 5,
+   "existing_places_changed": 0
+  },
+  "en-long": {
+   "n": 100,
+   "under_three_before": 58,
+   "under_three_after": 8,
+   "empty_before": 5,
+   "empty_after": 1,
+   "changed": 53,
+   "existing_places_changed": 0
+  }
+ },
+ "new_offers": 142,
+ "new_offers_beginning_of_word": 0,
+ "against_pr554_66f8b072": [
+  {
+   "lang": "de",
+   "word": "Pokalhalbfinale",
+   "pr554": "Pokalfinale|Halbfinale|Pokalsieger",
+   "now": "Pokalfinale|Halbfinale"
+  },
+  {
+   "lang": "en",
+   "word": "California",
+   "pr554": "California’s|Californians|California's",
+   "now": "California’s|Californians|Caliber"
+  },
+  {
+   "lang": "en",
+   "word": "theonereasonwhy",
+   "pr554": "Theorie|Theorien|theoretisch",
+   "now": ""
+  },
+  {
+   "lang": "en",
+   "word": "decidewhether",
+   "pr554": "",
+   "now": "decided|decides|decidedly"
+  }
+ ],
+ "latency_ms_tap_to_strip": {
+  "note": "Desktop, includes the tap simulation; only the difference counts",
+  "baseline_p50": 9,
+  "baseline_p95": 28,
+  "candidate_p50": 11,
+  "candidate_p95": 33
+ },
+ "changed_cases": [
+  {
+   "lang": "de",
+   "word": "Gründungsmitglied",
+   "before": "Gründungsmitglieder|Gründungsmitgliedern",
+   "after": "Gründungsmitglieder|Gründungsmitgliedern|Gründe"
+  },
+  {
+   "lang": "de",
+   "word": "außergerichtlich",
+   "before": "außergerichtliche|außergerichtlichen",
+   "after": "außergerichtliche|außergerichtlichen|außergewöhnlich"
+  },
+  {
+   "lang": "de",
+   "word": "funktionsfähig",
+   "before": "funktionsfähigkeit|funktionsfähigen",
+   "after": "funktionsfähigkeit|funktionsfähigen|Funktionsweise"
+  },
+  {
+   "lang": "de",
+   "word": "Schüleraufführungen",
+   "before": "Schulaufführung",
+   "after": "Schulaufführung|Schülern|Schülerinnen"
+  },
+  {
+   "lang": "de",
+   "word": "Studienreisen",
+   "before": "Studienreise",
+   "after": "Studienreise|Studiengang|Studiengänge"
+  },
+  {
+   "lang": "de",
+   "word": "Eigenschaftswort",
+   "before": "Eigenschaftswörter",
+   "after": "Eigenschaftswörter|Eigenschaften|Eigenständig"
+  },
+  {
+   "lang": "de",
+   "word": "wahrgenommen",
+   "before": "wahrgenommene|wahrgenommenen",
+   "after": "wahrgenommene|wahrgenommenen|wahrscheinlich"
+  },
+  {
+   "lang": "de",
+   "word": "Bestandteil",
+   "before": "Bestandteile|Bestandteilen",
+   "after": "Bestandteile|Bestandteilen|Bestanden"
+  },
+  {
+   "lang": "de",
+   "word": "Schwedisch",
+   "before": "Schwedischen|Schwedische",
+   "after": "Schwedischen|Schwedische|Schweden"
+  },
+  {
+   "lang": "de",
+   "word": "ungepflegt",
+   "before": "",
+   "after": "ungefähr|ungern|ungewöhnlich"
+  },
+  {
+   "lang": "de",
+   "word": "Auszeichnungen",
+   "before": "Auszeichnung|Aufzeichnungen",
+   "after": "Auszeichnung|Aufzeichnungen|Auszeichnen"
+  },
+  {
+   "lang": "de",
+   "word": "Wohnung",
+   "before": "Wohnungsmarkt|Wohnungen",
+   "after": "Wohnungsmarkt|Wohnungen|Wohnungsbau"
+  },
+  {
+   "lang": "de",
+   "word": "besonders",
+   "before": "besondere|Besonderes",
+   "after": "besondere|Besonderes|besonderen"
+  },
+  {
+   "lang": "de",
+   "word": "Medizinstudiums",
+   "before": "Medizinstudium",
+   "after": "Medizinstudium|Medizinische|Medizinischen"
+  },
+  {
+   "lang": "de",
+   "word": "einfach",
+   "before": "einfache|einfacher",
+   "after": "einfache|einfacher|einfachen"
+  },
+  {
+   "lang": "de",
+   "word": "Einwohner",
+   "before": "Einwohnern|Einwohnerzahl",
+   "after": "Einwohnern|Einwohnerzahl|Einwanderer"
+  },
+  {
+   "lang": "de",
+   "word": "Frankreich",
+   "before": "Frankreichs",
+   "after": "Frankreichs|Frankfurt|Frankfurter"
+  },
+  {
+   "lang": "de",
+   "word": "Landwirtschaft",
+   "before": "Landwirtschaftlichen|Landwirtschaftliche",
+   "after": "Landwirtschaftlichen|Landwirtschaftliche|Landwirte"
+  },
+  {
+   "lang": "de",
+   "word": "Gastmannschaft",
+   "before": "",
+   "after": "Gastgeber|Gastronomie|Gaststätte"
+  },
+  {
+   "lang": "de",
+   "word": "Wettkampfgeschehen",
+   "before": "Kampfgeschehen|Wettergeschehen",
+   "after": "Kampfgeschehen|Wettergeschehen|Wettkämpfen"
+  },
+  {
+   "lang": "de",
+   "word": "Organisation",
+   "before": "Organisationen|Organisations",
+   "after": "Organisationen|Organisations|Organisatoren"
+  },
+  {
+   "lang": "de",
+   "word": "militärischer",
+   "before": "militärische|militärischen",
+   "after": "militärische|militärischen|Militärs"
+  },
+  {
+   "lang": "de",
+   "word": "zahlreichen",
+   "before": "zahlreiche|zahlreicher",
+   "after": "zahlreiche|zahlreicher|zahlen"
+  },
+  {
+   "lang": "de",
+   "word": "Siedlungsgebiet",
+   "before": "",
+   "after": "Siedlungen|Siedler"
+  },
+  {
+   "lang": "de",
+   "word": "Synchronfassungen",
+   "before": "Synchronfassung",
+   "after": "Synchronfassung|Synchronisiert"
+  },
+  {
+   "lang": "de",
+   "word": "Gefangenschaft",
+   "before": "Gefangenschaftsflüchtlinge",
+   "after": "Gefangenschaftsflüchtlinge|Gefangenen|Gefangene"
+  },
+  {
+   "lang": "de",
+   "word": "abgesichert",
+   "before": "abgesicherten|abgesicherte",
+   "after": "abgesicherten|abgesicherte|abgeschlossen"
+  },
+  {
+   "lang": "de",
+   "word": "anscheinend",
+   "before": "Anschein",
+   "after": "Anschein|anschließend|Anschluss"
+  },
+  {
+   "lang": "de",
+   "word": "Wehrpflicht",
+   "before": "Wehrpflichtigen|Wehrpflichtig",
+   "after": "Wehrpflichtigen|Wehrpflichtig|Wehren"
+  },
+  {
+   "lang": "de",
+   "word": "Schulungen",
+   "before": "Schulung|Schulungsmaterialien",
+   "after": "Schulung|Schulungsmaterialien|Schule"
+  },
+  {
+   "lang": "de",
+   "word": "gegebenenfalls",
+   "before": "",
+   "after": "Gegebenheiten|gegen|gegessen"
+  },
+  {
+   "lang": "de",
+   "word": "Hellraiser",
+   "before": "",
+   "after": "Hello|Hella"
+  },
+  {
+   "lang": "de",
+   "word": "Fallschirmjäger",
+   "before": "Fallschirmjägerin|Fallschirmjägern",
+   "after": "Fallschirmjägerin|Fallschirmjägern|Fallen"
+  },
+  {
+   "lang": "de",
+   "word": "überwintert",
+   "before": "überwintern|überwinterung",
+   "after": "überwintern|überwinterung|überwinden"
+  },
+  {
+   "lang": "de",
+   "word": "Staatsbürgerschaft",
+   "before": "Staatsbürgerschaften",
+   "after": "Staatsbürgerschaften|Staatsanwaltschaft|Staatsanwalt"
+  },
+  {
+   "lang": "de",
+   "word": "Streichhölzer",
+   "before": "Streichhölzern",
+   "after": "Streichhölzern|Streichen|Streicheln"
+  },
+  {
+   "lang": "de",
+   "word": "Studentenskandinavismus",
+   "before": "",
+   "after": "Studentin|Studentinnen|Studentische"
+  },
+  {
+   "lang": "de",
+   "word": "Nebenwirkungsprofil",
+   "before": "",
+   "after": "Nebenwirkungen|Nebenan|Nebenbei"
+  },
+  {
+   "lang": "de",
+   "word": "Mannschaften",
+   "before": "Mannschaft|Mannschaftskapitän",
+   "after": "Mannschaft|Mannschaftskapitän|Mannes"
+  },
+  {
+   "lang": "de",
+   "word": "Corporation",
+   "before": "Corporations|Corporation's",
+   "after": "Corporations|Corporation's|Corporate"
+  },
+  {
+   "lang": "de",
+   "word": "Entwicklungspotential",
+   "before": "Entwicklungspotenzial",
+   "after": "Entwicklungspotenzial|Entwicklungsländern|Entwicklungshilfe"
+  },
+  {
+   "lang": "de",
+   "word": "Veranstaltung",
+   "before": "Veranstaltungen|Veranstaltungsort",
+   "after": "Veranstaltungen|Veranstaltungsort|Veranstaltet"
+  },
+  {
+   "lang": "de",
+   "word": "Spielbeginn",
+   "before": "Spielbericht",
+   "after": "Spielbericht|Spielberg|Spielbetrieb"
+  },
+  {
+   "lang": "de",
+   "word": "Reihenfolge",
+   "before": "",
+   "after": "Reiht"
+  },
+  {
+   "lang": "de",
+   "word": "Restaurierung",
+   "before": "Restaurierungsarbeiten|Restauriert",
+   "after": "Restaurierungsarbeiten|Restauriert|Restauration"
+  },
+  {
+   "lang": "de",
+   "word": "erfolgreich",
+   "before": "erfolgreiche|erfolgreichen",
+   "after": "erfolgreiche|erfolgreichen|erfolgreicher"
+  },
+  {
+   "lang": "de",
+   "word": "Kurzurlaub",
+   "before": "",
+   "after": "Kurzum|Kurzen|Kurze"
+  },
+  {
+   "lang": "en",
+   "word": "appellation",
+   "before": "appellations|appellate",
+   "after": "appellations|appellate|appearance"
+  },
+  {
+   "lang": "en",
+   "word": "gastroenteritis",
+   "before": "",
+   "after": "gastric|gaston"
+  },
+  {
+   "lang": "en",
+   "word": "ridiculous",
+   "before": "ridiculously|ridiculousness",
+   "after": "ridiculously|ridiculousness|ridicule"
+  },
+  {
+   "lang": "en",
+   "word": "delicious",
+   "before": "deliciousness|deliciously",
+   "after": "deliciousness|deliciously|delicate"
+  },
+  {
+   "lang": "en",
+   "word": "sometimes",
+   "before": "sometime|someting",
+   "after": "sometime|someting|something"
+  },
+  {
+   "lang": "en",
+   "word": "anywhere",
+   "before": "anywho",
+   "after": "anywho|anyway|anyways"
+  },
+  {
+   "lang": "en",
+   "word": "likewise",
+   "before": "limewire",
+   "after": "limewire|likely|liked"
+  },
+  {
+   "lang": "en",
+   "word": "environment",
+   "before": "environmental|environments",
+   "after": "environmental|environments|environmentally"
+  },
+  {
+   "lang": "en",
+   "word": "should",
+   "before": "shouldn't|should've",
+   "after": "shouldn't|should've|shoulder"
+  },
+  {
+   "lang": "en",
+   "word": "confidentiality",
+   "before": "confidential|confidentially",
+   "after": "confidential|confidentially|confidently"
+  },
+  {
+   "lang": "en",
+   "word": "menstruation",
+   "before": "menstruating|menstruate",
+   "after": "menstruating|menstruate|Menschen"
+  },
+  {
+   "lang": "en",
+   "word": "Restaurants",
+   "before": "Restaurant|Restaurant's",
+   "after": "Restaurant|Restaurant's|Restart"
+  },
+  {
+   "lang": "en",
+   "word": "Afghanistan",
+   "before": "Afghanistan’s|Afghanistans",
+   "after": "Afghanistan’s|Afghanistans|Afghanen"
+  },
+  {
+   "lang": "en",
+   "word": "individually",
+   "before": "individual|individuals",
+   "after": "individual|individuals|individual's"
+  },
+  {
+   "lang": "en",
+   "word": "convincing",
+   "before": "convincingly|convinced",
+   "after": "convincingly|convinced|convince"
+  },
+  {
+   "lang": "en",
+   "word": "DEVELOPMENT",
+   "before": "Developments|Developmental",
+   "after": "Developments|Developmental|Developed"
+  },
+  {
+   "lang": "en",
+   "word": "Providence",
+   "before": "Provide|Provided",
+   "after": "Provide|Provided|Provides"
+  },
+  {
+   "lang": "en",
+   "word": "liabilities",
+   "before": "liability",
+   "after": "liability|liable"
+  },
+  {
+   "lang": "en",
+   "word": "colleagues",
+   "before": "colleague|colleague's",
+   "after": "colleague|colleague's|college"
+  },
+  {
+   "lang": "en",
+   "word": "incorporates",
+   "before": "incorporated|incorporate",
+   "after": "incorporated|incorporate|incorporating"
+  },
+  {
+   "lang": "en",
+   "word": "satisfactory",
+   "before": "satisfactorily|satisfaction",
+   "after": "satisfactorily|satisfaction|satisfied"
+  },
+  {
+   "lang": "en",
+   "word": "understand",
+   "before": "understanding|understands",
+   "after": "understanding|understands|understandable"
+  },
+  {
+   "lang": "en",
+   "word": "Satisfactory",
+   "before": "Satisfactorily|Satisfaction",
+   "after": "Satisfactorily|Satisfaction|Satisfied"
+  },
+  {
+   "lang": "en",
+   "word": "dictatorship",
+   "before": "dictatorships|dictators",
+   "after": "dictatorships|dictators|dictate"
+  },
+  {
+   "lang": "en",
+   "word": "extradited",
+   "before": "extradite|extradition",
+   "after": "extradite|extradition|extraordinary"
+  },
+  {
+   "lang": "en",
+   "word": "dealership",
+   "before": "dealerships|dealers",
+   "after": "dealerships|dealers|deals"
+  },
+  {
+   "lang": "en",
+   "word": "attributable",
+   "before": "",
+   "after": "attribute|attributes|attributed"
+  },
+  {
+   "lang": "en",
+   "word": "installing",
+   "before": "installiert|installieren",
+   "after": "installiert|installieren|installation"
+  },
+  {
+   "lang": "en",
+   "word": "congratulations",
+   "before": "congratulation|congratulating",
+   "after": "congratulation|congratulating|congratulate"
+  },
+  {
+   "lang": "en",
+   "word": "presentation",
+   "before": "presentations|presentational",
+   "after": "presentations|presentational|presents"
+  },
+  {
+   "lang": "en",
+   "word": "anniversary",
+   "before": "anniversaries|anniversy",
+   "after": "anniversaries|anniversy|Annie"
+  },
+  {
+   "lang": "en",
+   "word": "researching",
+   "before": "research|researchers",
+   "after": "research|researchers|researcher"
+  },
+  {
+   "lang": "en",
+   "word": "employable",
+   "before": "employability",
+   "after": "employability|employed|employee"
+  },
+  {
+   "lang": "en",
+   "word": "repeatedly",
+   "before": "repeated|repeater",
+   "after": "repeated|repeater|repeating"
+  },
+  {
+   "lang": "en",
+   "word": "cooperation",
+   "before": "cooperating|cooperative",
+   "after": "cooperating|cooperative|cooperate"
+  },
+  {
+   "lang": "en",
+   "word": "temperature",
+   "before": "temperatures|Temperaturen",
+   "after": "temperatures|Temperaturen|temperate"
+  },
+  {
+   "lang": "en",
+   "word": "individually",
+   "before": "individuals|individual",
+   "after": "individuals|individual|individual's"
+  },
+  {
+   "lang": "en",
+   "word": "experience",
+   "before": "experiences|experienced",
+   "after": "experiences|experienced|experiencing"
+  },
+  {
+   "lang": "en",
+   "word": "approached",
+   "before": "approaches|approach",
+   "after": "approaches|approach|approaching"
+  },
+  {
+   "lang": "en",
+   "word": "California",
+   "before": "California’s|Californians",
+   "after": "California’s|Californians|Caliber"
+  },
+  {
+   "lang": "en",
+   "word": "restaurants",
+   "before": "restaurant|restaurant's",
+   "after": "restaurant|restaurant's|restart"
+  },
+  {
+   "lang": "en",
+   "word": "enforcement",
+   "before": "",
+   "after": "enforced|enforcing"
+  },
+  {
+   "lang": "en",
+   "word": "experience",
+   "before": "experiences|experienced",
+   "after": "experiences|experienced|experiencing"
+  },
+  {
+   "lang": "en",
+   "word": "reportedly",
+   "before": "reported|reporter",
+   "after": "reported|reporter|reporters"
+  },
+  {
+   "lang": "en",
+   "word": "hospitality",
+   "before": "hospitalized|hospitalization",
+   "after": "hospitalized|hospitalization|hospitals"
+  },
+  {
+   "lang": "en",
+   "word": "outstanding",
+   "before": "outstandingly",
+   "after": "outstandingly|outside|outsider"
+  },
+  {
+   "lang": "en",
+   "word": "appetizing",
+   "before": "appetizer|appetizers",
+   "after": "appetizer|appetizers|appetite"
+  },
+  {
+   "lang": "en",
+   "word": "Visualization",
+   "before": "Visualizations",
+   "after": "Visualizations|Visually|Visuals"
+  },
+  {
+   "lang": "en",
+   "word": "consulting",
+   "before": "consult|consultant",
+   "after": "consult|consultant|consultation"
+  },
+  {
+   "lang": "en",
+   "word": "counterparties",
+   "before": "counterparts|counterpart",
+   "after": "counterparts|counterpart|counters"
+  },
+  {
+   "lang": "en",
+   "word": "scholarship",
+   "before": "scholarships|scholars",
+   "after": "scholarships|scholars|scholarly"
+  },
+  {
+   "lang": "en",
+   "word": "originally",
+   "before": "original|Originale",
+   "after": "original|Originale|Originals"
+  },
+  {
+   "lang": "en",
+   "word": "Interviews",
+   "before": "Interview|Interviewed",
+   "after": "Interview|Interviewed|Interviewer"
+  },
+  {
+   "lang": "en",
+   "word": "succinctly",
+   "before": "succinct",
+   "after": "succinct|successful|successfully"
+  },
+  {
+   "lang": "en",
+   "word": "repeatedly",
+   "before": "repeated|repeater",
+   "after": "repeated|repeater|repeating"
+  },
+  {
+   "lang": "en",
+   "word": "affectionate",
+   "before": "affectionately|affection",
+   "after": "affectionately|affection|affecting"
+  },
+  {
+   "lang": "en",
+   "word": "suggestions",
+   "before": "suggestion|suggesting",
+   "after": "suggestion|suggesting|suggested"
+  },
+  {
+   "lang": "en",
+   "word": "decidewhether",
+   "before": "",
+   "after": "decided|decides|decidedly"
+  }
+ ]
+}

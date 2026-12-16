@@ -39,12 +39,31 @@ final class MixPage {
         prefs.edit().putString(KeyboardTheme.PREF_MIX_BACK,d.id).putString(KeyboardTheme.PREF_MIX_KEYS,d.id).putString(KeyboardTheme.PREF_MIX_FORM,d.id)
             .putString(KeyboardTheme.PREF_MIX_FONT,d.font.family).putString(KeyboardTheme.PREF_MIX_ACCENT,d.palette.options.isEmpty()?d.id:d.id+":"+accent.id).apply();
     }
+    /** The settings as they were when the page opened, so leaving without keeping can put them back; null while no change is pending. */
+    private static final String[] WORKING={KeyboardTheme.PREF_THEME,KeyboardTheme.PREF_MIX_BACK,KeyboardTheme.PREF_MIX_KEYS,KeyboardTheme.PREF_MIX_FORM,KeyboardTheme.PREF_MIX_FONT,KeyboardTheme.PREF_MIX_ACCENT};
+    private String[] opened;
+    private String[] now(){String[] n=new String[WORKING.length];for(int i=0;i<n.length;i++)n[i]=prefs.getString(WORKING[i],null);return n;}
+    /** Leaving the page: with changes that are not kept, asks to save or to go back to how it was. Returns true while that question is open; "proceed" then runs once it is answered. */
+    /** The page was left another way (the keyboard opened another page, #551): the next visit starts from what is set then. */
+    void forget(){opened=null;}
+    boolean leave(Kit ui,Runnable proceed){
+        if(opened==null||Arrays.equals(opened,now())){opened=null;return false;}
+        KeyboardTheme.Saved mine=KeyboardTheme.working(a,prefs,"");for(KeyboardTheme.Saved s:KeyboardTheme.saved(prefs))if(s.same(mine)){opened=null;return false;}
+        Kit.Ask ask=ui.ask(a.getString(R.string.mix_leave_title),a.getString(R.string.mix_leave_detail));
+        ask.action(a.getString(android.R.string.cancel),Kit.QUIET,null);
+        ask.action(a.getString(R.string.mix_leave_discard),Kit.DESTRUCTIVE,()->{
+            SharedPreferences.Editor e=prefs.edit();for(int i=0;i<WORKING.length;i++){if(opened[i]==null)e.remove(WORKING[i]);else e.putString(WORKING[i],opened[i]);}
+            e.apply();opened=null;proceed.run();
+        });
+        ask.action(a.getString(R.string.settings_save),Kit.PRIMARY,()->name(ui,KeyboardTheme.saved(prefs),mine,()->{opened=null;proceed.run();}));
+        ask.show();return true;
+    }
     private void set(String key,String value,View v){
         tick(v);start();prefs.edit().putString(key,value).putString(KeyboardTheme.PREF_THEME,KeyboardTheme.CUSTOM).apply();redraw.run();
     }
 
     void build(Kit ui,LinearLayout body){
-        Theme t=ui.t;
+        Theme t=ui.t;if(opened==null)opened=now();
         KeyboardTheme.Mix mix=KeyboardTheme.mix(a,prefs);List<KeyboardTheme.Design> all=KeyboardTheme.all(a);
         ui.subtitle(body,a.getString(R.string.mix_intro));
         LinearLayout card=ui.card(body);
@@ -105,7 +124,7 @@ final class MixPage {
             LinearLayout keep=ui.column();ui.add(card,keep,GRID_GAP);
             // With every place taken the mix can still take the place of a kept one, by its name.
             boolean full=kept.size()>=KeyboardTheme.MIX_SAVED_MAX;
-            ui.tonalButton(keep,a.getString(full?R.string.mix_replace:R.string.mix_save),()->name(ui,kept,now));
+            ui.tonalButton(keep,a.getString(full?R.string.mix_replace:R.string.mix_save),()->name(ui,kept,now,null));
             if(full)ui.caption(card,a.getString(R.string.mix_saved_full,KeyboardTheme.MIX_SAVED_MAX));
         }
 
@@ -123,7 +142,7 @@ final class MixPage {
         ui.caption(body,a.getString(R.string.mix_footer));
     }
     /** The card that asks for a name. A name that is already there replaces that mix, so a kept design can be updated. */
-    private void name(Kit ui,List<KeyboardTheme.Saved> kept,KeyboardTheme.Saved now){
+    private void name(Kit ui,List<KeyboardTheme.Saved> kept,KeyboardTheme.Saved now,Runnable then){
         boolean full=kept.size()>=KeyboardTheme.MIX_SAVED_MAX;
         Kit.Ask ask=ui.ask(a.getString(full?R.string.mix_replace:R.string.mix_save_title),a.getString(full?R.string.mix_replace_detail:R.string.mix_save_detail));
         Set<String> names=new HashSet<>();for(KeyboardTheme.Saved s:kept)names.add(s.name);
@@ -135,12 +154,12 @@ final class MixPage {
         ask.action(a.getString(android.R.string.cancel),Kit.QUIET,null);
         ask.action(a.getString(R.string.settings_save),Kit.PRIMARY,()->{
             String typed=field.getText().toString().trim();
-            if(full&&!names.contains(typed)){name(ui,kept,now);return;} // no place for a new one: ask again
+            if(full&&!names.contains(typed)){name(ui,kept,now,then);return;} // no place for a new one: ask again
             if(typed.isEmpty())typed=a.getString(R.string.mix_default_name,n); // never the hint "Name": two empty saves must not replace each other (#531)
             List<KeyboardTheme.Saved> next=new ArrayList<>();KeyboardTheme.Saved mine=new KeyboardTheme.Saved(typed,now.back,now.keys,now.form,now.font,now.accent);boolean replaced=false;
             for(KeyboardTheme.Saved s:kept){if(s.name.equals(typed)){next.add(mine);replaced=true;}else next.add(s);}
             if(!replaced)next.add(mine);
-            start();KeyboardTheme.keep(prefs,next);redraw.run(); // keeping only keeps: a ready-made design in use stays until "use" (#530)
+            start();KeyboardTheme.keep(prefs,next);if(then!=null)then.run();else redraw.run(); // keeping only keeps: a ready-made design in use stays until "use" (#530)
         });
         ask.typing(field).show();if(!full)field.selectAll();
     }
