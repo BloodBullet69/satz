@@ -7,6 +7,12 @@
 # Höchstens 4 Zeilen je Version, je Sprache höchstens 100 Zeichen. Jede Zeile beginnt mit dem Namen der Sache und
 # einem Doppelpunkt, danach ein Satz in Du-Form: was man jetzt tun kann oder was jetzt anders ist.
 
+== 0.11.3 75
+neu! | Eigenes Design: Misch Hintergrund, Tasten, Form, Schrift und Akzent. Unter Design ganz oben. | Your own design: Mix background, keys, shape, type and accent. At the top of Design.
+neu | Designs: Fünf neue Designs, jetzt 25, und vier weitere Akzentfarben. | Designs: Five new designs, now 25, and four more accent colors.
+besser | Leiste: Steht der Cursor mitten im Wort, zeigt sie ganze Wörter statt Wortteile. | Strip: With the cursor inside a word it shows whole words, not word parts.
+besser | Einrichtung: Lade das Sprachmodell direkt im Schritt Spracheingabe. | Setup: Download the voice model right in the voice dictation step.
+
 == 0.11.2 74
 besser | Leiste: Nach einem fertigen Satz schlägt sie drei Satzanfänge in deiner Sprache vor. | Strip: After a finished sentence it offers three sentence starts in your language.
 besser | Punkt halten: Ab Werk nichts Doppeltes. Satzzeichen wählst du unter Erweiterte Anpassung. | Hold period: Nothing extra by default. Pick sentence signs under Advanced keys.

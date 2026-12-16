@@ -174,7 +174,12 @@ final class KeyboardTheme {
         return ((c.getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES)==d.dark();
     }
     static Design shown(Context c,SharedPreferences prefs){
-        Design d=design(c,prefs.getString(PREF_THEME,defaultId(c)));
+        String chosen=prefs.getString(PREF_THEME,defaultId(c));
+        if(CUSTOM.equals(chosen))return mix(c,prefs).design;
+        return paired(c,prefs,design(c,chosen));
+    }
+    /** The design or, where the setting follows the system and the system shows the other brightness, its partner. */
+    private static Design paired(Context c,SharedPreferences prefs,Design d){
         if(d.pair!=null&&prefs.getBoolean(PREF_SYSTEM,false)){
             if(!follows(c,d)){Design other=find(all(c),d.pair);if(other!=null)d=other;}
         }
@@ -194,13 +199,150 @@ final class KeyboardTheme {
     }
     /** The accent options of satz-schwarz, as the accent setting of 0.8.5 offered them. */
     private static final List<Accent> DEFAULT_OPTIONS=Arrays.asList(new Accent("sage",Style.ACCENT,Style.DARK),new Accent("ice",0xffadd9ef,Style.DARK),
-        new Accent("apricot",0xfff0c2a2,Style.DARK),new Accent("lavender",0xffd0bfee,Style.DARK));
+        new Accent("apricot",0xfff0c2a2,Style.DARK),new Accent("lavender",0xffd0bfee,Style.DARK),
+        // Added with 0.11.3 (maintainer, 2026-12-15); the first four are the accent setting of 0.8.5.
+        new Accent("neutral",0xffececee,Style.DARK),new Accent("gold",0xffead79a,Style.DARK),new Accent("rose",0xfff2b9c8,Style.DARK),new Accent("coral",0xfff5a38f,Style.DARK));
     /** Saves a chosen accent; the old integer setting follows, so a downgrade keeps the colour. */
     static void chooseAccent(SharedPreferences prefs,Design d,Accent a){
         SharedPreferences.Editor e=prefs.edit().putString(PREF_ACCENT,a.id);
         for(Accent o:DEFAULT_OPTIONS)if(o.id.equals(a.id))e.putInt("accent",o.color);
         e.apply();
     }
+    // ---- a design of one's own: building blocks of several designs (FORMAT.md, "Bausteine mischen") ----
+
+    /** Id of the mixed design in PREF_THEME, and where each of its building blocks comes from (ids of designs). */
+    /** Every setting of the mixed design begins with this (the keyboard draws again when one changes). */
+    static final String MIX_PREFS="mix";
+    static final String CUSTOM="eigenes",PREF_MIX_BACK="mixBackground",PREF_MIX_KEYS="mixKeys",PREF_MIX_FORM="mixForm",PREF_MIX_FONT="mixFont",PREF_MIX_ACCENT="mixAccent";
+    /**
+     * A mixed design and what became of the wishes. The background's design also gives strip, popups, panels and the
+     * dictation key, since those stand on the background. Key colours, form and type are taken as wished. Where a key
+     * class would not read on that background, it gets a plate: its own fill is painted even if the form leaves it out,
+     * and if that is not enough, the background its colours were made for is laid under it. Its design reads there, so
+     * every key stays readable. An accent that does not stand out gives way to the background's own.
+     */
+    static final class Mix {
+        final Design design;final Design back,keys,form;final Font font;final Accent accent;
+        /** Key classes that got a plate to stay readable, and whether the accent is the wished one. */
+        final boolean[] plated=new boolean[6];final boolean accentKept;
+        Mix(Design design,Design back,Design keys,Design form,Font font,Accent accent,boolean[] plated,boolean accentKept){
+            this.design=design;this.back=back;this.keys=keys;this.form=form;this.font=font;this.accent=accent;System.arraycopy(plated,0,this.plated,0,6);this.accentKept=accentKept;
+        }
+        boolean anyPlated(){for(boolean k:plated)if(k)return true;return false;}
+    }
+    /** The accents a mix can take: every design's own, each named "design" or "design:option". */
+    static Accent mixAccent(Context c,String key){
+        if(key==null)return null;int cut=key.indexOf(':');Design d=find(all(c),cut<0?key:key.substring(0,cut));if(d==null)return null;
+        if(cut<0)return d.palette.options.isEmpty()?d.palette.accent:d.palette.options.get(0);
+        for(Accent a:d.palette.options)if(a.id.equals(key.substring(cut+1)))return a;
+        return null;
+    }
+    /** Mixes kept under a name (MixPage): a JSON list in one setting, at most MIX_SAVED_MAX. The one being worked on stays in the five settings above. */
+    static final String PREF_MIX_SAVED="mixSaved";static final int MIX_SAVED_MAX=12,MIX_NAME_MAX=24;
+    static final class Saved {
+        final String name,back,keys,form,font,accent;
+        Saved(String name,String back,String keys,String form,String font,String accent){this.name=name;this.back=back;this.keys=keys;this.form=form;this.font=font;this.accent=accent;}
+        boolean same(Saved o){return back.equals(o.back)&&keys.equals(o.keys)&&form.equals(o.form)&&font.equals(o.font)&&accent.equals(o.accent);}
+    }
+    /** The kept mixes; a list that cannot be read counts as empty, an entry that cannot be read is left out. */
+    static List<Saved> saved(SharedPreferences prefs){
+        List<Saved> out=new ArrayList<>();
+        try{
+            JSONArray a=new JSONArray(prefs.getString(PREF_MIX_SAVED,"[]"));
+            for(int i=0;i<a.length()&&out.size()<MIX_SAVED_MAX;i++){
+                JSONObject o=a.optJSONObject(i);if(o==null)continue;String name=o.optString("name","").trim();if(name.isEmpty())continue;
+                out.add(new Saved(name.length()>MIX_NAME_MAX?name.substring(0,MIX_NAME_MAX):name,o.optString("back"),o.optString("keys"),o.optString("form"),o.optString("font"),o.optString("accent")));
+            }
+        }catch(JSONException unreadable){}
+        return out;
+    }
+    static void keep(SharedPreferences prefs,List<Saved> list){
+        JSONArray a=new JSONArray();
+        try{for(Saved s:list)a.put(new JSONObject().put("name",s.name).put("back",s.back).put("keys",s.keys).put("form",s.form).put("font",s.font).put("accent",s.accent));}catch(JSONException never){}
+        prefs.edit().putString(PREF_MIX_SAVED,a.toString()).apply();
+    }
+    /** The mix being worked on, as its five origins. */
+    static Saved working(Context c,SharedPreferences prefs,String name){
+        Mix m=mix(c,prefs);String accent=prefs.getString(PREF_MIX_ACCENT,null);
+        if(!prefs.contains(PREF_MIX_BACK))accent=m.back.palette.options.isEmpty()?m.back.id:m.back.id+":"+m.accent.id;
+        return new Saved(name,m.back.id,m.keys.id,m.form.id,m.font.family,accent==null?m.back.id:accent);
+    }
+    static Mix mix(Context c,Saved s){return mix(design(c,s.back),design(c,s.keys),design(c,s.form),font(s.font,design(c,s.form).font),mixAccent(c,s.accent));}
+    /** Makes a kept mix the one being worked on, and the keyboard's design. */
+    static void use(SharedPreferences prefs,Saved s){
+        prefs.edit().putString(PREF_MIX_BACK,s.back).putString(PREF_MIX_KEYS,s.keys).putString(PREF_MIX_FORM,s.form).putString(PREF_MIX_FONT,s.font).putString(PREF_MIX_ACCENT,s.accent).putString(PREF_THEME,CUSTOM).apply();
+    }
+    private static Mix mixed;private static String mixedKey;
+    static synchronized Mix mix(Context c,SharedPreferences prefs){
+        // Before the first change the mix is the chosen design itself, so the page starts from what the keyboard shows.
+        if(!prefs.contains(PREF_MIX_BACK)){
+            String chosen=prefs.getString(PREF_THEME,defaultId(c));Design d=CUSTOM.equals(chosen)?design(c,defaultId(c)):paired(c,prefs,design(c,chosen));
+            return mix(d,d,d,d.font,accent(d,prefs));
+        }
+        String fallback=defaultId(c),b=prefs.getString(PREF_MIX_BACK,fallback),k=prefs.getString(PREF_MIX_KEYS,b),f=prefs.getString(PREF_MIX_FORM,k),t=prefs.getString(PREF_MIX_FONT,""),a=prefs.getString(PREF_MIX_ACCENT,b);
+        String key=b+"|"+k+"|"+f+"|"+t+"|"+a;
+        if(mixed==null||!key.equals(mixedKey)){mixed=mix(design(c,b),design(c,k),design(c,f),font(t,design(c,f).font),mixAccent(c,a));mixedKey=key;}
+        return mixed;
+    }
+    /** A family as the type of a mix; serif and mono run wide, so they are set a little smaller, as in the designs that use them. */
+    static Font font(String family,Font fallback){
+        switch(family){
+        case "system":case "system-light":case "system-medium":return new Font(family,1f);
+        case "serif":return new Font(family,.92f);
+        case "mono":return new Font(family,.95f);
+        default:return fallback;
+        }
+    }
+    static Mix mix(Design back,Design keys,Design form,Font font,Accent wished){
+        Accent own=back.palette.options.isEmpty()?back.palette.accent:back.palette.options.get(0);
+        for(Accent accent:wished==null?new Accent[]{own}:new Accent[]{wished,own}){
+            Palette p=blend(back.palette,keys.palette,accent);Form f=copy(form.form);boolean[] plated=new boolean[6];
+            List<Integer> base=p.background.colours();
+            for(Part part:Part.values()){
+                int i=part.ordinal();if(part==Part.ACTION&&new Look(mixedDesign(p,f,font),accent).worstFill(part,base)<SIGN)continue; // the accent's matter, below
+                if(new Look(mixedDesign(p,f,font),accent).broken(part,base)==null)continue;
+                plated[i]=true;
+                if(!f.fill[i]&&p.hasFill[i]){f.fill[i]=true;if(new Look(mixedDesign(p,f,font),accent).broken(part,base)==null)continue;}
+                // The plate: this class's fill over the background it was made for, opaque. Of that background's colours the one the label reads best on.
+                int best=0;double most=-1;
+                for(int under:keys.palette.background.colours()){
+                    int plate=keys.palette.hasFill[i]?over(ref(keys.palette.fill[i],accent),under):under;double c=contrast(ref(p.text[i],accent),plate);
+                    if(c>most){most=c;best=plate;}
+                }
+                p.fill[i]=best;p.hasFill[i]=true;f.fill[i]=true;
+                // Shift's lit sign may name the accent, which need not stand out on this plate: then the accent of the keys' design, else the label.
+                if(part==Part.MODIFIER&&new Look(mixedDesign(p,f,font),accent).broken(part,base)!=null){
+                    int kind=keys.palette.options.isEmpty()?keys.palette.accent.color:keys.palette.options.get(0).color;
+                    p.active=contrast(kind,best)>=SIGN?kind:ref(p.text[i],accent);
+                }
+            }
+            // Plates need room between them: a form without gaps (letters straight on the background) gets the usual ones.
+            for(Part part:new Part[]{Part.LETTER,Part.PUNCT,Part.MODIFIER})if(plated[part.ordinal()]&&!f.pill[part.ordinal()]){f.gapH=Math.max(f.gapH,2.5f);f.gapV=Math.max(f.gapV,4f);}
+            Design d=mixedDesign(p,f,font);
+            if(new Look(d,accent).broken()==null)return new Mix(d,back,keys,form,font,accent,plated,accent==wished||wished==null);
+        }
+        return new Mix(mixedDesign(blend(back.palette,back.palette,own),back.form,font),back,keys,form,font,own,new boolean[6],false);
+    }
+    private static int ref(int c,Accent a){return c==REF_ACCENT?a.color:c==REF_ON_ACCENT?a.on:c;}
+    private static Form copy(Form o){
+        Form f=new Form();f.radius=o.radius;f.pillRadius=o.pillRadius;f.gapH=o.gapH;f.gapV=o.gapV;f.pillInsetH=o.pillInsetH;f.pillInsetV=o.pillInsetV;f.borderWidth=o.borderWidth;f.edgeHeight=o.edgeHeight;f.hintTop=o.hintTop;
+        for(int i=0;i<6;i++){f.pill[i]=o.pill[i];f.fill[i]=o.fill[i];f.border[i]=o.border[i];f.edge[i]=o.edge[i];}
+        return f;
+    }
+    private static Design mixedDesign(Palette p,Form f,Font font){
+        return new Design(CUSTOM,"eigenes",null,new String[]{"Eigenes Design","Your own design"},new String[]{"Aus Bausteinen anderer Designs zusammengestellt.","Put together from building blocks of other designs."},p,f,font);
+    }
+    /** The background's colour world with the key colours of another. */
+    private static Palette blend(Palette back,Palette keys,Accent accent){
+        Palette p=new Palette(back.dark,back.background);
+        for(int i=0;i<6;i++){p.fill[i]=keys.fill[i];p.text[i]=keys.text[i];p.border[i]=keys.border[i];p.edge[i]=keys.edge[i];p.hasFill[i]=keys.hasFill[i];p.hasBorder[i]=keys.hasBorder[i];p.hasEdge[i]=keys.hasEdge[i];}
+        p.hint=keys.hint;p.active=keys.active;
+        p.stripFill=back.stripFill;p.stripText=back.stripText;p.stripMuted=back.stripMuted;p.stripPrimary=back.stripPrimary;p.popupFill=back.popupFill;p.popupText=back.popupText;
+        p.panelKey=back.panelKey;p.panelControl=back.panelControl;p.panelText=back.panelText;p.panelMuted=back.panelMuted;p.pressed=back.pressed;
+        p.voiceFill=back.voiceFill.clone();p.voiceEdge=back.voiceEdge;p.voiceInk=back.voiceInk;p.accent=accent;
+        return p;
+    }
+
     private static Look cached;
     /** The look the keyboard paints with now. */
     static Look current(Context c,SharedPreferences prefs){
@@ -375,16 +517,20 @@ final class KeyboardTheme {
             List<Integer> base=p.background.colours();
             return worst(stripText,base)>=TEXT&&worst(stripMuted,base)>=TEXT&&worst(stripPrimary,base)>=TEXT;
         }
+        double worstFill(Part part,List<Integer> base){return worst(fill(part),base);}
+        /** The rule one key class breaks on these background colours, or null. */
+        String broken(Part part,List<Integer> base){
+            List<Integer> surface=on(fill(part),paintsFill(part),base);
+            if(worst(text(part),surface)<TEXT)return "keys."+part+".text";
+            if(part==Part.LETTER&&worst(hint,surface)<TEXT)return "keys.letter.hint";
+            if(part==Part.MODIFIER&&worst(active,surface)<SIGN)return "keys.modifier.active";
+            if(part==Part.ACTION&&worst(fill(part),base)<SIGN)return "keys.action.fill";
+            return null;
+        }
         /** The rule this look breaks, or null (FORMAT.md, "Kontrastregeln"). */
         String broken(){
             List<Integer> base=p.background.colours();
-            for(Part part:Part.values()){
-                List<Integer> surface=on(fill(part),paintsFill(part),base);
-                if(worst(text(part),surface)<TEXT)return "keys."+part+".text";
-                if(part==Part.LETTER&&worst(hint,surface)<TEXT)return "keys.letter.hint";
-                if(part==Part.MODIFIER&&worst(active,surface)<SIGN)return "keys.modifier.active";
-                if(part==Part.ACTION&&worst(fill(part),base)<SIGN)return "keys.action.fill";
-            }
+            for(Part part:Part.values()){String broken=broken(part,base);if(broken!=null)return broken;}
             List<Integer> strip=on(stripFill,true,base);
             if(worst(stripText,strip)<TEXT||worst(stripMuted,strip)<TEXT||worst(stripPrimary,strip)<TEXT)return "strip";
             if(contrast(popupText,over(popupFill,0xff000000))<TEXT)return "popup";

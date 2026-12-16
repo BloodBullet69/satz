@@ -13,7 +13,8 @@
     <string name="setup_design_later">Überspringen</string>
     <string name="setup_mic">Spracheingabe</string>
     <string name="setup_mic_help">Deine Tastatur ist bereit. Wenn du diktieren möchtest, erlaube den Mikrofonzugriff. Die Spracherkennung läuft auf deinem Gerät.</string>
-    <string name="setup_mic_optional">Deine Tastatur ist bereit. Diktieren ist optional: Wenn du es später nutzen möchtest, lädst du das Sprachmodell in dieser App unter Diktat.</string>
+    <string name="setup_mic_model">Deine Tastatur ist bereit. Zum Diktieren lädst du einmal das Sprachmodell, rund %1$d MB, am besten im WLAN. Der Download öffnet sich im Browser, denn Satz selbst hat keinen Internetzugriff. Danach wählst du die Datei hier aus: Satz prüft sie, übernimmt sie in seinen privaten Speicher und löscht danach die Download-Datei. Diktieren ist optional.</string>
+    <string name="setup_model_download">Sprachmodell herunterladen</string>
     <string name="setup_mic_granted">Deine Tastatur ist bereit. Der Mikrofonzugriff für das Offline-Diktat ist aktiviert.</string>
     <string name="setup_allow">Mikrofonzugriff erlauben</string>
     <string name="setup_app_settings">App-Berechtigungen öffnen</string>

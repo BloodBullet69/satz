@@ -611,6 +611,30 @@ final class Predictor implements AutoCloseable {
         }
         return out;
     }
+    /** Lexicon words one edit away from a word the cursor went back into (same first letter), most likely in the current
+     *  context first, at most n; for the free places of the strip, never written by themselves. */
+    /** Lowest prior of a neighbour: "otter" (1.8e-6) stays; the stumps "othe", "eac", "strass" and the errors "becuase", "ther",
+     *  "theyr" (6e-8 to 8.3e-7) go. Chosen by looking at these words, not on a test set. */
+    static final float NEIGHBOUR_MIN=1e-6f;
+    List<String> neighbours(String word,int n){
+        String p=norm(word);List<String> out=new ArrayList<>(n);
+        if(p.length()<3||p.length()>24||n<1)return out;
+        String anchor=p.substring(0,1);int[] ids=new int[n];double[] best=new double[n];Arrays.fill(ids,-1);
+        // A known word keeps its language: "Otter" is no alternative for the English "other".
+        int own=languages==null?-1:Arrays.binarySearch(words,p);double ownShare=own<0?-1:share(languages[own]&255);
+        int i=Arrays.binarySearch(words,anchor);if(i<0)i=-i-1;
+        for(;i<words.length&&words[i].startsWith(anchor);i++){
+            String w=words[i];if(Math.abs(w.length()-p.length())>1||w.equals(p)||fold(w).equals(fold(p))||editingCost(p,1,w,1,1)>1)continue;
+            if(ownShare>=0&&Math.abs(share(languages[i]&255)-ownShare)>.5)continue;
+            // The lexicon also holds stumps and typing errors ("othe", "eac", "becuase"), all rare: a rare word is left out.
+            if(prior[i]<NEIGHBOUR_MIN)continue;
+            double s=scores[i];if(s<=best[n-1])continue;
+            int j=n-1;while(j>0&&s>best[j-1]){best[j]=best[j-1];ids[j]=ids[j-1];j--;}best[j]=s;ids[j]=i;
+        }
+        boolean uppercase=Character.isUpperCase(word.codePointAt(0));
+        for(int id:ids)if(id>=0)out.add(capitalize[id]||uppercase?upper(words[id]):words[id]);
+        return out;
+    }
     /** A decoder word that does not continue the letters as typed needs a joint cost within this many nats of the best
      *  continuation that does (chosen on the dev split from 0, 3, 4, 5, 6 and unbounded: the smallest margin that lost no word at word end); otherwise its slot stays with the ordinary suggestions. */
     static final double CORRECTION_MARGIN=6;

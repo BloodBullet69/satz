@@ -136,7 +136,9 @@ final class EditTrack {
         if(allowed!=null&&!allowed.getAsBoolean()){clear();return;}
         int pre=0,max=Math.min(removed.length(),inserted.length());
         while(pre<max&&removed.charAt(pre)==inserted.charAt(pre))pre++;
-        int post=0;while(post<max-pre&&removed.charAt(removed.length()-1-post)==inserted.charAt(inserted.length()-1-post))post++;
+        // A strip word keeps its end: "other" → "Otter" noted as "oth" → "Ott" ended before the space that follows, so the
+        // space became an Undo step of its own (#516).
+        int post=0;while(kind!=EditHistory.Kind.PICK&&post<max-pre&&removed.charAt(removed.length()-1-post)==inserted.charAt(inserted.length()-1-post))post++;
         // Keep surrogate pairs whole.
         while(pre>0&&Character.isHighSurrogate(removed.charAt(pre-1)))pre--;
         while(post>0&&Character.isLowSurrogate(removed.charAt(removed.length()-post)))post--;

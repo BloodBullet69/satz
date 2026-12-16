@@ -41,6 +41,8 @@ public class RenderThemes {
         SharedPreferences prefs=ime.getSharedPreferences("preferences",0);prefs.edit().putBoolean("clips",true).commit();
         // -Drender.strip=classic: the strip as up to 0.10.2 (preset Classic), for the pixel comparison with older commits.
         if(System.getProperty("render.strip","").equals("classic"))prefs.edit().putString("stripToolsBack","band").putString("stripWordsBack","band").putString("stripLine","off").putString("stripLead","accent").putString("voiceKey","classic").putString("stripStyle","classic").commit();
+        // -Drender.accent=<id>: the accent option to draw, for designs that offer a choice.
+        if(!System.getProperty("render.accent","").isEmpty())prefs.edit().putString("themeAccent",System.getProperty("render.accent")).commit();
         long now=System.currentTimeMillis();
         ime.vault().clip("Treffen wir uns um halb acht am Bahnhof?",now-3600_000L);ime.vault().clip("satz.example/rezept",now-60_000L);
         View root=ime.onCreateInputView();
@@ -52,6 +54,10 @@ public class RenderThemes {
         File out=new File(System.getProperty("render.out","out"));out.mkdirs();
         String[] states={"letters","shift","symbols","numbers","emoji","clipboard","cursor"};
         for(String id:ids){
+            // A mix is written "name=Hintergrund+Tasten+Form+Schrift+Akzent" (ids of designs): the design of one's own.
+            if(id.contains("=")){String[] m=id.substring(id.indexOf('=')+1).split("\\+");id=id.substring(0,id.indexOf('='));
+                prefs.edit().putString("theme","eigenes").putString("mixBackground",m[0]).putString("mixKeys",m[1]).putString("mixForm",m[2]).putString("mixFont",m[3]).putString("mixAccent",m[4]).commit();
+            }else
             prefs.edit().putString("theme",id).commit();
             List<Bitmap> shots=new ArrayList<>();
             for(String state:states){

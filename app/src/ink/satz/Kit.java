@@ -1235,6 +1235,12 @@ final class Kit {
             Window w=dialog.getWindow();if(w==null)return this;
             w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE|(focus==null?WindowManager.LayoutParams.SOFT_INPUT_STATE_UNCHANGED:WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE));
             if(focus!=null){focus.requestFocus();focus.setSelection(focus.length());}
+            // Opened together with the card, Satz' own keyboard covered it on Android 16: the window got the keyboard's insets but was
+            // not laid out again (#537). Once per showing of the keyboard a relayout lets the window move above it; only once, so a
+            // card too tall to clear the keyboard (landscape, large type) cannot keep relaying itself out.
+            if(android.os.Build.VERSION.SDK_INT>=30){boolean[] nudged={false};w.getDecorView().setOnApplyWindowInsetsListener((v,in)->{
+                if(in.getInsets(WindowInsets.Type.ime()).bottom<=0)nudged[0]=false;else if(!nudged[0]){nudged[0]=true;v.post(()->w.setAttributes(w.getAttributes()));}
+                return v.onApplyWindowInsets(in);});}
             return this;
         }
         /** Keeps the card out of screenshots and the recents preview, for a card that shows a personal value on a protected page. */

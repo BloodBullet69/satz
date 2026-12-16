@@ -198,7 +198,7 @@ public final class SatzIME extends InputMethodService {
         // settled first and finds nothing to do.
         if("private".equals(key)||LearnPause.PREF.equals(key))ui.post(this.privateSync);
         // A design chosen in Settings (same process) shows at once, also while the keyboard is open under the try field.
-        if(board!=null&&(KeyboardTheme.PREF_THEME.equals(key)||KeyboardTheme.PREF_ACCENT.equals(key)||KeyboardTheme.PREF_SYSTEM.equals(key)))board.render();
+        if(board!=null&&key!=null&&(KeyboardTheme.PREF_THEME.equals(key)||KeyboardTheme.PREF_ACCENT.equals(key)||KeyboardTheme.PREF_SYSTEM.equals(key)||key.startsWith(KeyboardTheme.MIX_PREFS)))board.render();
         // Typing languages chosen in Settings: the keyboard's texts follow at once, the lexicon on the prediction worker.
         // Posted: every listener of this change, Lang.Texts among them, has run before the board draws its texts again (review N1 of #209).
         if(Lang.PREF.equals(key)){ui.post(()->{if(board!=null)board.render();});if(worker!=null)worker.post(this::loadModel);}
@@ -716,6 +716,10 @@ public final class SatzIME extends InputMethodService {
             // Coalesced callbacks can refer to an older local key. Recheck the live cursor before discarding composition.
             ui.postDelayed(externalSelection,SELECTION_CHECK_MS);selectionCheck=true;
         }
+    }
+    private static String withoutRevisitedPart(String text,RevisitedWord target){
+        if(target==null||target.selected)return text;int k=target.cursor-target.start;
+        return k>0&&k<=target.word.length()&&text.endsWith(target.word.substring(0,k))?text.substring(0,text.length()-k):text;
     }
     private void moved(int by){expected=(expected>=0?expected:selection);if(expected>=0)expected+=by;}
     private static String appendLearningCue(String context,String word){
@@ -1680,7 +1684,8 @@ public final class SatzIME extends InputMethodService {
         boolean manualCapitalOffer=!reviewing&&!secret()&&!autoCapital&&composing.length()>=4
             &&Character.isUpperCase(composing.codePointAt(0));
         String h=generic?"":history,p=target==null?composing:target.word;boolean german=de(),upper=shift,umlautKeys=german&&prefs.getBoolean("umlautKeys",false);
-        String document=useEditor()?editorText:"";
+        // The letters of a revisited word before the cursor are no word of the text: "oth" in "oth|er" came back as an offer.
+        String document=useEditor()?withoutRevisitedPart(editorText,target):"";
         List<float[]> taps=!generic&&target==null&&!reviewing&&!secret()&&decoderWord.equals(p)&&decoderTaps.size()==p.length()?new ArrayList<>(decoderTaps):null;
         TouchModel keys=taps==null?null:touchModel;
         List<String> personal=generic?Collections.emptyList():prefs.getBoolean("learn",true)?vault.personal(h,p):explicitOnly(p);
@@ -1753,6 +1758,10 @@ public final class SatzIME extends InputMethodService {
                     String prefix=p.substring(0,p.offsetByCodePoints(p.length(),-2));
                     for(String w:predictor.suggest(prefix,german,umlautKeys,false))
                         if(!w.equalsIgnoreCase(p))words.putIfAbsent(Predictor.norm(w),w);
+                }
+                // Still a free place (a known word like "other" has few longer forms): words one letter away, so no place stays empty.
+                if(predictor!=null&&words.size()<3)for(String w:predictor.neighbours(p,3)){
+                    if(words.size()>=3)break;if(!w.equalsIgnoreCase(p))words.putIfAbsent(Predictor.norm(w),w);
                 }
             }
             if(predictor!=null&&fill&&words.size()<3)for(String w:predictor.generalStarts(previous,german,3+words.size())){

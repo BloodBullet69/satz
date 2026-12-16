@@ -1258,6 +1258,8 @@ final class Board implements CharakterPlay.Stage {
             if(word.isEmpty())KeyNames.name(v,"Empty suggestion");else KeyNames.name(v,"Suggest "+word,s.getString(R.string.kb_a11y_suggest,word));
             fit(strip,v,share,NONE,6,()->{if(!word.isEmpty()&&p.equals(s.composing)&&h.equals(s.history)&&target==s.revisited)s.choose(word);});
             if(!word.isEmpty())fitText(v,word.length()>12?13:16,4);
+            // An empty place gives no press, pulse or hover tip: it looked tappable and did nothing (maintainer, 15.12.2026).
+            else{v.setOnTouchListener(null);v.setOnClickListener(null);v.setOnHoverListener(null);v.setClickable(false);v.setFocusable(false);}
         }
     }
     /** The offer as a chip in the third place, the two best words keep theirs (maintainer's choice of 2026-12-10, draft B). */

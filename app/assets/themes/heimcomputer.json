@@ -1,0 +1,102 @@
+{
+  "format": 1,
+  "id": "heimcomputer",
+  "name": {
+    "de": "Heimcomputer",
+    "en": "Home Computer"
+  },
+  "description": {
+    "de": "Beige Kappen mit dicker Kante auf grauem Gehäuse, eine rote Taste.",
+    "en": "Beige caps with a chunky edge on a gray case, and one red key."
+  },
+  "group": "charakter",
+  "scheme": "light",
+  "background": {
+    "type": "solid",
+    "color": "#BDB7A8"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#EFE8D6",
+      "text": "#26241F",
+      "hint": "#5C5647",
+      "edge": "#8E8876"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": "#EFE8D6",
+      "text": "#26241F",
+      "edge": "#8E8876"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": "#6F6C63",
+      "text": "#F7F3E8",
+      "active": "#FFD27A",
+      "edge": "#4A4842"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": "#6F6C63",
+      "text": "#F7F3E8",
+      "edge": "#4A4842"
+    },
+    "space": {
+      "shape": "key",
+      "fill": "#EFE8D6",
+      "text": "#5C5647",
+      "edge": "#8E8876"
+    },
+    "action": {
+      "shape": "key",
+      "fill": "accent",
+      "text": "onAccent",
+      "edge": "#7C1D17"
+    }
+  },
+  "shape": {
+    "radius": 4,
+    "pillRadius": 28,
+    "gapH": 2,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 2
+  },
+  "accent": {
+    "color": "#A52A22",
+    "on": "#FFFFFF"
+  },
+  "strip": {
+    "fill": "#A9A394",
+    "text": "#26241F",
+    "muted": "#332F27",
+    "primary": "#6E120D"
+  },
+  "popup": {
+    "fill": "#EFE8D6",
+    "text": "#26241F"
+  },
+  "panel": {
+    "key": "#D9D2C0",
+    "control": "#CBC4B2",
+    "text": "#26241F",
+    "muted": "#4A4639"
+  },
+  "pressed": "#33A52A22",
+  "font": {
+    "family": "mono",
+    "scale": 0.95
+  },
+  "voice": {
+    "fill": [
+      "#7A776D",
+      "#6F6C63",
+      "#5F5C54"
+    ],
+    "edge": "#4A4842",
+    "ink": "#F7F3E8"
+  }
+}

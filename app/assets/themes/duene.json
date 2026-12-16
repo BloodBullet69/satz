@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "id": "duene",
+  "name": {
+    "de": "Düne",
+    "en": "Dune"
+  },
+  "description": {
+    "de": "Sand im Abendlicht, vom hellen Kamm bis in den warmen Schatten.",
+    "en": "Sand in evening light, from the pale ridge down into warm shade."
+  },
+  "group": "verlauf",
+  "scheme": "light",
+  "background": {
+    "type": "linear",
+    "angle": 180,
+    "colors": [
+      "#F6E8D0",
+      "#EBCFA6",
+      "#DDAE82"
+    ]
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#73FFFFFF",
+      "text": "#33200F",
+      "hint": "#5A3D24"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": null,
+      "text": "#33200F"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": null,
+      "text": "#33200F",
+      "active": "accent"
+    },
+    "switch": {
+      "shape": "pill",
+      "fill": "#59FFFFFF",
+      "text": "#33200F"
+    },
+    "space": {
+      "shape": "pill",
+      "fill": "#73FFFFFF",
+      "text": "#5A3D24"
+    },
+    "action": {
+      "shape": "pill",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 14,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#8A3B12",
+    "on": "#FFFFFF"
+  },
+  "strip": {
+    "fill": "#40FFFFFF",
+    "text": "#33200F",
+    "muted": "#5A3D24",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#FFF8EC",
+    "text": "#33200F"
+  },
+  "panel": {
+    "key": "#59FFFFFF",
+    "control": "#80FFFFFF",
+    "text": "#33200F",
+    "muted": "#4A311C"
+  },
+  "pressed": "#338A3B12",
+  "font": {
+    "family": "system",
+    "scale": 1.0
+  },
+  "voice": {
+    "fill": [
+      "#FFF8EC",
+      "#F6E8D0",
+      "#EBCFA6"
+    ],
+    "edge": "#C99B6E",
+    "ink": "#8A3B12"
+  }
+}

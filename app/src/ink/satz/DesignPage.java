@@ -34,6 +34,8 @@ final class DesignPage {
     Runnable swipeTrailPage;
     /** Opens the page "Strip design" (StripPage). */
     Runnable stripPage;
+    /** Opens the page "Own design" (MixPage). */
+    Runnable mixPage;
     DesignPage(Settings a,SharedPreferences prefs,Runnable redraw){this.a=a;this.prefs=prefs;this.redraw=redraw;charakter=new CharakterCard(a,prefs,redraw);}
 
     void build(Kit ui,LinearLayout body){
@@ -61,17 +63,19 @@ final class DesignPage {
         LinearLayout hero=ui.card(body);
         FrameLayout frame=new FrameLayout(a);hero.addView(frame,Kit.fill());
         KeyboardPreview picture=new KeyboardPreview(a,look);picture.corners(R_INNER);frame.addView(picture,new FrameLayout.LayoutParams(-1,-2));
-        List<KeyboardTheme.Design> all=KeyboardTheme.all(a);int at=0;for(int i=0;i<all.size();i++)if(all.get(i).id.equals(shown.id))at=i;
+        List<KeyboardTheme.Design> all=KeyboardTheme.all(a);// A design of one's own is none of the ready-made ones: no dot is lit, and a swipe goes to the first or the last of them.
+        int at=MixPage.active(prefs)?-1:0;for(int i=0;i<all.size();i++)if(all.get(i).id.equals(shown.id))at=i;
         gestures(picture,all,at);
         // DESIGN-TODO: Kit has no page indicator; these dots are the simplest one (position of the design among all).
         Dots dots=new Dots(a,all.size(),at,t.accent,t.outlineEmphasis);ui.add(hero,dots,10);
         legend(hero,shown);
         if(!prefs.getBoolean(GUIDE_SEEN,false))frame.addView(new Guide(a,picture,t),new FrameLayout.LayoutParams(-1,-1));
         TextView name=ui.text(shown.name(a),Type.HERO_TITLE,t.textPrimary);name.setAccessibilityHeading(true);ui.add(hero,name,16);
-        ui.add(hero,ui.text(shown.description(a),Type.BODY,t.textSecondary),STACK_TIGHT);
+        boolean own=MixPage.active(prefs);
+        ui.add(hero,ui.text(own?MixPage.summary(a,prefs):shown.description(a),Type.BODY,t.textSecondary),STACK_TIGHT);
         if(!shown.palette.options.isEmpty())accents(hero,shown,look);
         KeyboardTheme.Design chosen=KeyboardTheme.design(a,prefs.getString(KeyboardTheme.PREF_THEME,KeyboardTheme.defaultId(a)));
-        if(chosen.pair!=null){
+        if(chosen.pair!=null&&!MixPage.active(prefs)){
             KeyboardTheme.Design other=KeyboardTheme.design(a,chosen.pair),light=chosen.dark()?other:chosen,dark=chosen.dark()?chosen:other;
             LinearLayout group=ui.column();ui.add(hero,group,8);
             ui.switchRow(group,0,a.getString(R.string.design_follow_system),a.getString(R.string.design_follow_detail,light.name(a),dark.name(a)),
@@ -83,6 +87,13 @@ final class DesignPage {
             LinearLayout more=ui.settingsGroup(body);ui.navRow(more,R.drawable.ic_lucide_sparkles,a.getString(R.string.charakter_title),levels[Charakter.level(prefs)],charakterPage);
             if(stripPage!=null)ui.navRow(more,R.drawable.ic_lucide_palette,a.getString(R.string.strip_title),StripPage.chosen(a,prefs),stripPage);
             if(swipeTrailPage!=null&&SwipeTrailPage.offered(a,prefs))ui.navRow(more,R.drawable.ic_lucide_waypoints,a.getString(R.string.swipe_trail_title),SwipeTrailPage.chosen(a,prefs),swipeTrailPage);
+        }
+        if(mixPage!=null){
+            // The design of one's own stands before the ready-made ones, as its own entry: a row, not a tile among them.
+            LinearLayout mine=ui.settingsGroup(body);
+            LinearLayout entry=ui.navRow(mine,R.drawable.ic_lucide_sliders_horizontal,a.getString(R.string.mix_title),a.getString(own?R.string.mix_entry_active:MixPage.started(prefs)?R.string.mix_entry_saved:R.string.mix_entry),mixPage);
+            if(own){GradientDrawable ring=new GradientDrawable();ring.setColor(0);ring.setCornerRadius(ui.d(R_CARD));ring.setStroke(ui.d(2),t.accent);mine.setForeground(ring);}
+            ui.sectionLabel(body,a.getString(R.string.design_ready),String.valueOf(all.size()));
         }
         chips(body);
         List<KeyboardTheme.Design> list=new ArrayList<>();
@@ -110,7 +121,7 @@ final class DesignPage {
      */
     private void gestures(KeyboardPreview picture,List<KeyboardTheme.Design> all,int here){
         final int slop=android.view.ViewConfiguration.get(a).getScaledTouchSlop();final float[] down=new float[2];final boolean[] mine={false};
-        Runnable next=()->{seen();choose(all.get((here+1)%all.size()),picture);},previous=()->{seen();choose(all.get((here-1+all.size())%all.size()),picture);};
+        Runnable next=()->{seen();choose(all.get((here+1)%all.size()),picture);},previous=()->{seen();choose(all.get(here<0?all.size()-1:(here-1+all.size())%all.size()),picture);};
         picture.setOnTouchListener((v,e)->{
             switch(e.getActionMasked()){
                 case MotionEvent.ACTION_DOWN:down[0]=e.getX();down[1]=e.getY();mine[0]=false;return true;
@@ -126,7 +137,7 @@ final class DesignPage {
                 default:return false;
             }
         });
-        picture.setContentDescription(all.get(here).name(a));
+        picture.setContentDescription(here<0?a.getString(R.string.mix_title):all.get(here).name(a));
         boolean mic=VoiceModel.available(a)||VoiceDraft.file(a).exists();
         picture.setAccessibilityDelegate(new View.AccessibilityDelegate(){
             @Override public void onInitializeAccessibilityNodeInfo(View host,android.view.accessibility.AccessibilityNodeInfo info){
@@ -227,10 +238,13 @@ final class DesignPage {
     /** Space kept free under the content for the floating try field (dp). */
     private static final int TRY_ROOM=72,FADE=28;
     private void accents(LinearLayout hero,KeyboardTheme.Design d,KeyboardTheme.Look look){
-        LinearLayout line=ui.line();ui.add(hero,line,12);
+        LinearLayout line=ui.line();ui.add(hero,line,12);boolean many=d.palette.options.size()>4;
+        // Up to four dots stand beside the title; more go in lines of four under it, so each keeps a full touch target on narrow screens (#528).
         line.addView(ui.text(a.getString(R.string.keys_accent),Type.ROW_TITLE,ui.t.textPrimary),new LinearLayout.LayoutParams(0,-2,1));
-        String[] names=a.getResources().getStringArray(R.array.keys_accents);List<String> ids=Arrays.asList("sage","ice","apricot","lavender");
+        int placed=0;
+        String[] names=a.getResources().getStringArray(R.array.keys_accents);List<String> ids=Arrays.asList("sage","ice","apricot","lavender","neutral","gold","rose","coral");
         for(KeyboardTheme.Accent option:d.palette.options){
+            if(many&&placed++%4==0){line=ui.line();ui.add(hero,line,STACK_TIGHT);}
             boolean on=option.id.equals(look.accent.id);
             FrameLayout target=new FrameLayout(a);View dot=new View(a);
             GradientDrawable fill=new GradientDrawable();fill.setShape(GradientDrawable.OVAL);fill.setColor(option.color);
@@ -242,7 +256,7 @@ final class DesignPage {
             target.setContentDescription(spoken);target.setSelected(on);if(Build.VERSION.SDK_INT>=30&&on)target.setStateDescription(a.getString(R.string.design_selected));
             target.setBackground(pressable(a,ui.t.surface,R_FULL));
             target.setOnClickListener(v->{tick(v);KeyboardTheme.chooseAccent(prefs,d,option);redraw.run();});
-            line.addView(target,new LinearLayout.LayoutParams(ui.d(TOUCH_MIN-4),ui.d(TOUCH_MIN)));
+            line.addView(target,many?new LinearLayout.LayoutParams(0,ui.d(TOUCH_MIN),1):new LinearLayout.LayoutParams(ui.d(TOUCH_MIN-4),ui.d(TOUCH_MIN)));
         }
     }
     private void chips(LinearLayout body){

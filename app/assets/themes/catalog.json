@@ -9,6 +9,7 @@
     "kontur",
     "nebel",
     "hoher-kontrast",
+    "onyx",
     "lavendel",
     "mitternacht",
     "tanne",
@@ -18,10 +19,14 @@
     "nordlicht",
     "abendrot",
     "sorbet",
+    "duene",
     "schreibmaschine",
     "terminal",
     "neon",
-    "pixel"
+    "pixel",
+    "porzellan",
+    "heimcomputer",
+    "blaupause"
   ],
   "later": [
     "eigenes-foto"

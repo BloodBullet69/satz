@@ -18,7 +18,7 @@ Satz predicts, corrects and learns on the device. It has no network permission, 
 
 <p>
 <img src="docs/screenshots/start.png" width="200" alt="Start page of the Satz app">
-<img src="docs/screenshots/touch-accuracy.png" width="200" alt="Touch accuracy page with personal key centres">
+<img src="docs/screenshots/touch-accuracy.png" width="200" alt="Touch accuracy page with personal key centers">
 <img src="docs/screenshots/intelligence.png" width="200" alt="Intelligence page with the typing portrait and memory card">
 <img src="docs/screenshots/learned-words.png" width="200" alt="Learned words list grouped by learning state">
 </p>
@@ -29,26 +29,33 @@ Satz predicts, corrects and learns on the device. It has no network permission, 
 
 | | |
 | --- | --- |
-| **Bilingual prediction** | One model for German and English together, including mixed sentences, on QWERTZ or QWERTY. Suggestions weigh the sentence so far, word frequency and where your fingers actually landed. If you never write German, choose *English only* during setup or under Keys and appearance. |
+| **Bilingual prediction** | One model for German and English together, including mixed sentences, on QWERTZ or QWERTY. Suggestions weigh the sentence so far, word frequency and where your fingers actually landed; after a full stop the strip offers likely sentence starts in the language you were writing. If you never write German, choose *English only* during setup or under Keys and appearance. |
 | **Careful correction** | Space replaces a word only when Satz is confident: heavy slips, swapped letters, missing umlauts (fur → für) and German compounds are repaired, correctly typed new words stay. Backspace right after restores what you typed, and a correction you take back twice is never applied again. |
 | **Swipe typing (beta)** | Off by default. Glide over the letters and Satz writes the word, in German and English; the strip offers the other readings. |
-| **Personal learning** | Satz learns your words, word pairs, spellings, recurring corrections and where you hit each key, and offers names, e-mail and web addresses in matching fields. Everything can be reviewed and forgotten in the app. |
+| **Personal learning** | Satz learns your words, word pairs, spellings, recurring corrections and where you hit each key, and offers names, e-mail and web addresses in matching fields. With its optional autofill service it fills forms from the details you entered under *My details*. Everything can be reviewed and forgotten in the app. |
 | **Dictation** | Speak German or English. Recognition runs offline with NVIDIA Parakeet; the speech model is a one-time separate download. |
-| **Designs and character** | 20 keyboard designs that meet WCAG 2.2 contrast, with a live design browser and a strip you can restyle. Optional haptics and small effects for people who like a keyboard with some personality. |
-| **Everyday tools** | Clipboard history and quick paste, a toolbar you sort on the keyboard, undo and redo, date, calculator and unit results in the strip, text shortcuts, emoji search, cursor sliding on the space bar, case and bracket actions, adjustable key height and feel, and a short daily typing practice. |
+| **Designs** | 25 ready-made keyboard designs that meet WCAG 2.2 contrast, from black and light to colorful, retro and high contrast, in a live design browser; several come with a choice of accent colors. The strip and the swipe trail have their own styles. |
+| **Your own design** | Mix the building blocks of any design: background, key colors, key form, type and accent. Satz keeps every key readable. Save up to 12 mixes under your own names. |
+| **Character** | Optional haptics, small effects and milestones for people who like a keyboard with some personality. Off by default. |
+| **Everyday tools** | Clipboard history and quick paste, a toolbar you sort on the keyboard, undo and redo, a calculator behind the emoji key, date and unit results in the strip, text shortcuts you can create right on the keyboard, emoji search, cursor sliding on the space bar, case and bracket actions for selected text, adjustable key height and feel, and a short daily typing practice. |
+| **Tablets and foldables** | On large screens the keyboard keeps a comfortable width and key height, and on a tablet in landscape (at least 900 dp wide) you can split it into two halves for your thumbs. |
 
 <p>
-<img src="docs/screenshots/designs.png" width="840" alt="Eight of the 20 keyboard designs: Satz Light, Aurora, Typewriter, Candy, Midnight, Sorbet, Pixel and High Contrast">
+<img src="docs/screenshots/designs.png" width="840" alt="Eight of the 25 keyboard designs: Satz Light, Porcelain, Aurora, Home Computer, Onyx, Dune, Blueprint and High Contrast">
 </p>
 
-<sub>Eight of the 20 designs. Every design keeps the same keys, sizes and touch areas.</sub>
+<p>
+<img src="docs/screenshots/own-design.png" width="280" alt="The page Your own design: a keyboard preview with the background of Dune and the keys of Home Computer, and rows to choose background, key colors, key form and type">
+</p>
+
+<sub>Eight of the 25 designs, and a design of your own mixed from Dune and Home Computer. Every design keeps the same keys, sizes and touch areas.</sub>
 
 ## Privacy
 
 - **No network.** The app declares no internet permission. Even the optional speech model is downloaded by your browser, not by Satz. The only permission it asks you for is the microphone, and only when you use dictation; vibration for key feedback is granted at install.
 - **Encrypted on the device.** Learned words, corrections, touch statistics and remembered entries are stored with AES-GCM under a key in the Android Keystore, outside Android's backup.
-- **No raw text.** Satz keeps counts and summaries, not what you typed. Typed text, key sequences, clipboard contents and dictation transcripts are never logged.
-- **Protected fields stay protected.** Password fields, incognito fields and private mode are never learned from and show no personal suggestions.
+- **No keystroke log.** For learning, Satz keeps counts and summaries, not what you typed, and never logs typed text, key sequences, clipboard contents or dictation transcripts. Only two features keep whole text, encrypted on the device: remembered entries of e-mail, name, address and web fields, and the clipboard history (on by default, clips expire after 24 hours unless pinned). Both can be turned off and deleted.
+- **Protected fields stay protected.** Password fields, incognito fields and private input are never learned from and show no personal suggestions. Hold Private in the strip for a one-hour learning pause.
 - **You stay in control.** Each kind of learning has its own switch, and everything can be deleted per item or at once.
 
 What exactly is stored, and for how long, is listed in [docs/PRIVACY.md](docs/PRIVACY.md); the design papers in [docs/research](docs/research) explain each feature.
@@ -61,7 +68,7 @@ Satz runs on Android 9 (API 28) and newer. Download the APK from the [latest rel
 
 ## Known limitations
 
-Satz is young and checked mostly on emulators and in desktop replays; the release notes mark every claim with how it was checked (phone, emulator, replay, compiled, theoretical, unchecked) and list what is not checked yet. Things you may notice:
+Satz is young and checked mostly on emulators and in desktop replays, with everyday use on a phone; the release notes list what is new and its known limitations. Things you may notice:
 
 - **Correction is cautious on purpose.** A wrong automatic replacement costs more than a missed one, so Satz leaves unsure words alone. A typo directly before a full stop, comma or question mark is corrected, but only when Satz is as sure as at Space.
 - **English only is a trade-off.** It repairs German slips hardly at all and replaces slightly more correctly typed English words than the bilingual mode. Words and sentence starts learned earlier in German can still be suggested.
@@ -94,7 +101,7 @@ Claims about quality in this repository name how they were checked: on a phone, 
 
 ## How Satz is made
 
-Satz is built with AI coding assistants, mainly Claude by Anthropic, which write most of the code, measurements and documents. The maintainer sets the goals, tests releases on a phone and decides what ships; every change gets an independent review before it is merged.
+Satz is built with AI coding assistants, mainly Claude by Anthropic, which write most of the code, measurements and documents. The maintainer sets the goals, tests releases on a phone and decides what ships; changes are reviewed before they are merged.
 
 ## Contributing
 
@@ -113,7 +120,7 @@ Bundled third-party components keep their own licenses, listed in [app/assets/SO
 - Unicode emoji and CLDR annotations (Unicode License)
 - Inter and JetBrains Mono fonts (SIL OFL 1.1), Lucide icons (ISC)
 
-Test data in this repository that is not part of the app keeps its source's license, for example the Wikinews sentences of the [comparison set](docs/research/gboard-vergleich/README.md) (CC BY 2.5).
+Test data in this repository that is not part of the app keeps its source's license, for example Wikinews test sentences (CC BY 2.5); the notes next to each data set name its source.
 
 ## Support
 

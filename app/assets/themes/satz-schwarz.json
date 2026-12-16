@@ -83,6 +83,26 @@
         "id": "lavender",
         "color": "#D0BFEE",
         "on": "#12281F"
+      },
+      {
+        "id": "neutral",
+        "color": "#ECECEE",
+        "on": "#12281F"
+      },
+      {
+        "id": "gold",
+        "color": "#EAD79A",
+        "on": "#12281F"
+      },
+      {
+        "id": "rose",
+        "color": "#F2B9C8",
+        "on": "#12281F"
+      },
+      {
+        "id": "coral",
+        "color": "#F5A38F",
+        "on": "#12281F"
       }
     ]
   },

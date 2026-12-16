@@ -1,4 +1,6 @@
 <input-method xmlns:android="http://schemas.android.com/apk/res/android" android:settingsActivity="ink.satz.Settings" android:supportsSwitchingToNextInputMethod="true" android:supportsInlineSuggestions="true">
-  <subtype android:imeSubtypeMode="keyboard" android:languageTag="en-US" android:imeSubtypeLocale="en_US" android:isAsciiCapable="true"/>
-  <subtype android:imeSubtypeMode="keyboard" android:languageTag="de-DE" android:imeSubtypeLocale="de_DE" android:isAsciiCapable="true"/>
+  <!-- Ein einziger Subtype ohne Sprache: Satz wählt Deutsch/Englisch in der App (Sprachen), Androids Auswahl zeigt einen Eintrag.
+       Er ist ASCII-fähig, damit Android Satz als vollwertige Tastatur zählt und eine System-Tastatur daneben abschaltbar bleibt
+       (ohne jeden Subtype zählt Satz dort nicht, #505). Die frühere Fassung hatte zwei Subtypes (en-US, de-DE). -->
+  <subtype android:label="@string/ime_subtype" android:imeSubtypeMode="keyboard" android:isAsciiCapable="true" android:subtypeId="0x5a745a01"/>
 </input-method>

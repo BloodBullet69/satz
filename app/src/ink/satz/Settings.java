@@ -24,7 +24,7 @@ public final class Settings extends Activity {
     private android.content.SharedPreferences prefs;private Vault vault;private LinearLayout body;private String page="Keyboard";
     private Kit ui;private Theme t;
     /** The page "Design" keeps its filter and try-out state while it is redrawn. */
-    private DesignPage design;private AdvancedKeysPage advanced;private MilestonesPage milestones;private SwipeTrailPage swipeTrail;private StripPage stripPage;
+    private DesignPage design;private AdvancedKeysPage advanced;private MilestonesPage milestones;private SwipeTrailPage swipeTrail;private StripPage stripPage;private MixPage mixPage;
     /** Pages below the current one, oldest first: Back returns to where the user came from, not always to the home. */
     private final ArrayList<String> trail=new ArrayList<>();
     /** The page on screen (null before the first draw), whether the next draw follows a Back, and where each page was scrolled to. */
@@ -49,7 +49,7 @@ public final class Settings extends Activity {
      * another app. What was missed is drawn when the window gets the focus back (onResume draws anyway).
      */
     private void redrawInFront(){if(hasWindowFocus())draw();else stale=true;}
-    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);design=new DesignPage(this,prefs,this::draw);advanced=new AdvancedKeysPage(this,prefs,this::draw);milestones=new MilestonesPage(this,prefs,this::draw);swipeTrail=new SwipeTrailPage(this,prefs,this::draw);stripPage=new StripPage(this,prefs,this::draw);design.swipeTrailPage=()->go(SwipeTrailPage.PAGE);design.stripPage=()->go(StripPage.PAGE);design.charakter.milestones=()->go("Milestones");design.charakterPage=()->go("Charakter");shownNight=getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK;shownOrientation=getResources().getConfiguration().orientation;
+    @Override public void onCreate(Bundle b){super.onCreate(b);prefs=getSharedPreferences("preferences",MODE_PRIVATE);vault=Vault.get(this);design=new DesignPage(this,prefs,this::draw);advanced=new AdvancedKeysPage(this,prefs,this::draw);milestones=new MilestonesPage(this,prefs,this::draw);swipeTrail=new SwipeTrailPage(this,prefs,this::draw);stripPage=new StripPage(this,prefs,this::draw);mixPage=new MixPage(this,prefs,this::draw);design.mixPage=()->go(MixPage.PAGE);design.swipeTrailPage=()->go(SwipeTrailPage.PAGE);design.stripPage=()->go(StripPage.PAGE);design.charakter.milestones=()->go("Milestones");design.charakterPage=()->go("Charakter");shownNight=getResources().getConfiguration().uiMode&android.content.res.Configuration.UI_MODE_NIGHT_MASK;shownOrientation=getResources().getConfiguration().orientation;
         page=prefs.getBoolean("setupSeen",false)?"Keyboard":SETUP;
         // The profile chip of the autofill service opens its page; no other page can be opened from outside.
         // The dictation key opens its page when the speech model is missing.
@@ -87,7 +87,7 @@ public final class Settings extends Activity {
         Kit.closeCards(this);design.back();trail.clear();touchDetailsOpen=false;page=p==null?"Keyboard":p;scrolled.remove(page);draw();
     }
     /** An import of the speech model advanced or finished. */
-    private final Runnable modelChanged=()->{if(!isFinishing()&&(page.equals("Dictation")||page.equals("Keyboard")))redrawInFront();};
+    private final Runnable modelChanged=()->{if(!isFinishing()&&(page.equals("Dictation")||page.equals("Keyboard")||page.equals(SETUP)))redrawInFront();};
     @Override public void onDestroy(){Kit.closeCards(this);closeNotice();vault.listeners.remove(changed);Insights.engineListeners.remove(engineChanged);vault.entries.changed=null;if(vault.memory.extraLoaded==extraLoaded)vault.memory.extraLoaded=null;Profile.get(this).changed=null;if(VoiceModel.changed==modelChanged)VoiceModel.changed=null;vault.flush();super.onDestroy();}
     @Override public void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putString("page",page);b.putStringArrayList("trail",trail);}
     @Override public void onBackPressed(){if(page.equals("Design")&&design.back())return;if(page.equals(SETUP))finishSetup();else if(!page.equals("Keyboard"))back();else super.onBackPressed();}
@@ -134,6 +134,7 @@ public final class Settings extends Activity {
         else if(page.equals("Milestones"))milestones.build(ui,body);
         else if(page.equals(SwipeTrailPage.PAGE))swipeTrail.build(ui,body);
         else if(page.equals(StripPage.PAGE))stripPage.build(ui,body);
+        else if(page.equals(MixPage.PAGE))mixPage.build(ui,body);
         else if(Variant.PAGE!=null&&page.equals(Variant.PAGE.name()))Variant.PAGE.build(this,ui,body,this::draw);
         else if(page.equals("Charakter"))design.charakter.build(ui,body);
         else if(page.equals("About"))about();
@@ -168,7 +169,7 @@ public final class Settings extends Activity {
         switch(page){
         case "Learning activity":case "Diagnostics":return "Intelligence";
         case "Milestones":return "Charakter";
-        case "Charakter":case SwipeTrailPage.PAGE:case StripPage.PAGE:return "Design";
+        case "Charakter":case SwipeTrailPage.PAGE:case StripPage.PAGE:case MixPage.PAGE:return "Design";
         case "Toolbar":case "Touch accuracy":case "Design":case AdvancedKeysPage.PAGE:case KEYS_LANGUAGE:case KEYS_SIZE:case KEYS_TYPING:case KEYS_FEEL:return "Keys and appearance";
         case "Learned words":case "Learned corrections":case "Personal dictionary":case "Text shortcuts":case "Personal details":return "Prediction and learning";
         case WhatsNew.PAGE:return "About";
@@ -205,6 +206,7 @@ public final class Settings extends Activity {
         case "Charakter":return getString(R.string.charakter_title);
         case SwipeTrailPage.PAGE:return getString(R.string.swipe_trail_title);
         case StripPage.PAGE:return getString(R.string.strip_title);
+        case MixPage.PAGE:return getString(R.string.mix_title);
         default:if(Variant.PAGE!=null&&page.equals(Variant.PAGE.name()))return Variant.PAGE.title(this);
             int notice=notice(page);return notice<0?page:getResources().getStringArray(R.array.about_notices)[notice];
         }
@@ -287,18 +289,23 @@ public final class Settings extends Activity {
     private void setup(){
         int step=setupStep();displayedStep=step;
         boolean granted=checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED;
-        // Without the speech model the last step asks for nothing: dictation is optional and set up later on its page.
+        // Without the speech model the last step offers it: download in the browser, choose the file here. Dictation stays optional.
         boolean voice=VoiceModel.available(this);
+        if(VoiceModel.finished!=null){lastImport=VoiceModel.finished;VoiceModel.finished=null;}
         ui.subtitle(body,getString(R.string.setup_progress,step));
         // All steps stay visible: what is done, what is next, what follows. Only the current one explains itself and carries the buttons.
         LinearLayout card=ui.card(body);
         int[] titles={R.string.setup_enable,R.string.setup_choose,R.string.setup_languages,R.string.setup_design,R.string.setup_mic};
-        int[] help={R.string.setup_enable_help,R.string.setup_choose_help,R.string.setup_languages_help,R.string.setup_design_help,!voice?R.string.setup_mic_optional:granted?R.string.setup_mic_granted:R.string.setup_mic_help};
+        int[] help={R.string.setup_enable_help,R.string.setup_choose_help,R.string.setup_languages_help,R.string.setup_design_help,!voice?R.string.setup_mic_model:granted?R.string.setup_mic_granted:R.string.setup_mic_help};
         boolean systemPermissions=step==5&&!granted&&prefs.getBoolean("micRequested",false)&&!shouldShowRequestPermissionRationale(android.Manifest.permission.RECORD_AUDIO);
         int primary=step<3?titles[step-1]:step<5?0:granted||!voice?R.string.setup_finish:systemPermissions?R.string.setup_app_settings:R.string.setup_allow;
         for(int i=1;i<=titles.length;i++){
-            LinearLayout slot=ui.step(card,i,i<step?Kit.STEP_DONE:i==step?Kit.STEP_NOW:Kit.STEP_LATER,getString(titles[i-1]),getString(help[i-1]));
+            String explain=i==5&&!voice?getString(help[i-1],Math.round(VoiceModel.DOWNLOAD/1e6)):getString(help[i-1]);
+            LinearLayout slot=ui.step(card,i,i<step?Kit.STEP_DONE:i==step?Kit.STEP_NOW:Kit.STEP_LATER,getString(titles[i-1]),explain);
             if(i!=step)continue;
+            if(step==5&&!voice){setupModel(slot);continue;}
+            // Right after the import the step says what became of the downloaded file, deleted or left in Downloads (#510).
+            if(step==5&&lastImport!=null&&(lastImport.result==VoiceModel.Result.READY_DELETED||lastImport.result==VoiceModel.Result.READY_KEPT))importOutcome(slot,lastImport);
             // The languages step: one tap on a language choice chooses it and goes on. The choice that fits the system's
             // language comes first as the main button (English only unless the phone is set to German).
             if(step==3){
@@ -325,7 +332,7 @@ public final class Settings extends Activity {
             // Skipping keeps the design as it is (the default unless one was tapped); it stands right under the button, in view with the designs.
             if(step==4)ui.textButton(actions,getString(R.string.setup_design_later),this::designDone);
         }
-        if(step<3||step==5&&!granted&&voice){LinearLayout later=ui.column();ui.add(body,later,GRID_GAP);ui.textButton(later,getString(step==5?R.string.setup_typing:R.string.setup_later),this::finishSetup);}
+        if(step<3||step==5&&(!granted||!voice)){LinearLayout later=ui.column();ui.add(body,later,GRID_GAP);ui.textButton(later,getString(step==5?R.string.setup_typing:R.string.setup_later),this::finishSetup);}
         ui.privacyFooter(body,getString(R.string.home_footer));
     }
 
@@ -479,14 +486,7 @@ public final class Settings extends Activity {
      * import runs, its progress is the share of the picked file actually read and checked.
      */
     private void modelSteps(LinearLayout card,VoiceModel.Job job){
-        if(job!=null){
-            float f=job.fraction();
-            // The bar keeps its own height: Kit.add would give it WRAP_CONTENT, and a bare View then fills the whole
-            // card, drawn as one huge half-round bar (the glitch after picking the file, 0.8.0).
-            LinearLayout.LayoutParams bar=new LinearLayout.LayoutParams(-1,ui.d(BAR_H));bar.topMargin=ui.d(ROW_PAD_V);card.addView(ui.scoreBar(f,t.accent),bar);
-            ui.caption(card,getString(R.string.voice_model_progress,Math.round(f*100)));
-            return;
-        }
+        if(job!=null){importProgress(card,job);return;}
         if(lastImport!=null)importOutcome(card,lastImport);
         boolean opened=prefs.getBoolean("voiceModelLinkOpened",false);
         int download=(int)Math.round(VoiceModel.DOWNLOAD/1e6),size=(int)Math.round(VoiceModel.SIZE/1e6);
@@ -496,6 +496,29 @@ public final class Settings extends Activity {
         LinearLayout second=ui.step(card,2,opened?Kit.STEP_NOW:Kit.STEP_LATER,getString(R.string.voice_model_step_pick),getString(R.string.voice_model_step_pick_detail));
         if(opened)ui.primaryButton(second,getString(R.string.voice_model_pick),this::pickModel);
         else ui.textButton(second,getString(R.string.voice_model_pick),this::pickModel);
+    }
+    /** While an import runs: the share of the picked file actually read and checked. */
+    private void importProgress(LinearLayout card,VoiceModel.Job job){
+        float f=job.fraction();
+        // The bar keeps its own height: Kit.add would give it WRAP_CONTENT, and a bare View then fills the whole
+        // card, drawn as one huge half-round bar (the glitch after picking the file, 0.8.0).
+        LinearLayout.LayoutParams bar=new LinearLayout.LayoutParams(-1,ui.d(BAR_H));bar.topMargin=ui.d(ROW_PAD_V);card.addView(ui.scoreBar(f,t.accent),bar);
+        ui.caption(card,getString(R.string.voice_model_progress,Math.round(f*100)));
+    }
+    /**
+     * The last setup step without the speech model (maintainer, 15.12.2026): the same two moves as on the dictation page,
+     * as buttons under the step, since the step itself is already numbered. First the download in the browser; once the link
+     * was opened, choosing the file becomes the main button. While the import runs its progress stands here; once the model
+     * is in, the step turns into the microphone step. Finishing without dictation stays below the card.
+     */
+    private void setupModel(LinearLayout slot){
+        VoiceModel.Job job=VoiceModel.running;
+        if(job!=null){importProgress(slot,job);return;}
+        if(lastImport!=null)importOutcome(slot,lastImport);
+        boolean opened=prefs.getBoolean("voiceModelLinkOpened",false);
+        LinearLayout actions=ui.column();ui.add(slot,actions,FOOTER_TOP);
+        if(opened){ui.primaryButton(actions,getString(R.string.voice_model_step_pick),this::pickModel);ui.textButton(actions,getString(R.string.voice_model_download_again),this::openModelDownload);}
+        else{ui.primaryButton(actions,getString(R.string.setup_model_download),this::openModelDownload);ui.textButton(actions,getString(R.string.voice_model_step_pick),this::pickModel);}
     }
     private void importOutcome(LinearLayout card,VoiceModel.Job job){
         VoiceModel.Result r=job.result;
@@ -1616,7 +1639,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.11.2";
+        String version="0.11.3";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));

@@ -88,6 +88,54 @@ public class CheckThemes {
         System.out.println("black strip in "+black.size()+" designs: "+black+"; capsule with an edge in "+faint);
         p.edit().clear().commit();
     }
+    /** A design of one's own (KeyboardTheme.mix): every mix of background, key colours and form reads, with the wishes kept. */
+    @Test public void everyMixReads(){
+        Context c=RuntimeEnvironment.getApplication();List<KeyboardTheme.Design> all=KeyboardTheme.all(c);int mixes=0,plated=0;
+        for(KeyboardTheme.Design back:all)for(KeyboardTheme.Design keys:all)for(KeyboardTheme.Design form:all){
+            KeyboardTheme.Mix m=KeyboardTheme.mix(back,keys,form,keys.font,null);mixes++;if(m.anyPlated())plated++;
+            String name=back.id+"+"+keys.id+"+"+form.id;
+            assertNull(name,new KeyboardTheme.Look(m.design,m.accent).broken());
+            assertNotSame("the wished form and colours are kept, not given up for the background's design: "+name,back.form,m.design.form);
+            if(back==keys&&keys==form)assertFalse("a design mixed with itself needs no help: "+name,m.anyPlated());
+        }
+        // Every accent a mix is offered stands out; one that does not gives way to the background's own.
+        for(KeyboardTheme.Design back:all)for(KeyboardTheme.Design other:all){
+            KeyboardTheme.Mix m=KeyboardTheme.mix(back,back,back,back.font,other.palette.accent);
+            assertNull(new KeyboardTheme.Look(m.design,m.accent).broken());
+        }
+        System.out.println("mixes "+mixes+", with plates "+plated);
+    }
+    /** The mixed design is what the keyboard shows once it is chosen; before the first change it is the chosen design itself. */
+    @Test public void mixSetting(){
+        Context c=RuntimeEnvironment.getApplication();SharedPreferences p=c.getSharedPreferences("preferences",0);p.edit().clear().putString("theme","tanne").commit();
+        assertEquals("tanne",KeyboardTheme.mix(c,p).back.id);assertEquals("tanne",KeyboardTheme.shown(c,p).id);
+        // With "follow the system" the mix starts from the design the keyboard shows, not from its stored partner.
+        p.edit().putString("theme","satz-schwarz").putBoolean(KeyboardTheme.PREF_SYSTEM,true).commit();
+        assertEquals(KeyboardTheme.shown(c,p).id,KeyboardTheme.mix(c,p).back.id);assertEquals("satz-hell",KeyboardTheme.mix(c,p).back.id);
+        p.edit().remove(KeyboardTheme.PREF_SYSTEM).commit();
+        p.edit().putString("theme",KeyboardTheme.CUSTOM).putString(KeyboardTheme.PREF_MIX_BACK,"duene").putString(KeyboardTheme.PREF_MIX_KEYS,"heimcomputer").putString(KeyboardTheme.PREF_MIX_FORM,"heimcomputer")
+            .putString(KeyboardTheme.PREF_MIX_FONT,"mono").putString(KeyboardTheme.PREF_MIX_ACCENT,"duene").commit();
+        KeyboardTheme.Look look=KeyboardTheme.current(c,p);
+        assertEquals(KeyboardTheme.CUSTOM,look.design.id);assertEquals("mono",look.font.family);
+        assertEquals(KeyboardTheme.design(c,"heimcomputer").palette.text[0],look.text(KeyboardTheme.Part.LETTER));
+        assertEquals(KeyboardTheme.design(c,"duene").palette.stripText,look.stripText);
+        // A design that is gone (an id no longer in the catalogue) falls back to the default instead of failing.
+        p.edit().putString(KeyboardTheme.PREF_MIX_KEYS,"gibt-es-nicht").commit();assertNull(KeyboardTheme.current(c,p).broken());
+    }
+    /** Kept mixes (mixSaved): written and read back, a broken list or entry never fails, using one makes it the keyboard's design. */
+    @Test public void keptMixes(){
+        Context c=RuntimeEnvironment.getApplication();SharedPreferences p=c.getSharedPreferences("preferences",0);p.edit().clear().commit();
+        assertTrue(KeyboardTheme.saved(p).isEmpty());
+        p.edit().putString(KeyboardTheme.PREF_MIX_SAVED,"kein json").commit();assertTrue(KeyboardTheme.saved(p).isEmpty());
+        p.edit().putString(KeyboardTheme.PREF_MIX_SAVED,"[7,{\"name\":\"\"},{\"name\":\"Rest\",\"back\":\"weg\"}]").commit();
+        assertEquals(1,KeyboardTheme.saved(p).size());assertNull("a kept mix of designs that are gone still reads",new KeyboardTheme.Look(KeyboardTheme.mix(c,KeyboardTheme.saved(p).get(0)).design,KeyboardTheme.mix(c,KeyboardTheme.saved(p).get(0)).accent).broken());
+        List<KeyboardTheme.Saved> list=new ArrayList<>();list.add(new KeyboardTheme.Saved("Sand","duene","heimcomputer","heimcomputer","mono","duene"));
+        KeyboardTheme.keep(p,list);org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals("Sand",KeyboardTheme.saved(p).get(0).name);assertTrue(KeyboardTheme.saved(p).get(0).same(list.get(0)));
+        KeyboardTheme.use(p,list.get(0));org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(KeyboardTheme.CUSTOM,KeyboardTheme.shown(c,p).id);assertEquals("duene",KeyboardTheme.mix(c,p).back.id);
+        assertTrue(KeyboardTheme.working(c,p,"").same(list.get(0)));
+    }
     @Test public void partnerFollows(){
         Context c=RuntimeEnvironment.getApplication();
         RuntimeEnvironment.setQualifiers("+notnight");

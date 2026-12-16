@@ -13,7 +13,8 @@
     <string name="setup_design_later">Skip</string>
     <string name="setup_mic">Voice dictation</string>
     <string name="setup_mic_help">Your keyboard is ready. Allow microphone access if you want to dictate. Speech is processed on this device.</string>
-    <string name="setup_mic_optional">Your keyboard is ready. Dictation is optional: if you want it later, load the speech model under Dictation in this app.</string>
+    <string name="setup_mic_model">Your keyboard is ready. To dictate, download the speech model once, about %1$d MB, best over Wi-Fi. The download opens in your browser because Satz itself has no internet access. Then choose the file here: Satz checks it, copies it into its private storage and deletes the download afterwards. Dictation is optional.</string>
+    <string name="setup_model_download">Download speech model</string>
     <string name="setup_mic_granted">Your keyboard is ready and microphone access is enabled for offline dictation.</string>
     <string name="setup_allow">Allow microphone access</string>
     <string name="setup_app_settings">Open app permissions</string>

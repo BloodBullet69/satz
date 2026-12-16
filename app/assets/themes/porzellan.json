@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "id": "porzellan",
+  "name": {
+    "de": "Porzellan",
+    "en": "Porcelain"
+  },
+  "description": {
+    "de": "Weißes Porzellan mit kobaltblauer Zeichnung: feine Ränder, Serifenschrift.",
+    "en": "White porcelain with cobalt painting: fine rims, serif type."
+  },
+  "group": "charakter",
+  "scheme": "light",
+  "background": {
+    "type": "solid",
+    "color": "#F4F6FA"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#FFFFFF",
+      "text": "#14296A",
+      "hint": "#4A5FA3",
+      "border": "#9FB1DE"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": "#E6ECF8",
+      "text": "#14296A",
+      "border": "#9FB1DE"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": "#E6ECF8",
+      "text": "#14296A",
+      "active": "accent",
+      "border": "#9FB1DE"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": "#E6ECF8",
+      "text": "#14296A",
+      "border": "#9FB1DE"
+    },
+    "space": {
+      "shape": "pill",
+      "fill": "#FFFFFF",
+      "text": "#4A5FA3",
+      "border": "#9FB1DE"
+    },
+    "action": {
+      "shape": "pill",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 9,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 1,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#1B3A8C",
+    "on": "#FFFFFF"
+  },
+  "strip": {
+    "fill": "#F4F6FA",
+    "text": "#14296A",
+    "muted": "#4A5FA3",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#FFFFFF",
+    "text": "#14296A"
+  },
+  "panel": {
+    "key": "#FFFFFF",
+    "control": "#E6ECF8",
+    "text": "#14296A",
+    "muted": "#4A5FA3"
+  },
+  "pressed": "#331B3A8C",
+  "font": {
+    "family": "serif",
+    "scale": 0.92
+  },
+  "voice": {
+    "fill": [
+      "#FFFFFF",
+      "#EEF2FB",
+      "#FFFFFF"
+    ],
+    "edge": "#9FB1DE",
+    "ink": "#1B3A8C"
+  }
+}

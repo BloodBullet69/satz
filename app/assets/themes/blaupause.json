@@ -1,0 +1,105 @@
+{
+  "format": 1,
+  "id": "blaupause",
+  "name": {
+    "de": "Blaupause",
+    "en": "Blueprint"
+  },
+  "description": {
+    "de": "Technische Zeichnung: weiße Linien auf Blau, Festbreitenschrift.",
+    "en": "A technical drawing: white lines on blue, monospace type."
+  },
+  "group": "charakter",
+  "scheme": "dark",
+  "background": {
+    "type": "linear",
+    "angle": 180,
+    "colors": [
+      "#1C4E9B",
+      "#153F82"
+    ]
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": null,
+      "text": "#F3F8FF",
+      "hint": "#C6DAF7",
+      "border": "#86ABE6"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": null,
+      "text": "#F3F8FF",
+      "border": "#4F7CC4"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": null,
+      "text": "#F3F8FF",
+      "active": "#FFE58A",
+      "border": "#4F7CC4"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": null,
+      "text": "#F3F8FF",
+      "border": "#4F7CC4"
+    },
+    "space": {
+      "shape": "key",
+      "fill": "#1FFFFFFF",
+      "text": "#F3F8FF",
+      "border": "#86ABE6"
+    },
+    "action": {
+      "shape": "key",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 3,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 1,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#F3F8FF",
+    "on": "#123A7A"
+  },
+  "strip": {
+    "fill": "#123873",
+    "text": "#F3F8FF",
+    "muted": "#C6DAF7",
+    "primary": "#FFFFFF"
+  },
+  "popup": {
+    "fill": "#0F2F63",
+    "text": "#F3F8FF"
+  },
+  "panel": {
+    "key": "#1AFFFFFF",
+    "control": "#33FFFFFF",
+    "text": "#F3F8FF",
+    "muted": "#DCE8FB"
+  },
+  "pressed": "#40FFFFFF",
+  "font": {
+    "family": "mono",
+    "scale": 0.9
+  },
+  "voice": {
+    "fill": [
+      "#245BB0",
+      "#1C4E9B",
+      "#153F82"
+    ],
+    "edge": "#86ABE6",
+    "ink": "#F3F8FF"
+  }
+}

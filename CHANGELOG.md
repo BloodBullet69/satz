@@ -2,6 +2,24 @@
 
 What changed in each version of Satz, newest first. Detailed notes and known limitations are in [docs/releases](docs/releases). Signed APKs are on the [releases page](https://github.com/BloodBullet69/satz/releases). Numbers like PR #63 or Issue #58 in these notes refer to the development history, which is not public.
 
+## Version 0.11.3
+
+More choice in how the keyboard looks: five new designs, four more accent colors and a design of your own, mixed from the building blocks of every design. The strip is calmer with the cursor inside a word, and setup can download the voice model.
+
+### New
+- **New: Your own design.** At the top of Design, "Your own design" lets you take the background, key colors, key shape, type and accent from any design; every tap applies at once. Satz keeps every mix readable: keys whose characters would get lost on the chosen background get their own surface, and only accents that stand out are offered. "Surprise me" rolls a mix. Up to twelve mixes can be saved under a name of your own and used again or removed later.
+- Five new designs: Onyx, Dune, Porcelain, Home Computer and Blueprint, 25 in all.
+- Four more accent colors: Neutral, Gold, Rosé and Coral for Satz Black, Satz Light and Onyx, eight in all.
+
+### Better
+- With the cursor inside a word, the strip now shows whole words instead of the word's start before the cursor (such as "oth") and fills all three places. An empty place no longer reacts to a tap.
+- Without a voice model, the setup's voice dictation step offers the download and picking the downloaded file directly, with progress. Before that it says that Satz deletes the file once it is taken over.
+- Android's list of keyboards shows Satz once instead of separately as English and German. You pick the languages in the app as before.
+
+### Fixed
+- A word picked from the strip for a word you went back to can be taken back whole with one undo, also at the end of the text.
+- On Android 16, the card for adding a word or text shortcut sometimes sat under the keyboard and could only be used after closing it. It now opens above the keyboard.
+
 ## Version 0.11.2
 
 Small improvements: after a sentence the strip offers three words, the clipboard history keeps more of what you copy, undo and number mode are more precise, and the period key no longer offers duplicates by default.

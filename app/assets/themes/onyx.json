@@ -1,0 +1,138 @@
+{
+  "format": 1,
+  "id": "onyx",
+  "name": {
+    "de": "Onyx",
+    "en": "Onyx"
+  },
+  "description": {
+    "de": "Reines Schwarz mit leisen Tastenflächen und den Akzentfarben von Satz Schwarz.",
+    "en": "Pure black with quiet key caps and the accent colors of Satz Black."
+  },
+  "group": "schlicht",
+  "scheme": "dark",
+  "background": {
+    "type": "solid",
+    "color": "#000000"
+  },
+  "keys": {
+    "letter": {
+      "shape": "key",
+      "fill": "#17181A",
+      "text": "#F2F2F3",
+      "hint": "#A9ABB0"
+    },
+    "punct": {
+      "shape": "key",
+      "fill": "#101112",
+      "text": "#F2F2F3"
+    },
+    "modifier": {
+      "shape": "key",
+      "fill": "#101112",
+      "text": "#F2F2F3",
+      "active": "accent"
+    },
+    "switch": {
+      "shape": "key",
+      "fill": "#101112",
+      "text": "#F2F2F3"
+    },
+    "space": {
+      "shape": "key",
+      "fill": "#17181A",
+      "text": "#A9ABB0"
+    },
+    "action": {
+      "shape": "key",
+      "fill": "accent",
+      "text": "onAccent"
+    }
+  },
+  "shape": {
+    "radius": 10,
+    "pillRadius": 28,
+    "gapH": 2.5,
+    "gapV": 4,
+    "pillInsetH": 3,
+    "pillInsetV": 5,
+    "borderWidth": 0,
+    "edgeHeight": 0
+  },
+  "accent": {
+    "color": "#B0DFCA",
+    "on": "#12281F",
+    "options": [
+      {
+        "id": "sage",
+        "color": "#B0DFCA",
+        "on": "#12281F"
+      },
+      {
+        "id": "ice",
+        "color": "#ADD9EF",
+        "on": "#12281F"
+      },
+      {
+        "id": "apricot",
+        "color": "#F0C2A2",
+        "on": "#12281F"
+      },
+      {
+        "id": "lavender",
+        "color": "#D0BFEE",
+        "on": "#12281F"
+      },
+      {
+        "id": "neutral",
+        "color": "#ECECEE",
+        "on": "#12281F"
+      },
+      {
+        "id": "gold",
+        "color": "#EAD79A",
+        "on": "#12281F"
+      },
+      {
+        "id": "rose",
+        "color": "#F2B9C8",
+        "on": "#12281F"
+      },
+      {
+        "id": "coral",
+        "color": "#F5A38F",
+        "on": "#12281F"
+      }
+    ]
+  },
+  "strip": {
+    "fill": "#000000",
+    "text": "#F2F2F3",
+    "muted": "#A9ABB0",
+    "primary": "accent"
+  },
+  "popup": {
+    "fill": "#26282B",
+    "text": "#F2F2F3"
+  },
+  "panel": {
+    "key": "#101112",
+    "control": "#17181A",
+    "text": "#F2F2F3",
+    "muted": "#A9ABB0"
+  },
+  "pressed": "#33FFFFFF",
+  "font": {
+    "family": "system",
+    "scale": 1.0
+  },
+  "voice": {
+    "fill": [
+      "#1E2023",
+      "#17181A",
+      "#1E2023"
+    ],
+    "edge": "#34373B",
+    "ink": "#F2F2F3"
+  }
+}
