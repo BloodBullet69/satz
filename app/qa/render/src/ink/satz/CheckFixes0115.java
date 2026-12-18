@@ -213,9 +213,59 @@ public class CheckFixes0115 {
         // Counter-checks: other text right after is a new copy; the same text copied again a while later is offered again.
         Thread.sleep(5);copy("Synthetisch U");field("");assertNotNull("other text is new",named(strip(),"Paste copied text"));
         // A minute later (moved back in the keyboard's memory instead of waiting): the same text again is a new copy.
-        try{java.lang.reflect.Field f=SatzIME.class.getDeclaredField("clipUsed");f.setAccessible(true);f.setLong(ime,f.getLong(ime)-61000L);}catch(ReflectiveOperationException e){throw new AssertionError(e);}
+        useAgo(61000L);
         Thread.sleep(5);copy("Synthetisch T");field("");
         assertNotNull("the same text copied again later is new",named(strip(),"Paste copied text"));
+    }
+
+    /** #570: two different texts with the same Java hash are two copies; the minute counts from the use and does not start
+     *  again with each report of the same copy. */
+    @Test public void sameCopyWindowAndHash()throws Exception{
+        assertEquals("Aa".hashCode(),"BB".hashCode());
+        open();
+        copy("Synthetisch Aa");field("Hier ");named(strip(),"Paste copied text").performClick();layout();
+        Thread.sleep(5);copy("Synthetisch BB");field("");assertNotNull("same hash, other text: a new copy",named(strip(),"Paste copied text"));
+        named(strip(),"Paste copied text").performClick();layout();
+        useAgo(50000L);Thread.sleep(5);copy("Synthetisch BB");field("");assertNull("50 s after the use: the same copy",named(strip(),"Paste copied text"));
+        useAgo(20000L);Thread.sleep(5);copy("Synthetisch BB");field("");assertNotNull("70 s after the use: a new copy, the suppressed report did not start the minute again",named(strip(),"Paste copied text"));
+    }
+    /** #571: the same copy reported again while the finger holds the pill (the strip not yet drawn again): putting it away
+     *  still covers it; the check values go a minute after the use. */
+    @Test public void putAwayWhileReportedAgain()throws Exception{
+        open();
+        copy("Synthetisch V");field("Hier ");View pill=named(strip(),"Paste copied text");assertNotNull(pill);
+        Thread.sleep(30);
+        ClipboardManager b=(ClipboardManager)RuntimeEnvironment.getApplication().getSystemService(Context.CLIPBOARD_SERVICE);
+        b.setPrimaryClip(ClipData.newPlainText("synthetic","Synthetisch V"));
+        android.content.ClipDescription.class.getMethod("setTimestamp",long.class).invoke(b.getPrimaryClip().getDescription(),System.currentTimeMillis());
+        ime.dismissClipOffer(); // what holding the old pill does, before the listener draws the strip again
+        idle();field("");assertNull("put away, reported again during the press: stays away",named(strip(),"Paste copied text"));
+        java.lang.reflect.Field f=SatzIME.class.getDeclaredField("clipUsedDigest");f.setAccessible(true);
+        assertNotNull("check value kept for the minute",f.get(ime));
+        wait(61000);assertNull("check value cleared after the minute",f.get(ime));
+    }
+    /** #571 re-test: another text with the same Java hash, set while the finger holds the pill, is a new copy; the check values
+     *  of the offered text go with the use and with the field. */
+    @Test public void putAwayOtherTextSameHash()throws Exception{
+        open();
+        copy("Synthetisch Aa");field("Hier ");assertNotNull(named(strip(),"Paste copied text"));
+        Thread.sleep(30);
+        ClipboardManager b=(ClipboardManager)RuntimeEnvironment.getApplication().getSystemService(Context.CLIPBOARD_SERVICE);
+        b.setPrimaryClip(ClipData.newPlainText("synthetic","Synthetisch BB"));
+        android.content.ClipDescription.class.getMethod("setTimestamp",long.class).invoke(b.getPrimaryClip().getDescription(),System.currentTimeMillis());
+        ime.dismissClipOffer();
+        idle();field("");assertNotNull("other text, same hash: offered as a new copy",named(strip(),"Paste copied text"));
+        java.lang.reflect.Field h=SatzIME.class.getDeclaredField("clipOfferedHash"),d=SatzIME.class.getDeclaredField("clipOfferedDigest");h.setAccessible(true);d.setAccessible(true);
+        named(strip(),"Paste copied text").performClick();layout();
+        assertEquals("offered hash gone with the use",0,h.getInt(ime));assertNull("offered digest gone with the use",d.get(ime));
+        Thread.sleep(5);copy("Synthetisch W");field("");assertNotNull(named(strip(),"Paste copied text"));assertNotNull(d.get(ime));
+        ime.onFinishInput();assertEquals("offered hash gone with the field",0,h.getInt(ime));assertNull(d.get(ime));
+        Thread.sleep(5);copy("Synthetisch X");field("");assertNotNull(named(strip(),"Paste copied text"));assertNotNull(d.get(ime));
+        ime.onFinishInputView(false);assertEquals("offered hash gone when the keyboard hides",0,h.getInt(ime));assertNull(d.get(ime));
+    }
+    /** Moves the time the last offer was used back by ms (instead of waiting). */
+    private void useAgo(long ms){
+        try{java.lang.reflect.Field f=SatzIME.class.getDeclaredField("clipUsedAt");f.setAccessible(true);f.setLong(ime,f.getLong(ime)-ms);}catch(ReflectiveOperationException e){throw new AssertionError(e);}
     }
 
     // ---- #560 ----

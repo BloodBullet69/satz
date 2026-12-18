@@ -36,6 +36,12 @@ final class EditHistory {
         String erased="";
         /** The writer put the offer to bring this deleted text back away (Board). */
         boolean dismissed;
+        /** Set by the keyboard for a tap in the strip (checked sentence, date, sum): how far the cursor stood behind the step,
+         *  for the text the step wrote (tailFor), and whether it was a taken sentence. Each step keeps its own, so Undo of an
+         *  older one also puts the cursor back (#595). */
+        int tail=-1;String tailFor;boolean sentence;
+        /** Slip and repair pairs a taken sentence taught (Satz-Check): Undo of the step takes them back as with a correction. */
+        String[][] taught;
         Step(Kind kind,int at,String removed,String inserted,String before,String after){this.kind=kind;this.at=at;this.removed=removed;this.inserted=inserted;this.before=before;this.after=after;}
         int size(){return removed.length()+inserted.length()+before.length()+after.length()+erased.length();}
     }
@@ -53,6 +59,9 @@ final class EditHistory {
     int edits(){return edits;}
     /** The newest step, while nothing else happened after it (for the offer to bring back a deleted selection). */
     Step last(){return open?undo.peekLast():null;}
+    /** The step Undo would take back next, and the one Redo would do again next (the Satz-Check puts the cursor back after them). */
+    Step newest(){return undo.peekLast();}
+    Step nextRedo(){return redo.peekLast();}
     /** Ends the newest step: the next edit starts a new one (the cursor moved, the field restarted). */
     void close(){settle();open=false;}
     void clear(){undo.clear();redo.clear();chars=0;open=false;}

@@ -497,6 +497,7 @@ public final class Settings extends Activity {
         LinearLayout first=ui.step(card,1,opened?Kit.STEP_DONE:Kit.STEP_NOW,getString(R.string.voice_model_step_download),getString(R.string.voice_model_step_download_detail,download));
         if(opened)ui.textButton(first,getString(R.string.voice_model_download_again),this::openModelDownload);
         else ui.primaryButton(first,getString(R.string.voice_model_download),this::openModelDownload);
+        siteHint(first,VoiceModel.URL);
         LinearLayout second=ui.step(card,2,opened?Kit.STEP_NOW:Kit.STEP_LATER,getString(R.string.voice_model_step_pick),getString(R.string.voice_model_step_pick_detail));
         if(opened)ui.primaryButton(second,getString(R.string.voice_model_pick),this::pickModel);
         else ui.textButton(second,getString(R.string.voice_model_pick),this::pickModel);
@@ -521,8 +522,8 @@ public final class Settings extends Activity {
         if(lastImport!=null)importOutcome(slot,lastImport);
         boolean opened=prefs.getBoolean("voiceModelLinkOpened",false);
         LinearLayout actions=ui.column();ui.add(slot,actions,FOOTER_TOP);
-        if(opened){ui.primaryButton(actions,getString(R.string.voice_model_step_pick),this::pickModel);ui.textButton(actions,getString(R.string.voice_model_download_again),this::openModelDownload);}
-        else{ui.primaryButton(actions,getString(R.string.setup_model_download),this::openModelDownload);ui.textButton(actions,getString(R.string.voice_model_step_pick),this::pickModel);}
+        if(opened){ui.primaryButton(actions,getString(R.string.voice_model_step_pick),this::pickModel);ui.textButton(actions,getString(R.string.voice_model_download_again),this::openModelDownload);siteHint(actions,VoiceModel.URL);}
+        else{ui.primaryButton(actions,getString(R.string.setup_model_download),this::openModelDownload);siteHint(actions,VoiceModel.URL);ui.textButton(actions,getString(R.string.voice_model_step_pick),this::pickModel);}
     }
     private void importOutcome(LinearLayout card,VoiceModel.Job job){
         VoiceModel.Result r=job.result;
@@ -535,9 +536,18 @@ public final class Settings extends Activity {
         else{title=R.string.voice_model_unreadable;detail=R.string.voice_model_unreadable_detail;}
         ui.inlineNotice(card,t.negative,getString(title),arg==null?getString(detail):getString(detail,Long.parseLong(arg)));
     }
+    /**
+     * Which site a button hands to the browser, said quietly under it (plan H1, maintainer 16.12.2026): taken from the very
+     * address the button opens, so the hint can never name another site than the one that opens.
+     */
+    private void siteHint(LinearLayout parent,String url){
+        String host=android.net.Uri.parse(url).getHost();
+        // Centred like the label of the full-width button above it, which it belongs to.
+        ui.caption(parent,getString(R.string.link_opens,host!=null?host:url)).setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+    }
     private void openModelDownload(){
-        prefs.edit().putBoolean("voiceModelLinkOpened",true).apply();
-        try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(VoiceModel.URL)));}
+        // Marked as opened only once a browser took the address: without one the step stays as it was (#576).
+        try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(VoiceModel.URL)));prefs.edit().putBoolean("voiceModelLinkOpened",true).apply();}
         catch(ActivityNotFoundException e){Toast.makeText(this,getString(R.string.about_support_no_browser,VoiceModel.URL),Toast.LENGTH_LONG).show();}
         draw();
     }
@@ -1643,7 +1653,7 @@ public final class Settings extends Activity {
     private java.io.Reader noticeReader;private String noticeRest="";
     private static int notice(String page){return page.startsWith(NOTICE)?Arrays.asList(NOTICE_FILES).indexOf(page.substring(NOTICE.length())):-1;}
     private void about(){
-        String version="0.11.5";
+        String version="0.11.6";
         try{version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;}catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
         ui.appHeaderCard(body,"S","Satz",getString(R.string.about_claim),version);
         ui.paragraph(body,getString(R.string.about_version,version));
@@ -1655,7 +1665,7 @@ public final class Settings extends Activity {
         // sign, still unobtrusive). The heart is drawn like every other row sign (Issue #147); the quiet lies in the plain
         // wording and the place, not in a colour of its own. It only hands the address to the browser, the app itself stays
         // without Internet permission.
-        ui.row(setupGroup,R.drawable.ic_lucide_heart,true,getString(R.string.about_support),getString(R.string.about_support_detail),
+        ui.row(setupGroup,R.drawable.ic_lucide_heart,true,getString(R.string.about_support),getString(R.string.about_support_detail,android.net.Uri.parse(SUPPORT_URL).getHost()),
             ui.icon(R.drawable.ic_lucide_arrow_up_right,ICON_SMALL,t.textTertiary),this::openSupport);
         // What Satz is built from, by kind (6.27, 6.28): one row per kind that opens its texts in place, closed at first, so
         // the page shows three rows instead of thirteen. Each text row says in a line what it is about and opens it as a page.

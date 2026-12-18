@@ -1,0 +1,433 @@
+{
+ "commit": "e54e599 (Skript), App-Modell satz-voice-parakeet-v3",
+ "sherpa_onnx": "2.0.3",
+ "cpu_threads": 2,
+ "hotwords": 206,
+ "unencodable": [
+  "Şahin",
+  "Aydın",
+  "Doğan",
+  "Kılıç"
+ ],
+ "score": 1.0,
+ "max_active_paths": 4,
+ "summary": {
+  "greedy": {
+   "de-name": {
+    "n": 60,
+    "words": 372,
+    "errors": 84,
+    "name_ok": 15,
+    "wer": 0.2258,
+    "ms_p50": 200,
+    "ms_p95": 269
+   },
+   "de-control": {
+    "n": 20,
+    "words": 135,
+    "errors": 3,
+    "name_ok": 0,
+    "wer": 0.0222,
+    "ms_p50": 199,
+    "ms_p95": 223
+   },
+   "en-name": {
+    "n": 60,
+    "words": 432,
+    "errors": 64,
+    "name_ok": 9,
+    "wer": 0.1481,
+    "ms_p50": 198,
+    "ms_p95": 263
+   },
+   "en-control": {
+    "n": 20,
+    "words": 140,
+    "errors": 0,
+    "name_ok": 0,
+    "wer": 0.0,
+    "ms_p50": 190,
+    "ms_p95": 216
+   }
+  },
+  "beam": {
+   "de-name": {
+    "n": 60,
+    "words": 372,
+    "errors": 90,
+    "name_ok": 15,
+    "wer": 0.2419,
+    "ms_p50": 274,
+    "ms_p95": 373
+   },
+   "de-control": {
+    "n": 20,
+    "words": 135,
+    "errors": 3,
+    "name_ok": 0,
+    "wer": 0.0222,
+    "ms_p50": 256,
+    "ms_p95": 303
+   },
+   "en-name": {
+    "n": 60,
+    "words": 432,
+    "errors": 69,
+    "name_ok": 9,
+    "wer": 0.1597,
+    "ms_p50": 270,
+    "ms_p95": 373
+   },
+   "en-control": {
+    "n": 20,
+    "words": 140,
+    "errors": 0,
+    "name_ok": 0,
+    "wer": 0.0,
+    "ms_p50": 246,
+    "ms_p95": 324
+   }
+  },
+  "beam+hot": {
+   "de-name": {
+    "n": 60,
+    "words": 372,
+    "errors": 86,
+    "name_ok": 16,
+    "wer": 0.2312,
+    "ms_p50": 289,
+    "ms_p95": 383
+   },
+   "de-control": {
+    "n": 20,
+    "words": 135,
+    "errors": 3,
+    "name_ok": 0,
+    "wer": 0.0222,
+    "ms_p50": 231,
+    "ms_p95": 253
+   },
+   "en-name": {
+    "n": 60,
+    "words": 432,
+    "errors": 63,
+    "name_ok": 14,
+    "wer": 0.1458,
+    "ms_p50": 267,
+    "ms_p95": 368
+   },
+   "en-control": {
+    "n": 20,
+    "words": 140,
+    "errors": 0,
+    "name_ok": 0,
+    "wer": 0.0,
+    "ms_p50": 226,
+    "ms_p95": 248
+   }
+  }
+ },
+ "lost": {
+  "greedy": 0,
+  "beam": 2,
+  "beam+hot": 2
+ },
+ "changed": [
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Ich treffe morgen Kierkegaard im Büro.",
+   "greedy": "Ich treff morgen Kirkigat im Büro.",
+   "beam": "Ich treff morgen Kirkigard im Büro.",
+   "beam+hot": "Ich treff morgen Kirkigard im Büro."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Kannst du Szczepański bitte Bescheid sagen?",
+   "greedy": "Kannst du Schetpas bitte Bescheid sagen?",
+   "beam": "Kannst du Schad Paski bitte Bescheid sagen?",
+   "beam+hot": "Kannst du Schetpaski bitte Bescheid sagen?"
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Heute Abend kommt Grzegorz zum Essen.",
+   "greedy": "Heute Abend kommt GRC Gotts zum Essen.",
+   "beam": "Heute Abend kommt GRC Gotz zum Essen.",
+   "beam+hot": "Heute Abend kommt GRC Gotz zum Essen."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Kannst du Niamh bitte Bescheid sagen?",
+   "greedy": "Kannst du nie bitte Bescheid sagen.",
+   "beam": "Kannst du nie, aber bitte Bescheid sagen.",
+   "beam+hot": "Kannst du nie, aber bitte Bescheid sagen."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Heute Abend kommt Thibault zum Essen.",
+   "greedy": "Heute Abend kommt die Boll zum Essen.",
+   "beam": "Heute Abend kommt die Baul zum Essen.",
+   "beam+hot": "Heute Abend kommt die Baul zum Essen."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Ich treffe morgen Ruairí im Büro.",
+   "greedy": "Ich treff morgen Royary im Büro.",
+   "beam": "Ich treff morgen Roury im Büro.",
+   "beam+hot": "Ich treff morgen Roury im Büro."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Heute Abend kommt Özdemir zum Essen.",
+   "greedy": "Heute Abend kommt Öztymir zum Essen.",
+   "beam": "Heute Abend kommt Öz die mir zum Essen.",
+   "beam+hot": "Heute Abend kommt Öztür zum Essen."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Schick die Unterlagen an Çelik, sie wartet darauf.",
+   "greedy": "schickt die Unterlagen an, zelig, sie wartet darauf.",
+   "beam": "schickt die Unterlagen anzelig, sie wartet darauf.",
+   "beam+hot": "schickt die Unterlagen anzelig, sie wartet darauf."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Die Rechnung geht an Leutheusser.",
+   "greedy": "Die Rechnung geht an Läuithäusser.",
+   "beam": "Die Rechnung geht an Leutheusser.",
+   "beam+hot": "Die Rechnung geht an Leutheusser."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Schick die Unterlagen an Pfeiffer, sie wartet darauf.",
+   "greedy": "Kickt die Unterlagen an Pfeiffer. Sie wartet darauf.",
+   "beam": "Kickt die Unterlagen an Pfeife. Sie wartet darauf.",
+   "beam+hot": "Kickt die Unterlagen an Pfeife. Sie wartet darauf."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Ich treffe morgen Zoë im Büro.",
+   "greedy": "Ich treff morgen so im Büro.",
+   "beam": "Ich treffe morgen so im Büro.",
+   "beam+hot": "Ich treffe morgen so im Büro."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Heute Abend kommt Kjell zum Essen.",
+   "greedy": "Heute Abend kommt Kajell zum Essen.",
+   "beam": "Heute Abend kommt Kajel zum Essen.",
+   "beam+hot": "Heute Abend kommt Kajel zum Essen."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Schick die Unterlagen an Søren, sie wartet darauf.",
+   "greedy": "Schickt die Unterlagen an Sorren, sie wartet darauf.",
+   "beam": "Schickt die Unterlagen ansorchen. Sie wartet darauf.",
+   "beam+hot": "Schickt die Unterlagen ansorchen. Sie wartet darauf."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Schick die Unterlagen an Nakamura, sie wartet darauf.",
+   "greedy": "Die Unterlagen an Nahkamura. Sie wartet darauf.",
+   "beam": "Sie wartet darauf.",
+   "beam+hot": "Sie wartet darauf."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Ich treffe morgen Ioana im Büro.",
+   "greedy": "Ich treff morgen Iana im Büro.",
+   "beam": "Ich treff morgen Iana im Büro.",
+   "beam+hot": "Ich treff morgen Ioana im Büro."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Die Rechnung geht an Bogdan.",
+   "greedy": "Die Rechnung geht an Bockdane.",
+   "beam": "Die Rechnung geht an Bockdan.",
+   "beam+hot": "Die Rechnung geht an Bockdan."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Heute Abend kommt Dragoș zum Essen.",
+   "greedy": "Heute Abend kommt Racus zum Essen.",
+   "beam": "Heute Abend kommt Dracus zum Essen.",
+   "beam+hot": "Heute Abend kommt Dracus zum Essen."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Kannst du Eleftheria bitte Bescheid sagen?",
+   "greedy": "Hannst du Illiw Terrier bitte Bescheid sagen?",
+   "beam": "Hannst du Illifteria bitte Bescheid sagen?",
+   "beam+hot": "Hannst du Illifteria bitte Bescheid sagen?"
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Die Rechnung geht an Giannakis.",
+   "greedy": "Die Rechnung geht an Gyannakis.",
+   "beam": "Die Rechnung geht an Gianakis.",
+   "beam+hot": "Die Rechnung geht an Gianakis."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Ich treffe morgen Gwendolyn im Büro.",
+   "greedy": "Ich treff morgen Gewinn Dolen im Büro.",
+   "beam": "Ich treff morgen Gewindolen im Büro.",
+   "beam+hot": "Ich treff morgen Gewindolen im Büro."
+  },
+  {
+   "lang": "de",
+   "kind": "name",
+   "ref": "Die Rechnung geht an Vincenzo.",
+   "greedy": "Die Rechnung geht an, den Kennzug.",
+   "beam": "Die Rechnung geht an den Kennzug.",
+   "beam+hot": "Die Rechnung geht an den Kennzug."
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "Nguyen is coming over for dinner tonight.",
+   "greedy": "Nuewin is coming over for dinner tonight.",
+   "beam": "Nue is coming over for dinner tonight.",
+   "beam+hot": "Nguyen is coming over for dinner tonight."
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "Send the documents to Oyelaran, she is waiting for them.",
+   "greedy": "Send the documents to Oilarin, she is waiting for them.",
+   "beam": "Send the documents to Oil Aaron, she is waiting for them.",
+   "beam+hot": "Send the documents to Oil Aaron, she is waiting for them."
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "The invoice goes to Saoirse.",
+   "greedy": "The invoice goes to Sir Sh.",
+   "beam": "The invoice goes to Sea.",
+   "beam+hot": "The invoice goes to Sea."
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "Özdemir is coming over for dinner tonight.",
+   "greedy": "Brisdamir is coming over for dinner tonight.",
+   "beam": "Erzdemir is coming over for dinner tonight.",
+   "beam+hot": "Erzdemir is coming over for dinner tonight."
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "Could you let Brzezinski know, please?",
+   "greedy": "Could you let Bazazinski know, please?",
+   "beam": "Could you let Bzyzinski know, please?",
+   "beam+hot": "Could you let Bzyzinski know, please?"
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "Schnarrenberger is coming over for dinner tonight.",
+   "greedy": "Schnarenberger is coming over for dinner tonight.",
+   "beam": "Schnarenberger is coming over for dinner tonight.",
+   "beam+hot": "Schnarrenberger is coming over for dinner tonight."
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "Send the documents to Pfeiffer, she is waiting for them.",
+   "greedy": "Send the documents to Fer, she is waiting for them.",
+   "beam": "Send the documents to Fafer, she is waiting for them.",
+   "beam+hot": "Send the documents to Fafer, she is waiting for them."
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "Kjell is coming over for dinner tonight.",
+   "greedy": "K L is coming over for dinner tonight.",
+   "beam": "KL is coming over for dinner tonight.",
+   "beam+hot": "KL is coming over for dinner tonight."
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "Could you let Ottilie know, please?",
+   "greedy": "Could you let Audley know, please?",
+   "beam": "Could you let Audalie know, please?",
+   "beam+hot": "Could you let Audalie know, please?"
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "The invoice goes to Wiebke.",
+   "greedy": "The invoice goes to Weebk.",
+   "beam": "The invoice goes to Weebuk.",
+   "beam+hot": "The invoice goes to Weebuk."
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "Send the documents to Hauke, she is waiting for them.",
+   "greedy": "Send the documents to Hulk, she is waiting for them.",
+   "beam": "Send the documents to Hulk, she is waiting for them.",
+   "beam+hot": "Send the documents to Hawk, she is waiting for them."
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "Send the documents to Mihăilescu, she is waiting for them.",
+   "greedy": "Send the documents to Mihala Scu, she is waiting for them.",
+   "beam": "Send the documents to Mihela Scu, she is waiting for them.",
+   "beam+hot": "Send the documents to Mihela Scu, she is waiting for them."
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "Could you let Eleftheria know, please?",
+   "greedy": "Could you let Elethuria know, please?",
+   "beam": "Could you let Elethuria know, please?",
+   "beam+hot": "Could you let Eleftheria know, please?"
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "Could you let Leighton know, please?",
+   "greedy": "Could you let Lyton know, please?",
+   "beam": "Could you let Leeton know, please?",
+   "beam+hot": "Could you let Leighton know, please?"
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "Send the documents to Tjark, she is waiting for them.",
+   "greedy": "Send the documents to T Jork, she is waiting for them.",
+   "beam": "Send the documents to T. Jork, she is waiting for them.",
+   "beam+hot": "Send the documents to Tjark, she is waiting for them."
+  },
+  {
+   "lang": "en",
+   "kind": "name",
+   "ref": "Ximena is coming over for dinner tonight.",
+   "greedy": "Simon is coming over for dinner tonight.",
+   "beam": "",
+   "beam+hot": ""
+  }
+ ]
+}

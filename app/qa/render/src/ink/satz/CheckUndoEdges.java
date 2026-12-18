@@ -92,6 +92,18 @@ public class CheckUndoEdges {
         System.out.println("R3 ignoredSel: ["+a+"] ["+b+"] ["+c+"]");
         assertEquals("Hallo du ",c);
     }
+    /** #583: an editor takes setSelection but keeps its old selection, and the same text with the same text around it stands
+     *  marked in another paragraph: Undo writes nothing there. */
+    @Test public void keptSelectionOtherParagraph(){
+        open();
+        String a="Wir treffen uns morgen am Bahnhof. ",b="Dann gehen wir zusammen essen.\n";
+        String start=a+"Hallo "+b+a,end=b;field(start+end,start.length(),start.length(),InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        type("Hallo ");assertEquals(a+"Hallo "+b+a+"Hallo "+b,text());
+        // The writer marks the same word in the first paragraph; the editor then ignores the move Undo asks for.
+        Selection.setSelection(ic.text,a.length(),a.length()+6);report();ignoreSel=true;
+        undo();ignoreSel=false;
+        assertEquals("nothing replaced in the first paragraph",a+"Hallo "+b+a+"Hallo "+b,text());
+    }
     /** R4: a word from the strip after a finished word: its own step? */
     @Test public void pickAfterWord(){
         open();field("");type("Hallo ");ime.choose("Welt");report();String t=text();

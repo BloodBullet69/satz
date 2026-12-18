@@ -2,6 +2,25 @@
 
 What changed in each version of Satz, newest first. Detailed notes and known limitations are in [docs/releases](docs/releases). Signed APKs are on the [releases page](https://github.com/BloodBullet69/satz/releases). Numbers like PR #63 or Issue #58 in these notes refer to the development history, which is not public.
 
+## Version 0.11.6
+
+A slash in web address fields, several fixes, and the sentence check as a quiet helper: if a slip is left in a sentence after the usual correction, the strip offers a better version.
+
+### New
+- In web address fields the key left of the space bar types "/". Hold it for the comma. All other fields stay as before.
+- Sentence check: when you end a sentence with a period, question or exclamation mark, Satz checks the whole sentence in context. It is a second step behind the usual correction and speaks up only when something still does not fit, such as a real word in the wrong place ("bon" for "bin"); Space already fixes most slips, so it appears rather rarely. If changing some words explains it clearly better, the strip shows the sentence with the changes highlighted. One tap takes it, one undo takes it back with the cursor at the end of the sentence. Nothing changes without a tap; a key, the X or moving the cursor hides the offer. Not in password fields, private input or with autocorrect off.
+- Below "Open download" Satz says which site opens in the browser.
+
+### Better
+- Satz learns no words that look like passwords, IBANs, card numbers or access keys, also not as typing fixes.
+- A typo you fix with the sentence check is not learned as your own word. Undo the sentence and Satz sets that learned fix aside for now.
+
+### Fixed
+- In most apps, one undo takes back a date, sum or unit from the strip, also "5 km in mi". The space before a date stays.
+- If an app keeps a different selection after undo, Satz writes nothing at the wrong place.
+- A pasted or hidden copy stays the same copy for a minute, even when the phone reports it twice. The comparison lives only in memory.
+- Voice setup counts "Open download" as done only once Android has handed the page to a browser.
+
 ## Version 0.11.5
 
 Fixes after further testing. This version also brings the improvements of 0.11.4, which was not published here: the paste offer as a small pill, three words more often with the cursor in a long word, and a question before unsaved changes to your own design are lost.

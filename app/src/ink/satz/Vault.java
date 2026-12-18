@@ -313,6 +313,8 @@ final class Vault {
         recordRepair(wrong,right,day,promptId);
     }
     private void recordRepair(String wrong,String right,long day,Integer promptId){
+        // Plan F3 here too: a form shaped like a secret is never kept as a repair, checked before norm() loses its case (#577).
+        if(SecretShape.word(wrong)||SecretShape.word(right))return;
         String a=Predictor.norm(wrong),b=Predictor.norm(right);
         if(!ready)return;
         if(promptId==null?!selectableRepair(a,b):PracticeSet.signature(a,b).isEmpty())return;
@@ -480,7 +482,10 @@ final class Vault {
         JSONArray a=list(group);for(int i=a.length()-1;i>=0;i--)if(a.optJSONObject(i).optString("key").equalsIgnoreCase(trigger))a.remove(i);
         a.put(entry("key",trigger,"text",text));changed();
     }
-    enum ActivityCount { ACCEPTED, APPLIED, UNDONE, LEARNED, TOUCH }
+    /** Daily sums of the learning activity (switch activityCounts, 30 days). The last three count the Satz-Check: sentences
+     *  offered, taken and taken back by Undo (counts only, no text or time);
+     *  numbers only, no text, no time of day. */
+    enum ActivityCount { ACCEPTED, APPLIED, UNDONE, LEARNED, TOUCH, CHECK_OFFERED, CHECK_TAKEN, CHECK_UNDONE }
     private static final int ACTIVITY_DAYS=30;
     private boolean trimActivity(long today){
         JSONArray rows=data.optJSONArray("activityDays");
@@ -544,9 +549,22 @@ final class Vault {
         return found?new Insights.LearningDailyLog(first,counts[0],counts[1],counts[2],counts[3],counts[4]):null;
     }
     static long day(){return java.time.LocalDate.now().toEpochDay();}
+    /** A slip the Satz-Check repaired after it was counted today: today's count of it goes again (maintainer's choice of
+     *  2026-12-18), with and without its cue; a row that held only today goes. Earlier days stay as they were. */
+    void unobserveToday(String word,long day){
+        if(!ready||word==null||word.isEmpty())return;
+        JSONArray a=list("learn");boolean any=false;
+        for(int i=a.length()-1;i>=0;i--){JSONObject o=a.optJSONObject(i);
+            if(o==null||o.optLong("day")!=day||!word.equalsIgnoreCase(o.optString("text")))continue;
+            int days=o.optInt("days")-1;if(days<=0)a.remove(i);else put(o,"days",days);any=true;
+        }
+        if(any){refreshIndex=true;phraseCue=null;changed();}
+    }
     void observe(String ctx,String word,long day){
-        if(!ready||!word.matches("[\\p{L}][\\p{L}’'\\-]{1,39}"))return;
+        if(!ready||!word.matches("[\\p{L}][\\p{L}’'\\-]{1,39}")||SecretShape.word(word))return;
         if(learnedMistake(word))return;
+        // Second guard only (plan F3): SatzIME.appendLearningCue already starts the context afresh after a secret, before norm(); here the cue is lower case, so only shapes that survive norm() (cards, hex) are caught.
+        for(String part:ctx.split(" "))if(SecretShape.word(part)){ctx="";break;}
         JSONArray a=list("learn");record(a,"",word,day);
         if(!ctx.isEmpty()){
             String previous=last(ctx);record(a,previous,word,day);

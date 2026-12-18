@@ -99,6 +99,7 @@
     <string name="kb_a11y_symbols">Symbols</string>
     <string name="kb_a11y_more_symbols">More symbols</string>
     <string name="kb_a11y_comma">Comma</string>
+    <string name="kb_a11y_slash">Slash</string>
     <string name="kb_a11y_period">Period</string>
     <string name="kb_a11y_minus">Minus</string>
     <string name="kb_a11y_decimal">Decimal</string>
@@ -133,6 +134,8 @@
     <string name="kb_a11y_move_tool_right">Move right</string>
     <string name="kb_bring_back_deleted">Bring back deleted text</string>
     <string name="kb_a11y_dismiss_deleted">Dismiss deleted text</string>
+    <string name="kb_a11y_sentence_check">Use checked sentence: %1$s</string>
+    <string name="kb_a11y_dismiss_sentence_check">Dismiss checked sentence</string>
     <string name="kb_a11y_paste_copied">Paste copied text: %1$s</string>
     <string name="kb_a11y_paste_password">Paste copied password</string>
     <string name="kb_a11y_pin_clip">Pin clip</string>

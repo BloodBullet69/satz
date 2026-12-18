@@ -134,11 +134,21 @@ SOURCES = {
     "test21m": {"de": [("t21/wikineural-de-val.conllu", "061e57750c6a93d95f43bb85d9010cfdcb64c1e1c7dcac76ee7a9bddf0dfc3ab")],
                 "en": [("t21/wikineural-en-val.conllu", "d5c2bbcbfd7092ab46057befabe071ee8c68b5b3a0623ca319874c019b6d560d"),
                        ("t21/tm3-04.json", "17d8deb3bc6c3551c564cb9003a47202a835e011477b1e3c81711b083bf4064b")]},
+    # For Satz-Check (plan A1, a1_replay.py on tipp_zwilling.py sets): the first 5,000 articles of the Wiki-40B German validation
+    # shard 00001-of-00002 (TFDS 1.3.0, CC BY-SA 3.0, only counted, never stored; shard 00000 is context_bench.py's test27c) and the
+    # user turns of the ninth Taskmaster-3 file (TM-3-2020/data/data_08.json at d92cb6a, CC BY 4.0), each sentence once.
+    "test28a": {"de": [("t28/wiki-val-1.tfrecord", "c98cc35ec2c72bed5aa4f42a47341575cb568278c42e3630cd2388eefc4bf19f")],
+                "en": [("t28/tm3-08.json", "c2718197cedfb1ff7b830492ddbdc36c213ac98c83ba974ff0ea0eeeffdfe9b5")]},
+    # B1 calibration (docs/research/b1-kalibrierung-voranmeldung.md), German only, made by konform/heldout_conllu.py: test29b from the
+    # Betsentiment German tweets (MIT), test29w from Wiki-40B German train shard 00000-of-00064 (CC BY-SA 3.0, only counted).
+    "test29b": {"de": [("t29/tweets.conllu", "7d20599205e1be925f96fad0034f61cd4f54f9c037f7dbab7740a34e74747b6a")], "en": []},
+    "test29w": {"de": [("t29/wiki.conllu", "405d8f97554c0c74bd05f3d35dba84d4f32e0b60c0fa96c207b2b4d5054c1070")], "en": []},
 }
 WRITERS = {"dev": bench.WRITERS["dev"], "test6": bench.WRITERS["test5"], "test7": bench.WRITERS["test5"], "test10s": bench.WRITERS["test5"], "test11s": bench.WRITERS["test5"],
            "test12s": bench.WRITERS["test5"], "test13s": bench.WRITERS["test5"], "test14s": bench.WRITERS["test5"],
            "test15s": bench.WRITERS["test5"], "test16s": bench.WRITERS["test5"], "test20s": bench.WRITERS["test5"], "test21m": bench.WRITERS["test5"],
-           "test22c": bench.WRITERS["test5"], "test23u": bench.WRITERS["test5"]}
+           "test22c": bench.WRITERS["test5"], "test23u": bench.WRITERS["test5"], "test28a": bench.WRITERS["test5"],
+           "test29b": bench.WRITERS["test5"], "test29w": bench.WRITERS["test5"]}
 WORDS_PER_LANG = {"dev": 30000, "test6": 15000, "test7": 15000, "test10s": 15000, "test11s": 15000, "test12s": 15000, "test13s": 15000, "test14s": 15000, "test15s": 15000, "test16s": 15000, "test20s": 15000, "test22c": 30000, "test23u": 30000}
 SWAP = .002
 SALT = "satz-touch-space-2026-11-30:"
@@ -201,6 +211,26 @@ def plain(name, digest, unique=False):
             if tokens and not (unique and " ".join(tokens) in seen):
                 seen.add(" ".join(tokens))
                 out.append([(t, "_", False, False) for t in tokens])
+    return out
+
+
+def wiki40b(name, digest, articles=5000):
+    """Sentences of the first articles of a Wiki-40B TFRecord, split and tokenized as plain() does, each sentence once.
+    No TensorFlow: records are length-prefixed Example protos whose text feature marks paragraphs with _START_PARAGRAPH_
+    (the reader of context_bench.py's test27c). Without tags no token counts as a name."""
+    data, pos, out, seen = bench.read(name, digest).read_bytes(), 0, [], set()
+    while pos + 12 <= len(data) and articles > 0:
+        size = int.from_bytes(data[pos:pos + 8], "little")
+        record = data[pos + 12:pos + 12 + size].decode("utf-8", "ignore")
+        pos += 16 + size
+        articles -= 1
+        for paragraph in record.split("_START_PARAGRAPH_\n")[1:]:
+            text = re.split(r"\n_START_|\x12|\x1a", paragraph)[0].replace("_NEWLINE_", "\n")
+            for part in re.split(r"(?<=[.!?])\s+|\n", text):
+                tokens = re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)*|\S", part)
+                if tokens and " ".join(tokens) not in seen:
+                    seen.add(" ".join(tokens))
+                    out.append([(t, "_", False, False) for t in tokens])
     return out
 
 
@@ -273,8 +303,11 @@ def sentences(split, lang):
                     seen.add(" ".join(tokens))
                     out.append([(t, "_", False, False) for t in tokens])
             continue
+        if name.endswith(".tfrecord"):
+            out.extend(wiki40b(name, digest))
+            continue
         if name.endswith(".json"):
-            out.extend(plain(name, digest, unique=name.startswith(("t15/", "t16/", "t21/"))))
+            out.extend(plain(name, digest, unique=name.startswith(("t15/", "t16/", "t21/", "t28/"))))
             continue
         if name.startswith(("t13/", "t14/", "t20/", "t21/", "t22/")) or name.endswith(".tsv"):
             out.extend(tagged(name, digest))
@@ -664,11 +697,24 @@ def serialize(row):
     return ";".join(parts)
 
 
-def replay(rows, ref, call, gate=None, neural=False, clean=None, english=False):
+def configure(name, code, config):
+    """Thresholds of one gate class replaced as config says ({"SpaceGateContext.THRESHOLD": 0.95, ...}); each must occur once."""
+    for key, value in (config or {}).items():
+        cls, field = key.split(".")
+        if cls != name:
+            continue
+        code, changed = re.subn(rb"(?<![A-Z_])" + field.encode() + rb"=[0-9.]+", f"{field}={value}".encode(), code)
+        if changed != 1:
+            raise ValueError(f"{key} found {changed} times")
+    return code
+
+
+def replay(rows, ref, call, gate=None, neural=False, clean=None, english=False, config=None):
     """One output line per row: the call's result and its host time in nanoseconds. gate = (strict, threshold) or None.
     neural runs the neural context model for each row's history first (outside the timed part).
     clean = (FALSE_COST, WRONG_COST) for SpaceGateClean instead of its own, or None. english loads the lexicon for the
-    typing language "English only" (Predictor(context, true))."""
+    typing language "English only" (Predictor(context, true)). config replaces gate thresholds by name (configure()), for the
+    B1 candidates (konform.py)."""
     with tempfile.TemporaryDirectory() as temp:
         tmp = Path(temp)
         path = tmp / "panel.tsv"
@@ -691,8 +737,14 @@ def replay(rows, ref, call, gate=None, neural=False, clean=None, english=False):
                                         f"static final double FALSE_COST={clean[0]},WRONG_COST={clean[1]};".encode(), code)
                 if changed != 1:
                     raise ValueError("SpaceGateClean costs not found")
+            if code and config:
+                code = configure(name, code, config)
             if code:
                 (tmp / source.name).write_bytes(code)
+        unknown = {k.split(".")[0] for k in (config or {})} - {"SpaceGate", "SpaceGateContext", "SpaceGateClean", "SpaceGateCleanContext",
+                                                              "ShiftGate", "ShiftGateContext", "CompoundGate"}
+        if unknown:
+            raise ValueError(f"no gate class {unknown}")
         harness = (NEURAL_HARNESS if neural else HARNESS).replace("CALL", call)
         if english:
             harness = harness.replace("new Predictor(new android.content.Context())", "new Predictor(new android.content.Context(),true)")

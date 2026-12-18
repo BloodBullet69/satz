@@ -122,6 +122,14 @@ public class CheckStripOffer {
         @Override public boolean setComposingText(CharSequence t,int p){return after(super.setComposingText(t,p));}
         @Override public boolean deleteSurroundingText(int b,int a){return after(super.deleteSurroundingText(b,a));}
         @Override public boolean finishComposingText(){return after(super.finishComposingText());}
+        @Override public boolean setComposingRegion(int a,int b){return after(super.setComposingRegion(a,b));}
+        /** The editor's own position, as most editors report it; noExtract stands for one that reports none. */
+        boolean noExtract;
+        @Override public android.view.inputmethod.ExtractedText getExtractedText(android.view.inputmethod.ExtractedTextRequest r,int flags){
+            if(noExtract)return null;
+            android.view.inputmethod.ExtractedText e=new android.view.inputmethod.ExtractedText();e.text=text.toString();e.startOffset=0;
+            e.selectionStart=Selection.getSelectionStart(text);e.selectionEnd=Selection.getSelectionEnd(text);return e;
+        }
     }
     private static void idle(){Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();}
     private void open(){
@@ -156,6 +164,20 @@ public class CheckStripOffer {
         assertEquals("12*7=84",tap("12*7="));
         assertEquals("Das sind 5 km = 3,11 mi",tap("das sind 5 km in mi"));
         assertEquals("composing ended","",ime.composing);
+    }
+    /** One tap, one Undo: the text before the tap comes back whole, with its last space (#584). */
+    @Test public void oneUndoTakesItBack(){
+        open();
+        for(String typed:new String[]{"bis morgen ","see you tomorrow ","das sind 5 km in mi","5 kg in lb","12*7="}){
+            tap(typed);String shown=ic.text.toString();
+            ime.undoEdit(false);report();
+            String back=ic.text.toString();
+            assertTrue("one Undo brings back \""+typed+"\", not \""+back+"\" (was \""+shown+"\")",back.equalsIgnoreCase(typed));
+            assertEquals("cursor at the end",back.length(),Selection.getSelectionEnd(ic.text));
+        }
+        // An editor that does not report its place keeps the old way: still written once.
+        field(InputType.TYPE_TEXT_FLAG_MULTI_LINE);ic.noExtract=true;type("das sind 5 km in mi");StripOffer o=ime.stripOffer();assertNotNull(o);
+        ime.useStripOffer(o);report();assertEquals("Das sind 5 km = 3,11 mi",ic.text.toString());
     }
     @Test public void onlyWhereAllowed(){
         open();

@@ -1,0 +1,124 @@
+{
+  "name": "zw-test29w",
+  "version": 3,
+  "source": "test29w",
+  "source_files": {
+    "de": [
+      {
+        "path": "t29/wiki.conllu",
+        "sha256": "405d8f97554c0c74bd05f3d35dba84d4f32e0b60c0fa96c207b2b4d5054c1070"
+      }
+    ],
+    "en": []
+  },
+  "tsi": {
+    "files": [
+      "tsi/touch_data.csv",
+      "tsi/keyboard_data.json"
+    ],
+    "sha256": [
+      "f6aaa9c79596a5d61c5d2429d722db30013fd92d333d28863adc77e54ef4d8a3",
+      "642e95984ed8b04f5bb7c56bb6237c6654034c5ff0c15aef55a127c93530213d"
+    ],
+    "writers": [
+      "user09",
+      "user10",
+      "user11",
+      "user12",
+      "user13",
+      "user14",
+      "user15",
+      "user16"
+    ]
+  },
+  "sentences_per_language": 12000,
+  "typists": [
+    "careful",
+    "normal",
+    "fast",
+    "one-hand"
+  ],
+  "typist_parameters": {
+    "careful": {
+      "scale": 0.8,
+      "omit": 0.005,
+      "double": 0.003,
+      "swap": 0.001,
+      "thumb": 0.0
+    },
+    "normal": {
+      "scale": 1.0,
+      "omit": 0.01,
+      "double": 0.005,
+      "swap": 0.002,
+      "thumb": 0.0
+    },
+    "fast": {
+      "scale": 1.6,
+      "omit": 0.02,
+      "double": 0.008,
+      "swap": 0.004,
+      "thumb": 0.0
+    },
+    "one-hand": {
+      "scale": 1.2,
+      "omit": 0.01,
+      "double": 0.005,
+      "swap": 0.002,
+      "thumb": 0.5
+    }
+  },
+  "thumb_x": 0.8,
+  "salt": "satz-tipp-zwilling-2026-12-16:",
+  "generator_parent": "a6146670908e5675066dcf5bd404b3829dc46c68",
+  "layout": "Satz LetterGeometry, QWERTZ (de, umlauts by long press) / QWERTY (en), lower case",
+  "set_file": "$KEYBOARD_CACHE/zwilling/zw-test29w.jsonl",
+  "set_sha256": "83cb2f7b860f6cab4908fea52207a251f18ddd7ac87809663658b5e19d73f9eb",
+  "counts": {
+    "sentences": 48000,
+    "typed_words": 731192,
+    "mistyped_words": 345769,
+    "sentences_with_mistakes": 45687,
+    "kinds": {
+      "double": 21702,
+      "edge": 27512,
+      "omit": 45779,
+      "slip": 305467,
+      "swap": 7708
+    },
+    "per_typist": {
+      "careful-de": {
+        "words": 182798,
+        "mistyped": 34723,
+        "letters": 1087495,
+        "letter_edits": 41794,
+        "mistyped_share": 0.19,
+        "letter_error_rate": 0.0384
+      },
+      "fast-de": {
+        "words": 182798,
+        "mistyped": 135705,
+        "letters": 1087495,
+        "letter_edits": 302374,
+        "mistyped_share": 0.742,
+        "letter_error_rate": 0.278
+      },
+      "normal-de": {
+        "words": 182798,
+        "mistyped": 67412,
+        "letters": 1087495,
+        "letter_edits": 96593,
+        "mistyped_share": 0.369,
+        "letter_error_rate": 0.0888
+      },
+      "one-hand-de": {
+        "words": 182798,
+        "mistyped": 107929,
+        "letters": 1087495,
+        "letter_edits": 187111,
+        "mistyped_share": 0.59,
+        "letter_error_rate": 0.1721
+      }
+    }
+  }
+}

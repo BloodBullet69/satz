@@ -1,0 +1,40 @@
+{
+  "stufe": "E",
+  "datum": "2026-12-18",
+  "geraet": "Emulator, Android 16 (API 36)",
+  "build": {
+    "commit": "3a67ea5e705357fc5dbcf48c82a9609472ec03e6",
+    "versionName": "0.11.5",
+    "versionCode": 77,
+    "apk_sha256": "e6fa7ab8f4358b0e030adadaad4137f8f4b95db2ed16f7925d1fd4945b5f9450",
+    "zertifikat_sha256": "052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f"
+  },
+  "verify": {
+    "typing": "34/34",
+    "learn": "bestanden"
+  },
+  "zwei_satzchecks_rueckgaengig": {
+    "ok": true,
+    "durchgaenge": 2,
+    "ruecknahmen_mit_cursor_am_ende": "4/4",
+    "text_wiederhergestellt": "4/4",
+    "rueckgaengig_schritte_bis_zum_aelteren_satz": 8,
+    "hinweis": "Schritt 1 nimmt den juengeren Satz-Check zurueck, Schritte 2 bis 7 das Tippen dazwischen, Schritt 8 den aelteren"
+  },
+  "lernschutz": {
+    "ok": true,
+    "simulierte_tage": 4,
+    "uebernahmen": 3,
+    "vertipper_in_der_leiste": "0 von 8 Abfragen",
+    "gegenprobe_unbekanntes_wort_ohne_satzcheck": "ab dem zweiten Tag vorgeschlagen"
+  },
+  "einheit_ein_rueckgaengig": {
+    "ok": true,
+    "durchgaenge": 1
+  },
+  "lernaktivitaet_an": {
+    "ok": true,
+    "abstuerze": 0,
+    "zaehlerwerte": "nicht geprueft, in der App nicht sichtbar"
+  }
+}

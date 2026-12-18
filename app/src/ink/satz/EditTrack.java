@@ -193,6 +193,11 @@ final class EditTrack {
                 if(was==null||from<0||start<from||end-from>was.length())return false;
                 if(c0>=0)ic.finishComposingText();
                 if(!ic.setSelection(start,end))return false;
+                // An editor may accept the move and keep its old selection; the same text can stand in another paragraph too.
+                // Not written where the editor reports another selection than the one asked for (#583); an editor that reports
+                // none keeps today's way, where the text around the place is still checked below.
+                int[] now=selection(ic);
+                if(now!=null&&(now[0]!=start||now[1]!=end)){ic.setSelection(was0,was1);return false;}
                 if(!was.equals(range(ic,from,from+was.length()))){ic.setSelection(was0,was1);return false;}
                 return ic.commitText(text,1);
             }

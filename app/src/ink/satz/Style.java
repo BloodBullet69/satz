@@ -272,6 +272,7 @@ final class Style {
                 a.arcTo(13,16,16.5f,19.5f,-90,-126.87f,false);a.lineTo(13.65f,19.2f);a.arcTo(10.5f,18.5f,14,22,-36.87f,126.87f,false);a.close();c.drawPath(a,p);
                 p.setStyle(Paint.Style.FILL);for(float[] d:new float[][]{{13.5f,6.5f},{17.5f,10.5f},{6.5f,12.5f},{8.5f,7.5f}})c.drawCircle(d[0],d[1],1.35f,p);p.setStyle(Paint.Style.STROKE);break;
             }
+            case "Spellcheck":line(c,6,16,12,4,18,16);line(c,8,12,16,12);line(c,16,20,18,22,22,18);break; // Lucide spell-check (DRAFT A1)
             case "Info":c.drawCircle(12,12,9,p);c.drawPoint(12,8,p);line(c,12,11,12,17);break;
             default:line(c,5,12,19,12);
             }

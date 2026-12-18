@@ -50,8 +50,8 @@ def rows_of(sentences):
         for w in s["words"]:
             if not w.get("skip"):
                 taps = [t if isinstance(t, str) else (t[0] * width, t[1]) for t in w["taps"]]
-                rows.append(dict(lang=s["lang"], condition=s["typist"], sentence=index, target=w["target"],
-                                 typed=w["typed"], taps=taps, kinds=w["kinds"], name=w["name"], foreign=w["foreign"],
+                rows.append(dict(lang=s["lang"], condition=s["typist"], sentence=index, target=w["target"].lower(), shift=bool(w.get("shift")),
+                                 typed=w["typed"], taps=taps, kinds=w["kinds"], name=w["name"], foreign=w["foreign"], auto=bool(w.get("auto")),
                                  history=bench.context_of(" ".join(history))))
             history.append(w["target"])
     return rows
@@ -63,9 +63,10 @@ def extra(rows, before, after):
     sentences = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
     differ = collections.Counter()
     for row, b, a in zip(rows, before, after, strict=True):
-        clean = row["typed"] == row["target"]
+        typed = row["typed"].lower()   # a Shift word is typed with its capital, the target is compared in lower case (#592)
+        clean = typed == row["target"]
         key = f"{row['condition']}-{row['lang']}"
-        outs = {side: (None if o[0] == "-" else o[0].lower()) for side, o in (("baseline", b), ("candidate", a))}
+        outs = {side: (None if o[0] == "-" or o[0].lower() == typed else o[0].lower()) for side, o in (("baseline", b), ("candidate", a))}
         differ[key] += outs["baseline"] != outs["candidate"]
         differ["all"] += outs["baseline"] != outs["candidate"]
         if not clean:
@@ -80,7 +81,7 @@ def extra(rows, before, after):
             s = sentences[(key, side)][row["sentence"]]
             s["words"] += 1
             s["mistyped"] += not clean
-            s["right"] += (fixed or row["typed"]) == row["target"]
+            s["right"] += (fixed or typed) == row["target"]
             s["false"] += clean and fixed is not None
     out = {}
     for (key, side), per in sentences.items():

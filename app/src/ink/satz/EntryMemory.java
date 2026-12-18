@@ -79,6 +79,9 @@ class EntryMemory {
     void observe(Kind kind,String given){observe(kind,given,today());}
     void observe(Kind kind,String given,int day){
         String text=clean(kind,given);if(text==null)return;
+        // An e-mail address is no secret; any other entry that holds an IBAN, a card number or a key is never kept (plan F3).
+        // Only here, where entries are learned: clean() also finds kept entries to forget, and those must stay findable.
+        if(kind!=Kind.EMAIL&&SecretShape.entry(text))return;
         io.execute(()->{synchronized(this){if(!ready)return;observeNow(kind,text,day);}publish();saveSoon();});
     }
     private void observeNow(Kind kind,String text,int day){

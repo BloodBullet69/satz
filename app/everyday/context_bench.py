@@ -62,10 +62,16 @@ SOURCES = {
     # Typing language "English only" (variant english=1): the user turns of Taskmaster-3 data_01 (google-research-datasets/Taskmaster
     # at d92cb6a), also touch_space.py's test16s. Held out; measured once.
     "test16s": {"en": ("taskmaster", "t16/tm3-01.json", "a4fef75ec7824bb3fb29b8afe9ed63f3354b81077bb9b6f58f2349bb60d660fc")},
+    # C1 measurement base (plan section 7.1, 16.12.2026): the Taskmaster-3 data_07 user turns (same repository and commit) and the first
+    # 20,000 articles of the Wiki-40B German validation shard 00000-of-00002 (TFDS 1.3.0, CC BY-SA 3.0, only counted, never stored).
+    # Wikipedia text is formal; the chat side is English only. Held out; measured once with today's model (Registry test27c).
+    "test27c": {"de": ("wiki40b", "t27/wiki-val-0.tfrecord", "b4b9bd6e2c32f2e4d26a90e3fa818d444da36d75e2d02c8df6113ba9ad70f2ab"),
+                "chat-en": ("taskmaster", "t27/tm3-07.json", "becec1c0e9b88781fbb81f5d032826f85d77756cfae7c37acbca9b4b2a470fdb")},
 }
 # Texts another held-out panel has used: their articles and sentences are dropped from the group.
 EXCLUDE = {("test8e", "de"): ("gnad", "held8/gnad-test.csv", "68ba71a01919261f36b362b6a31e7fa34255dde102a5586db23d72eae2e41514")}
-WRITERS = {"dev8": [f"user{i:02d}" for i in range(1, 9)], "test8e": [f"user{i:02d}" for i in range(9, 17)], "test16s": [f"user{i:02d}" for i in range(9, 17)]}
+WRITERS = {"dev8": [f"user{i:02d}" for i in range(1, 9)], "test8e": [f"user{i:02d}" for i in range(9, 17)], "test16s": [f"user{i:02d}" for i in range(9, 17)],
+           "test27c": [f"user{i:02d}" for i in range(9, 17)]}
 WORDS_PER_GROUP = 3000
 SALT = "satz-context-bench-2026-11-30:"
 LAYOUT = {"de": "de", "en": "en", "chat": "de", "chat-en": "en"}
@@ -122,7 +128,7 @@ ASSETS = ('package android.content.res; public class AssetManager {public java.i
           'java.io.File f=new java.io.File(System.getProperty("bench.assets","app/assets"),name);'
           'return new java.io.FileInputStream(f.exists()?f:new java.io.File("app/assets",name));}}')
 CLASSES = ("Predictor", "EditorMemory", "SpaceCorrection", "SpaceGate", "SpaceGateContext", "SpaceGateClean", "SpaceGateCleanContext",
-           "ShiftGate", "ShiftGateContext", "FuzzyRepair", "TouchDecoder", "TouchModel", "LetterGeometry", "WordMemory")
+           "ShiftGate", "ShiftGateContext", "FuzzyRepair", "TouchDecoder", "TouchModel", "LetterGeometry", "WordMemory", "SwipeExtra", "SecretShape", "PracticeSet", "CompoundGate")
 
 
 def denglisch(path):
@@ -163,6 +169,20 @@ def plain(texts):
     return out
 
 
+def wiki40b(path, articles=20000):
+    """Paragraph texts of the first articles of a Wiki-40B TFRecord (no TensorFlow: records are length-prefixed Example protos)."""
+    out, data, pos = [], path.read_bytes(), 0
+    while pos + 12 <= len(data) and articles > 0:
+        size = int.from_bytes(data[pos:pos + 8], "little")
+        record = data[pos + 12:pos + 12 + size]
+        pos += 16 + size
+        articles -= 1
+        text = record.decode("utf-8", "ignore")
+        for part in text.split("_START_PARAGRAPH_\n")[1:]:
+            out.append(re.split(r"\n_START_|\x12|\x1a", part)[0].replace("_NEWLINE_", "\n"))
+    return out
+
+
 def raw_texts(kind, path):
     if kind == "gnad":  # label;article
         return [line.split(";", 1)[1] for line in path.read_text(encoding="utf-8").splitlines() if ";" in line]
@@ -171,6 +191,8 @@ def raw_texts(kind, path):
     if kind == "xquad":
         return [t for article in json.loads(path.read_text(encoding="utf-8"))["data"] for p in article["paragraphs"]
                 for t in [p["context"], *[q["question"] for q in p["qas"]]]]
+    if kind == "wiki40b":
+        return wiki40b(path)
     if kind == "taskmaster":
         return [u["text"] for dialog in json.loads(path.read_text(encoding="utf-8")) for u in dialog["utterances"] if u["speaker"].upper() == "USER"]
     raise ValueError(kind)

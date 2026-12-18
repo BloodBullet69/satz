@@ -1,0 +1,64 @@
+{
+ "split": "test26g",
+ "commit": "c7f0be9",
+ "dirty": false,
+ "sources": {
+  "mobie.zip": "f06dc9ad0e37f682b78be177f9ae9884d3dc40c6fc875f0500fb91507e55fd86",
+  "tm3-06.json": "a4e290dafc6362ca8d4d786d6e70f6339297b0414cca4fe0ec79c1d383d65673"
+ },
+ "negatives": {
+  "n": 51630,
+  "flagged": 0,
+  "rate": 0.0
+ },
+ "groups": [
+  {
+   "group": "mobie.zip-tokens/entry",
+   "n": 2799,
+   "flagged": 0,
+   "rate": 0.0
+  },
+  {
+   "group": "mobie.zip-tokens/word",
+   "n": 2329,
+   "flagged": 0,
+   "rate": 0.0
+  },
+  {
+   "group": "mobie.zip-texts/word",
+   "n": 12027,
+   "flagged": 0,
+   "rate": 0.0
+  },
+  {
+   "group": "mobie.zip-texts/entry",
+   "n": 11846,
+   "flagged": 0,
+   "rate": 0.0
+  },
+  {
+   "group": "tm3-06.json-tokens/entry",
+   "n": 7180,
+   "flagged": 0,
+   "rate": 0.0
+  },
+  {
+   "group": "tm3-06.json-tokens/word",
+   "n": 3528,
+   "flagged": 0,
+   "rate": 0.0
+  },
+  {
+   "group": "tm3-06.json-texts/entry",
+   "n": 11461,
+   "flagged": 0,
+   "rate": 0.0
+  },
+  {
+   "group": "tm3-06.json-texts/word",
+   "n": 460,
+   "flagged": 0,
+   "rate": 0.0
+  }
+ ]
+}

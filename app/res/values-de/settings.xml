@@ -494,7 +494,8 @@
     <string name="kit_collapsed">eingeklappt</string>
     <string name="about_notice_missing">Dieser Text ist in dieser Version nicht enthalten.</string>
     <string name="about_support">Satz unterstützen</string>
-    <string name="about_support_detail">Freiwillige Spende über Ko-fi · öffnet den Browser</string>
+    <string name="about_support_detail">Freiwillige Spende über Ko-fi · öffnet %1$s</string>
+    <string name="link_opens">Öffnet %1$s im Browser</string>
     <string name="about_support_no_browser">Kein Browser gefunden. Die Adresse lautet %1$s</string>
     <string name="pred_expansion_error">Gib den Text ein, den das Kürzel ausschreibt</string>
     <string name="toolbar_preview">So steht die Leiste in einem gewöhnlichen Textfeld. Du öffnest sie links neben den Vorschlägen. Einstellungen, private Eingabe und die Diktattaste stehen immer am Ende.</string>

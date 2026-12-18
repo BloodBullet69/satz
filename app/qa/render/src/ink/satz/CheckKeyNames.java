@@ -22,7 +22,7 @@ import static org.junit.Assert.*;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=35)
 public class CheckKeyNames {
-    static final String[] IDS={"Shift","Delete","Enter","Symbols","More symbols","Comma","Period","Space","Minus","Decimal","Go","Search","Send","Next","Done",
+    static final String[] IDS={"Shift","Delete","Enter","Symbols","More symbols","Comma","Slash","Period","Space","Minus","Decimal","Go","Search","Send","Next","Done",
         "Move left","Move up","Move down","Move right","Return to keys","Back","Search emoji","Browse emoji","Tools","Settings","Layout","Private","Microphone",
         "Clipboard","Snippets","Emoji","Cursor","Empty suggestion","Hide suggestions","Suggest words","Enable clipboard history","Pin clip","Unpin clip",
         "Add to favorites","Remove from favorites","Remove clip","Keep audio","Discard recording","Cancel retry","Confirm retry","Cancel dictation",

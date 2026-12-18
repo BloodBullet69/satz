@@ -1,0 +1,112 @@
+{
+  "stufe": "E",
+  "datum": "2026-12-18",
+  "geraet": "Emulator, Android 16 (API 36), 1080x2400, Host-GPU",
+  "build": {
+    "commit": "0ce2b2058c8f46c62b7ec530303fd42f8a240b8f",
+    "versionName": "0.11.5",
+    "versionCode": 77,
+    "apk_sha256": "351417ba5d54dc13d1c404ed14ca52555c752391f83402fb2aabcc4e8f828f3a",
+    "zertifikat_sha256": "052c9c04ee91742aebe025a5df9ea05e6a06d7517099ccf3bda8391ae545d78f"
+  },
+  "verify": {
+    "typing": "34/34",
+    "settings": "38/38",
+    "text-actions": "5/5",
+    "mark-correction": "13/13",
+    "learn": "bestanden (2 Merkmale)"
+  },
+  "hand": {
+    "webadressfeld": {
+      "ok": true,
+      "feld": "Testfeld textUri",
+      "taste": "Slash",
+      "antippen": "satz/a",
+      "halten_danach": "satz/a,"
+    },
+    "textfeld": {
+      "ok": true,
+      "taste": "Comma",
+      "antippen": "Ja,"
+    },
+    "satzcheck_uebernehmen_rueckgaengig": {
+      "ok": true,
+      "laeufe": 2,
+      "getippt": "Bis morgen und schlaf gur. ",
+      "uebernommen": "Bis morgen und schlaf gut. ",
+      "rueckgaengig": "Bis morgen und schlaf gur. ",
+      "danach_w_getippt": "Bis morgen und schlaf gur. W"
+    },
+    "satzcheck_taste_zuerst": {
+      "ok": true,
+      "angebot_weg": true
+    },
+    "satzcheck_verwerfen": {
+      "ok": true,
+      "text_unveraendert": true
+    },
+    "datum": {
+      "ok": true,
+      "getippt": "bis morgen",
+      "uebernommen": "Bis morgen (Sa., 19.12.) ",
+      "ein_rueckgaengig": "Bis morgen "
+    },
+    "rechner": {
+      "ok": true,
+      "getippt": "Das sind 12+7=",
+      "uebernommen": "Das sind 12+7=19",
+      "ein_rueckgaengig": "Das sind 12+7="
+    },
+    "absturzprotokoll_eintraege_satz": 0
+  },
+  "befunde": [
+    {
+      "titel": "Satz-Check-Angebot fehlt manchmal bei schnellem Tippen",
+      "satz": "Bis morgen und schlaf gur. ",
+      "text_unversehrt": true,
+      "gezielter_vergleich_abwechselnd": {
+        "normaler_takt": {
+          "angebot": 10,
+          "n": 12
+        },
+        "pause_vor_satzende": {
+          "angebot": 12,
+          "n": 12
+        }
+      },
+      "alle_laeufe_normaler_takt": {
+        "erste_handpruefung": {
+          "angebot": 2,
+          "n": 3
+        },
+        "warm": {
+          "angebot": 6,
+          "n": 6
+        },
+        "nach_neustart_der_tastatur": {
+          "angebot": 6,
+          "n": 8
+        },
+        "gezielt": {
+          "angebot": 10,
+          "n": 12
+        },
+        "summe": {
+          "angebot": 24,
+          "n": 29
+        }
+      },
+      "ursache": "nicht geklaert; zeitabhaengig vermutet (T), n zu klein fuer einen Nachweis"
+    },
+    {
+      "titel": "Manifest steht noch auf 0.11.5 (77), nicht 0.13.0"
+    }
+  ],
+  "ungeprueft": [
+    "Commits 1390f652 (Satz-Check-Zaehler) und 69ebacac (Rueckgaengig ueber mehrere uebernommene Saetze), nach dem Build dazugekommen",
+    "e2e: zuletzt rund 22 Minuten, ueber der Grenze von 10 Minuten",
+    "Lernschutz beim Satz-Check auf dem Geraet (nur R)",
+    "Einheiten-Angebot 5 km in mi",
+    "Chrome-Adressleiste (stattdessen Testfeld textUri)"
+  ]
+}

@@ -185,9 +185,142 @@ public final class SatzIME extends InputMethodService {
         touchModel=vault.touchModel(profile);touchModelProfile=profile;touchModelRevision=revision;
     }
     private void clearDecoder(){decoderTaps=new ArrayList<>();decoderWord="";}
+    // ---- Satz-Check (plan A1, maintainer's choice B of 2026-12-16) ----
+    /** The words of the sentence being typed with their taps, in memory only, dropped when the sentence is checked. */
+    private final List<SentenceCheck.Word> checkWords=new ArrayList<>();
+    /** The checked sentence offered in the strip: the text before the cursor it replaces, what it writes, and per word
+     *  {on screen, checked} for the strip; at is the cursor it was offered for. */
+    static final class SentenceOffer{
+        final String old,fresh;final String[][] words;final int at;
+        SentenceOffer(String old,String fresh,String[][] words,int at){this.old=old;this.fresh=fresh;this.words=words;this.at=at;}
+        /** At least one word reads differently on screen: an offer with nothing to see is never shown (QA of #591). */
+        boolean changes(){for(String[] w:words)if(!w[0].equals(w[1]))return true;return false;}
+    }
+    SentenceOffer sentenceOffer;private int checkTicket;
+    /** The history keeps only what changed ("r" → "t"), so Undo would leave the cursor inside the text the tap replaced: note how
+     *  far its end (where the cursor stands now) is behind that step, and Undo and Redo of it put the cursor back there (#595, #584). */
+    private void noteTail(int end,int written,boolean sentence){
+        EditHistory h=track.history();EditHistory.Step s=h==null?null:h.newest();if(s==null)return;
+        int behind=end-(s.at+s.inserted.length());
+        if(behind>0&&behind<=written){s.tail=behind;s.tailFor=s.inserted;s.sentence=sentence;}
+    }
+    private boolean checkable(){return correctableField&&!secret()&&!privateMode&&!restricted&&!raw&&prefs.getBoolean("autocorrect",true);}
+    /** A word typed in one go was finished: its letters, taps and what now stands for it. */
+    private void noteCheckWord(String typed,String written){
+        if(!checkable())return;
+        List<float[]> taps=decoderWord.equals(typed)&&decoderTaps.size()==typed.length()?new ArrayList<>(decoderTaps):null;
+        if(checkWords.size()>=SentenceCheck.MAX_WORDS)checkWords.remove(0);
+        checkWords.add(new SentenceCheck.Word(typed,taps,written));
+    }
+    /** The offer while it still stands where it was made: nothing typed since, the cursor where it was. */
+    SentenceOffer sentenceOffer(){
+        SentenceOffer o=sentenceOffer;if(o==null)return null;
+        if(!active||!composing.isEmpty()||!checkable()||selectionRange||!o.changes()||(expected>=0?expected:selection)!=o.at){sentenceOffer=null;return null;}
+        return o;
+    }
+    void dismissSentenceOffer(){sentenceOffer=null;checkTicket++;if(board!=null)board.paintStrip();}
+    /** Leaving the field or the keyboard, private input, Satz-Check switched off: the sentence's words and taps leave memory and
+     *  no check still running may show its result (#598). */
+    private void forgetSentence(){checkWords.clear();sentenceOffer=null;checkTicket++;}
+    /** A sentence just ended (its mark and the space after it are written): check it on the worker, offer the result if any. */
+    private void checkSentence(InputConnection ic){
+        List<SentenceCheck.Word> recorded=new ArrayList<>(checkWords);checkWords.clear();sentenceOffer=null;final int ticket=++checkTicket;
+        SpaceCorrection model=spelling;
+        if(!checkable()||recorded.isEmpty()||model==null||!vault.ready||worker==null)return;
+        CharSequence b=ic.getTextBeforeCursor(SENTENCE_READ,0);if(b==null)return;final String before=b.toString();
+        int end=before.length();while(end>0&&Character.isWhitespace(before.charAt(end-1)))end--;
+        int body=end;while(body>0&&".!?…".indexOf(before.charAt(body-1))>=0)body--;
+        if(body==end||end==before.length())return;
+        int start=body;while(start>0&&"\n.!?…".indexOf(before.charAt(start-1))<0)start--;
+        if(start==0&&before.length()>=SENTENCE_READ)return;   // the sentence may begin before what was read
+        while(start<body&&Character.isWhitespace(before.charAt(start)))start++;
+        Matcher m=WORD.matcher(before.substring(start,body));List<int[]> spans=new ArrayList<>();
+        while(m.find())spans.add(new int[]{start+m.start(),start+m.end()});
+        int n=spans.size();if(n==0||n>SentenceCheck.MAX_WORDS)return;
+        // The words on screen take the recorded ones from the end that still read the same; any other word stays as it is.
+        List<SentenceCheck.Word> words=new ArrayList<>();int r=recorded.size()-1;boolean tapped=false;
+        for(int i=n-1;i>=0;i--){
+            String t=before.substring(spans.get(i)[0],spans.get(i)[1]);
+            if(r>=0&&recorded.get(r).screen.equals(t)){SentenceCheck.Word w=recorded.get(r--);words.add(0,w);tapped|=w.taps!=null;}
+            else words.add(0,new SentenceCheck.Word(null,null,t));
+        }
+        if(!tapped)return;
+        final int at=expected>=0?expected:selection;final boolean german=de(),umlauts=german&&prefs.getBoolean("umlautKeys",false);final int end_=end,start_=start;
+        worker.post(()->{
+            Predictor p=predictor;if(p==null||ticket!=checkTicket)return;
+            String[] out;try{out=new SentenceCheck(model,p).check(words,german,umlauts);}catch(RuntimeException e){return;}
+            if(out==null)return;
+            // The sentence in pieces for the strip: the text between the words as it is, each word {on screen, checked}.
+            int first=-1;StringBuilder fresh=new StringBuilder();List<String[]> shown=new ArrayList<>();String[] checked=new String[n];int gap=start_;
+            for(int i=0;i<n;i++){
+                String screen=words.get(i).screen;checked[i]=out[i]==null?screen:SentenceCheck.shaped(model,out[i],screen);
+                if(!checked[i].equals(screen)&&first<0)first=i;
+                String between=before.substring(gap,spans.get(i)[0]);if(!between.isEmpty())shown.add(new String[]{between,between});
+                shown.add(new String[]{screen,checked[i]});gap=spans.get(i)[1];
+            }
+            String tail=before.substring(gap,end_);if(!tail.isEmpty())shown.add(new String[]{tail,tail});
+            if(first<0)return;   // the changes read as the screen does (a capital form, say): nothing to offer
+            int from=spans.get(first)[0],last=from;
+            for(int i=first;i<n;i++){fresh.append(before,last,spans.get(i)[0]).append(checked[i]);last=spans.get(i)[1];}
+            fresh.append(before.substring(last));
+            final SentenceOffer offer=new SentenceOffer(before.substring(from),fresh.toString(),shown.toArray(new String[0][]),at);
+            ui.post(()->{
+                if(ticket!=checkTicket||!active||!composing.isEmpty()||!checkable())return;
+                InputConnection f=getCurrentInputConnection();if(f==null)return;
+                CharSequence now=f.getTextBeforeCursor(offer.old.length()+1,0);
+                if(now==null||!now.toString().endsWith(offer.old)||(expected>=0?expected:selection)!=offer.at)return;
+                sentenceOffer=offer;countActivity(Vault.ActivityCount.CHECK_OFFERED);if(board!=null)board.paintStrip();
+            });
+        });
+    }
+    /** The tap on the checked sentence: the text it replaces is checked once more, then replaced in one edit (Undo takes it back). */
+    void useSentenceOffer(SentenceOffer o){
+        sentenceOffer=null;checkTicket++;InputConnection ic=getCurrentInputConnection();
+        int cursor=expected>=0?expected:selection;
+        // The cursor the offer was made for, read from the editor now and not only as last reported: an editor that wrote before
+        // the sentence while a move waits to be read would otherwise have the old place replaced (#597).
+        if(ic==null||!checkable()||!selectionSettled()||cursor!=o.at||!cursorAt(ic,o.at,o.old)){if(board!=null)board.paintStrip();return;}
+        ic.beginBatchEdit();
+        try{
+            if(ic.setComposingRegion(cursor-o.old.length(),cursor)){
+                EditHistory.Kind was=track.kind(EditHistory.Kind.CORRECT);boolean done;try{done=ic.commitText(o.fresh,1);}finally{track.kind(was);}
+                if(done){moved(o.fresh.length()-o.old.length());noteTail(cursor-o.old.length()+o.fresh.length(),o.fresh.length(),true);learnTakenSentence(o);countActivity(Vault.ActivityCount.CHECK_TAKEN);}else ic.finishComposingText();
+            }
+        }finally{ic.endBatchEdit();}
+        refreshEditor(ic);predict();
+    }
+    /** A taken sentence counts as a word chosen in the strip for each word it changed (maintainer's choice of 2026-12-18): the
+     *  slip and its repair go to the learned repairs under their usual rule (Vault.practiceError), today's count of the slip as a
+     *  typed word goes again and one still waiting is not counted, so a slip the Satz-Check fixes again and again never becomes a
+     *  word of one's own. */
+    private void learnTakenSentence(SentenceOffer o){
+        SpaceCorrection model=spelling;
+        if(secret()||!prefs.getBoolean("learn",true)||model==null)return;
+        long day=Vault.day();List<String[]> taught=new ArrayList<>();
+        for(String[] w:o.words){
+            // A known word the check changed for its context is no slip of the keys and never a word of one's own to keep out
+            // (review of #613): as everywhere else, only unknown words are learned as slips.
+            if(w[0].equals(w[1])||!WORD.matcher(w[0]).matches()||model.known(w[0]))continue;
+            vault.practiceError(w[0],w[1],day);vault.unobserveToday(w[0],day);taught.add(new String[]{w[0],w[1]});
+            String slip=Predictor.norm(w[0]);
+            if(Predictor.norm(pending).equals(slip)){pending="";pendingCtx="";}
+            if(Predictor.norm(observed).equals(slip))dropObservation();
+        }
+        EditHistory h=track.history();EditHistory.Step step=h==null?null:h.newest();
+        if(step!=null&&step.kind==EditHistory.Kind.CORRECT&&!taught.isEmpty())step.taught=taught.toArray(new String[0][]);
+    }
+    /** The editor's own cursor stands collapsed at at, right after text. */
+    private static boolean cursorAt(InputConnection ic,int at,String text){
+        ExtractedText now=ic.getExtractedText(new ExtractedTextRequest(),0);
+        // Without the editor's own position nothing is written: a shortened text before the cursor cannot tell the place (#597).
+        if(now==null||now.text==null)return false;
+        return now.selectionStart==now.selectionEnd&&now.startOffset>=0&&now.startOffset+now.selectionEnd==at&&now.selectionEnd>=text.length()&&
+            now.selectionEnd<=now.text.length()&&text.contentEquals(now.text.subSequence(now.selectionEnd-text.length(),now.selectionEnd));
+    }
     private List<WordTap> pendingWordTaps;
     private long touchGeneration;
     private final SharedPreferences.OnSharedPreferenceChangeListener touchSettings=(p,key)->{
+        if("private".equals(key)||"autocorrect".equals(key))forgetSentence();
         if("learn".equals(key)||"private".equals(key)||"touchPersonal".equals(key)||"touchEverydayStats".equals(key)){
             clearTouchDraft();touchModel=null;touchModelProfile="";
         }
@@ -514,6 +647,7 @@ public final class SatzIME extends InputMethodService {
         return true;
     }
     @Override public void onStartInputView(EditorInfo e,boolean restarting){
+        forgetSentence();
         super.onStartInputView(e,restarting);active=true;newsUnread=WhatsNew.unread(this,prefs);privateMode=prefs.getBoolean("private",false);schedulePauseEnd();
         if(play!=null)play.finish();play=CharakterPlay.open(this);if(board!=null)board.stage(play);
         if(prefs.getBoolean("swipe",false))worker.post(this::loadSwipe);
@@ -532,14 +666,14 @@ public final class SatzIME extends InputMethodService {
         // Leaving the field, the app or the keyboard with the cursor still in a changed word ends its revision.
         // Hiding the keyboard does not end the field; its entry is handed over in onFinishInput.
         if(play!=null){play.finish();play=null;}
-        clipboard.removePrimaryClipChangedListener(offerListener);ui.removeCallbacks(clipOfferEnds);keepRevision();trackRevision(null);active=false;dictation.leave(false);invalidatePending();if(board!=null)board.end();vault.flush();vault.memory.save();vault.entries.save();super.onFinishInputView(finishing);
+        clipboard.removePrimaryClipChangedListener(offerListener);ui.removeCallbacks(clipOfferEnds);forgetOffered();keepRevision();trackRevision(null);active=false;dictation.leave(false);invalidatePending();forgetSentence();if(board!=null)board.end();vault.flush();vault.memory.save();vault.entries.save();super.onFinishInputView(finishing);
     }
-    @Override public void onFinishInput(){passwordHere=false; // left the field: later copies (home screen) are taken again (review of #564)
-        keepRevision();trackRevision(null);finishEntry();active=false;dictation.leave(false);invalidatePending();vault.memory.save();vault.entries.save();super.onFinishInput();}
+    @Override public void onFinishInput(){passwordHere=false;forgetOffered(); // left the field: later copies (home screen) are taken again (review of #564)
+        keepRevision();trackRevision(null);finishEntry();active=false;dictation.leave(false);invalidatePending();forgetSentence();vault.memory.save();vault.entries.save();super.onFinishInput();}
     @Override public void onDestroy(){
         if(Insights.current==health)Insights.current=null;
         track.clear();try{unregisterReceiver(screenOff);}catch(IllegalArgumentException e){}
-        finishEntry();destroyed=true;active=false;dictation.leave(false);unlisten();clipboard.removePrimaryClipChangedListener(offerListener);ui.removeCallbacks(clipOfferEnds);invalidatePending();vault.listeners.remove(settingsChanged);vault.listeners.remove(clipReady);vault.setSpelling(null);vault.flush();vault.memory.save();vault.memory.release(lexicon);
+        finishEntry();destroyed=true;active=false;dictation.leave(false);forgetSentence();unlisten();clipboard.removePrimaryClipChangedListener(offerListener);ui.removeCallbacks(clipOfferEnds);ui.removeCallbacks(forgetUsed);forgetUsed.run();forgetOffered();invalidatePending();vault.listeners.remove(settingsChanged);vault.listeners.remove(clipReady);vault.setSpelling(null);vault.flush();vault.memory.save();vault.memory.release(lexicon);
         prefs.unregisterOnSharedPreferenceChangeListener(touchSettings);
         worker.post(()->{if(predictor!=null)predictor.close();vault.memory.releaseExtra(swipeExtraWords);SwipeModel swipe=swipeModel;swipeModel=null;if(swipe!=null)swipe.close();});thread.quitSafely();super.onDestroy();
     }
@@ -728,6 +862,10 @@ public final class SatzIME extends InputMethodService {
     }
     private void moved(int by){expected=(expected>=0?expected:selection);if(expected>=0)expected+=by;}
     private static String appendLearningCue(String context,String word){
+        // A word shaped like a secret (plan F3) is not learned itself and must not ride along as the cue of the next word
+        // either (Vault keeps the cue, WordMemory the pair): the context starts afresh after it. Checked before norm(),
+        // which would lose the case that tells a letter run from a word.
+        if(word!=null&&SecretShape.word(word))return "";
         return (Vault.last(context)+" "+Predictor.norm(word)).trim();
     }
     private void commitPending(){
@@ -739,6 +877,7 @@ public final class SatzIME extends InputMethodService {
         confirmedWrong="";confirmedRight="";pending="";pendingCtx="";
     }
     void letter(String value,TouchTap touch){
+        if(sentenceOffer!=null){sentenceOffer=null;checkTicket++;}
         // A letter right behind a full stop that replaced a word: the word comes back first (unmarks). One batch, one change for the app.
         if(!board.searching&&unmarks(value)){InputConnection field=getCurrentInputConnection();
             if(field!=null){field.beginBatchEdit();try{undoCorrection(field,true);letter(value,touch);}finally{field.endBatchEdit();}return;}}
@@ -785,6 +924,7 @@ public final class SatzIME extends InputMethodService {
         moved(text.length());if(shift&&!locked){shift=false;board.render();}if(midword)syncEditor();else predict();
     }
     void separator(String text){
+        if(sentenceOffer!=null){sentenceOffer=null;checkTicket++;}
         if(!board.searching&&unmarks(text)){InputConnection field=getCurrentInputConnection(); // a digit right behind that full stop
             if(field!=null){field.beginBatchEdit();try{undoCorrection(field,true);separator(text);}finally{field.endBatchEdit();}return;}}
         clipTyped(true);
@@ -825,6 +965,7 @@ public final class SatzIME extends InputMethodService {
             boolean canLearn=(!resumed||restoredSpelling)&&!secret()&&prefs.getBoolean("learn",true);
             finished=ic.finishComposingText();pending=canLearn?composing:"";pendingCtx=learningContext;
             stageObservation(canLearn?composing:"",memoryCue(learningContext),composing.equals(restoredWord)?WordMemory.Origin.RESTORED:WordMemory.Origin.TYPED);restoredWord="";
+            if(finished&&!resumed)noteCheckWord(composing,composing);
             learningContext=canLearn?appendLearningCue(learningContext,composing):"";resumed=false;
             history=contextOf(history+" "+composing+" ");composing="";clearDecoder();
         }else if(midword&&!secret()){CharSequence s=ic.getTextBeforeCursor(192,0);history=contextOf(s==null?"":s.toString());learningContext="";}
@@ -859,12 +1000,16 @@ public final class SatzIME extends InputMethodService {
         // A capital follows a sentence end only with the space after it, or a new line, as syncEditor counts it:
         // "www.google.de", "gut.und" and "z.b." go on in small letters (#177). Glued punctuation brings its own space.
         if(text.indexOf('\n')>=0||(" ".equals(text)||glued)&&!secret()&&sentenceEndBefore(ic)){shift=!secret()&&prefs.getBoolean("capital",true);board.render();}
+        // Satz-Check: a sentence ended with its mark and a space; a new line ends it unchecked.
+        if(text.indexOf('\n')>=0)checkWords.clear();
+        else if(written&&(" ".equals(text)||glued)&&checkable()&&sentenceEndBefore(ic))checkSentence(ic);   // no read for it in a protected field (#598)
         // A digit takes the capital as a letter does: "5 km" at the start stays small, as it does in the middle and as syncEditor
         // finds it after "5 " (#352).
         else if(shift&&!locked&&!text.isEmpty()&&Character.isDigit(text.codePointBefore(text.length()))){shift=false;board.render();}
         refreshEditor(ic);
         predict();
     }
+    private static final int SENTENCE_READ=600;
     private static final Pattern SENTENCE_END=Pattern.compile("[.!?]\\s+$");
     private static boolean sentenceEndBefore(InputConnection ic){CharSequence b=ic.getTextBeforeCursor(8,0);return b!=null&&SENTENCE_END.matcher(b).find();}
     /** Marks that ask for a correction of the word right before them as Space does. A lone "i" before a full stop stays (i.e.). */
@@ -939,6 +1084,7 @@ public final class SatzIME extends InputMethodService {
             if(!fixedIn){ic.finishComposingText();return false;}
             spaced=ic.commitText(tail,1); // the space on its own, in the same batch (see SPACE_IN_BATCH)
         }finally{ic.endBatchEdit();}
+        if(target==null)noteCheckWord(literal,fixed);
         confirmTouchWord();
         if(target==null)stageTouchWord(literal,fixed);
         else wordTaps.clear();
@@ -1528,7 +1674,7 @@ public final class SatzIME extends InputMethodService {
     void switchLayout(){if(englishOnly())return;prefs.edit().putString("layout",de()?"QWERTY":"QWERTZ").apply();board.render();predict();}
     void privacy(){
         // The field's protection follows private mode at once, so a copy after private mode went off in this field counts again (review of #504).
-        privateMode=!privateMode;sensitiveField=privateMode||clipProtected||passwordHere;if(privateMode){CorrectionDiagnostics.clear();entryVisit.forget();entryLearning=false;entryWasPrivate=true;track.clear();}
+        privateMode=!privateMode;sensitiveField=privateMode||clipProtected||passwordHere;forgetSentence();if(privateMode){CorrectionDiagnostics.clear();entryVisit.forget();entryLearning=false;entryWasPrivate=true;track.clear();}
         // Turned off: offers return; readEntry keeps this field out.
         else{EditorInfo editor=getCurrentInputEditorInfo();entryLearning=editor!=null&&entryLearning(editor);}
         addressSuggestions=optionalFieldSuggestions&&!privateMode;(pausing?prefs.edit():prefs.edit().remove(LearnPause.PREF)).putBoolean("private",privateMode).apply(); // by hand, either way, ends a learning pause (#323)
@@ -1588,7 +1734,13 @@ public final class SatzIME extends InputMethodService {
         InputConnection ic=getCurrentInputConnection();if(ic==null||!active||board.searching)return;
         if(secret()){track.clear();board.paintStrip();return;}
         int revising=keepRevision();
+        EditHistory h=track.history();EditHistory.Step next=h==null?null:redo?h.nextRedo():h.newest();
+        boolean tapped=next!=null&&next.tail>0&&next.inserted.equals(next.tailFor);int tail=tapped?next.tail:0;
         int at=track.undo(ic,redo);
+        if(at>=0&&tapped&&ic.setSelection(at+tail,at+tail))at+=tail;   // back where the cursor stood after the tap (#595, #584)
+        if(at>=0&&tapped&&!redo&&next.sentence)countActivity(Vault.ActivityCount.CHECK_UNDONE);
+        // A taken sentence taken back: its pairs rest as a correction taken back does (review of #613, K1).
+        if(at>=0&&!redo&&next!=null&&next.taught!=null&&!secret()&&prefs.getBoolean("learn",true))for(String[] p:next.taught)vault.rejectRepair(p[0],p[1],Vault.day());
         invalidatePending();revisionStart=revising;
         if(at>=0){expected=at;selectionStart=selection=at;selectionRange=false;}else expected=-1;
         syncEditor();board.paintStrip();
@@ -1843,8 +1995,11 @@ public final class SatzIME extends InputMethodService {
             if(!composing.isEmpty()){ic.finishComposingText();composing="";clearDecoder();}
             CharSequence gone=o.remove==0?"":ic.getTextBeforeCursor(o.remove,0);
             if(gone==null||gone.length()!=o.remove)return;
-            boolean removed=o.remove==0||ic.deleteSurroundingText(o.remove,0);
-            if(removed){moved(-o.remove);
+            // One replace where the editor confirms the place, so one Undo brings the text back whole (#584); otherwise as before.
+            int cursor=expected>=0?expected:selection;
+            if(o.remove>0&&cursor>=o.remove&&cursorAt(ic,cursor,gone.toString())&&ic.setComposingRegion(cursor-o.remove,cursor)){
+                if(ic.commitText(o.insert,1)){moved(o.insert.length()-o.remove);noteTail(cursor-o.remove+o.insert.length(),o.insert.length(),false);}else ic.finishComposingText();
+            }else if(o.remove==0||ic.deleteSurroundingText(o.remove,0)){moved(-o.remove);
                 // An editor that took the deletion but refuses the text gets back what was there.
                 if(ic.commitText(o.insert,1))moved(o.insert.length());else if(o.remove>0&&ic.commitText(gone,1))moved(o.remove);}
         }finally{ic.endBatchEdit();}
@@ -1885,10 +2040,14 @@ public final class SatzIME extends InputMethodService {
     // Quick paste (maintainer's wish of 2026-12-04). Holding the clipboard tool inserts what was copied last; for three minutes
     // after a copy or a cut the copied text stands in the strip until the next key, and leaves it by itself when the time is up.
     // Both read the clipboard when asked and keep no text: in memory only the time stamps of the clip whose offer was used
-    // (gone everywhere) and of the clip whose offer a key passed over (gone in that field; another field offers it again).
-    private long clipOffered,clipUsed,clipPassed,clipSecret;private int clipOfferedText,clipUsedText;private int clipWords;private boolean clipLetter;private boolean offeredSecret;static final long CLIP_OFFER_MS=180000L;static final int CLIP_OFFER_CHARS=65536;
+    // (gone everywhere) and of the clip whose offer a key passed over (gone in that field; another field offers it again), and
+    // for one minute after a use a hash and a SHA-256 of the used text (see markUsed), then cleared; while text is offered in a
+    // field, the same two values of it (forgetOffered: gone with the use, the field or the end of the offer).
+    private long clipOffered,clipUsed,clipPassed,clipSecret;private long clipUsedAt;private int clipUsedHash,clipOfferedHash;private byte[] clipUsedDigest,clipOfferedDigest;private int clipWords;private boolean clipLetter;private boolean offeredSecret;static final long CLIP_OFFER_MS=180000L;static final int CLIP_OFFER_CHARS=65536;
     private final ClipboardManager.OnPrimaryClipChangedListener offerListener=()->{if(active&&composing.isEmpty()&&board!=null)board.suggestionsAgain();};
-    private final Runnable clipOfferEnds=()->{if(active&&board!=null)board.suggestionsAgain();};
+    private final Runnable clipOfferEnds=()->{forgetOffered();if(active&&board!=null)board.suggestionsAgain();};
+    /** The check values of the text on offer, needed only while it is offered (dismissClipOffer); memory only. */
+    private void forgetOffered(){clipOfferedHash=0;clipOfferedDigest=null;}
     /** Where copied text may be pasted: every field that takes text, also those without suggestions (an address, an email, a
      * search, a number), but not a password field (also one known only by its placeholder), a field that asks not to learn (an
      * incognito tab) or private mode. A field that takes only numbers takes only a clip without letters. */
@@ -1920,7 +2079,7 @@ public final class SatzIME extends InputMethodService {
     /** Inserts what was copied last and passes its strip offer over, as tapping the offer would (#183). */
     void quickPaste(){
         String t=copied();if(t==null||!clipField(t))return;
-        try{ClipData clip=clipboard.getPrimaryClip();ClipDescription d=clip==null?null:clip.getDescription();if(d!=null&&d.getTimestamp()>0){clipUsed=d.getTimestamp();clipUsedText=t.hashCode();}}catch(SecurityException e){}
+        try{ClipData clip=clipboard.getPrimaryClip();ClipDescription d=clip==null?null:clip.getDescription();if(d!=null&&d.getTimestamp()>0)markUsed(d.getTimestamp(),t);}catch(SecurityException e){}
         paste(t);
     }
     /** The text to offer in the strip: copied or cut in the last three minutes, plain text, not marked sensitive, not yet used
@@ -1944,18 +2103,35 @@ public final class SatzIME extends InputMethodService {
             CharSequence t=clip.getItemAt(0).getText();
             if(secretField?!SecretClip.text(t,numeric):t==null||t.toString().trim().isEmpty()||t.length()>CLIP_OFFER_CHARS||!clipField(t))return null;
             // The same copy set again (Samsung reports each copy twice, the second time with a new time stamp, sometimes only
-            // after the pill was used): one used or put away moments before is not offered as new (a finding on the phone, 16.12.2026).
-            if(clipUsed!=0&&t.toString().hashCode()==clipUsedText&&Math.abs(stamp-clipUsed)<=CLIP_SAME_MS){clipUsed=stamp;return null;}
+            // after the pill was used): the same text, set at most a minute after an offer was used or put away, is that copy and
+            // is not offered as new (a finding on the phone, 16.12.2026). The minute counts from the use and does not start
+            // again with each report; the text is compared by its SHA-256, kept in memory only (#570).
+            if(stamp-clipUsedAt<=CLIP_SAME_MS&&sameAsUsed(t)){clipUsed=stamp;return null;}
             // The strip is drawn again when the time is up, so the offer does not wait for the next key to leave.
             ui.removeCallbacks(clipOfferEnds);ui.postDelayed(clipOfferEnds,stamp+limit-now+50);
-            if(secretField)clipSecret=stamp;if(clipOffered!=stamp){clipWords=0;clipLetter=false;}clipOffered=stamp;clipOfferedText=t.toString().hashCode();offeredSecret=secretField;return t.toString();
+            if(secretField)clipSecret=stamp;if(clipOffered!=stamp){clipWords=0;clipLetter=false;}if(clipOffered!=stamp||clipOfferedDigest==null){clipOfferedHash=t.toString().hashCode();clipOfferedDigest=digest(t);}clipOffered=stamp;offeredSecret=secretField;return t.toString();
         }catch(SecurityException e){return null;}
     }
     /** The offer is a copied password (clipOffer in a password field): the strip shows it as dots and names it without its text. */
     boolean secretClipField(){return active&&SecretClip.field(getCurrentInputEditorInfo(),privateMode||prefs.getBoolean("private",false));}
-    void useClipOffer(String t){if(clipOffered==clipUsed||clipOffered==clipPassed||offeredSecret!=secretClipField())return;clipUsed=clipOffered;clipUsedText=t.hashCode();paste(t);}
-    /** How far apart two settings of the same text count as one copy (see clipOffer). */
+    void useClipOffer(String t){if(clipOffered==clipUsed||clipOffered==clipPassed||offeredSecret!=secretClipField())return;markUsed(clipOffered,t);paste(t);}
+    /** How long after an offer was used or put away the same text set again counts as the same copy (see clipOffer). */
     static final long CLIP_SAME_MS=60000L;
+    /** The clip of this offer was used or put away: its time stamp, when, and its text as a hash and a SHA-256, in memory only. */
+    private void markUsed(long stamp,CharSequence t){
+        clipUsed=stamp;clipUsedAt=System.currentTimeMillis();clipUsedHash=t==null?0:t.toString().hashCode();clipUsedDigest=t==null?null:digest(t);
+        ui.removeCallbacks(forgetUsed);if(t!=null)ui.postDelayed(forgetUsed,CLIP_SAME_MS+50);forgetOffered();
+    }
+    /** The check values are needed only for the minute after a use: then they go (the time stamp alone stays, as before). */
+    private final Runnable forgetUsed=()->{clipUsedHash=0;clipUsedDigest=null;};
+    private boolean sameAsUsed(CharSequence t){
+        // The cheap hash first; the SHA-256 only when it matches, so two different texts with the same hash stay two copies.
+        return clipUsedDigest!=null&&t.toString().hashCode()==clipUsedHash&&java.security.MessageDigest.isEqual(clipUsedDigest,digest(t));
+    }
+    private static byte[] digest(CharSequence t){
+        try{return java.security.MessageDigest.getInstance("SHA-256").digest(t.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));}
+        catch(java.security.NoSuchAlgorithmException e){return null;}
+    }
     /** Pastes copied text as insert does, also in a field without suggestions (insert leaves those alone), and a copied password
      * in a password field: that field stays restricted (secret), so the text reaches no learning, no statistics and no history. */
     private void paste(String value){
@@ -1974,8 +2150,13 @@ public final class SatzIME extends InputMethodService {
     }
     /** Put away on purpose (holding the pill, its cross): unlike passing it over by typing, which ends with the field, the clip
      *  is not offered again in any field (a finding on the phone, 16.12.2026: it came back after leaving the field). Memory only. */
-    void dismissClipOffer(){if(clipOffered!=0&&clipOffered!=clipUsed){clipUsed=clipOffered;clipUsedText=clipOfferedText;if(board!=null)board.suggestionsAgain();}}
-    void passClipOffer(){if(clipOffered!=0&&clipOffered!=clipPassed&&clipOffered!=clipUsed){clipPassed=clipOffered;if(board!=null)board.suggestionsAgain();}}
+    void dismissClipOffer(){if(clipOffered!=0&&clipOffered!=clipUsed){
+        // The clip now: the offered one, or the same text reported again with a new time stamp while the finger was down (#571).
+        CharSequence t=null;try{ClipData clip=clipboard.getPrimaryClip();ClipDescription d=clip==null||clip.getItemCount()==0?null:clip.getDescription();
+            if(d!=null){long st=d.getTimestamp();CharSequence c=clip.getItemAt(0).getText();
+                if(st==clipOffered||c!=null&&st>clipOffered&&st-clipOffered<=CLIP_SAME_MS&&clipOfferedDigest!=null&&c.toString().hashCode()==clipOfferedHash&&java.security.MessageDigest.isEqual(clipOfferedDigest,digest(c)))t=c;}}catch(SecurityException e){}
+        markUsed(clipOffered,t);if(board!=null)board.suggestionsAgain();}}
+    void passClipOffer(){if(clipOffered!=0&&clipOffered!=clipPassed&&clipOffered!=clipUsed){clipPassed=clipOffered;forgetOffered();if(board!=null)board.suggestionsAgain();}}
     private boolean clipWaiting;private final Runnable clipReady=()->{if(clipWaiting&&vault.ready){clipWaiting=false;captureClip();}};
     void enableClips(){prefs.edit().putBoolean("clips",true).apply();listen();captureClip();}
     void captureClip(){

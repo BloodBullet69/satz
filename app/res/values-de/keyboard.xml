@@ -97,6 +97,7 @@
     <string name="kb_a11y_symbols">Symbole</string>
     <string name="kb_a11y_more_symbols">Weitere Symbole</string>
     <string name="kb_a11y_comma">Komma</string>
+    <string name="kb_a11y_slash">Schrägstrich</string>
     <string name="kb_a11y_period">Punkt</string>
     <string name="kb_a11y_minus">Minus</string>
     <string name="kb_a11y_decimal">Dezimalpunkt</string>
@@ -131,6 +132,8 @@
     <string name="kb_a11y_move_tool_right">Nach rechts</string>
     <string name="kb_bring_back_deleted">Gelöschten Text zurückholen</string>
     <string name="kb_a11y_dismiss_deleted">Gelöschten Text ausblenden</string>
+    <string name="kb_a11y_sentence_check">Geprüften Satz übernehmen: %1$s</string>
+    <string name="kb_a11y_dismiss_sentence_check">Geprüften Satz ausblenden</string>
     <string name="kb_a11y_paste_copied">Kopierten Text einfügen: %1$s</string>
     <string name="kb_a11y_paste_password">Kopiertes Passwort einfügen</string>
     <string name="kb_a11y_pin_clip">Anheften</string>

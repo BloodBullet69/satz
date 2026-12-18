@@ -342,7 +342,11 @@ final class Board implements CharakterPlay.Stage {
         }
         LinearLayout bottom=keyRow(height());
         key(bottom,s.symbols?"ABC":"?123","Symbols",1.4f,CONTROL,()->{s.symbols=!s.symbols;render();});
-        key(bottom,",","Comma",.8f,CONTROL,()->s.separator(","));
+        // In a web address field the key beside Emoji writes "/" and holding it gives ",", as other keyboards do there
+        // (maintainer's choice of 2026-12-18, #552). Every other field keeps the comma.
+        boolean slash=s.addressField&&!searching;
+        View comma=key(bottom,slash?"/":",",slash?"Slash":"Comma",.8f,CONTROL,()->s.separator(slash?"/":","));
+        if(slash){alternates.bind(comma,",",()->s.separator("/"));corner(comma,",");}
         // Not in the snippet's form: a tap there would leave the half-typed form (review of #371).
         boolean emojiKey=!s.secret()&&!form();
         if(emojiKey){
@@ -451,7 +455,7 @@ final class Board implements CharakterPlay.Stage {
         switch(KeyNames.id(v)){
         case "Space":return KeyboardTheme.Part.SPACE;case "Symbols":return KeyboardTheme.Part.SWITCH;
         case "Shift":case "Delete":case "More symbols":return KeyboardTheme.Part.MODIFIER;
-        case "Comma":case "Period":case "Emoji":case "Minus":case "Decimal":return KeyboardTheme.Part.PUNCT;
+        case "Comma":case "Slash":case "Period":case "Emoji":case "Minus":case "Decimal":return KeyboardTheme.Part.PUNCT;
         case "÷":case "×":case "−":case "+":case "%":case "(":case ")":case ",":case ".":return KeyboardTheme.Part.PUNCT; // the calculator's signs
         case "Insert result":return KeyboardTheme.Part.SPACE;
         default:return KeyboardTheme.Part.LETTER;
@@ -1193,6 +1197,9 @@ final class Board implements CharakterPlay.Stage {
         if(undoing&&(s.editMark()!=undoMark||s.secret()||!s.canUndo()&&!s.canRedo()))undoing=false;
         if(undoing){undoRow(strip);return;}
         if(autofillShown()){autofillChips();return;}
+        // Satz-Check (plan A1): after a sentence end the checked sentence in place of the words, until the next key (choice B, 2026-12-16).
+        SatzIME.SentenceOffer checked=tools?null:s.sentenceOffer();
+        if(checked!=null){checkStrip(checked);return;}
         // Marked text just deleted: the offer to bring it back, in place of the words until the next edit (Undo, choice of 2026-12-10).
         String gone=tools?null:s.deletedOffer();
         if(gone!=null){
@@ -1314,6 +1321,64 @@ final class Board implements CharakterPlay.Stage {
             }
         });
     }
+    /**
+     * The checked sentence (SatzIME.checkSentence): the spell-check sign, the sentence as it would read with the changed words in
+     * the accent and bold, and a sign to put it away. A tap writes it (SatzIME.useSentenceOffer), nothing else does (maintainer's
+     * choice B of 2026-12-16). Every change must be in sight before a tap can write it (QA of #591): the strip shows the part from
+     * the word before the first change to the word after the last one ("…" where cut), the text gets smaller to fit, and where
+     * even the smallest size cannot show all of it the offer is put away instead of writing changes nobody saw.
+     */
+    private void checkStrip(SatzIME.SentenceOffer o){
+        LinearLayout cell=row(s);cell.setGravity(Gravity.CENTER_VERTICAL);cell.setPadding(dp(s,10),0,dp(s,6),0);
+        Icon sign=new Icon(s,"Spellcheck",look.stripPrimary);sign.setContentDescription(null);sign.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);cell.addView(sign,new LinearLayout.LayoutParams(dp(s,20),dp(s,20)));
+        int first=-1,last=-1;for(int i=0;i<o.words.length;i++)if(!o.words[i][0].equals(o.words[i][1])){if(first<0)first=i;last=i;}
+        int from=first,to=last;
+        for(int i=first-1;i>=0;i--)if(o.words[i][1].codePoints().anyMatch(Character::isLetter)){from=i;break;}
+        for(int i=last+1;i<o.words.length;i++)if(o.words[i][1].codePoints().anyMatch(Character::isLetter)){to=i;break;}
+        boolean cutEnd=false;for(int i=to+1;i<o.words.length;i++)if(o.words[i][1].codePoints().anyMatch(Character::isLetter))cutEnd=true;
+        if(!cutEnd)to=o.words.length-1;   // up to the end the sentence's own marks stay
+        android.text.SpannableStringBuilder t=new android.text.SpannableStringBuilder();
+        if(from>0)t.append("…");
+        for(int i=from;i<=to;i++){
+            String[] w=o.words[i];int at=t.length();t.append(w[1]);
+            if(!w[0].equals(w[1])){t.setSpan(new android.text.style.ForegroundColorSpan(look.stripPrimary),at,t.length(),0);t.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),at,t.length(),0);}
+        }
+        if(cutEnd)t.append(" …");
+        // Where the part with its words around does not fit, only the changed words, in their order, between "…".
+        android.text.SpannableStringBuilder c=new android.text.SpannableStringBuilder();int previous=-1;
+        for(int i=first;i<=last;i++){
+            String[] w=o.words[i];if(w[0].equals(w[1]))continue;
+            boolean between=false;for(int k=(previous<0?0:previous+1);k<i;k++)if(o.words[k][1].codePoints().anyMatch(Character::isLetter))between=true;
+            c.append(between?(c.length()==0?"… ":" … "):c.length()==0?"":" ");int at=c.length();c.append(w[1]);previous=i;
+            c.setSpan(new android.text.style.ForegroundColorSpan(look.stripPrimary),at,c.length(),0);c.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),at,c.length(),0);
+        }
+        if(cutEnd||to>last&&o.words.length>last+1&&java.util.Arrays.stream(o.words,last+1,o.words.length).anyMatch(w->w[1].codePoints().anyMatch(Character::isLetter)))c.append(" …");
+        else for(int i=last+1;i<o.words.length;i++)c.append(o.words[i][1]);   // the sentence's own marks
+        TextView text=label(s,"",15,look.stripText);text.setText(t);text.setSingleLine(true);text.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);text.setPadding(dp(s,8),0,0,0);
+        text.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);cell.addView(text,new LinearLayout.LayoutParams(0,-1,1));
+        Icon away=KeyNames.name(new Icon(s,"Dismiss",look.stripMuted),"Dismiss checked sentence",str(R.string.kb_a11y_dismiss_sentence_check));away.setOnClickListener(v->{if(s.sentenceOffer()==o)s.dismissSentenceOffer();});
+        cell.addView(away,new LinearLayout.LayoutParams(dp(s,44),-1));   // 44 dp wide: a miss should not write the sentence (QA of #591)
+        StringBuilder spoken=new StringBuilder();for(String[] w:o.words)spoken.append(w[1]);
+        KeyNames.name(cell,"Use checked sentence",s.getString(R.string.kb_a11y_sentence_check,spoken.toString().trim()));
+        // A tap writes only once the layout has shown every change and while no moved cursor waits to be read (QA of #591, #597).
+        final boolean[] seen={false};
+        fit(strip,cell,6,NONE,10,()->{if(seen[0]&&s.selectionSettled()&&s.sentenceOffer()==o)s.useSentenceOffer(o);});
+        float most=android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,15,s.getResources().getDisplayMetrics());
+        float least=android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP,CHECK_LEAST_SP,s.getResources().getDisplayMetrics());
+        text.addOnLayoutChangeListener((view,l,tp,r,b,ol,ot,or,ob)->{
+            float room=(r-l)-view.getPaddingLeft()-view.getPaddingRight();if(room<=0){seen[0]=false;return;}
+            android.text.TextPaint paint=new android.text.TextPaint(text.getPaint());paint.setTextSize(most);
+            CharSequence shown=t;float width=android.text.Layout.getDesiredWidth(t,paint);
+            if(width*least/most>room){shown=c;width=android.text.Layout.getDesiredWidth(c,paint);}
+            if(width*least/most>room){seen[0]=false;view.post(()->{if(s.sentenceOffer()==o)s.dismissSentenceOffer();});return;}
+            final CharSequence pick=shown;if(text.getText()!=pick)view.post(()->text.setText(pick));
+            float target=width<=room?most:most*room/width*.97f;
+            if(Math.abs(text.getTextSize()-target)>.5f)text.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,target);
+            seen[0]=true;
+        });
+    }
+    /** The smallest size the checked sentence may take before it is put away rather than shown in part. */
+    static final float CHECK_LEAST_SP=11;
     /** The offer as a chip in the third place, the two best words keep theirs (maintainer's choice of 2026-12-10, draft B). */
     private void offerCell(StripOffer o,float share){
         LinearLayout cell=row(s);cell.setGravity(Gravity.CENTER);

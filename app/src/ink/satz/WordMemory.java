@@ -120,8 +120,9 @@ class WordMemory {
 
     /** One finished word. cue: the word before it in the same sentence (normalized), START, or null when unknown. */
     void observe(String cue,String word,Origin origin,Field field){
-        if(word==null||!WORD.matcher(word).matches())return;
-        later(()->observeNow(cue,word,origin,field));
+        if(word==null||!WORD.matcher(word).matches()||SecretShape.word(word))return;
+        String kept=cue!=null&&!START.equals(cue)&&SecretShape.word(cue)?null:cue; // second guard only (plan F3): SatzIME.appendLearningCue already drops a secret cue
+        later(()->observeNow(kept,word,origin,field));
     }
     private void observeNow(String cue,String word,Origin origin,Field field){
         String key=Predictor.norm(word);

@@ -113,11 +113,11 @@ final class Vault {
 def run_panel(tmp, panel, harness, ref=None):
     # Predictor needs WordMemory since stage 1; WordMemory needs SwipeExtra and SpaceCorrection PracticeSet (both plain Java),
     # copied from the same revision so the replay no longer depends on a prebuilt satz.jar for them.
-    for name in ("Predictor","EditorMemory","SpaceCorrection","FuzzyRepair","WordMemory","SwipeExtra","PracticeSet"):
+    for name in ("Predictor","EditorMemory","SpaceCorrection","FuzzyRepair","WordMemory","SwipeExtra","PracticeSet","SecretShape"):
         path=SRC/(name+".java")
         if ref:
             obj=f"{ref}:{path.as_posix()}"
-            if name in ("FuzzyRepair","WordMemory","SwipeExtra","PracticeSet") and subprocess.run(["git","cat-file","-e",obj],cwd=ROOT,stderr=subprocess.DEVNULL).returncode:
+            if name in ("FuzzyRepair","WordMemory","SwipeExtra","PracticeSet","SecretShape") and subprocess.run(["git","cat-file","-e",obj],cwd=ROOT,stderr=subprocess.DEVNULL).returncode:
                 continue
             code=subprocess.check_output(["git","show",obj],cwd=ROOT)
         elif (ROOT/path).exists():

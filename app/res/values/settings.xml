@@ -494,7 +494,8 @@
     <string name="kit_collapsed">collapsed</string>
     <string name="about_notice_missing">This text is not included in this version.</string>
     <string name="about_support">Support Satz</string>
-    <string name="about_support_detail">Voluntary donation on Ko-fi · opens the browser</string>
+    <string name="about_support_detail">Voluntary donation on Ko-fi · opens %1$s</string>
+    <string name="link_opens">Opens %1$s in your browser</string>
     <string name="about_support_no_browser">No browser found. The address is %1$s</string>
     <string name="pred_expansion_error">Enter the text the shortcut expands to</string>
     <string name="toolbar_preview">This is the strip in an ordinary text field. Open it to the left of the suggestions. Settings, private input and the dictation key always stand at the end.</string>

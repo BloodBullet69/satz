@@ -34,7 +34,7 @@ final class KeyNames {
             case "Insert result":return R.string.kb_calc_insert;case "Calculator":return R.string.kb_calc_title;case "Calculator mode":return R.string.kb_a11y_calc_mode;case "Number mode":return R.string.kb_a11y_number_mode;
             case "Shift":return R.string.kb_a11y_shift;case "Delete":return R.string.kb_a11y_delete;case "Enter":return R.string.kb_a11y_enter;
             case "Symbols":return R.string.kb_a11y_symbols;case "More symbols":return R.string.kb_a11y_more_symbols;
-            case "Comma":return R.string.kb_a11y_comma;case "Period":return R.string.kb_a11y_period;case "Space":return R.string.kb_space;
+            case "Comma":return R.string.kb_a11y_comma;case "Slash":return R.string.kb_a11y_slash;case "Period":return R.string.kb_a11y_period;case "Space":return R.string.kb_space;
             case "Minus":return R.string.kb_a11y_minus;case "Decimal":return R.string.kb_a11y_decimal;
             case "Go":return R.string.kb_action_go;case "Search":return R.string.kb_action_search;case "Send":return R.string.kb_action_send;
             case "Next":return R.string.kb_action_next;case "Done":return R.string.kb_action_done;
@@ -46,7 +46,7 @@ final class KeyNames {
             case "Private":return R.string.kb_a11y_private;case "Microphone":return R.string.kb_a11y_microphone;
             case "Clipboard":return R.string.kb_panel_clipboard;case "Snippets":return R.string.kb_panel_snippets;case "Emoji":return R.string.kb_panel_emoji;
             case "Cursor":return R.string.kb_a11y_cursor;case "Undo":return R.string.kb_undo;case "Redo":return R.string.kb_redo;
-            case "Bring back deleted text":return R.string.kb_bring_back_deleted;case "Dismiss deleted text":return R.string.kb_a11y_dismiss_deleted;
+            case "Bring back deleted text":return R.string.kb_bring_back_deleted;case "Dismiss deleted text":return R.string.kb_a11y_dismiss_deleted;case "Dismiss checked sentence":return R.string.kb_a11y_dismiss_sentence_check;
             case "Empty suggestion":return R.string.kb_a11y_empty_suggestion;
             case "Hide suggestions":return R.string.kb_a11y_hide_suggestions;case "Suggest words":return R.string.kb_a11y_suggest_words;
             case "Enable clipboard history":return R.string.kb_enable_clips;

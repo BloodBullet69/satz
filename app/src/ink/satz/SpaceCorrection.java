@@ -265,6 +265,11 @@ final class SpaceCorrection {
         return new double[]{context.cost(Arrays.binarySearch(words,word)),t<0?CAP:context.cost(t)};
     }
     boolean touchReady(){return touch!=null&&base!=null&&decay!=null;}
+    /** For Satz-Check (SentenceCheck): the touch decoder, a word's lexicon id (negative if unknown) and its frequency. */
+    TouchDecoder touchDecoder(){return touch;}
+    int wordId(String w){return Arrays.binarySearch(words,w);}
+    String word(int id){return words[id];}
+    float frequency(int id){return frequency[id];}
     /** The n-gram share of Predictor.context() for single words, without the neural scorer and the editor words. */
     private final class Ngram {
         final int bi,tri,quad;final double w0,w1,w2;final float[] share;

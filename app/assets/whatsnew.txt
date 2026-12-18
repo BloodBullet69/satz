@@ -7,6 +7,12 @@
 # Höchstens 4 Zeilen je Version, je Sprache höchstens 100 Zeichen. Jede Zeile beginnt mit dem Namen der Sache und
 # einem Doppelpunkt, danach ein Satz in Du-Form: was man jetzt tun kann oder was jetzt anders ist.
 
+== 0.11.6 79
+neu | Webadressen: Die Taste neben der Leertaste schreibt dort „/“, Halten gibt das Komma. | Web addresses: The key beside space types "/" there, hold it for the comma.
+neu | Satz-Check: Bleibt im Satz ein Fehler stehen, bietet die Leiste den korrigierten Satz an. | Sentence check: If a slip is left in a sentence, the strip offers the fixed sentence.
+besser | Rückgängig: Datum, Rechnung und Einheit aus der Leiste nimmt ein Rückgängig ganz zurück. | Undo: One undo takes back a date, sum or unit from the strip.
+besser | Lernen: Satz lernt nichts, was wie ein Passwort, eine IBAN oder ein Schlüssel aussieht. | Learning: Satz learns nothing that looks like a password, IBAN or key.
+
 == 0.11.5 77
 behoben | Passwortfelder: Auch nur am Hinweis erkannte lernen nichts und zeigen keine Wörter. | Password fields: Also those known only by their hint learn nothing and show no words.
 behoben | Eigenes Design: Die Schriftgröße eines Designs bleibt beim Mischen erhalten. | Your own design: A design's type size stays the same when you mix.
